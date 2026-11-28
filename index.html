@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '425529c';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '5117aad';
 globalThis.RTS.VOICE_FILES = {};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -6165,6 +6165,8 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-preset]').forEach(b => { if (live && app.net) b.disabled = true; b.onclick = () => applySettings(Object.assign(RTS.defaultSettings(), RTS.PRESETS[b.dataset.preset]), true); });
     if (live && app.net) $('s-reset').disabled = true; $('s-reset').onclick = () => applySettings(RTS.defaultSettings(), false); $('s-close').onclick = toggleSettings;
     const un = el.querySelector('#s-unlock'); if (un) un.onclick = () => parentGate(() => { app.parentOK = true; renderSettings(); });
+    const pb = el.querySelector('#s-pinbase'); if (pb) pb.onclick = () => { store.del('pin'); notice('앱 기본 PIN으로 돌아갔습니다', 'ok'); renderSettings(); };
+    const ps = el.querySelector('#s-psend'); if (ps) ps.onclick = () => psSend(); const pr = el.querySelector('#s-precv'); if (pr) pr.onclick = () => psRecvAsk();
     const pc = el.querySelector('#s-pin'); if (pc) pc.onclick = () => parentSetPin(() => { notice('보호자 PIN을 바꿨습니다', 'ok'); renderSettings(); });
     const lk = el.querySelector('#s-lock'); if (lk) lk.onclick = () => { app.parentOK = false; renderSettings(); };
     const cw = el.querySelector('#s-clearwrong'); if (cw) cw.onclick = () => { const p = campLoad(); p.learnWrong = []; campSave(p); renderSettings(); }; }
@@ -6437,24 +6439,27 @@ RTS.mount = function (root, opts = {}) {
     next(); }
   // ── 보호자 PIN ── 학습 미션 설정 묶음(parent)을 잠근다. PIN은 해시로 이 브라우저에 저장. 잊었으면 어른용 곱셈 문제로 지우고 새로 정한다
   const pinHash = v => { let h = 2166136261; for (const c of 'kjh-rts01:' + v) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+  // 앱 기본 PIN(2026-11): 모든 기기·새 기기에 처음부터 걸린다(아이가 먼저 PIN을 정하는 일 방지). 값은 해시만 넣는다.
+  //   기기에서 'PIN 바꾸기'로 정한 PIN(kjh-rts:pin)이 있으면 그것이 우선. 'PIN을 잊었어요'·'기본 PIN으로 되돌리기'는 기기 PIN을 지워 기본 PIN으로 돌아간다
+  const PIN_BASE = '1ejtcy2', pinNow = () => store.get('pin') || PIN_BASE;
   const pinBox = (title, sub, extra) => { const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = `<h1>${esc(title)}</h1><p class="k-sub">${sub}</p><div class="k-netjoin p-pin"><input class="k-in" id="p-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${extra && extra.len || 4}" autocomplete="off" placeholder="${extra && extra.ph || '숫자 4자리'}"><button class="k-primary" id="p-ok">확인</button></div><p class="l-res no" id="p-msg"></p><div class="k-go">${extra && extra.forgot ? '<button id="p-forgot">PIN을 잊었어요</button>' : ''}<button id="p-cancel">취소</button></div>`;
     const inp = el.querySelector('#p-in'); setTimeout(() => inp.focus(), 50); el.querySelector('#p-cancel').onclick = () => { $('k-learn').hidden = true; }; return { el, inp, msg: t => { el.querySelector('#p-msg').textContent = t; inp.value = ''; inp.focus(); } }; };
   function parentSetPin(done) { let first = null; const ask = () => { const b = pinBox('보호자 PIN 정하기', first ? '확인을 위해 한 번 더 넣으세요.' : '보호자 설정(학습 미션·놀이 시간)을 잠글 숫자 4자리를 정하세요. 아이에게 알려 주지 마세요.');
       const go = () => { const v = b.inp.value.trim(); if (!/^\d{4}$/.test(v)) { b.msg('숫자 4자리를 넣으세요'); return; } if (!first) { first = v; ask(); return; } if (v !== first) { first = null; b.msg('두 번 넣은 PIN이 다릅니다. 처음부터 다시 정하세요'); setTimeout(ask, 900); return; }
         store.set('pin', pinHash(v)); $('k-learn').hidden = true; done(); };
       b.el.querySelector('#p-ok').onclick = go; b.inp.onkeydown = e => { if (e.key === 'Enter') go(); }; }; ask(); }
-  function parentGate(done, sub) { if (!store.get('pin')) { parentSetPin(done); return; } let miss = 0;
-    const b = pinBox('보호자 확인', sub || '보호자 설정(학습 미션·놀이 시간)을 바꾸려면 보호자 PIN을 넣으세요.', { forgot: true });
-    const go = () => { if (pinHash(b.inp.value.trim()) === store.get('pin')) { $('k-learn').hidden = true; done(); return; } miss++; b.msg(miss >= 3 ? 'PIN이 맞지 않습니다. 잊었다면 아래 「PIN을 잊었어요」를 누르세요' : 'PIN이 맞지 않습니다'); };
+  function parentGate(done, sub) { let miss = 0;
+    const b = pinBox('보호자 확인', sub || '보호자 설정(학습 미션·놀이 시간)을 바꾸려면 보호자 PIN을 넣으세요.', { forgot: !!store.get('pin') });
+    const go = () => { if (pinHash(b.inp.value.trim()) === pinNow()) { $('k-learn').hidden = true; done(); return; } miss++; b.msg(miss >= 3 && store.get('pin') ? 'PIN이 맞지 않습니다. 잊었다면 아래 「PIN을 잊었어요」를 누르세요' : 'PIN이 맞지 않습니다'); };
     b.el.querySelector('#p-ok').onclick = go; b.inp.onkeydown = e => { if (e.key === 'Enter') go(); };
-    b.el.querySelector('#p-forgot').onclick = () => { const x = 23 + Math.floor(Math.random() * 67), y = 13 + Math.floor(Math.random() * 76), c = pinBox('보호자 확인 (PIN 다시 정하기)', `어른 확인 문제입니다. <b>${x} × ${y}</b> 의 답을 넣으면 PIN을 지우고 새로 정합니다.`, { len: 5, ph: '답' });
-      const go2 = () => { if (+c.inp.value.trim() === x * y) { store.del('pin'); parentSetPin(done); } else c.msg('답이 맞지 않습니다'); };
+    const fg = b.el.querySelector('#p-forgot'); if (fg) fg.onclick = () => { const x = 23 + Math.floor(Math.random() * 67), y = 13 + Math.floor(Math.random() * 76), c = pinBox('보호자 확인 (기본 PIN으로 되돌리기)', `어른 확인 문제입니다. <b>${x} × ${y}</b> 의 답을 넣으면 이 기기에서 바꾼 PIN을 지우고 앱 기본 PIN으로 돌아갑니다.`, { len: 5, ph: '답' });
+      const go2 = () => { if (+c.inp.value.trim() === x * y) { store.del('pin'); $('k-learn').hidden = true; notice('앱 기본 PIN으로 돌아갔습니다', 'ok'); parentGate(done, sub); } else c.msg('답이 맞지 않습니다'); };
       c.el.querySelector('#p-ok').onclick = go2; c.inp.onkeydown = e => { if (e.key === 'Enter') go2(); }; }; }
   // 설정 화면의 보호자 묶음 머리: 잠김이면 잠금 풀기, 풀렸으면 기록·PIN 바꾸기
-  function parentBar() { if (!app.parentOK) return `<div class="s-presets"><button class="k-primary" id="s-unlock">${store.get('pin') ? '보호자 PIN으로 잠금 풀기' : '보호자 PIN 정하고 잠금 풀기'}</button></div>`;
+  function parentBar() { if (!app.parentOK) return `<div class="s-presets"><button class="k-primary" id="s-unlock">보호자 PIN으로 잠금 풀기</button></div>`;
     const p = campLoad(), W = p.learnWrong || [], S = p.learnStat || {}, sub = Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n} (${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} 기록 없음`).join(' · ');
     const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">PIN 바꾸기</button></div><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>게임 횟수</b> <span>${esc(gamesReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
+    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">이 기기 PIN 바꾸기</button>${store.get('pin') ? '<button id="s-pinbase">기본 PIN으로 되돌리기</button>' : ''}<button id="s-psend" title="이 기기의 PIN과 보호자 설정(놀이 시간·게임 횟수·학습 미션)을 다른 기기에 복사합니다">다른 기기로 보호자 설정 보내기</button><button id="s-precv" title="다른 기기에서 보낸 PIN과 보호자 설정을 이 기기에 받습니다">보호자 설정 받기</button></div><p class="k-small">PIN: ${store.get('pin') ? '이 기기에서 바꾼 PIN' : '앱 기본 PIN(모든 기기 공통)'}</p><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>게임 횟수</b> <span>${esc(gamesReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
       <details${W.length ? '' : ' hidden'}><summary>최근 틀린 문제 ${W.length}개</summary><table>${W.map(w => `<tr><td>${day(w.at)}</td><td>${esc(RTS.LEARN_SUBJECTS[w.sub] || '')}</td><td>${esc(w.q)}</td><td>고른 답 「${esc(w.pick)}」 · 정답 「${esc(w.ans)}」</td></tr>`).join('')}</table><button id="s-clearwrong">틀린 문제 기록 지우기</button></details></div>`; }
   const learnStatText = () => { const p = campLoad(), S = p.learnStat || {}; const t = Object.keys(RTS.LEARN_SUBJECTS).filter(k => S[k] && S[k].n).map(k => `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}`); return t.length ? '학습 미션 맞힌 수: ' + t.join(' · ') : ''; };
   function campOpen(brief) { $('k-start').hidden = true; $('k-end').hidden = true; $('k-camp').hidden = false; renderCamp(brief || null); }
@@ -6779,6 +6784,29 @@ RTS.mount = function (root, opts = {}) {
         moveBox(`<b>가져왔습니다</b><p>${save ? '하던 게임을 이어 합니다.' : '캠페인 진행·학습 기록·놀이 시간을 가져왔습니다.'}</p>`); renderMenu();
         if (save) setTimeout(() => { moveClose(); unlock(); app.loadState(save); }, 900); }); }); }
   $('k-moveopen').onclick = moveOpen;
+  // ── 보호자 설정 보내기(2026-11) ── 기기 옮기기와 같은 직접 연결로 PIN과 보호자 묶음 설정만 복사한다(하던 게임·캠페인 기록은 건드리지 않음).
+  //   두 기기 모두 보호자 잠금을 푼 설정 화면에서만 할 수 있다. 보내는 기기에 기기 PIN이 없으면 받는 기기도 기본 PIN으로 돌아간다
+  const PS_PRE = 'ps', parentIds = () => ((RTS.SETTINGS || []).find(g => g.parent) || { items: [] }).items.map(x => x.id);
+  function psPayload() { const set = {}; for (const id of parentIds()) if (app.settings[id] !== undefined) set[id] = app.settings[id]; return { t: 'psData', pin: store.get('pin') || null, set }; }
+  function psApply(m) { if (m.pin && /^[0-9a-z]{1,10}$/.test(m.pin)) store.set('pin', m.pin); else store.del('pin'); const ids = parentIds();
+    for (const k of Object.keys(m.set || {})) if (ids.includes(k) && typeof m.set[k] === typeof app.settings[k]) app.settings[k] = m.set[k]; app.saveSettings(); gamesInfo(); }
+  async function psSend() { moveBox('<b>연결 준비 중…</b>'); let Peer; try { Peer = await peerLib(); } catch (e) { moveBox('<b>연결 서버에 닿지 않습니다</b><p>인터넷 연결을 확인하세요.</p>'); return; }
+    const tryCode = left => { const code = String(1000 + Math.floor(Math.random() * 9000)), peer = mv.peer = new Peer(PEER_PREFIX + PS_PRE + code, peerOpts());
+      peer.on('open', () => moveBox(`<b>번호 ${code}</b><p>받을 기기에서 <b>설정 → 보호자 잠금 풀기 → 보호자 설정 받기</b>를 누르고 이 번호를 넣으세요.</p><p class="k-small">보내는 것: PIN, 놀이 시간·게임 횟수·학습 미션 설정. 하던 게임과 기록은 보내지 않습니다.</p>`));
+      peer.on('error', err => { if (err && err.type === 'unavailable-id' && left > 0) { try { peer.destroy(); } catch (e) {} tryCode(left - 1); } else moveBox('<b>연결하지 못했습니다</b><p>' + esc((err && err.type) || '알 수 없는 오류') + '</p>'); });
+      peer.on('connection', conn => { if (mv.conn) { conn.close(); return; } mv.conn = conn;
+        conn.on('data', m => { if (!m || typeof m !== 'object') return; if (m.t === 'psHello') conn.send(psPayload());
+          if (m.t === 'psOk') { moveBox('<b>보냈습니다</b><p>받는 기기에 PIN과 보호자 설정이 적용됐습니다.</p>'); setTimeout(() => { try { mv.peer && mv.peer.destroy(); } catch (e) {} }, 800); } }); }); };
+    tryCode(4); }
+  function psRecvAsk() { moveBox(`<b>보호자 설정 받기</b><p>보내는 기기에 뜬 4자리 번호를 넣으세요. 이 기기의 PIN과 보호자 설정이 보내는 기기 것으로 바뀝니다.</p>
+      <p><input id="ps-code" inputmode="numeric" maxlength="4" style="font-size:22px;width:6em;text-align:center"></p><div class="k-go"><button class="k-primary" id="ps-go">받기</button></div>`);
+    Q('ps-go').onclick = () => { const code = (Q('ps-code').value || '').replace(/\D/g, ''); if (code.length === 4) psRecv(code); }; }
+  async function psRecv(code) { moveBox('<b>연결 중…</b>'); let Peer; try { Peer = await peerLib(); } catch (e) { moveBox('<b>연결 서버에 닿지 않습니다</b><p>인터넷 연결을 확인하세요.</p>'); return; }
+    const peer = mv.peer = new Peer(peerOpts());
+    peer.on('error', err => moveBox(err && err.type === 'peer-unavailable' ? '<b>그 번호의 기기가 없습니다</b><p>보내는 기기 화면의 번호를 다시 확인하세요.</p>' : '<b>연결하지 못했습니다</b><p>' + esc((err && err.type) || '알 수 없는 오류') + '</p>'));
+    peer.on('open', () => { const conn = mv.conn = peer.connect(PEER_PREFIX + PS_PRE + code, { reliable: true });
+      conn.on('open', () => conn.send({ t: 'psHello' }));
+      conn.on('data', m => { if (!m || m.t !== 'psData') return; psApply(m); conn.send({ t: 'psOk' }); moveBox(`<b>받았습니다</b><p>PIN과 보호자 설정을 적용했습니다. (PIN: ${m.pin ? '보내는 기기에서 바꾼 PIN' : '앱 기본 PIN'})</p>`); if (app.setOpen) renderSettings(); }); }); }
   // ⑤ 혼자 하기 자동 저장: 60초마다, 탭이 가려지거나 닫힐 때. 시작 화면의 '이어하기'로 돌아온다
   const live = () => !!(app.G && !app.demo && !app.G.over);
   const dm = q => !!(window.matchMedia && matchMedia('(display-mode: ' + q + ')').matches);
