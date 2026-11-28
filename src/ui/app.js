@@ -33,6 +33,7 @@ const HTML = `
       <h2>전장</h2><div class="k-opts" id="k-map"></div>
       <h2>상대 AI</h2><div class="k-opts k-three" id="k-dif"></div>
       <div class="k-go"><button class="k-primary" id="k-play">출격</button><button id="k-campopen" title="진영별 이야기 미션을 차례로 깹니다. 다 깨면 2인 캠페인이 열립니다">캠페인</button><button id="k-netopen" title="다른 기기와 대전하거나 협동(인터넷 연결 필요)">둘이 하기</button><button id="k-resume" hidden>이어하기</button><button id="k-rejoin" hidden title="끊긴 둘이 대전에 다시 들어갑니다">대전 다시 접속</button><button id="k-moveopen" title="하던 게임과 캠페인 진행·학습 기록·놀이 시간을 다른 기기로 옮깁니다(두 기기 모두 켜져 있고 인터넷 연결 필요)">기기 옮기기</button><button id="k-setopen">설정</button><button id="k-install" hidden title="홈 화면에 아이콘을 만들어 주소창 없이 전체화면으로 엽니다">앱으로 설치</button></div>
+      <p class="k-sub k-small" id="k-games" hidden></p>
       <p class="k-sub k-small" id="k-insthelp" hidden></p>
       <details class="k-help"><summary>조작법</summary><dl>
         <dt>좌클릭·드래그</dt><dd>선택 / 범위 선택. 더블클릭은 같은 유닛 전체 선택</dd>
@@ -90,7 +91,7 @@ RTS.mount = function (root, opts = {}) {
 
   // ── 메뉴 ──────────────────────────────────────────────
   function opts3(el, items, key, pre) { el.innerHTML = ''; for (const it of items) { const b = document.createElement('button'); b.id = (pre || 'k-opt-') + it.id; b.className = 'k-opt' + (app.cfg[key] === it.id ? ' on' : ''); b.setAttribute('aria-pressed', app.cfg[key] === it.id); b.innerHTML = `<b>${it.name}</b>${it.blurb ? `<span>${it.blurb}</span>` : ''}`; b.onclick = () => { app.cfg[key] = it.id; store.set('cfg', JSON.stringify(app.cfg)); renderMenu(); if (key === 'map') demo(); }; el.appendChild(b); } }
-  function renderMenu() { const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); }
+  function renderMenu() { gamesInfo(); const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); }
 
   function bind(G) { app.G = G; app.outShown = false; app.selVoice = undefined; R.bubbles = []; RTS.teamPalette(G).forEach((c, i) => { RTS.TEAM[i] = c; }); R.attach(G); app.sel = []; app.mode = null; app.menu = 'main'; app.hudSig = ''; app.msgs = []; R.fogReady = false; $('k-msgs').innerHTML = ''; app.exOpen = false; app.exRows = null; $('k-ex').hidden = true; app.dipOpen = false; app.dipSig = ''; app.stakes = {}; $('k-dip').hidden = true; $('k-tribe').hidden = true; app.tribeSig = ''; app.tribeArm = null;
     RTS.on(G, 'notice', n => { if (n.team === app.team) notice(n.text, n.kind); });
@@ -111,7 +112,7 @@ RTS.mount = function (root, opts = {}) {
     const G = RTS.createGame({ map: app.cfg.map, seed: 40 + (Date.now() % 1000), nofog: true, settings: app.settings, players: [{ faction: fs[0], ai: 'hard' }, { faction: fs[1], ai: 'hard' }] });
     for (let i = 0; i < 20 * 100; i++) RTS.step(G); // 메뉴 뒤 배경이 이미 진행 중인 기지가 되도록 미리 돌린다
     bind(G); cam.z = 1; root.querySelector('.k-game').classList.add('demo'); layout(); const base = G.ents.find(e => e.team === 0 && RTS.defOf(e).dropoff) || { x: G.w / 2, y: G.h / 2 }; centerOn(base.x - (view.width > 900 ? 5 : 0), base.y); }
-  app.start = function (cfg) { Object.assign(app.cfg, cfg || {}); const f = Object.keys(RTS.defs.factions).filter(x => x !== app.cfg.faction), foe = RTS.defs.factions[app.cfg.foe] ? app.cfg.foe : f[Math.floor(Math.random() * f.length)]; /* 상대 AI 진영: 고른 진영(같은 진영도 됨), 무작위면 남은 진영 중 */ app.demo = false; app.team = 0; app.speed = 1; app.paused = false;
+  app.start = function (cfg) { gameCount(); Object.assign(app.cfg, cfg || {}); const f = Object.keys(RTS.defs.factions).filter(x => x !== app.cfg.faction), foe = RTS.defs.factions[app.cfg.foe] ? app.cfg.foe : f[Math.floor(Math.random() * f.length)]; /* 상대 AI 진영: 고른 진영(같은 진영도 됨), 무작위면 남은 진영 중 */ app.demo = false; app.team = 0; app.speed = 1; app.paused = false;
     const G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: app.settings, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
     showGame(G); fogWarn(G); };
   // 전장의 안개 설정이 꺼져 있으면 맵 전체가 보인다. 막지는 않고 알리기만 한다(왕초보 난이도·핸디캡 맵 공개는 의도된 것이라 제외).
@@ -569,10 +570,10 @@ RTS.mount = function (root, opts = {}) {
   function updateSpeed() { $('k-speed').textContent = app.speed === 1 ? '1배속' : app.speed + '배속'; $('k-mute').textContent = muted ? '소리 켬' : '소리 끔'; $('k-paused').hidden = !app.paused; }
   $('k-setbtn').onclick = toggleSettings; $('k-setopen').onclick = toggleSettings; $('k-exbtn').onclick = toggleExchange; $('k-dipbtn').onclick = toggleDip; $('k-pause').onclick = () => togglePause(); $('k-speed').onclick = () => { if (app.net) { notice('둘이 대전은 1배속으로만 진행합니다'); return; } app.speed = app.speed === 1 ? 1.5 : app.speed === 1.5 ? 2 : 1; updateSpeed(); };
   $('k-mute').onclick = () => { unlock(); muted = !muted; store.set('mute', muted ? '1' : '0'); updateSpeed(); applyMusic(); };
-  $('k-menu').onclick = () => app.toMenu(); $('k-tomenu').onclick = () => { if (app.outShown && app.G && !app.G.over) { $('k-end').hidden = true; return; } if (app.net && app.G && app.G.camp && app.G.over) { netToLobby(); return; } app.toMenu(); }; /* 전멸 후 관전 계속 */ $('k-again').onclick = () => { unlock(); if (app.G && app.G.camp) campOpen(app.G.camp.id); else app.start(); }; $('k-next').onclick = () => { unlock(); const id = app.G.camp.id, n = RTS.campNext(id); if (!n) return;
+  $('k-menu').onclick = () => app.toMenu(); $('k-tomenu').onclick = () => { if (app.outShown && app.G && !app.G.over) { $('k-end').hidden = true; return; } if (app.net && app.G && app.G.camp && app.G.over) { netToLobby(); return; } app.toMenu(); }; /* 전멸 후 관전 계속 */ $('k-again').onclick = () => { unlock(); if (app.G && app.G.camp) campOpen(app.G.camp.id); else gameGate(() => app.start()); }; $('k-next').onclick = () => { unlock(); const id = app.G.camp.id, n = RTS.campNext(id); if (!n) return;
     if (app.learnAfter === id && RTS.campLearnPending(campLoad(), id)) { learnOpen({ title: RTS.campDef(id).title + ' · 다음 미션 열기', step: learnStepOf(id, campLoad().level), passText: '통과! 다음 미션으로', onPass: () => { campSave(RTS.campLearnDone(campLoad(), id)); app.learnAfter = null; campOpen(n.id); } }); return; }
-    campOpen(n.id); }; $('k-campopen').onclick = () => { unlock(); campOpen(); }; $('k-play').onclick = () => { unlock(); store.del('save'); app.start(); };
-  $('k-netopen').onclick = () => { unlock(); netOpen(); };
+    campOpen(n.id); }; $('k-campopen').onclick = () => { unlock(); campOpen(); }; $('k-play').onclick = () => { unlock(); gameGate(() => { store.del('save'); app.start(); }); };
+  $('k-netopen').onclick = () => { unlock(); gameGate(() => netOpen()); };
   $('k-rejoin').onclick = () => { unlock(); const r = loadResume(); if (r) netRejoin(r); else renderMenu(); };
   $('k-resume').onclick = () => { unlock(); const s = store.get('save'); if (s) app.loadState(s); };
   $('k-idle').onclick = () => { if (app.idle && app.idle.length) { app.sel = app.idle.map(e => e.id); const u = app.idle[0]; centerOn(u.x, u.y); } };
@@ -613,7 +614,7 @@ RTS.mount = function (root, opts = {}) {
     const msg = ty === 'peer-unavailable' ? '그 번호의 방이 없습니다. 방장 화면의 번호를 다시 확인하세요.' : ty === 'network' || ty === 'server-error' || ty === 'socket-error' || (err && err.message === 'load') ? '연결 서버에 닿지 않습니다. 인터넷 연결을 확인하세요.' : ty === 'browser-incompatible' ? '이 브라우저는 기기 간 연결을 지원하지 않습니다. Chrome을 쓰세요.' : '연결 오류: ' + (ty || (err && err.message) || '알 수 없음');
     if (N.match) { renderAway(); return; } if (N.stage === 'rejoin') { netStatus(msg, true); return; } if (N.L && app.G && !app.G.over) netLost(); else { N.stage = N.role === 'host' && N.stage === 'lobby' ? 'host' : N.stage; netStatus(msg, true); } }
   function wireConn(conn) { const N = app.net; N.conn = conn;
-    conn.on('open', () => { if (app.net !== N) return; N.stage = 'lobby'; N.status = ''; if (N.role === 'guest') conn.send({ t: 'hello', name: myName(), build: RTS.BUILD }); else sendLobby(); renderNet(); });
+    conn.on('open', () => { if (app.net !== N) return; N.stage = 'lobby'; N.status = ''; if (N.role === 'guest') conn.send({ t: 'hello', name: myName(), build: RTS.BUILD, left: gamesLeftNum() }); else sendLobby(); renderNet(); });
     conn.on('data', m => { if (app.net === N && N.conn === conn) netMsg(m); });
     conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; voiceReset(); if (N.match) netAway('상대 기기와 연결이 끊겼습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대와 연결이 끊겼습니다.', true); } });
     conn.on('error', e => { if (N.conn === conn) netFail(e); }); }
@@ -639,7 +640,8 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'turn') { if (N.L) N.L.receive(m); else if (!N.match && !N.resync) (N.early = N.early || []).push(m); return; }
     if (m.t === 'ping') return;
     if (m.t === 'sync' || m.t === 'sync-end' || m.t === 'rejoin-no') { rejoinMsg(N, m); return; }
-    if (m.t === 'hello' && N.role === 'host') { N.peerName = String(m.name || '상대').slice(0, 12); N.peerBuild = String(m.build || '이전 버전'); sendLobby(); renderNet(); return; }
+    if (m.t === 'hello' && N.role === 'host') { N.peerName = String(m.name || '상대').slice(0, 12); N.peerBuild = String(m.build || '이전 버전'); N.peerLeft = m.left === undefined ? null : m.left; sendLobby(); renderNet(); return; }
+    if (m.t === 'games') { N.peerLeft = m.left; renderNet(); return; } // 상대 기기의 오늘 남은 게임 수(무제한이면 -1)
     if (m.t === 'lobby' && N.role === 'guest') { if (N.match || N.resync) return; N.lobby = m.lobby; renderNet(); return; }
     if (m.t === 'rejoin') { onRejoinMsg(N, N.conn, m); return; } // 방 화면에서 남은 기기의 재연결을 받은 경우
     if (m.t === 'rejoin-flip') { if (N.match) acceptRejoin(N, N.conn, m); return; } // 내가 찾아간 쪽이 상태가 없는 기기였다: 내가 상태를 보낸다
@@ -649,13 +651,14 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'chat') { chatAdd(false, peerName(), String(m.text || '').slice(0, 80)); return; }
     if (m.t === 'voice') { notice(m.on ? peerName() + ' 님이 마이크를 켰습니다' + (voice.stream ? '' : ' · 음성 켜기로 내 마이크도 켤 수 있습니다') : peerName() + ' 님이 마이크를 껐습니다', 'ok'); return; }
     if (m.t === 'bye') { if (N.match && app.G && !app.G.over) netAway('상대가 대전 화면을 나갔습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대가 나갔습니다.', true); } } }
-  function netBegin() { const N = app.net, lb = lobbyOf(); if (lb.camp) { const o = RTS.campGameOpts(lb.camp.id, lb.camp.level, 1 + Math.floor(Math.random() * 99999), app.settings, campLoad().carry, { duo: true, factions: lb.factions, names: lb.names }); netSend({ t: 'start', opts: o }); netStart(o, 0); return; }
+  function netBegin() { const N = app.net; if (!gamesLeftNum()) { gamesBlock(() => netBegin()); return; } if (N.peerLeft === 0) { notice('상대 기기의 오늘 게임 횟수가 끝났습니다. 상대 기기에서 부모님 미션으로 풀어야 합니다', 'warn'); return; } const lb = lobbyOf(); if (lb.camp) { const o = RTS.campGameOpts(lb.camp.id, lb.camp.level, 1 + Math.floor(Math.random() * 99999), app.settings, campLoad().carry, { duo: true, factions: lb.factions, names: lb.names }); netSend({ t: 'start', opts: o }); netStart(o, 0); return; }
     const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: app.settings, factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
     netSend({ t: 'start', opts }); netStart(opts, 0); }
   function netStart(opts, team) { const N = app.net, o = JSON.parse(JSON.stringify(opts)); // 두 기기가 똑같은 값으로 만들도록 방장도 같은 직렬화를 거친다
     app.demo = false; app.team = team; app.speed = 1; app.paused = false; N.waitMs = 0;
     awayHide(); N.away = null; N.L = RTS.Lockstep({ team, send: netSend, onDesync }); N.match = true; N.team = team; N.lastRx = performance.now(); N.other = N.conn && N.conn.peer; saveResume();
-    for (const m of N.early || []) N.L.receive(m); N.early = null;
+    for (const m of N.early || []) N.L.receive(m); N.early = null; gameCount(); if (N.role === 'guest') netSend({ t: 'games', left: gamesLeftNum() }); // 둘이 하기 판도 기기마다 센다
+
     $('k-net').hidden = true; $('k-again').hidden = true; const NG = RTS.createGame(o); showGame(NG); fogWarn(NG); notice(o.camp ? `캠페인 시작: ${RTS.campDef(o.camp.id).title}. 동료 ${o.players[1 - team].name}와 함께` : o.coop ? `협동 시작. 동료 ${o.players[1 - team].name}와 함께 ${o.players[2].name}을 무찌르세요` : team === 0 ? '대전 시작. 상대: ' + o.players[1].name : '대전 시작. 상대: ' + o.players[0].name, 'ok'); }
   // ── 둘이 대전 재접속 ─────────────────────────────────
   // 한쪽 기기가 나가거나 연결이 끊기면, 남은 기기는 게임을 멈춘 채 기다린다(대전 중단으로 끝내지 않는다).
@@ -847,7 +850,7 @@ RTS.mount = function (root, opts = {}) {
   function parentBar() { if (!app.parentOK) return `<div class="s-presets"><button class="k-primary" id="s-unlock">${store.get('pin') ? '보호자 PIN으로 잠금 풀기' : '보호자 PIN 정하고 잠금 풀기'}</button></div>`;
     const p = campLoad(), W = p.learnWrong || [], S = p.learnStat || {}, sub = Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n} (${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} 기록 없음`).join(' · ');
     const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">PIN 바꾸기</button></div><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
+    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">PIN 바꾸기</button></div><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>게임 횟수</b> <span>${esc(gamesReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
       <details${W.length ? '' : ' hidden'}><summary>최근 틀린 문제 ${W.length}개</summary><table>${W.map(w => `<tr><td>${day(w.at)}</td><td>${esc(RTS.LEARN_SUBJECTS[w.sub] || '')}</td><td>${esc(w.q)}</td><td>고른 답 「${esc(w.pick)}」 · 정답 「${esc(w.ans)}」</td></tr>`).join('')}</table><button id="s-clearwrong">틀린 문제 기록 지우기</button></details></div>`; }
   const learnStatText = () => { const p = campLoad(), S = p.learnStat || {}; const t = Object.keys(RTS.LEARN_SUBJECTS).filter(k => S[k] && S[k].n).map(k => `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}`); return t.length ? '학습 미션 맞힌 수: ' + t.join(' · ') : ''; };
   function campOpen(brief) { $('k-start').hidden = true; $('k-end').hidden = true; $('k-camp').hidden = false; renderCamp(brief || null); }
@@ -863,7 +866,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="k-go">${open && !net && !gate ? `<button class="k-primary" id="c-go">${two ? '1인으로 출발 (AI 동료)' : '출발'}</button>` : ''}<button id="c-back">목록</button></div>`;
       el.querySelectorAll('#c-lv button').forEach(b => { b.onclick = () => { const q = campLoad(); q.level = b.dataset.v; campSave(q); renderCamp(brief); }; });
       el.querySelectorAll('#c-fac button').forEach(b => { b.onclick = () => { const q = campLoad(); q.fac = b.dataset.v; campSave(q); renderCamp(brief); }; });
-      const go = el.querySelector('#c-go'); if (go) go.onclick = () => campStart(brief); el.querySelector('#c-back').onclick = () => renderCamp(null);
+      const go = el.querySelector('#c-go'); if (go) go.onclick = () => gameGate(() => campStart(brief)); el.querySelector('#c-back').onclick = () => renderCamp(null);
       const lb = el.querySelector('#c-learn'); if (lb) lb.onclick = () => learnOpen({ title: M.title + ' · 출발 전', step: learnStepOf(brief, lv), passText: '통과! 목표 보기', onPass: () => { app.learnPass[brief] = true; renderCamp(brief); } });
       const lb2 = el.querySelector('#c-learn2'); if (lb2) lb2.onclick = () => learnOpen({ title: M.title + ' · 다음 미션 열기', step: learnStepOf(brief, lv), passText: '통과! 다음 미션 열기', onPass: () => { campSave(RTS.campLearnDone(campLoad(), brief)); const n = RTS.campNext(brief); notice('다음 미션이 열렸습니다', 'ok'); renderCamp(n && RTS.campStatus(campLoad()).open(n.id) && RTS.campGroup(n.group).kind !== 'duo' ? n.id : null); } }); return; }
     const item = (M, ok) => { const r = p.done[M.id]; return `<button class="c-m${ok ? '' : ' lock'}" data-id="${M.id}" ${ok ? '' : 'disabled'}><b>${esc(M.title)}</b><span>${r && r.learn === false && learnOn() ? '<em class="c-pend">학습 미션 남음 · 눌러서 풀기</em> · ' : ''}${r ? `완료 · 최고 ${campFmt(r.best)} (${esc((RTS.CAMP_LEVELS[r.level] || {}).name || '')}${r.hard && r.level !== 'hard' ? ', 어려움도 깸' : ''})` : ok ? esc(M.brief[0]) : '앞 미션을 깨면 열립니다'}</span></button>`; };
@@ -883,7 +886,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#c-code').onfocus = e => e.target.select();
     el.querySelector('#c-load').onclick = () => { const q = campParse(el.querySelector('#c-in').value); if (!q) { notice('진행 코드가 올바르지 않습니다', 'warn'); return; } campSave(Object.assign(campLoad(), q)); notice('진행 상황을 불러왔습니다', 'ok'); renderCamp(null); };
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; renderMenu(); }; }
-  function campStart(id) { const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
+  function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
     showGame(RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}))); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
   function campFinish(G, m, s) { const C = G.camp, M = RTS.campDef(C.id), win = !!(C.result && C.result.win), next = RTS.campNext(C.id), net = !!app.net;
@@ -967,6 +970,8 @@ RTS.mount = function (root, opts = {}) {
     if (fogOff) h += `<p class="k-netst bad" role="alert">${FOG_OFF_MSG(N.role === 'host')}</p>`;
     const campId = N.stage === 'lobby' ? (N.role === 'host' ? (N.mode === 'camp' && lobbyOf().camp ? lobbyOf().camp.id : null) : N.lobby && N.lobby.camp ? N.lobby.camp.id : null) : null; if (campId) netLearnSync(campId);
     const learnWait = campId && !(netLearnMe(campId) && netLearnPeer(campId));
+    if (N.stage === 'lobby' && N.role === 'host' && N.peerLeft === 0) h += `<p class="k-netst bad" role="alert">상대 기기의 오늘 게임 횟수가 끝났습니다. 상대 기기에서 부모님 미션을 하고 풀면 시작할 수 있습니다.</p>`;
+    if (N.stage === 'lobby' && !gamesLeftNum()) h += `<p class="k-netst bad" role="alert">이 기기의 오늘 게임 횟수가 끝났습니다. <button id="n-games">부모님 미션으로 풀기</button></p>`;
     h += `<div class="k-go">${N.role === 'host' && N.stage === 'lobby' ? `<button class="k-primary" id="n-go" ${vb || learnWait ? 'disabled' : ''}>시작</button>` : ''}${N.stage === 'rejoin' && !N.conn && !N.tryConn && !N.dead ? '<button class="k-primary" id="n-retry">다시 시도</button>' : ''}${N.stage === 'rejoin' ? '<button id="n-fresh" title="끊긴 대전 기록을 지우고 방 만들기·참가 화면으로 갑니다">새로 하기</button>' : ''}<button id="n-back">나가기</button></div>`;
     el.innerHTML = h;
     const on = (id, f) => { const x = el.querySelector('#' + id); if (x) x.onclick = f; };
@@ -974,7 +979,7 @@ RTS.mount = function (root, opts = {}) {
     on('n-fresh', () => { dropResume(); netClose(true); netOpen(); });
     on('n-retry', () => { if (N.peer && N.peer.open) { N.miss = 0; clearTimeout(N.missT); netStatus('상대 기기를 찾는 중…'); tryRejoin(N); } else netRejoin({ code: N.code, team: N.team, role: N.role, other: N.other, peerName: N.peerName }); }); on('n-rejoin', () => { const r = loadResume(); if (r) netRejoin(r); });
     on('n-learn', () => { const id = campId; if (!id) return; const nc = app.net && (app.net.role === 'host' ? lobbyOf().camp : app.net.lobby && app.net.lobby.camp); learnOpen({ title: RTS.campDef(id).title + ' · 출발 전', step: learnStepOf(id, nc && nc.level), passText: '통과! 준비 완료', onPass: () => { if (!app.net) return; app.net.myLearn = id; netLearnSync(id); renderNet(); } }); });
-    on('n-host', () => { saveName(); netHost(); }); on('n-join', () => { saveName(); netJoin(el.querySelector('#n-code').value.trim()); }); on('n-go', () => { unlock(); netBegin(); });
+    on('n-host', () => { saveName(); netHost(); }); on('n-join', () => { saveName(); netJoin(el.querySelector('#n-code').value.trim()); }); on('n-go', () => { unlock(); netBegin(); }); on('n-games', () => gamesBlock(() => renderNet()));
     const code = el.querySelector('#n-code'); if (code) code.onkeydown = e => { if (e.key === 'Enter') { saveName(); netJoin(code.value.trim()); } };
     const pickers = { 'n-map': v => { app.cfg.map = v; store.set('cfg', JSON.stringify(app.cfg)); }, 'n-fac': v => { const lb = lobbyOf(); if (v === lb.factions[1] && N.mode === 'camp') N.fac1 = lb.factions[0]; app.cfg.faction = v; store.set('cfg', JSON.stringify(app.cfg)); }, 'n-hc0': v => { N.hc[0] = v; }, 'n-hc1': v => { N.hc[1] = v; },
       'n-mode': v => { N.mode = v; store.set('netMode', v); }, 'n-camp': v => { N.campId = v; store.set('netCamp', v); }, 'n-camplv': v => { N.campLv = v; store.set('netCampLv', v); }, 'n-fac1': v => { if (v === app.cfg.faction && N.mode === 'camp') { app.cfg.faction = lobbyOf().factions[1]; store.set('cfg', JSON.stringify(app.cfg)); } N.fac1 = v; }, 'n-boost': v => { N.boost = +v; } };
@@ -1076,6 +1081,39 @@ RTS.mount = function (root, opts = {}) {
     else { const gr = S.playGrace * 60; if (over >= gr) startRest(why); else playBar(`마무리 시간 ${mmss(gr - over)} · 끝나면 저장하고 쉬어요`); }
     playSave(); }
   const playTimer = setInterval(playTick, 1000); setTimeout(playTick, 50);
+  // ── 하루 게임 횟수(2026-11) ── 보호자 설정 '하루 게임 횟수 제한'(기본 3판). 이 기기에서 오늘 새로 시작한 판을 센다:
+  //   혼자 하기(출격·다시 하기)·캠페인 미션 출발·둘이 하기 판. 이어하기·대전 다시 접속은 세지 않는다. 기록 kjh-rts:games, 기기 옮기기로 옮기지 않는다(기기마다 따로)
+  //   다 쓰면 '오늘 게임 끝' 화면 → 아이가 부모님 미션을 골라 하고 → 부모님이 PIN을 넣고 1판·2판 더 또는 오늘 제한 풀기. 미션 기록은 보호자 설정에 보인다
+  const PARENT_MISSIONS = ['부모님 도와드리기', '내 방 청소하기', '동생과 놀아주기', '공부하기(숙제·문제집)', '책 읽기', '장난감·책상 정리', '설거지·빨래 개기 돕기', '심부름하기', '운동·바깥 놀이'];
+  const gamesLoad = () => { let g = {}; try { g = JSON.parse(store.get('games') || '{}') || {}; } catch (e) {} const k = dayKey(Date.now()), log = Array.isArray(g.log) ? g.log : [];
+    return g.day === k ? Object.assign({ n: 0, ext: 0, free: false }, g, { log }) : { day: k, n: 0, ext: 0, free: false, log }; };
+  const gamesSave = g => { while (g.log.length > 30) g.log.shift(); store.set('games', JSON.stringify(g)); };
+  const gamesLeftNum = () => { const S = app.settings, g = gamesLoad(); return !S.gameLimit || g.free ? -1 : Math.max(0, S.gameMax + g.ext - g.n); }; // -1 = 제한 없음
+  function gamesInfo() { const el = $('k-games'), S = app.settings, g = gamesLoad(), left = gamesLeftNum(); if (!el) return;
+    el.hidden = !S.gameLimit; el.textContent = left < 0 ? '오늘 게임 횟수 제한이 풀렸어요' : `오늘 남은 게임 ${left}판 (${g.n}판 했어요 · 하루 ${S.gameMax + g.ext}판)`; }
+  app.gamesInfo = gamesInfo; setTimeout(gamesInfo, 60); setInterval(gamesInfo, 30000); // 자정이 지나면 새로 센다
+  function gamesReport() { const S = app.settings, g = gamesLoad(); if (!S.gameLimit) return '하루 게임 횟수 제한 꺼짐';
+    const recent = g.log.slice(-5).map(x => `${+x.d.slice(5, 7)}/${+x.d.slice(8)} ${x.m}(${x.a < 0 ? '오늘 풀기' : '+' + x.a + '판'})`).join(', ');
+    return `오늘 ${g.n}판 / 하루 ${S.gameMax}판${g.ext ? ` + 미션 ${g.ext}판` : ''}${g.free ? ' · 오늘 제한 풀림' : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
+  function gameCount() { const g = gamesLoad(); g.n++; gamesSave(g); const left = gamesLeftNum(); gamesInfo();
+    if (left >= 0) notice(left ? `오늘 남은 게임 ${left}판` : '오늘 마지막 게임이에요. 더 하려면 부모님 미션을 해야 해요', left ? 'ok' : 'warn'); }
+  function gameGate(go) { if (gamesLeftNum() !== 0) { go(); return true; } gamesBlock(go); return false; }
+  // 오늘 게임 끝 화면: 부모님 미션 고르기 → 부모님 확인(PIN) → 부모님이 늘릴 판 수 고르기
+  function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(); let pick = null; $('k-learn').hidden = false;
+    el.innerHTML = `<h1>오늘 게임 끝</h1><p class="k-sub">이 기기에서 오늘 할 수 있는 ${S.gameMax + g.ext}판을 다 했어요. 더 하고 싶으면 <b>부모님 미션</b>을 하나 골라서 하고, 다 하면 부모님께 풀어 달라고 하세요.</p>
+      <div class="g-miss">${PARENT_MISSIONS.map((m, i) => `<button data-i="${i}">${esc(m)}</button>`).join('')}</div>
+      <p class="k-sub k-small" id="g-pick">할 미션을 누르세요. 이어하기·대전 다시 접속은 횟수에 들어가지 않아요.</p>
+      <div class="k-go"><button class="k-primary" id="g-done" disabled>미션 다 했어요 · 부모님 확인</button><button id="g-close">닫기</button></div>`;
+    el.querySelectorAll('.g-miss button').forEach(b => b.onclick = () => { pick = PARENT_MISSIONS[+b.dataset.i]; el.querySelectorAll('.g-miss button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#g-pick').textContent = `미션: ${pick}. 다 하고 나서 아래 버튼을 눌러 부모님께 보여 드리세요.`; el.querySelector('#g-done').disabled = false; app.sfx('click'); });
+    el.querySelector('#g-close').onclick = () => { $('k-learn').hidden = true; };
+    el.querySelector('#g-done').onclick = () => { if (!pick) return; parentGate(() => gamesGrant(pick, go), `「${pick}」 미션을 확인했으면 보호자 PIN을 넣으세요.`); }; }
+  function gamesGrant(mission, go) { const el = $('k-learnp'); $('k-learn').hidden = false;
+    el.innerHTML = `<h1>몇 판 풀어 줄까요?</h1><p class="k-sub">미션: <b>${esc(mission)}</b></p><div class="k-go"><button class="k-primary" data-a="1">1판 더</button><button data-a="2">2판 더</button><button data-a="3">3판 더</button><button data-a="-1">오늘 제한 풀기</button></div>
+      <p class="k-sub k-small">하루 기본 횟수는 설정 → 보호자에서 바꿀 수 있어요.</p><div class="k-go"><button id="g-cancel">취소</button></div>`;
+    el.querySelector('#g-cancel').onclick = () => { $('k-learn').hidden = true; };
+    el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = +b.dataset.a, g = gamesLoad(); if (a < 0) g.free = true; else g.ext += a; g.log.push({ d: g.day, m: mission, a }); gamesSave(g); $('k-learn').hidden = true; gamesInfo();
+      notice(a < 0 ? `「${mission}」 미션 완료! 부모님이 오늘 제한을 풀어 주셨어요` : `「${mission}」 미션 완료! ${a}판 더 할 수 있어요`, 'ok'); app.sfx('ok');
+      if (app.net) netSend({ t: 'games', left: gamesLeftNum() }); if (go) go(); }); }
   // ── 실수로 나가기 방지 ──────────────────────────────
   // ① 전체화면: 브라우저는 탭(사용자 동작) 없이는 전체화면을 허락하지 않는다. 그래서 게임 중 화면을 누르거나 시작 버튼을 누를 때 들어간다(설정 '게임 중 전체화면')
   // ② 뒤로가기: 게임 중 첫 탭에 기록 한 칸을 넣어 두고, 뒤로가기(태블릿 버튼·제스처·브라우저 버튼)가 오면 '나가기 확인' 창을 띄운다(설정 '나가기 확인')

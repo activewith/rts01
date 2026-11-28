@@ -56,6 +56,8 @@ RTS.SETTINGS = [
     { id: 'restMin', label: '쉬는 시간', desc: '앱을 닫아 두거나 화면을 꺼 둔 시간이 이보다 길면 쉰 것으로 봅니다', min: 5, max: 120, step: 5, def: 30, unit: '분', client: true, parent: true },
     { id: 'playWhen', label: '쉬기 시작하는 때', desc: '시간이 되면: 마무리 시간이 지나면 바로 쉽니다. 판·미션이 끝나면: 놀이 시간이 지난 뒤 지금 판이 끝날 때 쉽니다(최대 15분까지 넘길 수 있음). 메뉴에 있을 때는 둘 다 바로 쉽니다', min: 0, max: 1, step: 1, def: 0, labels: ['시간이 되면', '판·미션이 끝나면'], client: true, parent: true },
     { id: 'playGrace', label: '마무리 시간', desc: '「시간이 되면」일 때 놀이 시간이 끝난 뒤 정리할 시간', min: 0, max: 10, step: 1, def: 3, unit: '분', zero: '없음', client: true, parent: true },
+    { id: 'gameLimit', label: '하루 게임 횟수 제한', desc: '이 기기에서 하루에 새로 시작할 수 있는 판 수를 정합니다(혼자 하기·캠페인 미션·둘이 하기 판. 이어하기·대전 다시 접속은 세지 않음). 다 쓰면 부모님 미션(도와드리기·청소·동생과 놀아주기·공부 등)을 하고 보호자 PIN으로 더 풀어 줍니다', type: 'toggle', def: true, client: true, parent: true },
+    { id: 'gameMax', label: '하루 기본 게임 횟수', min: 1, max: 20, step: 1, def: 3, unit: '판', client: true, parent: true },
     { id: 'dayMax', label: '하루 최대 놀이 시간', desc: '넘으면 다음 날 0시까지 쉽니다', min: 0, max: 300, step: 15, def: 0, unit: '분', zero: '제한 없음', client: true, parent: true },
 
     { id: 'learn', label: '캠페인 학습 미션', desc: '캠페인 미션마다 수학·국어·통합교과 문제를 풉니다. 출발 전(통과하면 목표가 보이고 출발) 또는 성공 뒤(통과하면 다음 미션이 열림)에 나오고, 전투 중에는 나오지 않습니다', type: 'toggle', def: true, client: true, parent: true },
