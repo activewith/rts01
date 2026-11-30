@@ -283,4 +283,20 @@
   // base를 그릴 때 그림자를 shCtx(검정)에 함께 그린다
   RTS.b3dBase = function (art, c, shCtx, w, d, P, s) { SH = shCtx; if (SH) SH.fillStyle = '#000'; try { art.base(c, w, d, P, s); } finally { SH = null; } };
   RTS.b3dLive = function (art, c, w, d, P, s) { SH = null; LIVE = true; try { art.live(c, w, d, P, s); } finally { LIVE = false; } };
+  // (예전 buildart.js에서 옮김) 3/4 건물 저장 그림에 덧그리는 피해 표현과, 공사 중 비계
+  // ── 피해 표현: 체력에 따라 균열·그을음, 많이 다치면 구멍과 불씨 ──
+  RTS.artDamage = function (c, w, h, s) { const hp = s.hp ?? 1; if (hp >= .66) return; let q = ((s.id || 1) * 2654435761) >>> 0; const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const n = hp < .33 ? 7 : 3; for (let i = 0; i < n; i++) { const x0 = 10 + r() * (w - 20), y0 = 10 + r() * (h - 20); c.fillStyle = 'rgba(15,10,8,.4)'; c.beginPath(); c.ellipse(x0, y0, 5 + r() * 9, 4 + r() * 6, r() * 3, 0, TAU); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.2; let x = x0, y = y0; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - .5) * 16; y += (r() - .5) * 12; c.lineTo(x, y); } c.stroke(); }
+    if (hp < .33) for (let i = 0; i < 2; i++) { const x = 14 + r() * (w - 28), y = 14 + r() * (h - 28), k = .6 + .4 * Math.sin(s.t * .3 + i * 2); c.fillStyle = '#0b0807'; c.beginPath(); c.moveTo(x - 6, y - 3); c.lineTo(x + 2, y - 6); c.lineTo(x + 7, y + 1); c.lineTo(x, y + 6); c.lineTo(x - 5, y + 4); c.closePath(); c.fill();
+      c.fillStyle = `rgba(255,${110 + k * 60 | 0},30,${.55 + .4 * k})`; circ(c, x, y, 2.6, c.fillStyle); (s.glow || nop)(x, y, 20, '#ff7a2a', .22 * k); if (s.t % 24 === i * 12) (s.emit || nop)('spark', x, y); } };
+  // ── 공사 중: 비계와 기중기 ──
+  RTS.artScaffold = function (c, w, h, prog, t, top) { c.save(); c.strokeStyle = 'rgba(214,190,120,.85)'; c.lineWidth = 1.6; const y0 = top;
+    for (let x = 3; x <= w - 3; x += 16) { c.beginPath(); c.moveTo(x, y0); c.lineTo(x, h - 3); c.stroke(); }
+    for (let y = h - 3; y >= y0; y -= 12) { c.beginPath(); c.moveTo(3, y); c.lineTo(w - 3, y); c.stroke(); }
+    c.strokeStyle = 'rgba(214,190,120,.45)'; c.lineWidth = 1; for (let x = 3; x < w - 16; x += 16) { c.beginPath(); c.moveTo(x, h - 3); c.lineTo(x + 16, Math.max(y0, h - 15)); c.stroke(); }
+    const mx = w - 8, my = 8, a = -2.4 + Math.sin(t * .02) * .9, L = Math.min(w, h) * .8; // 기중기
+    c.fillStyle = '#d9a23b'; c.fillRect(mx - 3, my - 3, 6, 6); c.strokeStyle = '#d9a23b'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a) * L, my + Math.sin(a) * L * .7 + L * .35); c.stroke();
+    const hx = mx + Math.cos(a) * L * .85, hy = my + Math.sin(a) * L * .6 + L * .3; c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy + 8 + Math.sin(t * .05) * 3); c.stroke(); c.fillStyle = '#59677b'; c.fillRect(hx - 3, hy + 8 + Math.sin(t * .05) * 3, 6, 4);
+    c.restore(); };
 })();

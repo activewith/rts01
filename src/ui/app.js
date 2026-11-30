@@ -79,7 +79,7 @@ RTS.mount = function (root, opts = {}) {
     if (ac && !snd && RTS.Sound) snd = RTS.Sound(ac, () => ({ sfx: muted ? 0 : app.settings.volume / 100, speech: muted ? 0 : (app.settings.speech === undefined ? 100 : app.settings.speech) / 100, low: !!app.settings.lowSpec })); if (snd && !app.clipsAsked) { app.clipsAsked = true; snd.preload(Object.values(RTS.VOICE_FILES).map(f => RTS.VOICE_BASE + f)); } };
   // 배경음악: 메뉴·대기실은 잔잔한 곡, 게임 중에는 전투 곡. 음성 채팅으로 상대 목소리가 들어오는 동안은 음악을 줄인다
   // 상대 음성·캐릭터 대사 중에는 음악을 줄인다
-  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
+  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
   // 곡 고르기: 캠페인은 미션의 music, 없으면 지금 단계 목표 종류(지점 이동 → 탐험, 버티기·지키기 → 방어), 그 밖에는 내 진영 곡
   function musicTrack(G) { const me = G.teams[app.team], fac = me && RTS.MUSIC_SONGS[me.faction] ? me.faction : 'game'; if (!G.camp) return fac; const M = RTS.campDef(G.camp.id); if (!M) return fac; if (M.music) return M.music;
     const S = M.stages[Math.max(0, G.camp.stage)]; if (!S) return fac; const goals = S.goals.filter(g => { const [c, n] = g.key ? [G.camp.flags[g.key] || 0, g.acc ? g.need : 1] : g.prog(G); return c < n; });
@@ -612,7 +612,7 @@ RTS.mount = function (root, opts = {}) {
   const myName = () => (store.get('name') || '').trim().slice(0, 12) || '플레이어';
   function netOpen() { const rec = loadResume(); if (rec) { netRejoin(rec); return; } // 끊긴 대전이 있으면 방 만들기·참가 대신 바로 다시 접속한다(대기실·진영 선택·학습 미션을 거치지 않는다)
     if (app.net) netClose(true); app.net = { stage: 'choose', hc: ['none', 'none'], mode: ['coop', 'duel', 'camp'].includes(store.get('netMode')) ? store.get('netMode') : 'vs', campId: store.get('netCamp') || null, campLv: store.get('netCampLv') || 'normal', fac1: null, boost: RTS.COOP.boost }; $('k-start').hidden = true; $('k-net').hidden = false; renderNet(); }
-  function netClose(bye) { const N = app.net; if (!N) return; voiceReset(); app.net = null; chat.list = []; $('k-chatbox').hidden = true; renderChat(); $('k-netchat').hidden = true; try { if (bye && N.conn && N.conn.open) N.conn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { N.conn && N.conn.close(); } catch (e) {} try { N.peer && N.peer.destroy(); } catch (e) {} }, 150); $('k-wait').hidden = true; awayHide(); $('k-net').hidden = true; }
+  function netClose(bye) { const N = app.net; if (!N) return; voiceReset(); app.net = null; netLockFree(N); chat.list = []; $('k-chatbox').hidden = true; renderChat(); $('k-netchat').hidden = true; try { if (bye && N.conn && N.conn.open) N.conn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { N.conn && N.conn.close(); } catch (e) {} try { N.peer && N.peer.destroy(); } catch (e) {} }, 150); $('k-wait').hidden = true; awayHide(); $('k-net').hidden = true; }
   function netSend(m) { const N = app.net; if (N && N.conn && N.conn.open) N.conn.send(m); }
   function netStatus(text, bad) { if (!app.net) return; app.net.status = text; app.net.bad = !!bad; renderNet(); }
   function netFail(err) { const N = app.net; if (!N) return; const ty = err && err.type;
@@ -661,7 +661,7 @@ RTS.mount = function (root, opts = {}) {
     netSend({ t: 'start', opts }); netStart(opts, 0); }
   function netStart(opts, team) { const N = app.net, o = JSON.parse(JSON.stringify(opts)); // 두 기기가 똑같은 값으로 만들도록 방장도 같은 직렬화를 거친다
     app.demo = false; app.team = team; app.speed = 1; app.paused = false; N.waitMs = 0;
-    awayHide(); N.away = null; N.L = RTS.Lockstep({ team, send: netSend, onDesync }); N.match = true; N.team = team; N.lastRx = performance.now(); N.other = N.conn && N.conn.peer; saveResume();
+    awayHide(); N.away = null; N.L = RTS.Lockstep({ team, send: netSend, onDesync }); N.match = true; N.team = team; N.lastRx = performance.now(); N.other = N.conn && N.conn.peer; netLockHold(N); saveResume();
     for (const m of N.early || []) N.L.receive(m); N.early = null; gameCount(); if (N.role === 'guest') netSend({ t: 'games', left: gamesLeftNum() }); // 둘이 하기 판도 기기마다 센다
 
     $('k-net').hidden = true; $('k-again').hidden = true; const NG = RTS.createGame(o); showGame(NG); fogWarn(NG); notice(o.camp ? `캠페인 시작: ${RTS.campDef(o.camp.id).title}. 동료 ${o.players[1 - team].name}와 함께` : o.coop ? `협동 시작. 동료 ${o.players[1 - team].name}와 함께 ${o.players[2].name}을 무찌르세요` : team === 0 ? '대전 시작. 상대: ' + o.players[1].name : '대전 시작. 상대: ' + o.players[0].name, 'ok'); }
@@ -711,7 +711,9 @@ RTS.mount = function (root, opts = {}) {
     conn.send({ t: 'rejoin-flip', team: N.team, build: RTS.BUILD, name: myName() }); netStatus('연결됨. 게임 상태를 받는 중…'); }
   function acceptRejoin(N, conn, m) {
     const G = app.G, over = !G || G.over || app.demo;
-    const why = over ? '대전이 이미 끝났습니다' : m.build !== RTS.BUILD ? '두 기기의 버전이 다릅니다. 새로고침해 같은 버전으로 맞추세요' : m.team !== 1 - N.team ? '이 대전의 참가자가 아닙니다' : '';
+    // 지금 연결이 살아 있고 3초 안에 메시지를 받았으면 새 요청을 받지 않는다(같은 기기의 다른 창 등). 정말 끊겼으면 3초 뒤 다음 시도에서 받는다
+    const live = N.conn && N.conn !== conn && N.conn.open && !N.away && !N.resync && performance.now() - (N.lastRx || 0) < 3000;
+    const why = over ? '대전이 이미 끝났습니다' : live ? '이 대전은 다른 창에서 진행 중입니다. 이 창은 닫아 주세요' : m.build !== RTS.BUILD ? '두 기기의 버전이 다릅니다. 새로고침해 같은 버전으로 맞추세요' : m.team !== 1 - N.team ? '이 대전의 참가자가 아닙니다' : '';
     if (why) { try { conn.send({ t: 'rejoin-no', why, over }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); return; }
     const old = N.conn; N.conn = conn; if (old && old !== conn) try { old.close(); } catch (e) {}
     if (N.tryConn && N.tryConn !== conn) { const t = N.tryConn; N.tryConn = null; try { t.close(); } catch (e) {} }
@@ -727,7 +729,7 @@ RTS.mount = function (root, opts = {}) {
     resumeMatch(RTS.deserialize(json), N.team, n, carry); // 받는 쪽과 똑같이 복원한 상태에서 시작해야 두 기기가 같다
     notice(peerName() + ' 님이 다시 접속했습니다. 이어서 진행합니다', 'ok'); saveResume(); }
   function resumeMatch(G, team, start, carry) { const N = app.net;
-    N.L = RTS.Lockstep({ team, send: netSend, onDesync, start, carry }); N.Lkeep = null; N.match = true; N.team = team; N.away = null; N.resync = false; N.syncTo = null; N.waitMs = 0; N.endShown = false;
+    N.L = RTS.Lockstep({ team, send: netSend, onDesync, start, carry }); N.Lkeep = null; N.match = true; netLockHold(N); N.team = team; N.away = null; N.resync = false; N.syncTo = null; N.waitMs = 0; N.endShown = false;
     const keep = app.G && !app.demo && app.team === team ? { x: cam.x, y: cam.y, z: cam.z, sel: app.sel.slice(), out: app.outShown } : null;
     app.team = team; app.demo = false; app.speed = 1; app.paused = false; $('k-net').hidden = true; $('k-again').hidden = true;
     showGame(G); if (keep) { cam.z = keep.z; cam.x = keep.x; cam.y = keep.y; clampCam(); app.sel = keep.sel.filter(i => G.byId[i]); app.outShown = keep.out; }
@@ -770,9 +772,19 @@ RTS.mount = function (root, opts = {}) {
       if (N.miss < 6) netStatus(`상대 기기를 찾는 중… (${N.miss})`); else netStatus(`상대 기기를 아직 찾지 못했습니다 (${N.miss}회). 상대 기기에 대전 화면이 켜져 있는지 확인하세요. 찾으면 바로 이어집니다. 상대가 대전을 끝냈다면 이어서 할 수 없습니다.`, true);
       clearTimeout(N.missT); N.missT = setTimeout(() => { if (app.net === N && N.stage === 'rejoin' && !N.match && !N.conn && !N.tryConn) tryRejoin(N); }, N.miss < 6 ? 1500 : 4000); } }
   // 시작 화면에서 다시 접속(나간 기기). 게임 상태가 없으므로 상대에게서 받는다
-  async function netRejoin(rec) { if (app.net) netClose(false);
+  // ── 한 기기 한 창(2026-11-30): 같은 브라우저(크롬 탭·홈 화면 앱 창은 저장 공간을 같이 쓴다)에서 대전 중인 창이 잠금(Web Locks)을 쥔다.
+  //    다른 창이 열리거나 숨어 있던 창이 다시 로드되어도 잠금이 잡혀 있으면 자동·수동 '대전 다시 접속'을 하지 않는다.
+  //    (예전: 그 창이 다시 접속하면 상대 기기가 지금 쓰던 연결을 끊고 그쪽으로 붙어, 원래 창에 '연결 끊김'이 되풀이됐다)
+  //    잠금은 창이 닫히거나 브라우저가 탭을 버리면 저절로 풀린다. 그때는 정상적인 다시 접속이다.
+  const NET_LOCK = 'kjh-rts01:net';
+  function netLockHold(N) { if (!N || N.lockOn || typeof navigator === 'undefined' || !navigator.locks) return; N.lockOn = true;
+    navigator.locks.request(NET_LOCK, () => new Promise(res => { N.lockFree = res; if (app.net !== N) res(); })).catch(() => {}); }
+  function netLockFree(N) { if (N && N.lockFree) { const f = N.lockFree; N.lockFree = null; f(); } }
+  async function netLockBusy() { try { if (typeof navigator === 'undefined' || !navigator.locks || !navigator.locks.query) return false; const q = await navigator.locks.query(); return (q.held || []).some(l => l.name === NET_LOCK); } catch (e) { return false; } }
+  async function netRejoin(rec) { if (!(app.net && app.net.lockFree) && await netLockBusy()) { notice('이 기기의 다른 창(크롬 탭 또는 홈 화면 앱)에서 이미 대전 중입니다. 그 창으로 돌아가거나, 그 창을 닫은 뒤 다시 누르세요', 'warn', 9000); if (!app.net && !app.G) renderMenu(); return; }
+    if (app.net) netClose(false);
     const N = app.net = { stage: 'rejoin', role: rec.role, code: rec.code, team: rec.team, other: rec.other, peerName: rec.peerName, hc: ['none', 'none'], mode: 'vs', boost: RTS.COOP.boost, miss: 0 };
-    $('k-start').hidden = true; $('k-net').hidden = false; netStatus('연결 서버에 접속하는 중…');
+    netLockHold(N); $('k-start').hidden = true; $('k-net').hidden = false; netStatus('연결 서버에 접속하는 중…');
     let Peer; try { Peer = await peerLib(); } catch (e) { return netFail(e); } if (app.net !== N) return;
     // 내 예비 이름(방장: 방 번호, 참가자: 방 번호+g)으로 연결 서버에 붙는다. 그러면 남은 기기가 몇 초마다 다시 연결을 시도할 때 이 기기를 찾아온다. 이름이 아직 잡혀 있으면 임의 이름
     const mk = id => { const peer = N.peer = id ? new Peer(id, peerOpts()) : new Peer(peerOpts()); peerCommon(N, peer);
@@ -1289,6 +1301,36 @@ RTS.mount = function (root, opts = {}) {
     if (L.length) { const el = $('k-diag'); el.textContent = L.join(' / '); el.hidden = false; el.title = er && er.stack || ''; } }
   renderMenu(); layout(); demo(); raf = requestAnimationFrame(loop);
   // 둘이 하기 중에 탭이 닫혔다 다시 열렸으면(새로고침·메모리 부족 등) 시작 화면을 거치지 않고 바로 다시 접속한다
+  // ── 대사 녹음 모드(2026-11-30): 주소 뒤에 ?rec=voice 를 붙여 연다. 개척단 유닛 대사 48줄을 순서대로 기기 TTS로 읽는다.
+  //    기기의 화면 녹화(소리: 미디어 소리)로 녹음해 올리면, 줄 사이 무음으로 잘라 voice/<유닛>-<종류>-<번호>.mp3 로 만든다.
+  //    처음에 '삐' 한 번(기준점), 줄 사이 2.2초 무음, 끝에 '삐삐'. 화면에 지금 줄 번호·파일 이름·대사가 보인다.
+  function voiceRec() { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null, list = [];
+    for (const u of Object.keys(RTS.UNIT_LINES)) if (u.startsWith('p_')) for (const k of RTS.VOICE_KINDS) (RTS.UNIT_LINES[u][k] || []).forEach((t, i) => list.push({ id: `${u}-${k}-${i + 1}`, t }));
+    const el = document.createElement('div'); el.id = 'k-vrec'; el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1220;color:#e8eef7;font:15px "IBM Plex Sans KR",sans-serif;padding:18px;overflow:auto';
+    el.innerHTML = `<h2 style="margin:0 0 8px">대사 녹음 모드 · 개척단 ${list.length}줄</h2><p style="margin:4px 0;color:#9fb0c8">① 음성을 고른다 ② 기기 화면 녹화를 켠다(소리: 미디어 소리) ③ 시작 ④ 끝나면('삐삐') 녹화를 멈추고 파일을 Claude에게 보낸다. 녹음 중에는 다른 소리를 끈다.</p>
+      <p>음성 <select id="vr-voice" style="font-size:15px;max-width:70vw"></select> 속도 <input id="vr-rate" type="range" min="0.7" max="1.3" step="0.05" value="1"> <span id="vr-rv">1.00</span></p>
+      <p><button id="vr-go" style="font-size:18px;padding:8px 22px">시작</button> <button id="vr-stop" style="font-size:18px;padding:8px 22px">멈춤</button> <button id="vr-test" style="font-size:15px;padding:8px 14px">한 줄 들어 보기</button> <button id="vr-close" style="font-size:15px;padding:8px 14px">닫기</button></p>
+      <div id="vr-now" style="font-size:26px;min-height:72px;margin:10px 0;color:#ffd27a"></div><ol id="vr-list" style="color:#9fb0c8;line-height:1.6"></ol>`;
+    document.body.appendChild(el); const q = id => el.querySelector('#' + id), sel = q('vr-voice');
+    q('vr-list').innerHTML = list.map(x => `<li><code>${x.id}</code> ${esc(x.t)}</li>`).join('');
+    const fill = () => { if (!S) { sel.innerHTML = '<option>이 브라우저는 음성 읽기를 지원하지 않습니다</option>'; return; } const vs = S.getVoices().filter(v => /^ko/i.test(v.lang)); const cur = sel.value;
+      sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}">${esc(v.name)}${v.localService ? '' : ' (온라인)'}</option>`).join('') : '<option value="">한국어 음성이 없습니다</option>'; if (cur) sel.value = cur; };
+    fill(); if (S) S.onvoiceschanged = fill;
+    q('vr-rate').oninput = () => { q('vr-rv').textContent = (+q('vr-rate').value).toFixed(2); };
+    let run = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
+    const beep = (n) => { try { const A = new (window.AudioContext || window.webkitAudioContext)(); for (let i = 0; i < n; i++) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 1000; g.gain.value = .25; o.connect(g); g.connect(A.destination); o.start(A.currentTime + i * .35); o.stop(A.currentTime + i * .35 + .18); } setTimeout(() => A.close(), 1500); } catch (e) {} };
+    const say = t => new Promise(res => { if (!S) return res(); const u = new SpeechSynthesisUtterance(t), v = S.getVoices().find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ko-KR'; u.rate = +q('vr-rate').value; u.pitch = 1; u.volume = 1;
+      let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 8000); S.speak(u); });
+    q('vr-test').onclick = () => { S && S.cancel(); say(list[1].t); };
+    q('vr-go').onclick = async () => { const me = ++run; S && S.cancel(); const now = q('vr-now'); if (music) music.setVolume(0);
+      for (let c = 3; c > 0; c--) { if (run !== me) return; now.textContent = `${c}초 뒤 시작`; await wait(1000); }
+      beep(1); await wait(1500);
+      for (let i = 0; i < list.length; i++) { if (run !== me) return; const x = list[i]; now.innerHTML = `${i + 1}/${list.length} · <code>${x.id}</code><br>${esc(x.t)}`; await say(x.t); await wait(2200); }
+      if (run !== me) return; beep(2); now.textContent = `끝 · ${list.length}줄 · 음성: ${sel.value || '기본'} · 녹화를 멈추세요`; };
+    q('vr-stop').onclick = () => { run++; S && S.cancel(); q('vr-now').textContent = '멈춤'; };
+    q('vr-close').onclick = () => { run++; S && S.cancel(); el.remove(); };
+  }
+  if (typeof location !== 'undefined' && /[?&]rec=voice\b/.test(location.search)) setTimeout(voiceRec, 300);
   if (!opts.autostart) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
   if (opts.autostart) app.start(opts.autostart);
   app.destroy = () => { clearInterval(playTimer); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
