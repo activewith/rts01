@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '83c4d68';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '084a6d4';
 globalThis.RTS.VOICE_FILES = {};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -5385,6 +5385,13 @@ RTS.mount = function (root, opts = {}) {
   root.innerHTML = HTML;
   const $ = id => root.querySelector('#' + id), view = $('k-view'), mini = $('k-mini'), TS = 32;
   const store = { get(k) { try { return localStorage.getItem('kjh-rts:' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('kjh-rts:' + k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem('kjh-rts:' + k); } catch (e) {} } };
+  // ── 연결 기록(2026-11-30) ── 둘이 하기에서 언제, 왜 끊겼는지 기기마다 남긴다(이 브라우저 'netLog', 최근 300줄). 연결 끊김 창·둘이 하기 화면의 '연결 기록'으로 본다
+  const NLOG_MAX = 300; let nlogBuf = null;
+  function nlog(m) { try { if (!nlogBuf) { try { nlogBuf = JSON.parse(store.get('netLog') || '[]'); } catch (e) { nlogBuf = []; } if (!Array.isArray(nlogBuf)) nlogBuf = []; }
+    nlogBuf.push([Date.now(), String(m).slice(0, 200)]); if (nlogBuf.length > NLOG_MAX) nlogBuf.splice(0, nlogBuf.length - NLOG_MAX); store.set('netLog', JSON.stringify(nlogBuf)); } catch (e) {} }
+  function nlogText() { if (!nlogBuf) { try { nlogBuf = JSON.parse(store.get('netLog') || '[]'); } catch (e) {} if (!Array.isArray(nlogBuf)) nlogBuf = []; } const p = n => String(n).padStart(2, '0'); let day = '';
+    return nlogBuf.map(([t, m]) => { const d = new Date(t), dd = `${d.getMonth() + 1}/${d.getDate()}`, head = dd !== day ? (day = dd, `── ${dd} ──\n`) : ''; return head + `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${m}`; }).join('\n'); }
+  const nlogAgo = t => t ? ((performance.now() - t) / 1000).toFixed(1) + '초 전' : '없음';
   const app = { G: null, team: -1, sel: [], groups: {}, mode: null, menu: 'main', box: null, frame: 0, speed: 1, paused: false, demo: true, mouse: { x: 0, y: 0, wx: 0, wy: 0, inside: false }, boxTouch: false, cfg: JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }, settings: Object.assign(RTS.defaultSettings(), JSON.parse(store.get('settings') || '{}')) };
   app.store = store; app.saveSettings = () => store.set('settings', JSON.stringify(app.settings));
   if (!store.get('lowChecked')) { store.set('lowChecked', '1'); if (RTS.lowSpecGuess && RTS.lowSpecGuess()) { app.settings.lowSpec = true; app.saveSettings(); app.lowAutoMsg = '느린 기기로 판단해 저사양 모드를 켰습니다. 설정에서 끌 수 있습니다'; } } // 처음 한 번 기기 성능 추정
@@ -5931,24 +5938,24 @@ RTS.mount = function (root, opts = {}) {
   const myName = () => (store.get('name') || '').trim().slice(0, 12) || '플레이어';
   function netOpen() { const rec = loadResume(); if (rec) { netRejoin(rec); return; } // 끊긴 대전이 있으면 방 만들기·참가 대신 바로 다시 접속한다(대기실·진영 선택·학습 미션을 거치지 않는다)
     if (app.net) netClose(true); app.net = { stage: 'choose', hc: ['none', 'none'], mode: ['coop', 'duel', 'camp'].includes(store.get('netMode')) ? store.get('netMode') : 'vs', campId: store.get('netCamp') || null, campLv: store.get('netCampLv') || 'normal', fac1: null, boost: RTS.COOP.boost }; $('k-start').hidden = true; $('k-net').hidden = false; renderNet(); }
-  function netClose(bye) { const N = app.net; if (!N) return; voiceReset(); app.net = null; netLockFree(N); chat.list = []; $('k-chatbox').hidden = true; renderChat(); $('k-netchat').hidden = true; try { if (bye && N.conn && N.conn.open) N.conn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { N.conn && N.conn.close(); } catch (e) {} try { N.peer && N.peer.destroy(); } catch (e) {} }, 150); $('k-wait').hidden = true; awayHide(); $('k-net').hidden = true; }
+  function netClose(bye) { const N = app.net; if (!N) return; nlog('둘이 하기 닫음' + (bye ? '(상대에게 알림)' : '')); voiceReset(); app.net = null; netLockFree(N); chat.list = []; $('k-chatbox').hidden = true; renderChat(); $('k-netchat').hidden = true; try { if (bye && N.conn && N.conn.open) N.conn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { N.conn && N.conn.close(); } catch (e) {} try { N.peer && N.peer.destroy(); } catch (e) {} }, 150); $('k-wait').hidden = true; awayHide(); $('k-net').hidden = true; }
   function netSend(m) { const N = app.net; if (N && N.conn && N.conn.open) N.conn.send(m); }
   function netStatus(text, bad) { if (!app.net) return; app.net.status = text; app.net.bad = !!bad; renderNet(); }
-  function netFail(err) { const N = app.net; if (!N) return; const ty = err && err.type;
+  function netFail(err) { const N = app.net; if (!N) return; const ty = err && err.type; nlog('연결 실패: ' + (ty || (err && err.message) || '?'));
     const msg = ty === 'peer-unavailable' ? '그 번호의 방이 없습니다. 방장 화면의 번호를 다시 확인하세요.' : ty === 'network' || ty === 'server-error' || ty === 'socket-error' || (err && err.message === 'load') ? '연결 서버에 닿지 않습니다. 인터넷 연결을 확인하세요.' : ty === 'browser-incompatible' ? '이 브라우저는 기기 간 연결을 지원하지 않습니다. Chrome을 쓰세요.' : '연결 오류: ' + (ty || (err && err.message) || '알 수 없음');
     if (N.match) { renderAway(); return; } if (N.stage === 'rejoin') { netStatus(msg, true); return; } if (N.L && app.G && !app.G.over) netLost(); else { N.stage = N.role === 'host' && N.stage === 'lobby' ? 'host' : N.stage; netStatus(msg, true); } }
   function wireConn(conn) { const N = app.net; N.conn = conn;
-    conn.on('open', () => { if (app.net !== N) return; N.stage = 'lobby'; N.status = ''; if (N.role === 'guest') conn.send({ t: 'hello', name: myName(), build: RTS.BUILD, left: gamesLeftNum() }); else sendLobby(); renderNet(); });
+    conn.on('open', () => { if (app.net !== N) return; nlog('연결 열림(대기실) · ' + (conn.peer || '')); N.stage = 'lobby'; N.status = ''; if (N.role === 'guest') conn.send({ t: 'hello', name: myName(), build: RTS.BUILD, left: gamesLeftNum() }); else sendLobby(); renderNet(); });
     conn.on('data', m => { if (app.net === N && N.conn === conn) netMsg(m); });
-    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; voiceReset(); if (N.match) netAway('상대 기기와 연결이 끊겼습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대와 연결이 끊겼습니다.', true); } });
-    conn.on('error', e => { if (N.conn === conn) netFail(e); }); }
+    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; nlog('연결 닫힘 · 마지막 수신 ' + nlogAgo(N.lastRx)); voiceReset(); if (N.match) netAway('상대 기기와 연결이 끊겼습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대와 연결이 끊겼습니다.', true); } });
+    conn.on('error', e => { nlog('연결 오류: ' + ((e && (e.type || e.message)) || '?')); if (N.conn === conn) netFail(e); }); }
   async function netHost() { const N = app.net; N.role = 'host'; N.stage = 'host'; netStatus('연결 준비 중…'); let Peer; try { Peer = await peerLib(); } catch (e) { return netFail(e); } if (app.net !== N) return;
     const tryCode = left => { N.code = String(1000 + Math.floor(Math.random() * 9000)); const peer = N.peer = new Peer(PEER_PREFIX + N.code, peerOpts());
       peer.on('open', () => { if (app.net === N) netStatus('상대 기기에서 이 번호를 입력하세요.'); });
       peer.on('call', call => onCall(N, call));
       peer.on('connection', conn => onConnection(N, conn));
-      peer.on('error', err => { if (app.net !== N) return; if (err.type === 'unavailable-id' && left > 0 && !N.match) { peer.destroy(); tryCode(left - 1); } else if (err.type === 'peer-unavailable') rejoinMiss(N); else netFail(err); });
-      peer.on('disconnected', () => { if (app.net === N && (!N.conn || N.match) && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
+      peer.on('error', err => { if (app.net !== N) return; nlog('연결 서버 오류(방장): ' + err.type); if (err.type === 'unavailable-id' && left > 0 && !N.match) { peer.destroy(); tryCode(left - 1); } else if (err.type === 'peer-unavailable') rejoinMiss(N); else netFail(err); });
+      peer.on('disconnected', () => { if (app.net === N) nlog('연결 서버와 끊김 → 다시 붙기'); if (app.net === N && (!N.conn || N.match) && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
       peer.on('close', () => { if (app.net === N && N.peer === peer) N.peer = null; }); };
     tryCode(4); }
   async function netJoin(code) { const N = app.net; if (!/^\d{4}$/.test(code)) return netStatus('방 번호 숫자 4자리를 입력하세요.', true); { const rec = loadResume(); if (rec && rec.code === code) { netRejoin(rec); return; } } N.role = 'guest'; N.code = code; N.stage = 'joining'; netStatus('방을 찾는 중…'); let Peer; try { Peer = await peerLib(); } catch (e) { return netFail(e); } if (app.net !== N) return;
@@ -5974,13 +5981,13 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'learn') { N.peerLearn = m.ok ? String(m.id) : null; renderNet(); return; }
     if (m.t === 'chat') { chatAdd(false, peerName(), String(m.text || '').slice(0, 80)); return; }
     if (m.t === 'voice') { notice(m.on ? peerName() + ' 님이 마이크를 켰습니다' + (voice.stream ? '' : ' · 음성 켜기로 내 마이크도 켤 수 있습니다') : peerName() + ' 님이 마이크를 껐습니다', 'ok'); return; }
-    if (m.t === 'bye') { if (N.match && app.G && !app.G.over) netAway('상대가 대전 화면을 나갔습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대가 나갔습니다.', true); } } }
+    if (m.t === 'bye') { nlog('상대가 나감(bye)'); if (N.match && app.G && !app.G.over) netAway('상대가 대전 화면을 나갔습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대가 나갔습니다.', true); } } }
   function netBegin() { const N = app.net; if (!gamesLeftNum()) { gamesBlock(() => netBegin()); return; } if (N.peerLeft === 0) { notice('상대 기기의 오늘 놀이 횟수가 끝났습니다. 상대 기기에서 부모님 미션으로 풀어야 합니다', 'warn'); return; } const lb = lobbyOf(); if (lb.camp) { const o = RTS.campGameOpts(lb.camp.id, lb.camp.level, 1 + Math.floor(Math.random() * 99999), app.settings, campLoad().carry, { duo: true, factions: lb.factions, names: lb.names }); netSend({ t: 'start', opts: o }); netStart(o, 0); return; }
     const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: app.settings, factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
     netSend({ t: 'start', opts }); netStart(opts, 0); }
   function netStart(opts, team) { const N = app.net, o = JSON.parse(JSON.stringify(opts)); // 두 기기가 똑같은 값으로 만들도록 방장도 같은 직렬화를 거친다
     app.demo = false; app.team = team; app.speed = 1; app.paused = false; N.waitMs = 0;
-    awayHide(); N.away = null; N.L = RTS.Lockstep({ team, send: netSend, onDesync }); N.match = true; N.team = team; N.lastRx = performance.now(); N.other = N.conn && N.conn.peer; netLockHold(N); saveResume();
+    awayHide(); N.away = null; N.L = RTS.Lockstep({ team, send: netSend, onDesync }); N.match = true; N.team = team; N.lastRx = performance.now(); N.other = N.conn && N.conn.peer; netLockHold(N); saveResume(); nlog(`대전 시작 · ${N.role === 'host' ? '방장' : '참가'} · 방 ${N.code} · ${o.camp ? (RTS.campDef(o.camp.id) || {}).title || o.camp.id : o.coop ? '협동' : o.duel ? '1:1' : '서로 대전'} · 버전 ${RTS.BUILD} · ${app.settings.lowSpec ? '저사양' : '일반'} 화면`);
     for (const m of N.early || []) N.L.receive(m); N.early = null; gameCount(); if (N.role === 'guest') netSend({ t: 'games', left: gamesLeftNum() }); // 둘이 하기 판도 기기마다 센다
 
     $('k-net').hidden = true; $('k-again').hidden = true; const NG = RTS.createGame(o); showGame(NG); fogWarn(NG); notice(o.camp ? `캠페인 시작: ${RTS.campDef(o.camp.id).title}. 동료 ${o.players[1 - team].name}와 함께` : o.coop ? `협동 시작. 동료 ${o.players[1 - team].name}와 함께 ${o.players[2].name}을 무찌르세요` : team === 0 ? '대전 시작. 상대: ' + o.players[1].name : '대전 시작. 상대: ' + o.players[0].name, 'ok'); }
@@ -5998,9 +6005,11 @@ RTS.mount = function (root, opts = {}) {
   const homeId = (N, role) => PEER_PREFIX + N.code + (role === 'host' ? '' : 'g');
   const rejoinIds = N => { const fb = homeId(N, N.role === 'host' ? 'guest' : 'host'); return N.other && N.other !== fb ? [N.other, fb] : [fb]; };
   function peerCommon(N, peer) {
+    peer.on('open', id => { if (app.net === N) nlog('연결 서버 접속 · ' + id); });
+    peer.on('error', err => { if (app.net === N) nlog('연결 서버 오류: ' + (err && err.type)); });
     peer.on('call', call => onCall(N, call));
     peer.on('connection', conn => onConnection(N, conn));
-    peer.on('disconnected', () => { if (app.net === N && (N.match || N.stage === 'rejoin') && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
+    peer.on('disconnected', () => { if (app.net === N) nlog('연결 서버와 끊김 → 다시 붙기'); if (app.net === N && (N.match || N.stage === 'rejoin') && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
     peer.on('close', () => { if (app.net === N && N.peer === peer) N.peer = null; }); }
   function onConnection(N, conn) {
     if (app.net !== N) { conn.on('open', () => conn.close()); return; }
@@ -6010,9 +6019,10 @@ RTS.mount = function (root, opts = {}) {
   // 재접속용으로 들어온 연결. 'rejoin'(상대가 이어 하려 함) 또는 대전 중 방장에게 온 'hello'(상대가 방 번호로 참가함)를 받는다
   function wireRejoinIn(N, conn) {
     conn.on('data', m => { if (app.net !== N || !m) return; if (N.conn === conn) { netMsg(m); return; }
+      if (m.t === 'rejoin' || m.t === 'hello') nlog(`들어온 연결: ${m.t} · 팀 ${m.team} · 상태 ${m.keep ? '있음' : '없음'} · ${conn.peer || ''}`);
       if (m.t === 'rejoin') onRejoinMsg(N, conn, m);
       else if (m.t === 'hello' && helloRejoin(N)) acceptRejoin(N, conn, { team: 1 - N.team, build: m.build, name: m.name }); });
-    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; voiceReset(); N.conn = null; N.resync = false;
+    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; nlog('재접속 연결 닫힘 · 마지막 수신 ' + nlogAgo(N.lastRx)); voiceReset(); N.conn = null; N.resync = false;
       if (N.match && app.G && !app.G.over) netAway('상대 기기와 연결이 끊겼습니다'); else if (N.stage === 'rejoin') { netStatus('연결이 끊겼습니다. 다시 찾는 중…', true); rejoinMiss(N); } });
     conn.on('error', e => { if (e && e.type === 'message-too-big') notice('연결 오류: 보낼 데이터가 너무 큽니다', 'warn'); }); }
   // 대전 중인 방장에게 방 번호로 참가가 들어오면, 끊긴 상대가 다시 들어온 것으로 보고 바로 이어 간다(대기실을 거치지 않는다)
@@ -6020,20 +6030,21 @@ RTS.mount = function (root, opts = {}) {
   // 'rejoin' 받음: 내가 게임 상태를 가졌으면 보내 주고, 없으면(나도 다시 접속하는 중) 상대에게 상태를 보내 달라고 한다
   function onRejoinMsg(N, conn, m) { if (!conn) return;
     if (N.match) { acceptRejoin(N, conn, m); return; }
-    const no = (why, over) => { try { conn.send({ t: 'rejoin-no', why, over }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); };
+    const no = (why, over) => { nlog('재접속 거절: ' + why); try { conn.send({ t: 'rejoin-no', why, over }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); };
     if (N.stage !== 'rejoin' || N.team === undefined) { no('상대 기기에 이어 할 대전 기록이 없습니다'); return; }
     if (!m.keep) { no('두 기기 모두 게임 상태가 없어 이어 할 수 없습니다', true); dropResume(); N.dead = true; netStatus('두 기기 모두 게임 상태가 없어 이어 할 수 없습니다. 새로 하기를 누르세요.', true); return; }
     if (m.build !== RTS.BUILD) { no('두 기기의 버전이 다릅니다. 새로고침해 같은 버전으로 맞추세요'); return; }
     if (m.team !== 1 - N.team) { no('이 대전의 참가자가 아닙니다'); return; }
     if ((N.conn && N.conn !== conn) || (N.tryConn && N.tryConn !== conn)) { try { conn.close(); } catch (e) {} return; } // 내가 건 연결이 진행 중이면 그쪽으로 받는다
     N.conn = conn; N.resync = true; N.syncBuf = []; N.lastRx = performance.now(); if (m.name) N.peerName = String(m.name).slice(0, 12);
-    conn.send({ t: 'rejoin-flip', team: N.team, build: RTS.BUILD, name: myName() }); netStatus('연결됨. 게임 상태를 받는 중…'); }
+    nlog('상대도 다시 접속 중 → 상대가 상태를 보내도록 요청(flip)'); conn.send({ t: 'rejoin-flip', team: N.team, build: RTS.BUILD, name: myName() }); netStatus('연결됨. 게임 상태를 받는 중…'); }
   function acceptRejoin(N, conn, m) {
     const G = app.G, over = !G || G.over || app.demo;
     // 지금 연결이 살아 있고 3초 안에 메시지를 받았으면 새 요청을 받지 않는다(같은 기기의 다른 창 등). 정말 끊겼으면 3초 뒤 다음 시도에서 받는다
     const live = N.conn && N.conn !== conn && N.conn.open && !N.away && !N.resync && performance.now() - (N.lastRx || 0) < 3000;
     const why = over ? '대전이 이미 끝났습니다' : live ? '이 대전은 다른 창에서 진행 중입니다. 이 창은 닫아 주세요' : m.build !== RTS.BUILD ? '두 기기의 버전이 다릅니다. 새로고침해 같은 버전으로 맞추세요' : m.team !== 1 - N.team ? '이 대전의 참가자가 아닙니다' : '';
-    if (why) { try { conn.send({ t: 'rejoin-no', why, over }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); return; }
+    if (why) { nlog('재접속 거절: ' + why); try { conn.send({ t: 'rejoin-no', why, over }); } catch (e) {} setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); return; }
+    nlog('재접속 받음 → 게임 상태 보낼 준비');
     const old = N.conn; N.conn = conn; if (old && old !== conn) try { old.close(); } catch (e) {}
     if (N.tryConn && N.tryConn !== conn) { const t = N.tryConn; N.tryConn = null; try { t.close(); } catch (e) {} }
     if (!N.L && N.Lkeep) N.L = N.Lkeep; N.resync = false; N.syncBuf = null; // 재연결 시도 중 잠시 내려 둔 Lockstep을 되살린다(넘길 입력과 턴 경계까지 진행에 필요)
@@ -6044,7 +6055,7 @@ RTS.mount = function (root, opts = {}) {
   function doSync() { const N = app.net, G = app.G, team = N.syncTo.team; N.syncTo = null;
     const n = G.tick / RTS.NET.TURN, carry = N.L ? N.L.carry() : [], json = RTS.serialize(G), CH = NET_CHUNK, parts = Math.ceil(json.length / CH);
     for (let i = 0; i < parts; i++) netSend({ t: 'sync', i, n: parts, d: json.slice(i * CH, (i + 1) * CH) });
-    netSend({ t: 'sync-end', start: n, team });
+    netSend({ t: 'sync-end', start: n, team }); nlog(`게임 상태 보냄 · ${parts}조각 · ${json.length}자 · 턴 ${n}`);
     resumeMatch(RTS.deserialize(json), N.team, n, carry); // 받는 쪽과 똑같이 복원한 상태에서 시작해야 두 기기가 같다
     notice(peerName() + ' 님이 다시 접속했습니다. 이어서 진행합니다', 'ok'); saveResume(); }
   function resumeMatch(G, team, start, carry) { const N = app.net;
@@ -6053,7 +6064,7 @@ RTS.mount = function (root, opts = {}) {
     app.team = team; app.demo = false; app.speed = 1; app.paused = false; $('k-net').hidden = true; $('k-again').hidden = true;
     showGame(G); if (keep) { cam.z = keep.z; cam.x = keep.x; cam.y = keep.y; clampCam(); app.sel = keep.sel.filter(i => G.byId[i]); app.outShown = keep.out; }
     renderAway(); updateSpeed(); }
-  function netAway(why) { const N = app.net; if (!N || !N.match || !app.G || app.G.over) return;
+  function netAway(why) { const N = app.net; if (!N || !N.match || !app.G || app.G.over) return; nlog('연결 끊김 창: ' + (why || '') + ' · 마지막 수신 ' + nlogAgo(N.lastRx) + ' · 게임 ' + Math.floor(app.G.tick / 20) + '초');
     const old = N.conn; N.conn = null; if (old) try { old.close(); } catch (e) {}
     voiceReset(); N.resync = false; N.syncTo = null; N.syncBuf = null; if (!N.L && N.Lkeep) N.L = N.Lkeep; if (!N.away) N.away = { at: performance.now() }; N.away.why = why || N.away.why; $('k-wait').hidden = true;
     ensurePeer(N); renderAway(); }
@@ -6062,8 +6073,8 @@ RTS.mount = function (root, opts = {}) {
   function renderAway() { const N = app.net, el = $('k-away'); if (!N || !N.match || !N.away || (app.G && app.G.over)) { el.hidden = true; return; }
     const sec = Math.floor((performance.now() - N.away.at) / 1000), t = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     const sig = (N.away.why || '') + '|' + !!N.resync + '|' + (N.peer ? 1 : 0); if (el.hidden || el.dataset.sig !== sig) { el.dataset.sig = sig;
-      el.innerHTML = `<b>${esc(peerName())} 님과 연결이 끊겼습니다</b><p>${esc(N.away.why || '')}</p><p>${N.resync ? '다시 연결하는 중…' : `상대가 시작 화면의 <b>대전 다시 접속</b>을 누르면 지금 상태에서 이어서 합니다.${N.team === 1 ? ' 이 기기도 몇 초마다 다시 연결을 시도합니다.' : ''}`}</p><p class="k-small">기다린 시간 <span id="k-awayt">${t}</span>${N.peer ? '' : ' · 연결 서버에 다시 붙는 중'}</p><div class="k-go"><button id="k-awayquit">대전 끝내기</button></div>`;
-      el.querySelector('#k-awayquit').onclick = () => { dropResume(); app.toMenu(); }; el.hidden = false; }
+      el.innerHTML = `<b>${esc(peerName())} 님과 연결이 끊겼습니다</b><p>${esc(N.away.why || '')}</p><p>${N.resync ? '다시 연결하는 중…' : `상대가 시작 화면의 <b>대전 다시 접속</b>을 누르면 지금 상태에서 이어서 합니다.${N.team === 1 ? ' 이 기기도 몇 초마다 다시 연결을 시도합니다.' : ''}`}</p><p class="k-small">기다린 시간 <span id="k-awayt">${t}</span>${N.peer ? '' : ' · 연결 서버에 다시 붙는 중'}</p><div class="k-go"><button id="k-awaylog">연결 기록</button><button id="k-awayquit">대전 끝내기</button></div>`;
+      el.querySelector('#k-awayquit').onclick = () => { dropResume(); app.toMenu(); }; el.querySelector('#k-awaylog').onclick = showNetLog; el.hidden = false; }
     else { const x = el.querySelector('#k-awayt'); if (x) x.textContent = t; } }
   // 남은 기기의 peer가 없어졌으면(연결 서버 오류 등) 예비 이름으로 다시 만든다. 나간 기기는 예비 이름으로도 찾아온다
   async function ensurePeer(N) { if (N.peer && !N.peer.destroyed) { if (N.peer.disconnected) try { N.peer.reconnect(); } catch (e) {} return; }
@@ -6075,18 +6086,18 @@ RTS.mount = function (root, opts = {}) {
   function tryRejoin(N) { const P = N.peer; N.lastTry = performance.now(); if (N.dead) return; // 이어 할 수 없다고 확인됨(대전 끝남·두 기기 모두 상태 없음)
     if (!P || P.destroyed || !P.open) { if (N.stage === 'rejoin' && !P) netStatus('연결 서버에 접속하는 중…'); if (N.match) ensurePeer(N); return; }
     const ids = rejoinIds(N), id = ids[(N.tryI = (N.tryI || 0) + 1) % ids.length];
-    let conn; try { conn = P.connect(id, { reliable: true, serialization: 'json' }); } catch (e) { return; } N.tryConn = conn;
-    const to = setTimeout(() => { if (N.tryConn === conn) { N.tryConn = null; try { conn.close(); } catch (e) {} rejoinMiss(N); } }, 8000);
-    conn.on('open', () => { if (app.net !== N || N.tryConn !== conn) return; clearTimeout(to); N.tryConn = null;
+    nlog('다시 연결 시도 → ' + id); let conn; try { conn = P.connect(id, { reliable: true, serialization: 'json' }); } catch (e) { nlog('시도 실패: ' + (e && e.message)); return; } N.tryConn = conn;
+    const to = setTimeout(() => { if (N.tryConn === conn) { nlog('다시 연결 8초 안에 안 열림'); N.tryConn = null; try { conn.close(); } catch (e) {} rejoinMiss(N); } }, 8000);
+    conn.on('open', () => { if (app.net !== N || N.tryConn !== conn) return; clearTimeout(to); N.tryConn = null; nlog('다시 연결 열림 → 상태 요청');
       const old = N.conn; N.conn = conn; if (old && old !== conn) try { old.close(); } catch (e) {}
       if (N.L) N.Lkeep = N.L; N.L = null; N.resync = true; N.syncBuf = []; N.lastRx = performance.now(); // 받은 상태로 갈아탄다. 그 전까지는 게임을 진행하지 않는다
       conn.send({ t: 'rejoin', team: N.team, build: RTS.BUILD, name: myName(), keep: !!(N.match && app.G && !app.G.over) }); // keep: 나도 게임 상태를 가졌다(상대가 상태 없는 기기면 내가 보낸다)
       if (N.match) renderAway(); else netStatus('연결됨. 게임 상태를 받는 중…'); });
     conn.on('data', m => { if (app.net === N && N.conn === conn) netMsg(m); });
-    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; N.conn = null; N.resync = false;
+    conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; nlog('다시 연결한 연결 닫힘'); N.conn = null; N.resync = false;
       if (N.match && app.G && !app.G.over) netAway('다시 연결하는 중에 끊겼습니다'); else if (N.stage === 'rejoin') { N.match = false; netStatus('연결이 끊겼습니다. 다시 찾는 중…', true); rejoinMiss(N); } });
     conn.on('error', () => {}); }
-  function rejoinMiss(N) { if (app.net !== N) return; N.tryConn = null; N.miss = (N.miss || 0) + 1;
+  function rejoinMiss(N) { if (app.net !== N) return; N.tryConn = null; N.miss = (N.miss || 0) + 1; if (N.miss <= 3 || N.miss % 10 === 0) nlog('상대 기기 못 찾음 (' + N.miss + '회)');
     if (N.stage === 'rejoin' && !N.match && !N.dead) { // 찾을 때까지 계속 시도한다. 상대 기기가 이 기기를 먼저 찾아와도 바로 이어진다
       if (N.miss < 6) netStatus(`상대 기기를 찾는 중… (${N.miss})`); else netStatus(`상대 기기를 아직 찾지 못했습니다 (${N.miss}회). 상대 기기에 대전 화면이 켜져 있는지 확인하세요. 찾으면 바로 이어집니다. 상대가 대전을 끝냈다면 이어서 할 수 없습니다.`, true);
       clearTimeout(N.missT); N.missT = setTimeout(() => { if (app.net === N && N.stage === 'rejoin' && !N.match && !N.conn && !N.tryConn) tryRejoin(N); }, N.miss < 6 ? 1500 : 4000); } }
@@ -6100,10 +6111,10 @@ RTS.mount = function (root, opts = {}) {
     navigator.locks.request(NET_LOCK, () => new Promise(res => { N.lockFree = res; if (app.net !== N) res(); })).catch(() => {}); }
   function netLockFree(N) { if (N && N.lockFree) { const f = N.lockFree; N.lockFree = null; f(); } }
   async function netLockBusy() { try { if (typeof navigator === 'undefined' || !navigator.locks || !navigator.locks.query) return false; const q = await navigator.locks.query(); return (q.held || []).some(l => l.name === NET_LOCK); } catch (e) { return false; } }
-  async function netRejoin(rec) { if (!(app.net && app.net.lockFree) && await netLockBusy()) { notice('이 기기의 다른 창(크롬 탭 또는 홈 화면 앱)에서 이미 대전 중입니다. 그 창으로 돌아가거나, 그 창을 닫은 뒤 다시 누르세요', 'warn', 9000); if (!app.net && !app.G) renderMenu(); return; }
+  async function netRejoin(rec) { if (!(app.net && app.net.lockFree) && await netLockBusy()) { nlog('다시 접속 막음: 이 기기 다른 창이 대전 중(잠금)'); notice('이 기기의 다른 창(크롬 탭 또는 홈 화면 앱)에서 이미 대전 중입니다. 그 창으로 돌아가거나, 그 창을 닫은 뒤 다시 누르세요', 'warn', 9000); if (!app.net && !app.G) renderMenu(); return; }
     if (app.net) netClose(false);
     const N = app.net = { stage: 'rejoin', role: rec.role, code: rec.code, team: rec.team, other: rec.other, peerName: rec.peerName, hc: ['none', 'none'], mode: 'vs', boost: RTS.COOP.boost, miss: 0 };
-    netLockHold(N); $('k-start').hidden = true; $('k-net').hidden = false; netStatus('연결 서버에 접속하는 중…');
+    nlog(`대전 다시 접속 시작 · ${rec.role === 'host' ? '방장' : '참가'} · 방 ${rec.code}`); netLockHold(N); $('k-start').hidden = true; $('k-net').hidden = false; netStatus('연결 서버에 접속하는 중…');
     let Peer; try { Peer = await peerLib(); } catch (e) { return netFail(e); } if (app.net !== N) return;
     // 내 예비 이름(방장: 방 번호, 참가자: 방 번호+g)으로 연결 서버에 붙는다. 그러면 남은 기기가 몇 초마다 다시 연결을 시도할 때 이 기기를 찾아온다. 이름이 아직 잡혀 있으면 임의 이름
     const mk = id => { const peer = N.peer = id ? new Peer(id, peerOpts()) : new Peer(peerOpts()); peerCommon(N, peer);
@@ -6114,9 +6125,10 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'sync') { if (!N.resync) { if (N.match) return; N.resync = true; N.syncBuf = []; } /* 방 번호로 참가했는데 방장이 대전 중이었다: 받은 상태로 바로 이어 간다 */ (N.syncBuf = N.syncBuf || [])[m.i] = m.d; N.syncParts = m.n; if (!N.match) netStatus(`게임 상태를 받는 중… ${Math.round(N.syncBuf.filter(x => x !== undefined).length / m.n * 100)}%`); return; }
     if (m.t === 'sync-end') { if (!N.resync || !N.syncBuf) return; const buf = N.syncBuf || []; N.syncBuf = null; let G = null;
       if (buf.length === N.syncParts && !buf.includes(undefined)) try { G = RTS.deserialize(buf.join('')); } catch (e) { G = null; }
+      nlog(G ? `게임 상태 받음 · ${buf.length}조각` : `게임 상태 받기 실패 · 받은 조각 ${buf.filter(x => x !== undefined).length}/${N.syncParts || '?'}`);
       if (!G) { N.resync = false; try { N.conn.close(); } catch (e) {} if (N.match) netAway('게임 상태를 받지 못했습니다'); else netStatus('게임 상태를 받지 못했습니다. 다시 시도하세요.', true); return; }
       $('k-start').hidden = true; resumeMatch(G, m.team, m.start, []); notice('다시 접속했습니다. 대전을 이어 갑니다', 'ok'); saveResume(); return; }
-    if (m.t === 'rejoin-no') { N.resync = false; if (m.over) { dropResume(); if (!N.match) N.dead = true; } try { N.conn.close(); } catch (e) {} N.conn = null;
+    if (m.t === 'rejoin-no') { nlog('상대가 재접속 거절: ' + m.why); N.resync = false; if (m.over) { dropResume(); if (!N.match) N.dead = true; } try { N.conn.close(); } catch (e) {} N.conn = null;
       if (N.match && app.G && !app.G.over) { netAway(m.why); } else { N.stage = 'rejoin'; N.match = false; netStatus(m.why, true); } } }
   // 대전 중 매 프레임: 생존 신호, 무응답 감지, 재연결 시도, 재접속 기록 갱신
   function netTick(N, G) { const now = performance.now();
@@ -6268,6 +6280,12 @@ RTS.mount = function (root, opts = {}) {
   // 대사 음성: 설정 '대사 읽기'가 켜져 있고 기기에 한국어 음성이 있으면 기기 음성, 아니면 캐릭터 합성 음성(src/ui/sound.js)
   function storyVoice(d) { if (!d.who || muted || !ac) return; const G = app.G, f = G && G.teams[app.team] ? G.teams[app.team].faction : null, v = (app.settings.speech === undefined ? 100 : app.settings.speech) / 100;
     if (v <= 0) return; if (app.settings.tts && RTS.speakTTS(d.who, d.text, f, Math.min(1, v))) return; if (snd) { const sec = snd.say(d.who, d.text, f); applyMusic(); if (sec > 0) setTimeout(applyMusic, sec * 1000 + 100); } }
+  function showNetLog() { const byId = id => document.getElementById(id); let el = byId('k-nlog'); if (!el) { el = document.createElement('div'); el.id = 'k-nlog'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:10000;width:min(96%,560px);border-color:var(--accent,#7dffa8)'; document.body.appendChild(el); }
+    el.innerHTML = `<b>연결 기록 (이 기기 · 버전 ${esc(RTS.BUILD)})</b><p class="k-small">두 기기에서 모두 열어 사진을 찍어 주세요. 최근 ${NLOG_MAX}줄까지 남습니다.</p><pre id="k-nlogt" style="max-height:52vh;overflow:auto;white-space:pre-wrap;font-size:12px;line-height:1.4;text-align:left;margin:6px 0;padding:6px;background:rgba(0,0,0,.35)">${esc(nlogText())}</pre><div class="k-go"><button id="nl-copy">복사</button><button id="nl-clear">지우기</button><button id="nl-close">닫기</button></div>`;
+    const pre = byId('k-nlogt'); pre.scrollTop = pre.scrollHeight;
+    byId('nl-close').onclick = () => el.remove();
+    byId('nl-copy').onclick = () => { const t = nlogText(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => notice('연결 기록을 복사했습니다', 'ok'), () => notice('복사하지 못했습니다. 화면을 찍어 주세요', 'warn')); };
+    byId('nl-clear').onclick = () => { nlogBuf = []; store.del('netLog'); nlog('기록 지움'); showNetLog(); }; }
   function renderNet() { const N = app.net, el = $('k-netp'); if (!N) return; const d = RTS.defs, st = N.status ? `<p class="k-netst${N.bad ? ' bad' : ''}" role="status">${esc(N.status)}</p>` : '';
     const opt = (id, on, b, sub) => `<button class="k-opt${on ? ' on' : ''}" aria-pressed="${on}" data-v="${id}"><b>${esc(b)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
     const coopNow = N.stage === 'lobby' && (N.role === 'host' ? N.mode === 'coop' : !!(N.lobby && N.lobby.coop)), duelNow = N.stage === 'lobby' && (N.role === 'host' ? N.mode === 'duel' : !!(N.lobby && N.lobby.duel));
@@ -6312,9 +6330,10 @@ RTS.mount = function (root, opts = {}) {
     if (N.stage === 'lobby' && N.role === 'host' && N.peerLeft === 0) h += `<p class="k-netst bad" role="alert">상대 기기의 오늘 놀이 횟수가 끝났습니다. 상대 기기에서 부모님 미션을 하고 풀면 시작할 수 있습니다.</p>`;
     if (N.stage === 'lobby' && !gamesLeftNum()) h += `<p class="k-netst bad" role="alert">이 기기의 오늘 놀이 횟수가 끝났습니다. <button id="n-games">부모님 미션으로 풀기</button></p>`;
     h += `<div class="k-go">${N.role === 'host' && N.stage === 'lobby' ? `<button class="k-primary" id="n-go" ${vb || learnWait ? 'disabled' : ''}>시작</button>` : ''}${N.stage === 'rejoin' && !N.conn && !N.tryConn && !N.dead ? '<button class="k-primary" id="n-retry">다시 시도</button>' : ''}${N.stage === 'rejoin' ? '<button id="n-fresh" title="끊긴 대전 기록을 지우고 방 만들기·참가 화면으로 갑니다">새로 하기</button>' : ''}<button id="n-back">나가기</button></div>`;
+    h += `<p class="k-small" style="text-align:center;margin-top:8px"><button id="n-log" class="k-link">연결 기록 보기</button></p>`;
     el.innerHTML = h;
     const on = (id, f) => { const x = el.querySelector('#' + id); if (x) x.onclick = f; };
-    on('n-back', () => { netClose(true); $('k-start').hidden = false; renderMenu(); });
+    on('n-log', showNetLog); on('n-back', () => { netClose(true); $('k-start').hidden = false; renderMenu(); });
     on('n-fresh', () => { dropResume(); netClose(true); netOpen(); });
     on('n-retry', () => { if (N.peer && N.peer.open) { N.miss = 0; clearTimeout(N.missT); netStatus('상대 기기를 찾는 중…'); tryRejoin(N); } else netRejoin({ code: N.code, team: N.team, role: N.role, other: N.other, peerName: N.peerName }); }); on('n-rejoin', () => { const r = loadResume(); if (r) netRejoin(r); });
     on('n-learn', () => { const id = campId; if (!id) return; const nc = app.net && (app.net.role === 'host' ? lobbyOf().camp : app.net.lobby && app.net.lobby.camp); learnOpen({ title: RTS.campDef(id).title + ' · 출발 전', step: learnStepOf(id, nc && nc.level), passText: '통과! 준비 완료', onPass: () => { if (!app.net) return; app.net.myLearn = id; netLearnSync(id); renderNet(); } }); });
@@ -6382,7 +6401,7 @@ RTS.mount = function (root, opts = {}) {
   function playReport() { const days = Object.keys(play.log).sort().slice(-7), S = app.settings;
     const st = !S.playLimit ? '놀이 시간 제한 꺼짐' : play.restUntil > Date.now() ? `지금 쉬는 중(${mmss((play.restUntil - Date.now()) / 1000)} 남음)` : `이번 회 ${Math.floor(play.used / 60)}분 사용`;
     return `${st} · 최근 ${days.length ? days.map(k => `${+k.slice(5, 7)}/${+k.slice(8)} ${Math.round(play.log[k] / 60)}분`).join(', ') : '기록 없음'}`; }
-  function startRest(why) { const S = app.settings, now = Date.now();
+  function startRest(why) { const S = app.settings, now = Date.now(); if (app.net) nlog('놀이 시간 끝 → 쉬는 시간 시작(' + why + ')');
     if (app.G && !app.demo) app.toMenu(); // 혼자 하기는 저장, 둘이 하기는 다시 접속할 수 있게 나간다
     if (app.setOpen) toggleSettings();
     if (why === 'day') { const d = new Date(now); d.setHours(24, 0, 0, 0); play.restUntil = d.getTime(); } else play.restUntil = now + S.restMin * 60e3;
@@ -6402,6 +6421,10 @@ RTS.mount = function (root, opts = {}) {
   const PLAY_IDLE = 120, PLAY_IDLE_GAME = 180; let playInput = Date.now(), playFocus = true;
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { playInput = Date.now(); }, { capture: true, passive: true });
   addEventListener('focus', () => { playFocus = true; playInput = Date.now(); }); addEventListener('blur', () => { playFocus = false; });
+  document.addEventListener('visibilitychange', () => { if (app.net) nlog(document.visibilityState === 'visible' ? '화면 다시 보임' : '화면 가려짐(다른 앱·화면 꺼짐·탭 전환)'); });
+  window.addEventListener('pagehide', () => { if (app.net) nlog('페이지 닫힘·새로고침'); });
+  window.addEventListener('offline', () => nlog('인터넷 끊김(기기)')); window.addEventListener('online', () => nlog('인터넷 다시 됨(기기)'));
+  document.addEventListener('freeze', () => { if (app.net) nlog('브라우저가 탭을 얼림(freeze)'); }); document.addEventListener('resume', () => { if (app.net) nlog('탭 다시 깨어남(resume)'); });
   document.addEventListener('visibilitychange', () => { playLast = 0; if (document.visibilityState === 'visible') playInput = Date.now(); });
   app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (live() ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { const S = app.settings, now = Date.now(), gap = playLast ? (now - playLast) / 1000 : 0, dt = gap <= 3 ? gap : 0; playLast = now; gamesTick(dt);
@@ -6587,11 +6610,11 @@ RTS.mount = function (root, opts = {}) {
   function layout() { const r = $('k-stage').getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (view.width !== W || view.height !== H) { view.width = W; view.height = H; clampCam(); } }
   const ro = new ResizeObserver(layout); ro.observe($('k-stage'));
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function loop(now) { if (!alive) return; raf = requestAnimationFrame(loop); const dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); const G = app.G; if (!G) return;
+  function loop(now) { if (!alive) return; raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); const dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }
-        if (stuck) { N.waitMs = (N.waitMs || 0) + dt; } else N.waitMs = 0; $('k-wait').hidden = !(N.waitMs > 700) || !!N.away || !!N.resync; }
+        if (stuck) { N.waitMs = (N.waitMs || 0) + dt; if (N.waitMs > 3000 && !N.waitLog) { N.waitLog = 1; nlog('상대 입력을 3초 넘게 기다리는 중 · 마지막 수신 ' + nlogAgo(N.lastRx)); } } else { if (N.waitLog && N.waitMs > 3000) nlog('상대 입력 도착(' + (N.waitMs / 1000).toFixed(1) + '초 기다림)'); N.waitLog = 0; N.waitMs = 0; } $('k-wait').hidden = !(N.waitMs > 700) || !!N.away || !!N.resync; }
       else { acc = 0; $('k-wait').hidden = true; } }
     else if (!app.paused && !G.over && (app.demo || !app.setOpen)) { acc += dt * (app.demo ? 1.5 : app.speed); const per = 1000 / RTS.HZ; let n = 0; while (acc >= per && n < 6) { RTS.step(G); acc -= per; n++; } if (n === 6) acc = 0; }
     if (app.demo) { if (!reduce) { const fight = G.ents.find(e => e.firedAt > G.tick - 20 && RTS.defOf(e).kind === 'unit'); if (fight) { const tx = fight.x * TS - view.width / 2, ty = fight.y * TS - view.height / 2; cam.x += (tx - cam.x) * .006; cam.y += (ty - cam.y) * .006; clampCam(); } } }
@@ -6606,7 +6629,7 @@ RTS.mount = function (root, opts = {}) {
     R.draw(Math.min(1, acc / (1000 / RTS.HZ))); }
   // ── 진단 ── 태블릿처럼 개발자 도구가 없는 기기에서도 원인을 알 수 있게 기록한다.
   // ① 코드 오류: 화면 알림 + 저장(lastErr) ② 게임 중 탭이 강제로 다시 열림(메모리 부족 등): 게임 중이면 5초마다 표식(alive)을 남기고, 정상으로 끝나거나 직접 닫으면 지운다. 다음에 열 때 표식이 남아 있으면 시작 화면에 알린다
-  const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
+  const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
   const onErr = e => errRec(e.message || (e.error && e.error.message), (e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0), e.error && e.error.stack);
   const onRej = e => { const r = e.reason; errRec('처리 안 된 오류: ' + (r && r.message || r), '', r && r.stack); };
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onRej);
@@ -6615,7 +6638,7 @@ RTS.mount = function (root, opts = {}) {
   const onHide = () => { store.del('alive'); app.aliveOn = false; }; window.addEventListener('pagehide', onHide); // 새로고침·닫기는 강제 종료가 아니다
   { let a = null, er = null; try { a = JSON.parse(store.get('alive') || 'null'); er = JSON.parse(store.get('lastErr') || 'null'); } catch (e) {} store.del('alive');
     const fresh = x => x && Date.now() - x.at < 30 * 60 * 1000, ago = x => Math.max(0, Math.round((Date.now() - x.at) / 60000)) + '분 전';
-    const L = []; if (fresh(a)) L.push(`지난 게임이 정상으로 끝나지 않고 화면이 다시 열렸습니다(${a.what}, ${ago(a)}). 브라우저가 메모리 부족 등으로 탭을 다시 연 것일 수 있습니다.`);
+    const L = []; if (fresh(a)) nlog('지난 게임이 정상으로 끝나지 않고 화면이 다시 열림(' + a.what + ') · 메모리 부족 등'); if (fresh(a)) L.push(`지난 게임이 정상으로 끝나지 않고 화면이 다시 열렸습니다(${a.what}, ${ago(a)}). 브라우저가 메모리 부족 등으로 탭을 다시 연 것일 수 있습니다.`);
     if (fresh(er)) L.push(`최근 오류(${ago(er)}): ${er.msg}${er.src ? ' · ' + er.src : ''}${er.game ? ' · ' + er.game : ''}`);
     if (L.length) { const el = $('k-diag'); el.textContent = L.join(' / '); el.hidden = false; el.title = er && er.stack || ''; } }
   renderMenu(); layout(); demo(); raf = requestAnimationFrame(loop);
