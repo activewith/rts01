@@ -602,6 +602,9 @@ RTS.mount = function (root, opts = {}) {
       .catch(() => ICE).finally(() => clearTimeout(t));
   }
   const peerOpts = () => (ICE ? { debug: 0, config: { iceServers: ICE } } : { debug: 0 });
+  // PeerJS 1.5의 JSON 연결은 메시지 하나가 16,300바이트(UTF-8)를 넘으면 보내지 않고 오류만 낸다(Message too big for JSON channel).
+  // 한글은 1자 3바이트이므로 4천 자(최대 약 1만 2천 바이트 + 머리말)씩 나눈다. 예전 3만 자는 실제 PeerJS에서 한 조각도 가지 않아 재접속·기기 옮기기가 실패했다
+  const NET_CHUNK = 4000;
   const PEER_SRC = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', PEER_PREFIX = 'kjh-rts01-';
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function peerLib() { return Promise.all([peerScript(), iceLoad()]).then(r => r[0]); }
@@ -692,7 +695,7 @@ RTS.mount = function (root, opts = {}) {
       else if (m.t === 'hello' && helloRejoin(N)) acceptRejoin(N, conn, { team: 1 - N.team, build: m.build, name: m.name }); });
     conn.on('close', () => { if (app.net !== N || N.conn !== conn) return; voiceReset(); N.conn = null; N.resync = false;
       if (N.match && app.G && !app.G.over) netAway('상대 기기와 연결이 끊겼습니다'); else if (N.stage === 'rejoin') { netStatus('연결이 끊겼습니다. 다시 찾는 중…', true); rejoinMiss(N); } });
-    conn.on('error', () => {}); }
+    conn.on('error', e => { if (e && e.type === 'message-too-big') notice('연결 오류: 보낼 데이터가 너무 큽니다', 'warn'); }); }
   // 대전 중인 방장에게 방 번호로 참가가 들어오면, 끊긴 상대가 다시 들어온 것으로 보고 바로 이어 간다(대기실을 거치지 않는다)
   const helloRejoin = N => N.match && N.role === 'host' && app.G && !app.G.over && !app.demo && (N.away || !N.conn || !N.conn.open || performance.now() - (N.lastRx || 0) > 3000);
   // 'rejoin' 받음: 내가 게임 상태를 가졌으면 보내 주고, 없으면(나도 다시 접속하는 중) 상대에게 상태를 보내 달라고 한다
@@ -718,7 +721,7 @@ RTS.mount = function (root, opts = {}) {
     if (RTS.syncPoint(G)) doSync(); else renderAway(); // 멈춰 기다리던 기기는 항상 턴 경계에 있다. 아니면 루프가 경계까지 진행한 뒤 보낸다
   }
   function doSync() { const N = app.net, G = app.G, team = N.syncTo.team; N.syncTo = null;
-    const n = G.tick / RTS.NET.TURN, carry = N.L ? N.L.carry() : [], json = RTS.serialize(G), CH = 30000, parts = Math.ceil(json.length / CH);
+    const n = G.tick / RTS.NET.TURN, carry = N.L ? N.L.carry() : [], json = RTS.serialize(G), CH = NET_CHUNK, parts = Math.ceil(json.length / CH);
     for (let i = 0; i < parts; i++) netSend({ t: 'sync', i, n: parts, d: json.slice(i * CH, (i + 1) * CH) });
     netSend({ t: 'sync-end', start: n, team });
     resumeMatch(RTS.deserialize(json), N.team, n, carry); // 받는 쪽과 똑같이 복원한 상태에서 시작해야 두 기기가 같다
@@ -1151,7 +1154,7 @@ RTS.mount = function (root, opts = {}) {
     b.onclick = () => { if (long) { long = false; return; } const g = (app.groups[k] || []).filter(i => app.G && app.G.byId[i]); if (!g.length) { notice(`${k}번 부대가 없습니다. 유닛을 고르고 이 버튼을 길게 누르세요`); return; } const now = performance.now();
       app.sel = g; app.menu = 'main'; if (now - last < 350) { const u = app.G.byId[g[0]]; centerOn(u.x, u.y); } last = now; }; });
   // ── 기기 옮기기(2026-11) ── 계정·서버 없이 둘이 하기와 같은 직접 연결(PeerJS)로 이 기기의 기록을 다른 기기에 보낸다.
-  //   보내는 기기: 4자리 번호를 띄우고 기다린다 → 받는 기기가 번호를 넣으면 버전을 확인하고 기록을 3만 자씩 나눠 보낸다 → 받았다는 답이 오면 이 기기의 '이어하기' 저장을 지운다(두 기기에서 같은 판이 갈라지지 않게).
+  //   보내는 기기: 4자리 번호를 띄우고 기다린다 → 받는 기기가 번호를 넣으면 버전을 확인하고 기록을 NET_CHUNK(4천 자)씩 나눠 보낸다 → 받았다는 답이 오면 이 기기의 '이어하기' 저장을 지운다(두 기기에서 같은 판이 갈라지지 않게).
   //   받는 기기: 기록을 덮어쓰고(이 기기 전용 설정은 그대로), 하던 게임이 있으면 바로 이어 한다.
   //   옮기는 것: 하던 게임(save), 캠페인 진행·학습 기록(camp2), 놀이 시간 기록(play), 보호자 PIN(pin), 틀리면 대기(learnWaitUntil), 메뉴 선택(cfg), 이름, 게임 설정(이 기기 전용 항목 제외).
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
@@ -1174,7 +1177,7 @@ RTS.mount = function (root, opts = {}) {
       peer.on('connection', conn => { if (mv.conn) { conn.close(); return; } mv.conn = conn;
         conn.on('data', m => { if (!m || typeof m !== 'object') return;
           if (m.t === 'mvHello') { if (m.build !== RTS.BUILD) { conn.send({ t: 'mvNo', build: RTS.BUILD }); moveBox(`<b>버전이 다릅니다</b><p>이 기기 ${esc(RTS.BUILD)}, 받는 기기 ${esc(m.build)}. 두 기기를 모두 새로고침한 뒤 다시 하세요.</p>`); return; }
-            const s = movePayload(), n = Math.ceil(s.length / 30000); for (let i = 0; i < n; i++) conn.send({ t: 'mvPart', i, n, s: s.slice(i * 30000, (i + 1) * 30000) }); moveBox('<b>보내는 중…</b>'); }
+            const s = movePayload(), n = Math.ceil(s.length / NET_CHUNK); for (let i = 0; i < n; i++) conn.send({ t: 'mvPart', i, n, s: s.slice(i * NET_CHUNK, (i + 1) * NET_CHUNK) }); moveBox('<b>보내는 중…</b>'); }
           if (m.t === 'mvOk') { if (has) { store.del('save'); $('k-resume').hidden = true; } moveBox('<b>옮겼습니다</b><p>다른 기기에서 이어 하세요.</p>'); setTimeout(() => { try { mv.peer && mv.peer.destroy(); } catch (e) {} }, 800); } }); }); };
     tryCode(4); }
   function moveRecvAsk() { moveBox(`<b>다른 기기에서 가져오기</b><p>보내는 기기에 뜬 4자리 번호를 넣으세요. 이 기기의 캠페인 진행·학습 기록·놀이 시간은 보내는 기기 것으로 바뀝니다.</p>
