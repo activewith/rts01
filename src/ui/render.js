@@ -166,10 +166,15 @@ RTS.Renderer = function (canvas, app) {
   const ringCol = e => e.team === app.team ? '#7dffa8' : app.G.coop && e.team >= 0 && RTS.ally(app.G, app.team, e.team) ? '#8fd3ff' : e.team === RTS.TRIBE ? (RTS.foe(app.G, app.team, e.team) ? '#ff6a5a' : '#ffe27a') : e.team < 0 ? '#ffe27a' : '#ff6a5a';
   const stateOf = (d, e, t) => ({ t, faction: e.team >= 0 && app.G.teams[e.team] ? app.G.teams[e.team].faction : 'pioneers', tint: d.tint, moving: !!e.path, cargo: e.cargo ? e.cargoType : null, sieged: e.sieged, m: matOf(e.team >= 0 && app.G.teams[e.team]?.faction), facing: e.facing, low: !!app.settings.lowSpec });
 
+  // 지형 그림 열쇠: 같은 맵·시드·타일·높이면 같은 그림이다. 둘이 하기 재접속은 같은 판을 새 게임 객체로 복원하므로, 열쇠가 같으면 다시 굽지 않는다
+  //   (A7 Lite에서 최종장 지형 굽기가 수십 초 걸려, 재접속할 때마다 화면이 멈추고 그동안 상대 기기가 연결 끊김으로 판단하는 일이 되풀이됐다)
+  let bakeKey = '';
+  const terrainKey = (G, low) => { let h = 0; const T = G.tiles, E = G.elev; for (let i = 0; i < T.length; i++) h = (h * 31 + (T[i] | 0)) | 0; if (E) for (let i = 0; i < E.length; i++) h = (h * 31 + (E[i] | 0)) | 0; return [G.mapId, G.seed, G.w, G.h, low ? 1 : 0, h].join('|'); };
   function bakeTerrain(G) {
     const tid = RTS.defs.maps[G.mapId].theme, th = RTS.THEMES[tid] || RTS.THEMES.dusk;
-    bakeLow = !!app.settings.lowSpec; const c = RTS.bakeTerrainHD(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow); // 높이맵·햇빛·그림자로 굽는다(terrain.js). 저사양은 절반 해상도
-    bake = c; bakeFor = G; R.tracks = []; built.clear();
+    bakeLow = !!app.settings.lowSpec; const key = terrainKey(G, bakeLow);
+    if (!bake || key !== bakeKey) { bake = RTS.bakeTerrainHD(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow); bakeKey = key; } // 높이맵·햇빛·그림자로 굽는다(terrain.js). 저사양은 절반 해상도
+    bakeFor = G; R.tracks = []; built.clear();
     fog.width = G.w; fog.height = G.h; fogImg = fogC.createImageData(G.w, G.h); R.decals = []; R.fx = []; R.ghosts = {};
   }
   R.terrain = () => bake;
