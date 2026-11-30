@@ -168,15 +168,45 @@ RTS.Renderer = function (canvas, app) {
 
   // 지형 그림 열쇠: 같은 맵·시드·타일·높이면 같은 그림이다. 둘이 하기 재접속은 같은 판을 새 게임 객체로 복원하므로, 열쇠가 같으면 다시 굽지 않는다
   //   (A7 Lite에서 최종장 지형 굽기가 수십 초 걸려, 재접속할 때마다 화면이 멈추고 그동안 상대 기기가 연결 끊김으로 판단하는 일이 되풀이됐다)
-  let bakeKey = '';
-  const terrainKey = (G, low) => { let h = 0; const T = G.tiles, E = G.elev; for (let i = 0; i < T.length; i++) h = (h * 31 + (T[i] | 0)) | 0; if (E) for (let i = 0; i < E.length; i++) h = (h * 31 + (E[i] | 0)) | 0; return [G.mapId, G.seed, G.w, G.h, low ? 1 : 0, h].join('|'); };
+  let bakeKey = '', tjob = null;
+  R.terrainState = () => ({ busy: !!tjob, ms: R.terrainMs || 0, quick: !!(bake && bake.quick), over: bake && bake.over ? bake.over.length : 0 });
+  const terrainKey = (G, low) => { let h = 0; const T = G.tiles, E = G.elev; for (let i = 0; i < T.length; i++) h = (h * 31 + (T[i] | 0)) | 0; if (E) for (let i = 0; i < E.length; i++) h = (h * 31 + (E[i] | 0)) | 0; return [RTS.TERRAIN_VER, G.mapId, G.seed, G.w, G.h, low ? 1 : 0, h].join('|'); };
+  // 지형 굽기(2026-11-30): ① 이 기기에 저장해 둔 그림이 있으면 그것을 쓴다(IndexedDB, 최근 4개). 맵 타일이 판마다 시드로 조금씩 달라서 같은 판(이어하기·탭이 다시 열린 뒤 재접속)에서만 맞는다 ② 없으면 굽기를 프레임마다 몇 ms씩 나눠 진행한다.
+  //   그동안은 칸마다 한 점인 거친 바닥(RTS.bakeTerrainQuick)을 보여 준다. 화면이 멈추지 않으므로 둘이 하기 생존 신호도 계속 간다
   function bakeTerrain(G) {
     const tid = RTS.defs.maps[G.mapId].theme, th = RTS.THEMES[tid] || RTS.THEMES.dusk;
     bakeLow = !!app.settings.lowSpec; const key = terrainKey(G, bakeLow);
-    if (!bake || key !== bakeKey) { bake = RTS.bakeTerrainHD(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow); bakeKey = key; } // 높이맵·햇빛·그림자로 굽는다(terrain.js). 저사양은 절반 해상도
     bakeFor = G; R.tracks = []; built.clear();
     fog.width = G.w; fog.height = G.h; fogImg = fogC.createImageData(G.w, G.h); R.decals = []; R.fx = []; R.ghosts = {};
+    if (bake && key === bakeKey) return;
+    bakeKey = key; bake = RTS.bakeTerrainQuick(G, th); R.terrainBusy = true;
+    tjob = { key, gen: terrainJob(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow, key), t0: performance.now() };
   }
+  function stepTerrain() { const j = tjob, end = performance.now() + (app.settings.lowSpec ? 200 : 50); let r; // 한 프레임에 쓰는 시간: 느린 기기는 화면 그리기 자체가 무거워 조금씩만 하면 몇 분이 걸린다. 200ms면 잠깐 끊겨 보이지만 생존 신호(2초마다)는 계속 간다
+    try { do { r = j.gen.next(); } while (!r.done && performance.now() < end); } catch (e) { tjob = null; R.terrainBusy = false; return; }
+    if (!r.done) return; tjob = null; R.terrainBusy = false; if (j.key === bakeKey && r.value) { bake = r.value; R.terrainMs = Math.round(performance.now() - j.t0); RTS.lastTerrain = { ms: R.terrainMs, cached: !!j.hit, over: bake.over.length, w: bake.width }; } }
+  function* terrainJob(G, th, tid, low, key) {
+    let hit; tcGet(key).then(v => { hit = v || false; }, () => { hit = false; }); while (hit === undefined) yield;
+    if (hit) { try { const cv = yield* terrainFromCache(hit); if (cv) { tcTouch(key); tjob && (tjob.hit = true); return cv; } } catch (e) {} }
+    const cv = yield* RTS.bakeTerrainGen(G, th, tid, low); if (!app.demo) tcPut(key, cv); return cv; } // 시작 화면 뒤 구경 판은 저장하지 않는다
+  function* terrainFromCache(v) { let a, b; createImageBitmap(v.cv).then(x => { a = x; }, () => { a = false; }); if (v.mask) createImageBitmap(v.mask).then(x => { b = x; }, () => { b = false; }); else b = null;
+    while (a === undefined || b === undefined) yield; if (!a || b === false) return null;
+    const cv = document.createElement('canvas'); cv.width = a.width; cv.height = a.height; cv.getContext('2d').drawImage(a, 0, 0); cv.over = []; yield;
+    if (b && v.cut) { const mk = document.createElement('canvas'); mk.width = b.width; mk.height = b.height; mk.getContext('2d').drawImage(b, 0, 0); yield* RTS.terrainCut(cv, mk, v.cut.list, v.cut.P); }
+    return cv; }
+  // 저장소: IndexedDB 'kjh-rts-terrain'. 목록과 사용 시각은 localStorage 'kjh-rts:tcache'(오래 안 쓴 것부터 4개 넘으면 지운다)
+  const TC_MAX = 4; let tcDB = null;
+  const tcOpen = () => tcDB || (tcDB = new Promise((ok, no) => { try { const q = indexedDB.open('kjh-rts-terrain', 1); q.onupgradeneeded = () => q.result.createObjectStore('bake'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); } catch (e) { no(e); } }));
+  const tcList = () => { try { const v = JSON.parse(localStorage.getItem('kjh-rts:tcache') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const tcSave = L => { try { localStorage.setItem('kjh-rts:tcache', JSON.stringify(L)); } catch (e) {} };
+  const tcTouch = key => { const L = tcList().filter(x => x[0] !== key); L.push([key, Date.now()]); tcSave(L); };
+  function tcGet(key) { if (!tcList().some(x => x[0] === key)) return Promise.resolve(null); return tcOpen().then(db => new Promise((ok, no) => { const q = db.transaction('bake').objectStore('bake').get(key); q.onsuccess = () => ok(q.result || null); q.onerror = () => no(q.error); })); }
+  function tcPut(key, cv) { if (!cv || !cv.toBlob || typeof indexedDB === 'undefined') return;
+    const blob = (c, type, q) => new Promise(ok => { try { c.toBlob(ok, type, q); } catch (e) { ok(null); } });
+    Promise.all([blob(cv, 'image/webp', .92), cv.mask ? blob(cv.mask, 'image/png') : null]).then(([b, m]) => { if (!b || (cv.mask && !m)) return;
+      return tcOpen().then(db => new Promise(ok => { const L = tcList().filter(x => x[0] !== key); L.push([key, Date.now()]); L.sort((p, q) => p[1] - q[1]); const drop = L.length > TC_MAX ? L.splice(0, L.length - TC_MAX) : [];
+        const tx = db.transaction('bake', 'readwrite'), st = tx.objectStore('bake'); st.put({ cv: b, mask: m, cut: cv.cut || null }, key); for (const d of drop) st.delete(d[0]);
+        tx.oncomplete = () => { tcSave(L); ok(); }; tx.onerror = () => ok(); })); }).catch(() => {}); }
   R.terrain = () => bake;
 
   // ── 특수 효과. 화면 전용이라 Math.random을 써도 된다(게임 상태에는 손대지 않는다). ──
@@ -429,6 +459,7 @@ RTS.Renderer = function (canvas, app) {
   R.draw = function (alpha) {
     const G = app.G, me = app.team; if (!G) return;
     if (bakeFor !== G || bakeLow !== !!app.settings.lowSpec) bakeTerrain(G);
+    if (tjob) stepTerrain();
     const wantGL = app.settings.gl !== false && !app.settings.lowSpec;
     if (wantGL && !gfxTried && canvas.parentNode) { gfxTried = true; try { gfx = RTS.GLFX(canvas.parentNode, canvas); } catch (err) { gfx = null; } }
     const glOn = !!(wantGL && gfx && gfx.ok); if (gfx) gfx.show(glOn); R.gl = LON = glOn; lights.length = 0;
