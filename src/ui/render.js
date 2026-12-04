@@ -397,6 +397,26 @@ RTS.Renderer = function (canvas, app) {
       for (const [kk, v] of UCACHE.map) { if (UCACHE.px <= UCACHE.budget) break; UCACHE.map.delete(kk); UCACHE.px -= v.px * v.px; } }
     return { cv: e.cv, L: e.L, rot: depthOn() ? 0 : facing - fq };
   }
+  // 움직이는 부품이 있는 유닛(RTS.art.live, unitart.js): 발(평면일 때만) → 저장한 몸통 → 부품. 부품은 정지 모습을 작은 그림으로 저장해 두고
+  // 매 프레임 move(s)만큼 옮겨·돌려 찍는다. 3/4 시점이면 몸통 저장 그림과 같은 변환(16방향 칸, 세로 0.84배, 윗면은 높이 H만큼 위)을 쓴다.
+  const liveArt = (d, st) => { const L = RTS.art.live && RTS.art.live[d.art]; return L && (!L.use || L.use(st)) ? L : null; };
+  const PCACHE = new Map(); R.pcache = PCACHE;
+  function partSprite(name, i, q, P, st, k) { const key = name + '|' + i + '|' + P.main + '|' + st.faction + '|' + (q.tint ? st.tint || 0 : '') + '|' + k; let e = PCACHE.get(key);
+    if (!e) { const [x0, y0, x1, y1] = q.box, w = Math.ceil((x1 - x0) * k) + 2, h = Math.ceil((y1 - y0) * k) + 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const u = cv.getContext('2d'); u.setTransform(k, 0, 0, k, 1 - x0 * k, 1 - y0 * k); q.draw(u, P, Object.assign({}, st, { t: 0, moving: false, recoil: 0 }));
+      const dk = document.createElement('canvas'); dk.width = w; dk.height = h; const g = dk.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,10,16,.62)'; g.fillRect(0, 0, w, h); // 옆면(두께)용 어두운 그림
+      e = { cv, dk, x: x0 - 1 / k, y: y0 - 1 / k, w: w / k, h: h / k }; if (PCACHE.size > 600) PCACHE.clear(); PCACHE.set(key, e); }
+    return e; }
+  function drawLiveUnit(c, d, e, LV, P, st, x, y, alpha) { const size = d.r * TS, dep = depthOn(), N = UCACHE.dirs, f = e.facing;
+    const fq = (((Math.round(f / TAU * N) % N) + N) % N) * TAU / N, H = dep ? Math.round(Math.min(7, 2 + size * .3)) : 0, a0 = c.globalAlpha, k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4));
+    const parts = (under, z, dark) => { c.save(); c.translate(x, y - z); if (dep) { c.scale(1, .84); c.rotate(fq); } else c.rotate(f);
+      LV.parts.forEach((q, i) => { if (!!q.under !== under) return; const s = partSprite(d.art, i, q, P, st, k), [dx, dy, r] = q.move(st), im = dark ? s.dk : s.cv;
+        if (r) { c.save(); c.translate(q.pivot[0] + dx, q.pivot[1] + dy); c.rotate(r); c.drawImage(im, s.x - q.pivot[0], s.y - q.pivot[1], s.w, s.h); c.restore(); }
+        else c.drawImage(im, s.x + dx, s.y + dy, s.w, s.h); }); c.restore(); };
+    if (alpha !== 1) c.globalAlpha = a0 * alpha;
+    if (!dep) parts(true, 0); // 3/4 시점에서는 발이 몸통 아래에 가려지므로 몸통 그림에 넣는다(s.feet)
+    const sp = unitSpriteCached(d.art + '#b', LV.base, P, Object.assign({}, st, { t: 0, moving: false, feet: dep }), f, size); c.save(); c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore();
+    if (dep) parts(false, H - 2, true); parts(false, H); c.globalAlpha = a0; } // 3/4 시점: 어두운 그림을 2px 아래에 먼저 찍어 부품에도 두께가 보이게
   function unitSprite(fn, P, st, facing, size, hit) { // 유닛: 몸체를 그린 뒤 고정된 방향의 빛을 입혀 둥글게 보이게 한다
     const k = Math.min(2, R.cam.z), L = Math.max(76, Math.ceil(size * 2.5)), px = Math.ceil(L * k), u = fit(S.unit, px, px); // 큰 합체 유닛은 그림 판을 키운다
     u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); u.rotate(facing); fn(u, P, st);
@@ -565,7 +585,9 @@ RTS.Renderer = function (canvas, app) {
       if (LON) { light(x, y - lift, d.r * TS * 3, col3((RTS.TEAM[e.team] || NEUTRAL).main), d.air ? .3 : .2); if (d.air) light(x - Math.cos(e.facing) * 12, y - lift - Math.sin(e.facing) * 12, 30, [1, .7, .35], .45); }
       if (d.air) { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + 6, y + 4, d.r * TS * .9, d.r * TS * .55, 0, 0, TAU); c.fill(); } // 나는 유닛 그림자
       if (hit) { const sp = unitSprite(fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS, hit); c.drawImage(S.unit, 0, 0, sp.px, sp.px, x - sp.L / 2, y - lift - sp.L / 2, sp.L, sp.L); }
-      else { const sp = unitSpriteCached(d.art, fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS); c.save(); c.translate(x, y - lift); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); }
+      else { const P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
+        if (LV) { st.recoil = e.firedAt != null ? Math.max(0, 1 - (G.tick - e.firedAt) / 3) : 0; drawLiveUnit(c, d, e, LV, P, st, x, y - lift, 1); }
+        else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS); c.save(); c.translate(x, y - lift); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } }
       if (e.morphing) { const m = e.morphing, f = Math.min(1, (G.tick - m.at) / (m.until - m.at)), rr = d.r * TS + 8; c.lineWidth = 4; c.strokeStyle = 'rgba(20,14,4,.75)'; c.beginPath(); c.arc(x, y - lift, rr, 0, TAU); c.stroke();
         c.strokeStyle = '#ffe6a6'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = `rgba(255,236,170,${.18 + .18 * Math.sin(t * .5)})`; c.beginPath(); c.arc(x, y - lift, d.r * TS + 4, 0, TAU); c.fill();
         if (t % 6 === 0) sparks(x / TS, (y - lift) / TS, 2, '#ffe6a6'); if (LON) light(x, y - lift, d.r * TS * 4, [1, .9, .6], .45); }
@@ -587,8 +609,9 @@ RTS.Renderer = function (canvas, app) {
     // 가림 처리: 내 지상 유닛이 앞(남쪽)에 있는 3/4 건물의 솟은 부분에 가려지면 반투명으로 한 번 더 그린다
     if (me >= 0) for (const e of us) { const d = RTS.defOf(e); if (e.team !== me || d.air) continue; const [x, y] = pos(e);
       for (const b of bl) { const bd = RTS.defOf(b), a3 = art3d(bd); if (!a3) continue; const r = RTS.rectOf(b), by = (r.y0 + r.h) * TS; if (y >= by) continue;
-        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { const fn = RTS.art.units[d.art] || RTS.art.units.trooper, sp = unitSpriteCached(d.art, fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS);
-          c.save(); c.globalAlpha = .5; c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
+        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { const fn = RTS.art.units[d.art] || RTS.art.units.trooper, P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
+          if (LV) drawLiveUnit(c, d, e, LV, P, st, x, y, .5); else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS);
+          c.save(); c.globalAlpha = .5; c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
     // 투사체
     // 쏜 곳의 높이(포탑 머리·비행체)에서 출발해 과녁에 가까울수록 바닥으로 내려온다
     const pz = p => { const s0 = G.byId[p.src], z0 = s0 && !s0.dead ? zOf(s0) : 0; if (!z0) return 0; const dn = Math.hypot(p.x - p.sx, p.y - p.sy), al = dn + Math.hypot(p.tx - p.x, p.ty - p.y); return z0 * (1 - (al ? dn / al : 1)); };

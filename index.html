@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '5702df4';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '29d431c';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -4289,6 +4289,26 @@ RTS.Renderer = function (canvas, app) {
       for (const [kk, v] of UCACHE.map) { if (UCACHE.px <= UCACHE.budget) break; UCACHE.map.delete(kk); UCACHE.px -= v.px * v.px; } }
     return { cv: e.cv, L: e.L, rot: depthOn() ? 0 : facing - fq };
   }
+  // 움직이는 부품이 있는 유닛(RTS.art.live, unitart.js): 발(평면일 때만) → 저장한 몸통 → 부품. 부품은 정지 모습을 작은 그림으로 저장해 두고
+  // 매 프레임 move(s)만큼 옮겨·돌려 찍는다. 3/4 시점이면 몸통 저장 그림과 같은 변환(16방향 칸, 세로 0.84배, 윗면은 높이 H만큼 위)을 쓴다.
+  const liveArt = (d, st) => { const L = RTS.art.live && RTS.art.live[d.art]; return L && (!L.use || L.use(st)) ? L : null; };
+  const PCACHE = new Map(); R.pcache = PCACHE;
+  function partSprite(name, i, q, P, st, k) { const key = name + '|' + i + '|' + P.main + '|' + st.faction + '|' + (q.tint ? st.tint || 0 : '') + '|' + k; let e = PCACHE.get(key);
+    if (!e) { const [x0, y0, x1, y1] = q.box, w = Math.ceil((x1 - x0) * k) + 2, h = Math.ceil((y1 - y0) * k) + 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const u = cv.getContext('2d'); u.setTransform(k, 0, 0, k, 1 - x0 * k, 1 - y0 * k); q.draw(u, P, Object.assign({}, st, { t: 0, moving: false, recoil: 0 }));
+      const dk = document.createElement('canvas'); dk.width = w; dk.height = h; const g = dk.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,10,16,.62)'; g.fillRect(0, 0, w, h); // 옆면(두께)용 어두운 그림
+      e = { cv, dk, x: x0 - 1 / k, y: y0 - 1 / k, w: w / k, h: h / k }; if (PCACHE.size > 600) PCACHE.clear(); PCACHE.set(key, e); }
+    return e; }
+  function drawLiveUnit(c, d, e, LV, P, st, x, y, alpha) { const size = d.r * TS, dep = depthOn(), N = UCACHE.dirs, f = e.facing;
+    const fq = (((Math.round(f / TAU * N) % N) + N) % N) * TAU / N, H = dep ? Math.round(Math.min(7, 2 + size * .3)) : 0, a0 = c.globalAlpha, k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4));
+    const parts = (under, z, dark) => { c.save(); c.translate(x, y - z); if (dep) { c.scale(1, .84); c.rotate(fq); } else c.rotate(f);
+      LV.parts.forEach((q, i) => { if (!!q.under !== under) return; const s = partSprite(d.art, i, q, P, st, k), [dx, dy, r] = q.move(st), im = dark ? s.dk : s.cv;
+        if (r) { c.save(); c.translate(q.pivot[0] + dx, q.pivot[1] + dy); c.rotate(r); c.drawImage(im, s.x - q.pivot[0], s.y - q.pivot[1], s.w, s.h); c.restore(); }
+        else c.drawImage(im, s.x + dx, s.y + dy, s.w, s.h); }); c.restore(); };
+    if (alpha !== 1) c.globalAlpha = a0 * alpha;
+    if (!dep) parts(true, 0); // 3/4 시점에서는 발이 몸통 아래에 가려지므로 몸통 그림에 넣는다(s.feet)
+    const sp = unitSpriteCached(d.art + '#b', LV.base, P, Object.assign({}, st, { t: 0, moving: false, feet: dep }), f, size); c.save(); c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore();
+    if (dep) parts(false, H - 2, true); parts(false, H); c.globalAlpha = a0; } // 3/4 시점: 어두운 그림을 2px 아래에 먼저 찍어 부품에도 두께가 보이게
   function unitSprite(fn, P, st, facing, size, hit) { // 유닛: 몸체를 그린 뒤 고정된 방향의 빛을 입혀 둥글게 보이게 한다
     const k = Math.min(2, R.cam.z), L = Math.max(76, Math.ceil(size * 2.5)), px = Math.ceil(L * k), u = fit(S.unit, px, px); // 큰 합체 유닛은 그림 판을 키운다
     u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); u.rotate(facing); fn(u, P, st);
@@ -4457,7 +4477,9 @@ RTS.Renderer = function (canvas, app) {
       if (LON) { light(x, y - lift, d.r * TS * 3, col3((RTS.TEAM[e.team] || NEUTRAL).main), d.air ? .3 : .2); if (d.air) light(x - Math.cos(e.facing) * 12, y - lift - Math.sin(e.facing) * 12, 30, [1, .7, .35], .45); }
       if (d.air) { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + 6, y + 4, d.r * TS * .9, d.r * TS * .55, 0, 0, TAU); c.fill(); } // 나는 유닛 그림자
       if (hit) { const sp = unitSprite(fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS, hit); c.drawImage(S.unit, 0, 0, sp.px, sp.px, x - sp.L / 2, y - lift - sp.L / 2, sp.L, sp.L); }
-      else { const sp = unitSpriteCached(d.art, fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS); c.save(); c.translate(x, y - lift); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); }
+      else { const P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
+        if (LV) { st.recoil = e.firedAt != null ? Math.max(0, 1 - (G.tick - e.firedAt) / 3) : 0; drawLiveUnit(c, d, e, LV, P, st, x, y - lift, 1); }
+        else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS); c.save(); c.translate(x, y - lift); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } }
       if (e.morphing) { const m = e.morphing, f = Math.min(1, (G.tick - m.at) / (m.until - m.at)), rr = d.r * TS + 8; c.lineWidth = 4; c.strokeStyle = 'rgba(20,14,4,.75)'; c.beginPath(); c.arc(x, y - lift, rr, 0, TAU); c.stroke();
         c.strokeStyle = '#ffe6a6'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = `rgba(255,236,170,${.18 + .18 * Math.sin(t * .5)})`; c.beginPath(); c.arc(x, y - lift, d.r * TS + 4, 0, TAU); c.fill();
         if (t % 6 === 0) sparks(x / TS, (y - lift) / TS, 2, '#ffe6a6'); if (LON) light(x, y - lift, d.r * TS * 4, [1, .9, .6], .45); }
@@ -4479,8 +4501,9 @@ RTS.Renderer = function (canvas, app) {
     // 가림 처리: 내 지상 유닛이 앞(남쪽)에 있는 3/4 건물의 솟은 부분에 가려지면 반투명으로 한 번 더 그린다
     if (me >= 0) for (const e of us) { const d = RTS.defOf(e); if (e.team !== me || d.air) continue; const [x, y] = pos(e);
       for (const b of bl) { const bd = RTS.defOf(b), a3 = art3d(bd); if (!a3) continue; const r = RTS.rectOf(b), by = (r.y0 + r.h) * TS; if (y >= by) continue;
-        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { const fn = RTS.art.units[d.art] || RTS.art.units.trooper, sp = unitSpriteCached(d.art, fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS);
-          c.save(); c.globalAlpha = .5; c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
+        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { const fn = RTS.art.units[d.art] || RTS.art.units.trooper, P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
+          if (LV) drawLiveUnit(c, d, e, LV, P, st, x, y, .5); else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS);
+          c.save(); c.globalAlpha = .5; c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
     // 투사체
     // 쏜 곳의 높이(포탑 머리·비행체)에서 출발해 과녁에 가까울수록 바닥으로 내려온다
     const pz = p => { const s0 = G.byId[p.src], z0 = s0 && !s0.dead ? zOf(s0) : 0; if (!z0) return 0; const dn = Math.hypot(p.x - p.sx, p.y - p.sy), al = dn + Math.hypot(p.tx - p.x, p.ty - p.y); return z0 * (1 - (al ? dn / al : 1)); };
@@ -4627,25 +4650,46 @@ RTS.Renderer = function (canvas, app) {
   function legStroke(c, pts, col, lw) { ln(c, pts, OUT, lw + 1.6); ln(c, pts, col, lw); }
 
   // ── 개척단 ──
-  U.worker = function (c, p, s) { const m = matOf(s.faction), sw = Math.sin(s.t * .5) * 2;
-    if (s.faction === 'pioneers' || !s.faction) {
-      boots(c, s.moving ? Math.sin(s.t * .4) * 2.5 : 0, '#2a3242', 5.5, 3);
+  // ── 움직이는 부품(2026-12, RTS.art.live): 유닛을 몸통(base)과 부품(parts)으로 나눈다.
+  //    몸통은 그림 저장소에 방향마다 한 장(움직임 단계 없음). 부품도 정지 모습을 한 번 그려 작은 그림으로 저장하고,
+  //    render.js가 매 프레임 move(s)가 돌려주는 [dx, dy, 회전]만큼 옮겨 찍는다 → 걸음·무기 흔들림·반동이 끊기지 않고, 매 프레임 그리기 비용은 그림 복사 몇 번.
+  //    part: { draw(c,p,s) 정지 모습, box: [x0,y0,x1,y1] 그림 범위, pivot: [x,y] 회전 중심, move(s) → [dx,dy,rot], under: 몸통 아래(발) }
+  //    s.recoil: 방금 쏜 정도(1 → 0), s.feet: 3/4 시점(발은 몸통 아래에 가려지므로 몸통 그림에 넣고 under 부품은 그리지 않는다)
+  //    base와 part.draw는 s.t에 따라 바뀌면 안 된다. 아이콘·맞은 번쩍임은 U.<이름>이 정지 모습을 이어 그린다(아래 whole).
+  const LIVE = RTS.art.live = RTS.art.live || {};
+  const walk = s => s.moving ? Math.sin(s.t * .4) : 0, bobOf = (s, a) => s.moving ? Math.sin(s.t * .8) * a : 0;
+  const bootPart = (y, r, col, sign, amp) => ({ under: true, box: [-2 - r - .8 - amp - 1.5, y - r - 1.5, -2 + r + .8 + amp + 1.5, y + r + 1.5], pivot: [-2, y],
+    draw(c) { ell(c, -2, y, r + .8, r, col); }, move: s => [walk(s) * amp * sign, 0, 0] });
+  LIVE.worker = { use: s => s.faction === 'pioneers' || !s.faction,
+    base(c, p, s) { const m = matOf(s.faction); if (s.feet) boots(c, 0, '#2a3242', 5.5, 3);
       rr(c, -10, -7, 9, 14, 3, m[2]); rr(c, -9, -5.5, 6, 11, 2, '#c8913a', null); ln(c, [-8.5, -3, -4, -3], 'rgba(0,0,0,.35)', 1); ln(c, [-8.5, 3, -4, 3], 'rgba(0,0,0,.35)', 1); // 등짐 + 연료통
       ell(c, 0, 0, 7.5, 8.5, p.dark); ell(c, .5, 0, 5.2, 6.5, p.main, null);
-      poly(c, [6, -6.5, 15, -8 + sw * .3, 15.5, -5.5, 7, -3.5], m[1]); poly(c, [13.5, -9.5 + sw * .3, 17.5, -8, 16.5, -4, 13, -5], '#ffb43c'); // 용접기
-      ln(c, [6, 4, 13, 6 + sw], OUT, 4.2); ln(c, [6, 4, 13, 6 + sw], m[0], 2.6); dot(c, 13.5, 6.2 + sw, 2.2, '#e9c35a');
       ell(c, 2.2, 0, 4.4, 4.2, '#f2c440'); ln(c, [-1.6, -2.5, 6, -2.5], '#c99010', 1.2); visor(c, 3.6, 0, 1.8, 2.6); // 노란 안전모
-      if (s.cargo) cargoBox(c, s); return; }
-    U.iworker(c, p, s); };
-  U.trooper = function (c, p, s) { const w = Math.sin(s.t * .4) * (s.moving ? 3 : 0), t1 = s.tint === 1, t2 = s.tint === 2; // 소총병 / 척탄병(1) / 의무병(2)
-    boots(c, w, '#232a38');
-    rr(c, -9.5, -5.5, 6, 11, 2, t2 ? '#c9d2de' : '#3c4a5e'); ln(c, [-8.5, -3, -5, -3], 'rgba(255,255,255,.18)', 1);
-    ell(c, 0, 0, 7, 10, t1 ? '#3a6a58' : t2 ? '#d7dde6' : p.dark);
-    poly(c, [-3, -8.5, 3, -9.5, 4.5, -5, -2.5, -5], p.main, null); poly(c, [-3, 8.5, 3, 9.5, 4.5, 5, -2.5, 5], p.main, null); // 어깨 보호대
-    ell(c, .8, 0, 5.4, 5.4, p.main); ell(c, 1.2, 0, 4.2, 4.6, grad(c, -3, -4, 4, 4, p.light, p.main), null); visor(c, 3.3, 0, 1.7, 3.2);
-    if (t2) { rr(c, -2.5, -7, 3, 5.5, .6, '#e7495a', null); rr(c, -4.2, -5.6, 6.4, 2.6, .6, '#e7495a', null); rr(c, 4, 4.5, 7, 3.6, 1.2, '#f2f4f8'); dot(c, 7.5, 6.3, 1, '#e7495a'); }
-    else if (t1) { rr(c, 3, 3, 12, 6, 2, '#2b3a33'); rr(c, 13, 3.5, 4, 5, 1.2, '#1a2026'); dot(c, 16.5, 6, 1.6, '#0c0f14'); ln(c, [5, 4.5, 12, 4.5], 'rgba(255,255,255,.2)', 1); }
-    else { rr(c, 3, 3.2, 14, 2.8, .8, '#1c2230'); rr(c, 6, 2.6, 4, 4.4, .8, '#2c3546', null); ln(c, [12, 3.2, 17, 3.2], 'rgba(255,255,255,.25)', .7); } };
+      if (s.cargo) cargoBox(c, s); },
+    parts: [bootPart(5.5, 3, '#2a3242', 1, 2.5), bootPart(-5.5, 3, '#2a3242', -1, 2.5),
+      { box: [4.5, -11.5, 19, -2], pivot: [7, -5], draw(c, p, s) { const m = matOf(s.faction); poly(c, [6, -6.5, 15, -8, 15.5, -5.5, 7, -3.5], m[1]); poly(c, [13.5, -9.5, 17.5, -8, 16.5, -4, 13, -5], '#ffb43c'); }, // 용접기
+        move: s => [0, bobOf(s, .5) + Math.sin(s.t * .5) * .6, 0] },
+      { box: [3, 1, 16.5, 9.5], pivot: [6, 4], draw(c, p, s) { const m = matOf(s.faction); ln(c, [6, 4, 13, 6], OUT, 4.2); ln(c, [6, 4, 13, 6], m[0], 2.6); dot(c, 13.5, 6.2, 2.2, '#e9c35a'); }, // 팔
+        move: s => [0, 0, Math.atan2(2 + Math.sin(s.t * .5) * 2, 7) - Math.atan2(2, 7)] }] };
+  const gun = s => [-2.4 * (s.recoil || 0), bobOf(s, .7), walk(s) * .05 - .06 * (s.recoil || 0)];
+  LIVE.trooper = { // 소총병 / 척탄병(1) / 의무병(2)
+    base(c, p, s) { const t1 = s.tint === 1, t2 = s.tint === 2; if (s.feet) boots(c, 0, '#232a38');
+      rr(c, -9.5, -5.5, 6, 11, 2, t2 ? '#c9d2de' : '#3c4a5e'); ln(c, [-8.5, -3, -5, -3], 'rgba(255,255,255,.18)', 1);
+      ell(c, 0, 0, 7, 10, t1 ? '#3a6a58' : t2 ? '#d7dde6' : p.dark);
+      poly(c, [-3, -8.5, 3, -9.5, 4.5, -5, -2.5, -5], p.main, null); poly(c, [-3, 8.5, 3, 9.5, 4.5, 5, -2.5, 5], p.main, null); // 어깨 보호대
+      ell(c, .8, 0, 5.4, 5.4, p.main); ell(c, 1.2, 0, 4.2, 4.6, grad(c, -3, -4, 4, 4, p.light, p.main), null); visor(c, 3.3, 0, 1.7, 3.2);
+      if (t2) { rr(c, -2.5, -7, 3, 5.5, .6, '#e7495a', null); rr(c, -4.2, -5.6, 6.4, 2.6, .6, '#e7495a', null); } },
+    parts: [bootPart(5, 3.4, '#232a38', 1, 3), bootPart(-5, 3.4, '#232a38', -1, 3),
+      { box: [2, 1, 18.5, 10.5], pivot: [4, 5], tint: true, draw(c, p, s) { const t1 = s.tint === 1, t2 = s.tint === 2;
+          if (t2) { rr(c, 4, 4.5, 7, 3.6, 1.2, '#f2f4f8'); dot(c, 7.5, 6.3, 1, '#e7495a'); } // 구급상자
+          else if (t1) { rr(c, 3, 3, 12, 6, 2, '#2b3a33'); rr(c, 13, 3.5, 4, 5, 1.2, '#1a2026'); dot(c, 16.5, 6, 1.6, '#0c0f14'); ln(c, [5, 4.5, 12, 4.5], 'rgba(255,255,255,.2)', 1); } // 유탄 발사기
+          else { rr(c, 3, 3.2, 14, 2.8, .8, '#1c2230'); rr(c, 6, 2.6, 4, 4.4, .8, '#2c3546', null); ln(c, [12, 3.2, 17, 3.2], 'rgba(255,255,255,.25)', .7); } }, // 소총
+        move: s => s.tint === 2 ? [0, walk(s) * 1.2, 0] : gun(s) }] };
+  const whole = L => function (c, p, s) { // 아이콘·맞은 번쩍임·저장소 밖: 발 → 몸통 → 부품을 지금 움직임대로 그린다
+    const one = q => { const [dx, dy, r] = q.move(s); c.save(); c.translate(q.pivot[0] + dx, q.pivot[1] + dy); if (r) c.rotate(r); c.translate(-q.pivot[0], -q.pivot[1]); q.draw(c, p, s); c.restore(); };
+    for (const q of L.parts) if (q.under) one(q); L.base(c, p, s); for (const q of L.parts) if (!q.under) one(q); };
+  U.worker = function (c, p, s) { if (LIVE.worker.use(s)) return whole(LIVE.worker)(c, p, s); U.iworker(c, p, s); };
+  U.trooper = whole(LIVE.trooper);
   U.tank = function (c, p, s) { // 포격전차: 궤도 두 줄, 각진 차체, 포탑. 포격 모드면 지지대와 긴 포신
     tread(c, -21, -16, 42, 8, s); tread(c, -21, 8, 42, 8, s);
     if (s.sieged) for (const [a, b] of [[-15, -21], [15, -21], [-15, 21], [15, 21]]) { legStroke(c, [a * .6, b * .45, a, b], STEEL[2], 3.4); rr(c, a - 3, b - 2, 6, 4, 1.5, STEEL[3]); }
