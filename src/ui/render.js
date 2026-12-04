@@ -241,6 +241,7 @@ RTS.Renderer = function (canvas, app) {
     RTS.on(G, 'morphStart', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 14, s: RTS.defOf(e).r * 1.5 }); });
     RTS.on(G, 'morph', ({ e }) => { if (!R.onScreen(e.x, e.y)) return; const d = RTS.defOf(e); fx({ k: 'ring', x: e.x, y: e.y, life: 18, s: d.r * 2 }); sparks(e.x, e.y, 14, '#ffd27a'); shake(e.x, e.y, 2); });
     RTS.on(G, 'superHint', ({ e, text }) => { if (e.team !== app.team) return; R.say(e.id, text, G.teams[e.team].faction); if (R.onScreen(e.x, e.y)) { fx({ k: 'ring', x: e.x, y: e.y, life: 30, s: 2.6 }); sparks(e.x, e.y, 16, '#ffd27a'); } app.sfx && app.sfx('merge', e); }); // 히든 슈퍼 합체 힌트: 유닛이 외친다
+    RTS.on(G, 'hidePay', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'hit', x: e.x, y: e.y, life: 6 }); sparks(e.x, e.y, 5, '#ff6a5a'); } });
     RTS.on(G, 'cloak', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 16, s: 1.4 }); });
     RTS.on(G, 'burrow', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'dust', x: e.x, y: e.y, s: 26, life: 30 }); fx({ k: 'smoke', x: e.x, y: e.y, s: 7, vx: 0, life: 22 }); } });
     RTS.on(G, 'leapStart', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'dust', x: e.x, y: e.y, s: 22, life: 22 }); });

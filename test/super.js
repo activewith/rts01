@@ -43,6 +43,20 @@ const unit = (G, id, x, y, team = 0) => RTS.spawn(G, id, team, x, y);
   cmd(G, { type: 'ability', ids: [v.id], ability: 'burrow' }); const x0 = v.x; RTS.command(G, 0, { type: 'move', ids: [v.id], x: h.x + 10, y: h.y + 8 }); run(G, 60);
   ok(v.burrowed && Math.abs(v.x - x0) < .01 && v.hp > 100, `잠복: 움직이지 않고 회복(${Math.round(v.hp)})`); ok(!RTS.seen(G, 1, v), '잠복: 상대에게 안 보임');
   run(G, 40); cmd(G, { type: 'ability', ids: [v.id], ability: 'burrow' }); ok(!v.burrowed, '다시 누르면 나온다'); }
+// 4-1) 숨기 대가: 첫 번째 무료, 둘째부터 체력, 연속 사용 금지(쉬는 시간 > 사용 시간)
+{ const G = setup('ironclad', 5), h = hq0(G), k = unit(G, 'i_supduel', h.x + 3, h.y + 8), mx = RTS.stat(G, k, 'hp'), c = Math.ceil(mx * RTS.HIDE.cost);
+  cmd(G, { type: 'ability', ids: [k.id], ability: 'cloak' }); ok(k.hp === mx && RTS.stealthed(G, k), '은신: 첫 번째는 체력을 잃지 않는다');
+  run(G, 12 * 20); ok(!RTS.stealthed(G, k), '12초 뒤 풀림'); cmd(G, { type: 'ability', ids: [k.id], ability: 'cloak' }); ok(!RTS.stealthed(G, k), '은신: 끝난 직후 다시 쓸 수 없다');
+  const rest = ((k.cds.cloak || 0) - G.tick) / 20; ok(rest > RTS.HIDE.cloak, `은신: 끝난 뒤 쉬는 시간 ${rest.toFixed(1)}초 > 사용 12초`);
+  run(G, Math.ceil(rest * 20) + 1); cmd(G, { type: 'ability', ids: [k.id], ability: 'cloak' }); ok(RTS.stealthed(G, k) && k.hp === mx - c, `은신: 두 번째는 체력 -${c}`);
+  run(G, 30 * 20 + 2); k.hp = c; cmd(G, { type: 'ability', ids: [k.id], ability: 'cloak' }); ok(!RTS.stealthed(G, k) && k.hp === c, '체력이 대가 이하면 숨지 못한다'); }
+{ const G = setup('swarm', 7), h = hq0(G), v = unit(G, 's_supvenom', h.x + 3, h.y + 8), mx = RTS.stat(G, v, 'hp'), c = Math.ceil(mx * RTS.HIDE.cost);
+  const b = () => cmd(G, { type: 'ability', ids: [v.id], ability: 'burrow' });
+  b(); ok(v.burrowed && v.hp === mx, '잠복: 첫 번째 무료');
+  run(G, 4 * 20); b(); ok(!v.burrowed, '잠복: 나옴'); const rest = ((v.cds.burrow || 0) - G.tick) / 20; ok(rest > 4, `잠복: 4초 숨은 뒤 쉬는 시간 ${rest.toFixed(1)}초`);
+  b(); ok(!v.burrowed, '잠복: 쉬는 동안 다시 숨지 못한다');
+  run(G, Math.ceil(rest * 20) + 1); v.hp = 200; b(); ok(v.burrowed && v.hp === 200 - c, `잠복: 두 번째는 체력 -${c}`);
+  run(G, RTS.HIDE.burrowMax * 20 + 2); ok(!v.burrowed && ((v.cds.burrow || 0) - G.tick) / 20 > RTS.HIDE.burrowMax, `잠복: 최대 ${RTS.HIDE.burrowMax}초가 지나면 저절로 나오고 그보다 길게 쉰다`); }
 // 5) 수호 오라
 { const G = setup(), h = hq0(G), t = unit(G, 'p_supertitan', h.x + 4, h.y + 9), r = unit(G, 'p_rifle', h.x + 6, h.y + 9), far = unit(G, 'p_rifle', h.x + 20, h.y + 9); run(G, 6);
   const a0 = r.hp, b0 = far.hp; RTS.damage(G, r, 20, null); RTS.damage(G, far, 20, null); ok(a0 - r.hp < b0 - far.hp, `오라 안 피해 ${a0 - r.hp} < 밖 ${b0 - far.hp}`);

@@ -50,6 +50,15 @@ RTS.superRecipe = id => Object.values(RTS.defs.merges).find(m => m.kills && m.pa
 //    탐지 유닛: 치료 능력(heal)이 있고 ★ detectRank 이상인 유닛. 범위 = 그 유닛 시야.
 RTS.DETECT = { rank: 1 };
 RTS.detector = (G, e) => { const d = RTS.defOf(e); return !!d.heal && (e.rank || 0) >= RTS.DETECT.rank && !e.inside; };
+// ── 숨기 대가(2026-12) ── 유닛마다 첫 숨기는 무료, 둘째부터 숨을 때마다 최대 체력의 cost만큼 잃는다(체력이 그보다 적으면 숨지 못한다).
+//    연속 사용 금지: 숨기가 끝난 뒤 '사용 시간 × rest' 동안 쉰다(쉬는 시간 > 사용 시간). 은신은 12초 고정, 잠복은 최대 burrowMax초(넘으면 저절로 나온다).
+RTS.HIDE = { free: 1, cost: .1, rest: 1.5, minRest: 3, cloak: 12, burrowMax: 12, burrowMin: 1 };
+RTS.hideCost = (G, u) => (u.hides || 0) < RTS.HIDE.free ? 0 : Math.ceil(RTS.stat(G, u, 'hp') * RTS.HIDE.cost);
+RTS.hideNeed = (G, u) => { const c = RTS.hideCost(G, u); return c && u.hp <= c ? `체력이 모자랍니다(숨기 대가 체력 ${c})` : ''; };
+RTS.hidePay = (G, u) => { const c = RTS.hideCost(G, u); u.hides = (u.hides || 0) + 1; if (c) { u.hp -= c; RTS.emit(G, 'hidePay', { e: u, hp: c }); } return c; };
+RTS.hideRest = used => Math.max(RTS.HIDE.minRest, used * RTS.HIDE.rest); // 초
+RTS.burrowOn = function (G, u) { RTS.hidePay(G, u); u.burrowed = true; u.burrowAt = G.tick; u.cds.burrow = G.tick + Math.round(RTS.HIDE.burrowMin * RTS.HZ); };
+RTS.burrowOff = function (G, u) { if (!u.burrowed) return; const used = (G.tick - (u.burrowAt || G.tick)) / RTS.HZ; u.burrowed = false; u.burrowAt = 0; u.cds.burrow = G.tick + Math.round(RTS.hideRest(used) * RTS.HZ); };
 // ── 도약(돌격대장) · 잠복(독충왕) · 수호 오라(큰 슈퍼 합체 기본 형태) · 수송(큰 슈퍼 합체 변신 형태)
 RTS.LEAP = { time: .7, dmg: 30, splash: 1.6, stun: 1 };
 RTS.AURA = { r: 6, taken: .75, regen: 3 };
@@ -58,7 +67,7 @@ RTS.TRANSPORT = { reach: 1.8, maxR: .8, hurt: .25, drop: 3 };
 RTS.leap = function (G, u, x, y) { const p = RTS.walkable(G, Math.floor(x), Math.floor(y)) ? { x, y } : RTS.nearestFree(G, x, y, 3); if (!p) return false;
   const n = Math.round(RTS.LEAP.time * RTS.HZ); u.leaping = { sx: u.x, sy: u.y, tx: p.x, ty: p.y, at: G.tick, until: G.tick + n }; u.path = null; u.needPath = false; u.stunned = G.tick + n; RTS.emit(G, 'leapStart', { e: u }); return true; };
 RTS.canBoard = (G, u, car) => { const d = RTS.defOf(u), cd = RTS.defOf(car); return !!cd.transport && u !== car && u.team === car.team && d.kind === 'unit' && !d.air && (d.r || .5) <= RTS.TRANSPORT.maxR && !u.inside && !u.merging && !u.morphing && !d.uncontrollable && (car.load || []).length < cd.transport; };
-RTS.board = function (G, u, car) { if (!RTS.canBoard(G, u, car)) return false; (car.load = car.load || []).push(u.id); u.inside = car.id; u.x = car.x; u.y = car.y; u.path = null; u.needPath = false; u.order = null; u.queue = []; u.tgt = 0; u.burrowed = false; RTS.emit(G, 'boarded', { e: u, car }); return true; };
+RTS.board = function (G, u, car) { if (!RTS.canBoard(G, u, car)) return false; (car.load = car.load || []).push(u.id); u.inside = car.id; u.x = car.x; u.y = car.y; u.path = null; u.needPath = false; u.order = null; u.queue = []; u.tgt = 0; RTS.burrowOff(G, u); RTS.emit(G, 'boarded', { e: u, car }); return true; };
 // 내리기: 탄 유닛을 수송기 둘레의 갈 수 있는 땅에 놓는다. hurt면(수송기가 쓰러짐) 체력 일부를 잃는다. 땅이 없으면 false
 RTS.unloadAll = function (G, car, hurt) { const ids = car.load || []; if (!ids.length) return true; const spot = RTS.walkable(G, Math.floor(car.x), Math.floor(car.y)) ? { x: car.x, y: car.y } : RTS.nearestFree(G, car.x, car.y, hurt ? 12 : RTS.TRANSPORT.drop);
   if (!spot) return false; let i = 0; for (const id of ids) { const u = G.byId[id]; if (!u || u.dead) continue; const a = i * 2.39996, rr = .6 + .35 * Math.sqrt(i); let px = spot.x + Math.cos(a) * rr, py = spot.y + Math.sin(a) * rr;
@@ -80,6 +89,7 @@ RTS.addSystem({ id: 'super', run(G) {
       RTS.query(G, e.x, e.y, P.splash + 1, o => { if (o.dead || !RTS.foe(G, e.team, o.team) || RTS.defOf(o).air || Math.hypot(o.x - e.x, o.y - e.y) > P.splash) return; RTS.damage(G, o, P.dmg, e); if (RTS.defOf(o).kind === 'unit') o.stunned = Math.max(o.stunned || 0, G.tick + P.stun * RTS.HZ); });
       RTS.emit(G, 'impact', { x: e.x, y: e.y, w: { splash: P.splash }, team: e.team }); }
     else if (e.leaping) { const L = e.leaping, k = (G.tick - L.at) / (L.until - L.at); e.x = L.sx + (L.tx - L.sx) * k; e.y = L.sy + (L.ty - L.sy) * k; }
+    if (e.burrowed && G.tick - (e.burrowAt || 0) >= RTS.HIDE.burrowMax * RTS.HZ) { RTS.burrowOff(G, e); RTS.emit(G, 'burrow', { e, on: false }); if (e.team >= 0) RTS.emit(G, 'notice', { team: e.team, text: `${RTS.defOf(e).name}: 잠복 시간이 끝나 땅 위로 나왔습니다` }); }
     if (e.burrowed && G.tick % RTS.HZ === 0) e.hp = Math.min(RTS.stat(G, e, 'hp'), e.hp + (RTS.defs.abilities.burrow.regen || 4));
     const d = RTS.defOf(e);
     if (d.aura && !e.morphing) { if (G.tick % RTS.HZ === 0) e.hp = Math.min(RTS.stat(G, e, 'hp'), e.hp + RTS.AURA.regen);
