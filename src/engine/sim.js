@@ -52,7 +52,7 @@ RTS.edgeDist = function (a, b) { // a 중심에서 b 가장자리까지
 };
 // 적대 판정. 같은 팀과 -1(자원·거점)은 적이 아니다. 잿빛 부족(RTS.TRIBE)은 플레이어마다 관계가 다르다(tribe.js)
 RTS.foe = (G, a, b) => { if (a === b || a === -1 || b === -1) return false; if (G.coop && RTS.ally(G, a, b)) return false; if (a === RTS.TRIBE || b === RTS.TRIBE) return !!(G.tribe && RTS.tribeFoe && RTS.tribeFoe(G, a === RTS.TRIBE ? b : a)); return true; };
-RTS.canHit = (w, t) => { const air = !!defOf(t).air; return air ? w.air !== false : w.ground !== false; };
+RTS.canHit = (w, t) => { const air = !!defOf(t).air || !!(t.leaping && t.leaping.fly); /* 짧은 비행 중이면 공중 유닛처럼 대공 무기에만 맞는다 */ return air ? w.air !== false : w.ground !== false; };
 // 숨은 유닛(은신·잠복, super.js): 그 팀의 탐지 유닛(★1 이상 치료 유닛) 범위 안이거나 같은 편일 때만 보이고 겨눌 수 있다. t.det = 이번 틱에 탐지한 팀 목록
 RTS.stealthed = (G, t) => !!(t.burrowed || (t.cloakUntil || 0) > G.tick);
 RTS.seen = (G, team, t) => !RTS.stealthed(G, t) || team === t.team || (RTS.ally && RTS.ally(G, team, t.team)) || !!(t.det && t.det.includes(team));
@@ -401,7 +401,7 @@ function moveUnits(G) {
   let budget = 30;
   for (const u of G.ents) {
     if (u.dead || defOf(u).kind !== 'unit' || u.inside) continue;
-    u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || u.burrowed || u.leaping) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
+    u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
     if (!u.path || u.stunned > G.tick) continue;
     const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ;

@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'c300b87';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '186a9b6';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -724,7 +724,7 @@ RTS.edgeDist = function (a, b) { // a 중심에서 b 가장자리까지
 };
 // 적대 판정. 같은 팀과 -1(자원·거점)은 적이 아니다. 잿빛 부족(RTS.TRIBE)은 플레이어마다 관계가 다르다(tribe.js)
 RTS.foe = (G, a, b) => { if (a === b || a === -1 || b === -1) return false; if (G.coop && RTS.ally(G, a, b)) return false; if (a === RTS.TRIBE || b === RTS.TRIBE) return !!(G.tribe && RTS.tribeFoe && RTS.tribeFoe(G, a === RTS.TRIBE ? b : a)); return true; };
-RTS.canHit = (w, t) => { const air = !!defOf(t).air; return air ? w.air !== false : w.ground !== false; };
+RTS.canHit = (w, t) => { const air = !!defOf(t).air || !!(t.leaping && t.leaping.fly); /* 짧은 비행 중이면 공중 유닛처럼 대공 무기에만 맞는다 */ return air ? w.air !== false : w.ground !== false; };
 // 숨은 유닛(은신·잠복, super.js): 그 팀의 탐지 유닛(★1 이상 치료 유닛) 범위 안이거나 같은 편일 때만 보이고 겨눌 수 있다. t.det = 이번 틱에 탐지한 팀 목록
 RTS.stealthed = (G, t) => !!(t.burrowed || (t.cloakUntil || 0) > G.tick);
 RTS.seen = (G, team, t) => !RTS.stealthed(G, t) || team === t.team || (RTS.ally && RTS.ally(G, team, t.team)) || !!(t.det && t.det.includes(team));
@@ -1073,7 +1073,7 @@ function moveUnits(G) {
   let budget = 30;
   for (const u of G.ents) {
     if (u.dead || defOf(u).kind !== 'unit' || u.inside) continue;
-    u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || u.burrowed || u.leaping) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
+    u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
     if (!u.path || u.stunned > G.tick) continue;
     const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ;
@@ -1192,7 +1192,9 @@ RTS.systems.push(
 //    체력 = 재료 체력 합, 공격력(초당 피해) = 재료 합 × 0.75 → 두 기 합체면 한 기 기준 1.5배.
 RTS.LEVEL = { max: 2, hp: .25, armor: 1, rate: .25, dmg: .25, range: .5, supply: 4,
   cost: [.6, 1], oreMin: [75, 150], gasMin: [50, 100], time: [.6, 1], timeMin: [20, 30] };
-RTS.RANK = { max: 2, hp: .2, dmg: .15, cost: [.4, .6] };
+// 상위 업그레이드일수록 자원·시간이 더 든다(2026-12): ★1 ×1.3, ★2 ×1.6, 합체 ×1.5, 슈퍼 합체 ×2 (RTS.TIER)
+RTS.TIER = { rank: [1.3, 1.6], merge: 1.5, super: 2, mergeCost: .2 };
+RTS.RANK = { max: 2, hp: .2, dmg: .15, cost: [.4 * 1.3, .6 * 1.6] };
 RTS.MERGE = { range: 10, dmg: .75, wait: 20, time: .4, timeMin: 12, timeMax: 45 }; // range: 재료를 찾는 거리(칸), wait: 모이는 제한 시간(초), time: 합체 시간 = 재료 생산 시간 합 × time(초, 최소·최대)
 
 const r25 = v => Math.round(v / 25) * 25, r5 = v => Math.round(v / 5) * 5;
@@ -1279,7 +1281,13 @@ RTS.fuseDef = function (parts, extra = {}) {
   return Object.assign(out, rest);
 };
 // 합체에 걸리는 시간(초). 재료가 다 모인 뒤부터 센다. merges[].time으로 따로 정할 수 있다
-RTS.mergeTime = m => { if (m.time) return m.time; const D = RTS.defs.entities, M = RTS.MERGE; let s = 0; for (const k of Object.keys(m.parts)) s += (D[k].time || 0) * m.parts[k]; return Math.max(M.timeMin, Math.min(M.timeMax, Math.round(s * M.time))); };
+// 유닛을 만드는 데 드는 시간(초). 합체 유닛은 생산 시간이 없으므로 재료 시간의 합(슈퍼 합체가 일반 합체보다 빨라지지 않게)
+RTS.buildTime = id => { const d = RTS.defs.entities[id]; if (!d) return 0; if (d.time) return d.time; const m = Object.values(RTS.defs.merges).find(x => x.into === id); if (!m) return 0; let s = 0; for (const p of Object.keys(m.parts)) s += RTS.buildTime(p) * m.parts[p]; return s; };
+RTS.mergeTier = m => m.kills ? RTS.TIER.super : RTS.TIER.merge;
+RTS.mergeTime = m => { const k = RTS.mergeTier(m); if (m.time) return Math.round(m.time * k); const D = RTS.defs.entities, M = RTS.MERGE; let s = 0; for (const p of Object.keys(m.parts)) s += RTS.buildTime(p) * m.parts[p]; return Math.round(Math.max(M.timeMin, Math.min(M.timeMax, s * M.time)) * k); };
+// 합체 비용 = 재료 값 합 × mergeCost × 배율(합체 30%, 슈퍼 합체 40%). 시작할 때 내고, 취소되면 돌려받는다
+RTS.mergeCost = m => { const D = RTS.defs.entities, k = RTS.TIER.mergeCost * RTS.mergeTier(m), out = {}; for (const p of Object.keys(m.parts)) for (const [r, v] of Object.entries(D[p].cost || {})) out[r] = (out[r] || 0) + v * m.parts[p];
+  for (const r of Object.keys(out)) { out[r] = Math.round(out[r] * k / 5) * 5; if (!out[r]) delete out[r]; } return out; };
 RTS.mergeJob = (G, e) => e && e.merging && G.merges ? G.merges.find(j => j.id === e.merging) || null : null;
 // 이 유닛이 재료로 쓰이는 합체(같은 진영). 일꾼처럼 곁다리 재료인 유닛에서는 main=true인 것만 고르면 된다
 RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId]) : []; };
@@ -1301,7 +1309,8 @@ RTS.commands.merge = function (G, team, c) {
   const why = RTS.mergeBlock(G, u, m); if (why) { RTS.say(G, team, why, 'warn'); return; }
   const { pick, miss } = RTS.mergePick(G, u, m);
   if (miss.length) { RTS.say(G, team, `합체 재료가 부족합니다(${RTS.MERGE.range}칸 안): ` + miss.map(([k, n]) => D[k].name + ' ' + n + '기').join(', '), 'warn'); return; }
-  const job = { id: (G.mergeN = (G.mergeN || 0) + 1), team, recipe: m.id, host: u.id, parts: pick.map(e => e.id), until: G.tick + RTS.MERGE.wait * RTS.HZ };
+  const cost = RTS.mergeCost(m), t = G.teams[team]; if (RTS.lack(G, team, t, cost)) return; RTS.pay(t, cost);
+  const job = { id: (G.mergeN = (G.mergeN || 0) + 1), team, recipe: m.id, host: u.id, parts: pick.map(e => e.id), until: G.tick + RTS.MERGE.wait * RTS.HZ, paid: cost };
   for (const e of pick) { e.merging = job.id; e.sieged = false; RTS.issue(G, e, { type: 'merge', job: job.id, host: u.id }); }
   (G.merges = G.merges || []).push(job);
   RTS.say(G, team, `${D[m.into].name} 합체: 재료가 모이는 중`, 'ok');
@@ -1360,7 +1369,8 @@ RTS.addSystem({ id: 'merge', run(G) {
     const live = parts.every(e => e && !e.dead && e.order && e.order.type === 'merge' && e.order.job === j.id);
     if (!live || (!j.at && G.tick > j.until)) {
       for (const e of parts) if (e && !e.dead && e.merging === j.id) { e.merging = 0; if (e.order && e.order.type === 'merge') RTS.issue(G, e, null); }
-      RTS.say(G, j.team, live ? '재료가 제때 모이지 못해 합체가 취소되었습니다' : '합체가 취소되었습니다', 'warn'); return false;
+      const t = G.teams[j.team]; if (t && j.paid) for (const r of Object.keys(j.paid)) t.res[r] += j.paid[r];
+      RTS.say(G, j.team, (live ? '재료가 제때 모이지 못해 합체가 취소되었습니다' : '합체가 취소되었습니다') + (j.paid && Object.keys(j.paid).length ? '(비용 돌려받음)' : ''), 'warn'); return false;
     }
     if (!j.at) { // 1단계: 재료가 모인다
       if (!parts.every(e => Math.hypot(e.x - host.x, e.y - host.y) <= RTS.defOf(e).r + RTS.defOf(host).r + 1)) return true;
@@ -1436,7 +1446,7 @@ RTS.backToWork = function (G, u) { if (u.order || !RTS.defOf(u).gather || G.team
 // super.js — ★ 강화 시간, 처치 수, 히든 슈퍼 합체, 숨기(은신·잠복)와 탐지, 도약, 수호 오라, 수송(2026-11). DOM 없음, 시드 난수만 쓴다(두 기기 동일).
 // ── ★ 강화 시간 ── 비용은 시작할 때 내고, time초 뒤 ★가 오른다. 그동안 유닛은 평소처럼 움직이고 싸운다. 죽으면 강화도 사라진다.
 //    시간 = 유닛 생산 시간 × time[★-1] (최소 timeMin초). 묶음 생산 유닛(갈퀴충 등)은 묶음 시간 기준.
-RTS.RANK.time = [.5, .75]; RTS.RANK.timeMin = [6, 9];
+RTS.RANK.time = [.5 * RTS.TIER.rank[0], .75 * RTS.TIER.rank[1]]; RTS.RANK.timeMin = [Math.round(6 * RTS.TIER.rank[0]), Math.round(9 * RTS.TIER.rank[1])];
 RTS.rankTime = (d, r) => Math.max(RTS.RANK.timeMin[r - 1], Math.round((d.time || 20) * RTS.RANK.time[r - 1]));
 (function () {
   const block0 = RTS.rankBlock;
@@ -1521,11 +1531,12 @@ RTS.addSystem({ id: 'super', run(G) {
     if (e.ranking && G.tick >= e.ranking.until) RTS.rankDone(G, e);
     if (e.inside) { const car = G.byId[e.inside]; if (!car || car.dead) { e.inside = 0; } else { e.x = car.x; e.y = car.y; } continue; }
     if (e.leaping && G.tick >= e.leaping.until) { const L = e.leaping, P = RTS.LEAP; e.leaping = null; e.x = L.tx; e.y = L.ty; e.px = e.x; e.py = e.y; e.stunned = 0;
+      if (L.fly) { e.path = null; RTS.emit(G, 'flyLand', { e }); } else {
       RTS.query(G, e.x, e.y, P.splash + 1, o => { if (o.dead || !RTS.foe(G, e.team, o.team) || RTS.defOf(o).air || Math.hypot(o.x - e.x, o.y - e.y) > P.splash) return; RTS.damage(G, o, P.dmg, e); if (RTS.defOf(o).kind === 'unit') o.stunned = Math.max(o.stunned || 0, G.tick + P.stun * RTS.HZ); });
-      RTS.emit(G, 'impact', { x: e.x, y: e.y, w: { splash: P.splash }, team: e.team }); }
+      RTS.emit(G, 'impact', { x: e.x, y: e.y, w: { splash: P.splash }, team: e.team }); } }
     else if (e.leaping) { const L = e.leaping, k = (G.tick - L.at) / (L.until - L.at); e.x = L.sx + (L.tx - L.sx) * k; e.y = L.sy + (L.ty - L.sy) * k; }
     if (e.burrowed && G.tick - (e.burrowAt || 0) >= RTS.HIDE.burrowMax * RTS.HZ) { RTS.burrowOff(G, e); RTS.emit(G, 'burrow', { e, on: false }); if (e.team >= 0) RTS.emit(G, 'notice', { team: e.team, text: `${RTS.defOf(e).name}: 잠복 시간이 끝나 땅 위로 나왔습니다` }); }
-    if (e.burrowed && G.tick % RTS.HZ === 0) e.hp = Math.min(RTS.stat(G, e, 'hp'), e.hp + (RTS.defs.abilities.burrow.regen || 4));
+    if (e.burrowed && G.tick % RTS.HZ === 0) e.hp = Math.min(RTS.stat(G, e, 'hp'), e.hp + (RTS.defs.abilities.burrow.regen || 4) * (e.burrowAuto ? RTS.TOXIC.autoRegen : 1));
     const d = RTS.defOf(e);
     if (d.aura && !e.morphing) { if (G.tick % RTS.HZ === 0) e.hp = Math.min(RTS.stat(G, e, 'hp'), e.hp + RTS.AURA.regen);
       if (G.tick % 5 === 0) RTS.query(G, e.x, e.y, RTS.AURA.r, o => { if (!o.dead && (o.team === e.team || (RTS.ally && RTS.ally(G, o.team, e.team))) && Math.hypot(o.x - e.x, o.y - e.y) <= RTS.AURA.r) o.auraUntil = G.tick + 6; }); }
@@ -1536,6 +1547,63 @@ RTS.addSystem({ id: 'super', run(G) {
     for (const q of det) { if (q.team === e.team || list.includes(q.team)) continue; const r = RTS.stat(G, q, 'sight') || RTS.defOf(q).sight || 7; if (Math.hypot(q.x - e.x, q.y - e.y) <= r) list.push(q.team); }
     e.det = list.length ? list : null; }
 } }, { after: 'merge' });
+
+// ── 슈퍼 유닛 특수 기술 개편(2026-12) ─────────────────────────────
+// 슈퍼솔져(개척단): 짧은 비행(벽·절벽·고지대를 넘음) · ★1 스텔스(사격 불가, 양날 도끼 '액셀'로 근접 공격만) · ★2 스텔스 중 초장거리 저격(조준 후 한 발, 쏘면 스텔스 풀림)
+// 땅굴 독충왕(포자군락): 잠복 중 둘레 땅 오염(적 체력 감소, 아군 회복 증가) · ★1 땅속 이동(느림, 이동 중에는 겨눌 수 있지만 공격마다 20%만 맞고 피해 절반) · ★2 체력 20%에서 자동 잠복(회복 1.5배, 오염 범위 절반)
+// 그림자 기사(철갑회): 분신술(충전식, 분신은 본체 체력·공격력 50%, 일정 시간 뒤 사라짐) · ★1 은신 · ★2 은신하면 분신도 함께, 분신 최대 4개
+// 은신·스텔스·잠복은 숨기 대가(RTS.HIDE)를 따른다. ★2 자동 잠복만 체력 대가가 없다.
+RTS.SOLDIER = { flyRange: 10, flySpeed: 8, flyMin: .5, stealthMax: 12,
+  axe: { damage: 26, range: .5, cooldown: .8, air: false, melee: true },
+  snipe: { range: 20, aim: 2.5, dmg: 180, cd: 40, near: 1.5 } };
+RTS.TOXIC = { r: 3.5, dmg: 2, allyRegen: 2, regen: 4, moveSpeed: .4, moveHit: .2, moveDmg: .5, autoAt: .2, autoRegen: 1.5, autoR: .5 };
+RTS.CLONE = { every: 15, max: [2, 2, 4], life: 20, ratio: .5, start: 1 };
+RTS.rankNeed = (u, r) => (u.rank || 0) >= r ? '' : `★${r} 강화가 필요합니다`;
+RTS.burrowMoving = u => !!u.burrowed && !!u.path && (u.rank || 0) >= 1 && !u.burrowAuto; // ★1 땅속 이동 중
+(function () {
+  const w0 = RTS.weapon; RTS.weapon = e => e.stealthAxe ? RTS.SOLDIER.axe : w0(e);
+  const st0 = RTS.stat; RTS.stat = function (G, e, name) { let v = st0(G, e, name); if (name === 'speed' && e.burrowed) v *= RTS.TOXIC.moveSpeed; return v; };
+  const sl0 = RTS.stealthed; RTS.stealthed = (G, t) => sl0(G, t) && !RTS.burrowMoving(t);
+  const dmg1 = RTS.damage; RTS.damage = function (G, t, dmg, src) { if (src && RTS.burrowMoving(t)) { if (RTS.rand(G) >= RTS.TOXIC.moveHit) return; dmg *= RTS.TOXIC.moveDmg; } dmg1(G, t, dmg, src); };
+})();
+// 스텔스 켜고 끄기(슈퍼솔져). 켜 있으면 무기가 도끼로 바뀐다. 최대 stealthMax초, 끝나면 숨기 쉬는 시간
+RTS.stealthOn = function (G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.SOLDIER.stealthMax * RTS.HZ; u.cloakAt = G.tick; u.stealthAxe = 1; u._axeOn = 1; u.cd = 0; RTS.emit(G, 'cloak', { e: u }); };
+RTS.stealthOff = function (G, u, why) { if (!u.stealthAxe) return; const used = (G.tick - (u.cloakAt || G.tick)) / RTS.HZ; u.cloakUntil = 0; u.stealthAxe = 0; u._axeOn = 0; u.aiming = null;
+  u.cds.stealth = G.tick + Math.round(RTS.hideRest(used) * RTS.HZ); RTS.emit(G, 'uncloak', { e: u, why }); };
+RTS.fly = function (G, u, x, y) { const P = RTS.SOLDIER, p = RTS.walkable(G, Math.floor(x), Math.floor(y)) ? { x, y } : RTS.nearestFree(G, x, y, 3); if (!p) return false;
+  const n = Math.max(Math.round(P.flyMin * RTS.HZ), Math.round(Math.hypot(p.x - u.x, p.y - u.y) / P.flySpeed * RTS.HZ));
+  u.leaping = { sx: u.x, sy: u.y, tx: p.x, ty: p.y, at: G.tick, until: G.tick + n, fly: 1 }; u.path = null; u.needPath = false; u.stunned = G.tick + n; RTS.emit(G, 'flyStart', { e: u }); return true; };
+RTS.snipeTarget = (G, u, x, y) => { let best = null, bd = RTS.SOLDIER.snipe.near; RTS.query(G, x, y, bd + 2, o => { if (o.dead || o.inside || !RTS.foe(G, u.team, o.team) || !RTS.seen(G, u.team, o) || RTS.defOf(o).kind !== 'unit' && RTS.defOf(o).kind !== 'building') return; const dd = Math.hypot(o.x - x, o.y - y) - (RTS.defOf(o).r || 0); if (dd < bd) { bd = dd; best = o; } }); return best; };
+// 분신: 그림자 기사와 같은 모습, 체력·공격력 ratio배, 능력 없음, 보급 0, life초 뒤 사라짐
+RTS.cloneMax = u => RTS.CLONE.max[Math.min(2, u.rank || 0)];
+RTS.makeClones = function (G, u, cloak) { const n = Math.min(u.cloneCh || 0, RTS.cloneMax(u)); if (!n) return 0; u.cloneCh -= n; u.cloneAt = G.tick;
+  for (let i = 0; i < n; i++) { const a = i * 2.39996 + u.id, p = RTS.nearestFree(G, u.x + Math.cos(a) * 1.3, u.y + Math.sin(a) * 1.3, 3) || { x: u.x, y: u.y };
+    const c = RTS.spawn(G, 'i_supclone', u.team, p.x, p.y); c.hp = Math.min(RTS.stat(G, c, 'hp'), RTS.stat(G, c, 'hp')); c.cloneOf = u.id; c.expire = G.tick + RTS.CLONE.life * RTS.HZ; c.facing = u.facing; c.rank = 0;
+    if (cloak) c.cloakUntil = u.cloakUntil; if (u.order && u.order.type === 'attack') RTS.issue(G, c, { type: 'attack', target: u.order.target }); }
+  RTS.emit(G, 'clones', { e: u, n }); RTS.census && RTS.census(G); return n; };
+
+RTS.addSystem({ id: 'super2', run(G) {
+  const sec = G.tick % RTS.HZ === 0, T = RTS.TOXIC;
+  for (const e of G.ents) { if (e.dead || e.inside) continue; const d = RTS.defOf(e);
+    // 분신 수명, 충전
+    if (e.expire && G.tick >= e.expire) { RTS.emit(G, 'cloneGone', { e }); RTS.kill(G, e, null, true); continue; }
+    if ((d.abilities || []).includes('clone')) { if (e.cloneCh == null) { e.cloneCh = RTS.CLONE.start; e.cloneAt = G.tick; }
+      if (e.cloneCh < RTS.cloneMax(e)) { if (G.tick - (e.cloneAt || 0) >= RTS.CLONE.every * RTS.HZ) { e.cloneCh++; e.cloneAt = G.tick; } } else e.cloneAt = G.tick; }
+    // 스텔스(슈퍼솔져): 시간이 다 되면 풀림. 조준이 끝나면 저격
+    if (e.stealthAxe && (e.cloakUntil || 0) <= G.tick) RTS.stealthOff(G, e, 'time');
+    if (e.aiming) { const A = e.aiming, t = G.byId[A.t];
+      if (!e.stealthAxe || !t || t.dead || !RTS.seen(G, e.team, t) || Math.hypot(t.x - e.x, t.y - e.y) > RTS.SOLDIER.snipe.range + 1) { e.aiming = null; if (e.team >= 0) RTS.emit(G, 'notice', { team: e.team, text: '저격 취소: 표적을 놓쳤습니다', kind: 'warn' }); }
+      else { e.facing = Math.atan2(t.y - e.y, t.x - e.x); if (G.tick >= A.until) { e.aiming = null; RTS.emit(G, 'snipe', { e, t }); RTS.damage(G, t, RTS.SOLDIER.snipe.dmg, e); if (t.hp <= 0 && !t.dead) RTS.kill(G, t, e); RTS.stealthOff(G, e, 'snipe'); e.cds.snipe = G.tick + RTS.SOLDIER.snipe.cd * RTS.HZ; } } }
+    // 잠복: ★2 자동 잠복, 오염, 회복
+    if ((d.abilities || []).includes('burrow') && !e.burrowed && (e.rank || 0) >= 2 && e.hp <= RTS.stat(G, e, 'hp') * T.autoAt && (e.cds.burrow || 0) <= G.tick && !e.merging && !e.morphing) {
+      e.burrowed = true; e.burrowAt = G.tick; e.burrowAuto = 1; e.cds.burrow = G.tick + RTS.HIDE.burrowMin * RTS.HZ; e.path = null; e.needPath = false; RTS.issue(G, e, null); RTS.emit(G, 'burrow', { e, on: true }); if (e.team >= 0) RTS.emit(G, 'notice', { team: e.team, text: `${d.name}: 체력이 낮아 자동으로 잠복했습니다(회복 1.5배)` }); }
+    if (!e.burrowed) e.burrowAuto = 0;
+    if (e.burrowed && sec) { const r = T.r * (e.burrowAuto ? T.autoR : 1);
+      RTS.query(G, e.x, e.y, r + 1.5, o => { if (o === e || o.dead || o.inside || Math.hypot(o.x - e.x, o.y - e.y) > r + (RTS.defOf(o).r || 0)) return; const od = RTS.defOf(o); if (od.kind !== 'unit' || od.air) return;
+        if (RTS.foe(G, e.team, o.team)) { o.hp -= T.dmg; RTS.emit(G, 'toxic', { e: o }); if (o.hp <= 0) RTS.kill(G, o, e); }
+        else if (o.team === e.team || (RTS.ally && RTS.ally(G, o.team, e.team))) o.hp = Math.min(RTS.stat(G, o, 'hp'), o.hp + T.allyRegen); }); }
+  }
+} }, { after: 'super' });
 
 // market.js — 공유 주식시장. 회사 4곳, 총 100주씩, 나와 AI가 같은 물량을 두고 경쟁한다.
 // 주가: 평균회귀 + 무작위 변동 + 매매 충격. 배당: 30초마다 실적에 비례. 51주 이상이면 경영권.
@@ -2937,16 +3005,29 @@ RTS.mod({ entities: {
 
 // ── 히든 슈퍼 합체(2026-11, super.js) ─────────────────────
 // 같은 합체 유닛 2기가 모두 처치 kills 이상이면(작은 합체 10, 큰 합체 20) 그 유닛을 길게 눌러 '합체'에 나온다. 그 전에는 메뉴에 없다.
-// 작은 슈퍼: 개척단 도약, 철갑회 은신, 포자군락 잠복. 큰 슈퍼: 기본 형태는 수호 오라(주변 아군 받는 피해 -25%, 스스로 초당 3 회복), 변신하면 하늘을 나는 수송선(8자리).
+// 작은 슈퍼: 개척단 슈퍼솔져(비행·★1 스텔스·★2 저격), 철갑회 그림자 기사(분신·★1 은신·★2 은신+분신), 포자군락 독충왕(잠복 오염·★1 땅속 이동·★2 자동 잠복). 큰 슈퍼: 기본 형태는 수호 오라(주변 아군 받는 피해 -25%, 스스로 초당 3 회복), 변신하면 하늘을 나는 수송선(8자리).
 RTS.mod({ abilities: {
-  leap: { short: '도약', name: '도약', key: 'E', target: 'point', range: 8, cooldown: 14, desc: '점프 장치로 8칸 안의 지점에 뛰어내린다. 착지 반경 1.6에 피해 30, 1초 기절',
-    use(G, u, c) { return RTS.leap(G, u, c.x, c.y); },
-    ai(G, u) { const t = RTS.scan(G, u, RTS.weapon(u), 8); if (t && Math.hypot(t.x - u.x, t.y - u.y) > 3.5) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'leap', x: t.x, y: t.y, one: true }); } },
-  cloak: { short: '은신', name: '은신', key: 'E', target: 'self', cooldown: 30, desc: '12초 동안 모습을 감춘다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보이고 공격받는다. 은신 중에도 공격할 수 있다. 첫 은신은 무료, 둘째부터 쓸 때마다 최대 체력 10%를 잃는다. 끝난 뒤 18초 쉰다',
-    need: (G, u) => RTS.hideNeed(G, u),
-    use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); },
-    ai(G, u) { if (u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'cloak' }); } },
-  burrow: { short: '잠복', name: '잠복', key: 'E', target: 'self', regen: 4, desc: '땅속에 숨는다(다시 누르면 나온다, 최대 12초). 숨은 동안 움직이거나 공격하지 못하고 초당 4 회복. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. 첫 잠복은 무료, 둘째부터 숨을 때마다 최대 체력 10%를 잃는다. 나온 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
+  fly: { short: '비행', name: '짧은 비행', key: 'E', target: 'point', range: 10, cooldown: 14, desc: '추진 장치로 10칸 안의 지점까지 짧게 날아간다. 벽·절벽을 넘고 고지대로 바로 올라갈 수 있다. 나는 동안에는 대공 무기에만 맞는다',
+    use(G, u, c) { return RTS.fly(G, u, c.x, c.y); },
+    ai(G, u) { const t = RTS.scan(G, u, RTS.weapon(u), 10); if (t && !u.stealthAxe && Math.hypot(t.x - u.x, t.y - u.y) > 6) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'fly', x: t.x, y: t.y, one: true }); } },
+  stealth: { short: '스텔스', name: '스텔스', key: 'R', target: 'self', desc: '★1. 최대 12초 동안 모습을 감춘다(다시 누르면 풀림). 스텔스 중에는 총을 쏘지 못하고 양날 도끼 「액셀」로 근접 공격만 한다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. 첫 스텔스는 무료, 둘째부터 최대 체력 10%를 잃는다. 풀린 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
+    need: (G, u) => RTS.rankNeed(u, 1) || (u.stealthAxe ? '' : RTS.hideNeed(G, u)),
+    use(G, u) { if (u.stealthAxe) RTS.stealthOff(G, u, 'manual'); else RTS.stealthOn(G, u); },
+    ai(G, u) { if (!u.stealthAxe && (u.rank || 0) >= 1 && u.hp < RTS.stat(G, u, 'hp') * .5 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'stealth' }); } },
+  snipe: { short: '저격', name: '초장거리 저격', key: 'T', target: 'point', range: 20, desc: '★2, 스텔스 중에만. 20칸 안의 보이는 적을 골라 2.5초 조준한 뒤 한 발(피해 180)을 쏜다. 조준 중에는 움직이지 못한다. 쏘고 나면 스텔스가 풀리고, 40초 뒤 다시 쓸 수 있다',
+    need: (G, u) => RTS.rankNeed(u, 2) || (u.stealthAxe ? '' : '스텔스 중에만 쓸 수 있습니다'),
+    use(G, u, c) { const t = RTS.snipeTarget(G, u, c.x, c.y); if (!t) { RTS.say(G, u.team, '저격할 적이 없습니다(보이는 적을 누르세요)', 'warn'); return false; }
+      u.aiming = { t: t.id, at: G.tick, until: G.tick + Math.round(RTS.SOLDIER.snipe.aim * RTS.HZ) }; u.path = null; u.needPath = false; RTS.emit(G, 'aim', { e: u, t }); return false; },
+    ai(G, u) { if (!u.stealthAxe || (u.rank || 0) < 2 || u.aiming) return; let best = null; RTS.query(G, u.x, u.y, 20, o => { if (!o.dead && RTS.foe(G, u.team, o.team) && RTS.defOf(o).kind === 'unit' && RTS.seen(G, u.team, o) && Math.hypot(o.x - u.x, o.y - u.y) <= 18 && (!best || o.hp > best.hp)) best = o; }); if (best) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'snipe', x: best.x, y: best.y, one: true }); } },
+  clone: { short: '분신', name: '분신술', key: 'E', target: 'self', cooldown: 1, desc: '모아 둔 분신을 한꺼번에 불러낸다. 분신은 본체 체력·공격력의 50%, 20초 뒤 사라진다. 15초마다 분신 1개가 충전된다(최대 2개, ★2면 4개)',
+    need: (G, u) => (u.cloneCh || 0) >= 1 ? '' : '충전된 분신이 없습니다',
+    use(G, u) { if (!RTS.makeClones(G, u, (u.cloakUntil || 0) > G.tick)) return false; },
+    ai(G, u) { if ((u.cloneCh || 0) >= 1 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'clone' }); } },
+  cloak: { short: '은신', name: '은신술', key: 'R', target: 'self', cooldown: 30, desc: '★1. 12초 동안 모습을 감춘다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보이고 공격받는다. 은신 중에도 공격할 수 있다. ★2면 충전된 분신도 함께 은신한 채 나온다. 첫 은신은 무료, 둘째부터 쓸 때마다 최대 체력 10%를 잃는다. 끝난 뒤 18초 쉰다',
+    need: (G, u) => RTS.rankNeed(u, 1) || RTS.hideNeed(G, u),
+    use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); if ((u.rank || 0) >= 2) RTS.makeClones(G, u, true); },
+    ai(G, u) { if ((u.rank || 0) >= 1 && u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'cloak' }); } },
+  burrow: { short: '잠복', name: '잠복', key: 'E', target: 'self', regen: 4, desc: '땅속에 숨는다(다시 누르면 나온다, 최대 12초). 공격하지 못하고 초당 4 회복. 둘레 3.5칸 땅을 오염시켜 적 지상 유닛은 초당 2씩 잃고 아군은 초당 2씩 더 회복한다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. ★1: 땅속에서 느리게(속도 40%) 움직일 수 있다 — 움직이는 동안은 겨눌 수 있지만 공격마다 20%만 맞고 피해는 절반. ★2: 체력 20% 이하가 되면 자동으로 잠복(체력 대가 없음, 회복 1.5배, 오염 범위 절반, 움직이지 않음). 첫 잠복은 무료, 둘째부터 최대 체력 10%를 잃는다. 나온 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
     need: (G, u) => u.burrowed ? '' : RTS.hideNeed(G, u),
     use(G, u) { if (u.burrowed) RTS.burrowOff(G, u); else RTS.burrowOn(G, u); u.path = null; u.needPath = false; RTS.issue(G, u, null); RTS.emit(G, 'burrow', { e: u, on: u.burrowed }); },
     ai(G, u) { const m = RTS.stat(G, u, 'hp'); if (!u.burrowed && u.hp < m * .35) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); else if (u.burrowed && u.hp > m * .9) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); } },
@@ -2959,9 +3040,9 @@ RTS.mod({ abilities: {
 // 슈퍼 합체는 재료 2기를 그냥 더한 것보다 강하다: 체력 ×1.3, 공격력 ×1.35, 방어 +1
 const SUP = d => { d.hp = Math.round(d.hp * 1.3); if (d.weapon) d.weapon.damage = Math.round(d.weapon.damage * 13.5) / 10; d.armor = (d.armor || 0) + 1; return d; };
 RTS.mod({ entities: {
-  p_supcmd:   SUP(RTS.fuseDef({ p_commando: 2 }, { name: '강철 돌격대장', abbr: '돌', art: 'super_commando', r: .55, abilities: ['stim', 'leap'], superOf: 'p_commando', desc: '특공대 2기(각 10킬)의 슈퍼 합체. 점프 장치로 도약해 착지 지점을 강타한다' })),
-  i_supduel:  SUP(RTS.fuseDef({ i_duelist: 2 }, { name: '그림자 기사', abbr: '그', art: 'super_duelist', r: .65, abilities: ['cloak'], superOf: 'i_duelist', desc: '쌍날기사 2기(각 10킬)의 슈퍼 합체. 은신 장치로 모습을 감춘다' })),
-  s_supvenom: SUP(RTS.fuseDef({ s_venom: 2 }, { name: '땅굴 독충왕', abbr: '왕', art: 'super_venom', r: .6, abilities: ['acid', 'burrow'], superOf: 's_venom', desc: '맹독충 2기(각 10킬)의 슈퍼 합체. 땅속에 숨어 회복한다' })),
+  p_supcmd:   SUP(RTS.fuseDef({ p_commando: 2 }, { name: '슈퍼솔져', abbr: '슈', art: 'super_commando', r: .55, abilities: ['stim', 'fly', 'stealth', 'snipe'], superOf: 'p_commando', desc: '특공대 2기(각 10킬)의 슈퍼 합체. 짧은 비행으로 벽과 절벽을 넘는다. ★1 스텔스(양날 도끼 액셀로 근접 공격), ★2 스텔스 중 초장거리 저격' })),
+  i_supduel:  SUP(RTS.fuseDef({ i_duelist: 2 }, { name: '그림자 기사', abbr: '그', art: 'super_duelist', r: .65, abilities: ['clone', 'cloak'], superOf: 'i_duelist', desc: '쌍날기사 2기(각 10킬)의 슈퍼 합체. 분신술로 분신을 불러낸다. ★1 은신술, ★2 은신하면 분신도 함께, 분신 최대 4개' })),
+  s_supvenom: SUP(RTS.fuseDef({ s_venom: 2 }, { name: '땅굴 독충왕', abbr: '왕', art: 'super_venom', r: .6, abilities: ['acid', 'burrow'], superOf: 's_venom', desc: '맹독충 2기(각 10킬)의 슈퍼 합체. 땅속에 숨어 회복하며 둘레 땅을 오염시킨다. ★1 땅속 이동, ★2 위기 때 자동 잠복' })),
   p_supertitan:  SUP(RTS.fuseDef({ p_titan: 2 }, { name: '수호 거신왕', abbr: '왕', art: 'super_titan', r: 1.45, abilities: ['shock', 'morph'], aura: true, superOf: 'p_titan', desc: '거대로봇 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
   i_superjug:    SUP(RTS.fuseDef({ i_juggernaut: 2 }, { name: '철벽 거신왕', abbr: '왕', art: 'super_juggernaut', r: 1.5, abilities: ['shock', 'morph'], aura: true, superOf: 'i_juggernaut', desc: '철갑거신 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
   s_superbeh:    SUP(RTS.fuseDef({ s_behemoth: 2 }, { name: '태고의 거수', abbr: '태', art: 'super_behemoth', r: 1.5, abilities: ['frenzy', 'morph'], aura: true, superOf: 's_behemoth', desc: '포자거수 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
@@ -2973,6 +3054,10 @@ RTS.mod({ entities: {
   superJug:      { faction: 'ironclad', at: 'i_foundry', parts: { i_juggernaut: 2 }, into: 'i_superjug', kills: 20 },
   superBeh:      { faction: 'swarm', at: 's_nest', parts: { s_behemoth: 2 }, into: 's_superbeh', kills: 20 },
 } });
+// 그림자 분신: 그림자 기사의 체력·공격력 50%, 능력 없음, 보급 0, 강화·합체 불가, RTS.CLONE.life초 뒤 사라진다(super.js)
+(function () { const b = RTS.defs.entities.i_supduel, c = JSON.parse(JSON.stringify(b)); delete c.id; delete c.superOf; delete c.fused;
+  Object.assign(c, { name: '그림자 분신', abbr: '분', abilities: [], supply: 0, cost: { ore: 0 }, clone: true, hp: Math.round(b.hp * RTS.CLONE.ratio), desc: '그림자 기사의 분신. 체력·공격력 50%, 20초 뒤 사라진다' });
+  if (c.weapon) c.weapon.damage = Math.round(b.weapon.damage * RTS.CLONE.ratio * 10) / 10; RTS.mod({ entities: { i_supclone: c } }); })();
 (function () { const D = RTS.defs.entities, tr = (base, o) => { const d = RTS.formDef(base, Object.assign({ ai: 'travel', air: true, hitAir: true }, o)); delete d.aura; d.transport = 8; d.abilities = d.abilities.filter(a => a !== 'shock' && a !== 'frenzy').concat(['loadnear', 'unload']); return d; };
   RTS.mod({ entities: {
     p_supertitan_f: tr('p_supertitan', { name: '거신 수송선', art: 'super_skyship', speed: 1.4, hp: .85, armor: -2, damage: .55, txt: '하늘을 나는 수송선. 지상 소형·중형 유닛 8기를 태운다(태우기 E, 내리기 R). 속도 ×1.4, 체력 ×0.85, 공격력 ×0.55', desc: '수호 거신왕이 변신한 수송선' }),
@@ -4048,6 +4133,11 @@ RTS.Renderer = function (canvas, app) {
     RTS.on(G, 'morphStart', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 14, s: RTS.defOf(e).r * 1.5 }); });
     RTS.on(G, 'morph', ({ e }) => { if (!R.onScreen(e.x, e.y)) return; const d = RTS.defOf(e); fx({ k: 'ring', x: e.x, y: e.y, life: 18, s: d.r * 2 }); sparks(e.x, e.y, 14, '#ffd27a'); shake(e.x, e.y, 2); });
     RTS.on(G, 'superHint', ({ e, text }) => { if (e.team !== app.team) return; R.say(e.id, text, G.teams[e.team].faction); if (R.onScreen(e.x, e.y)) { fx({ k: 'ring', x: e.x, y: e.y, life: 30, s: 2.6 }); sparks(e.x, e.y, 16, '#ffd27a'); } app.sfx && app.sfx('merge', e); }); // 히든 슈퍼 합체 힌트: 유닛이 외친다
+    RTS.on(G, 'snipe', ({ e, t }) => { fx({ k: 'beam', x: e.x, y: e.y, x2: t.x, y2: t.y, life: 10, c: '#fff1c2', w: 3 }); fx({ k: 'muzzle', x: e.x, y: e.y, a: Math.atan2(t.y - e.y, t.x - e.x), s: 7, life: 5 }); if (R.onScreen(t.x, t.y)) { fx({ k: 'hit', x: t.x, y: t.y, life: 8 }); sparks(t.x, t.y, 8, '#ffe9a8'); } shake(t.x, t.y, 4); });
+    RTS.on(G, 'flyStart', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'dust', x: e.x, y: e.y, s: 22, life: 22 }); fx({ k: 'smoke', x: e.x, y: e.y, s: 6, vx: 0, life: 18 }); } });
+    RTS.on(G, 'clones', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 18, s: 2 }); });
+    RTS.on(G, 'cloneGone', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'puff', x: e.x, y: e.y, s: 10, life: 18 }); });
+    RTS.on(G, 'uncloak', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 12, s: 1 }); });
     RTS.on(G, 'hidePay', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'hit', x: e.x, y: e.y, life: 6 }); sparks(e.x, e.y, 5, '#ff6a5a'); } });
     RTS.on(G, 'cloak', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 16, s: 1.4 }); });
     RTS.on(G, 'burrow', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'dust', x: e.x, y: e.y, s: 26, life: 30 }); fx({ k: 'smoke', x: e.x, y: e.y, s: 7, vx: 0, life: 22 }); } });
@@ -4307,8 +4397,10 @@ RTS.Renderer = function (canvas, app) {
     // 그리기 순서: 건물(바닥판 아래 끝)과 지상 유닛을 위에서 아래로 섞어 그린다(3/4 시점에서 앞에 있는 것이 뒤를 가린다). 나는 유닛은 맨 나중
     const drawU = e => { const d = RTS.defOf(e), [x, y] = pos(e), lp = e.leaping ? Math.min(1, (G.tick - e.leaping.at) / (e.leaping.until - e.leaping.at)) : 0, lift = d.air ? 20 + Math.sin(t * .06 + e.id) * 2 : e.leaping ? Math.sin(Math.PI * lp) * 42 : 0;
       // 숨은 유닛: 내 것은 반투명, 탐지된 상대는 흐릿하게. 잠복은 흙더미만 보인다. 도약 중에는 높이 떠서 바닥에 그림자
-      const hid = RTS.stealthed && RTS.stealthed(G, e), a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
-        c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); }
+      if (e.burrowed && RTS.TOXIC) { const rr = RTS.TOXIC.r * (e.burrowAuto ? RTS.TOXIC.autoR : 1) * TS; c.fillStyle = 'rgba(120,200,60,.10)'; c.strokeStyle = 'rgba(150,230,80,.35)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y + 2, rr, rr * .78, 0, 0, TAU); c.fill(); c.stroke(); } // 잠복 오염 범위
+      if (e.aiming) { const tg = G.byId[e.aiming.t]; if (tg && !tg.dead) { const k = (G.tick - e.aiming.at) / (e.aiming.until - e.aiming.at), [tx, ty] = pos(tg); c.strokeStyle = `rgba(255,60,50,${.25 + .55 * k})`; c.lineWidth = .8 + k * 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, y - 6); c.lineTo(tx, ty - 4); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(tx, ty - 4, 10 - k * 6, 0, TAU); c.stroke(); } } // 저격 조준선
+      const hid = (RTS.stealthed && RTS.stealthed(G, e)) || e.burrowed, a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
+        c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
       if (e.path && !d.air && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
@@ -4429,7 +4521,7 @@ RTS.Renderer = function (canvas, app) {
         case 'dust': { const r = f.s * (.5 + (1 - k) * 1.1); c.globalAlpha = .22 * k; circ(c, X, Y - (1 - k) * 4, r, '#b8a88a'); c.globalAlpha = 1; break; }
         case 'glint': add.push(f); break;
         case 'chip': { f.x += f.vx; f.y += f.vy; c.fillStyle = f.c; c.fillRect(X, Y, 3, 3); break; }
-        case 'beam': { c.strokeStyle = '#8affc4'; c.globalAlpha = k; c.lineWidth = 2; c.beginPath(); c.moveTo(X, Y); c.lineTo(f.x2 * TS, f.y2 * TS); c.stroke(); c.globalAlpha = 1; add.push(f); break; }
+        case 'beam': { c.strokeStyle = f.c || '#8affc4'; c.globalAlpha = k; c.lineWidth = f.w || 2; c.beginPath(); c.moveTo(X, Y); c.lineTo(f.x2 * TS, f.y2 * TS); c.stroke(); c.globalAlpha = 1; add.push(f); break; }
         case 'ring': { c.strokeStyle = '#ffd27a'; c.globalAlpha = k; c.lineWidth = 2; c.beginPath(); c.arc(X, Y, (1 - k) * f.s * TS + 8, 0, TAU); c.stroke(); c.globalAlpha = 1; break; }
       }
       return f.life > 0; });
@@ -4693,7 +4785,7 @@ RTS.Renderer = function (canvas, app) {
   const ring = (c, r, w = 2) => { c.strokeStyle = GOLD2; c.lineWidth = w + 1.5; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.stroke(); c.strokeStyle = GOLD; c.lineWidth = w; c.stroke(); };
   const horns = (c, r, n, len) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * .45; c.fillStyle = GOLD; c.beginPath(); c.moveTo(Math.cos(a - .12) * r, Math.sin(a - .12) * r); c.lineTo(Math.cos(a) * (r + len), Math.sin(a) * (r + len)); c.lineTo(Math.cos(a + .12) * r, Math.sin(a + .12) * r); c.fill(); c.strokeStyle = GOLD2; c.lineWidth = .8; c.stroke(); } };
   const gem = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * .8, y); c.lineTo(x, y + r); c.lineTo(x - r * .8, y); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - r * .25, y - r * .55, r * .3, r * .3); };
-  // 작은 슈퍼: 돌격대장(등의 점프 장치), 그림자 기사(어두운 망토 무늬), 독충왕(등의 굴착 갑각)
+  // 작은 슈퍼: 슈퍼솔져(등의 추진 장치), 그림자 기사(어두운 망토 무늬), 독충왕(등의 굴착 갑각)
   U.super_commando = wrap('commando', 1.18, (c, P, s) => { c.fillStyle = '#3a414c'; c.fillRect(-11, -6, 6, 12); c.fillStyle = '#ff9a3a'; c.beginPath(); c.arc(-12, -3, 2, 0, TAU); c.arc(-12, 3, 2, 0, TAU); c.fill(); ring(c, 11, 1.4); horns(c, 11, 3, 4); });
   U.super_duelist = wrap('duelist', 1.15, (c, P, s) => { c.fillStyle = 'rgba(20,18,30,.55)'; c.beginPath(); c.moveTo(-12, -9); c.quadraticCurveTo(-18, 0, -12, 9); c.lineTo(-4, 4); c.lineTo(-4, -4); c.closePath(); c.fill(); ring(c, 12, 1.4); gem(c, 0, 0, 3.2, '#b48cff'); });
   U.super_venom = wrap('venom', 1.18, (c, P, s) => { c.fillStyle = '#5a3a22'; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(-6 + i * 4, 0, 3, 7 - i, 0, 0, TAU); c.fill(); } ring(c, 11, 1.4); horns(c, 11, 4, 3.5); gem(c, 6, 0, 2.6, '#b6ff6a'); });
@@ -5584,7 +5676,7 @@ RTS.mount = function (root, opts = {}) {
       out.push({ key: 'U', text: '★' + r, pl: `강화 ★${r}` + (n > 1 ? ` (${n}기)` : ''), name: `${d.name} 강화 ★${r}` + (n > 1 ? ` · ${n}기` : ''), desc: `${fx}, ${RTS.rankTime ? RTS.rankTime(d, r) + '초 걸림(그동안도 싸울 수 있음)' : '즉시 적용'}` + (n > 1 ? ' · 비용은 한 기 기준' : ''), note: fx + (n > 1 ? ' · 비용은 한 기 기준' : ''), cost: RTS.rankCost(d, r), ok: !why, why, run: () => send({ type: 'rankup', ids: (group.length ? group : [L]).map(u => u.id) }) }); }
     if (!d.gather) RTS.mergesOf(G, app.team, L.def, L).forEach((m, i) => { const into = D[m.into], parts = Object.keys(m.parts).map(k => `${D[k].name} ${m.parts[k]}`).join(' + ');
       let why = RTS.mergeBlock(G, L, m); if (!why) { const miss = RTS.mergePick(G, L, m).miss; if (miss.length) why = `재료 부족(${RTS.MERGE.range}칸 안): ` + miss.map(([k, c]) => D[k].name + ' ' + c + '기').join(', '); }
-      const sec = RTS.mergeTime(m); out.push({ key: 'JK'[i] || '', img: R.icon(m.into, app.team, t.faction), text: '합체', pl: `합체 → ${into.name}`, name: `합체: ${into.name}`, desc: `${parts} → 체력 ${into.hp}, 공격 ${into.weapon.damage}, 사거리 ${into.weapon.range}. 재료가 모인 뒤 ${sec}초 걸립니다(그동안 다른 명령을 주면 취소)`, note: `${parts} · 체력 ${into.hp} · ${sec}초`, ok: !why, why, run: () => send({ type: 'merge', unit: L.id, recipe: m.id }) }); });
+      const sec = RTS.mergeTime(m); out.push({ key: 'JK'[i] || '', img: R.icon(m.into, app.team, t.faction), text: '합체', pl: `합체 → ${into.name}`, name: `합체: ${into.name}`, desc: `${parts} → 체력 ${into.hp}, 공격 ${into.weapon.damage}, 사거리 ${into.weapon.range}. 재료가 모인 뒤 ${sec}초 걸립니다(그동안 다른 명령을 주면 취소, 비용은 시작할 때 내고 취소되면 돌려받음)`, note: `${parts} · 체력 ${into.hp} · ${sec}초`, cost: RTS.mergeCost ? RTS.mergeCost(m) : null, ok: !why, why, run: () => send({ type: 'merge', unit: L.id, recipe: m.id }) }); });
     return out; }
   // 길게 누르기 팝업 메뉴
   function popItems(e) { if (!app.G || app.demo || e.team !== app.team || e.dead) return []; const items = upgradeItems(e, app.sel.includes(e.id) ? app.sel : [e.id]);
@@ -5676,7 +5768,7 @@ RTS.mount = function (root, opts = {}) {
       if (e.demoPaid) stats.push(`철거 중 ${Math.floor((e.demo || 0) / RTS.demoTicks(RTS.defOf(e)) * 100)}%`);
       if (e.morphing) { const m = e.morphing; stats.push(`변신 중 → ${RTS.defs.entities[m.to].name} ${Math.floor((G.tick - m.at) / (m.until - m.at) * 100)}% (받는 피해 +${Math.round((RTS.MORPH.dmgTaken - 1) * 100)}%)`); }
       if (e.ranking) stats.push(`★${e.ranking.r} 강화 중 ${Math.floor((G.tick - e.ranking.at) / (e.ranking.until - e.ranking.at) * 100)}%`);
-      if (d.fused || d.superOf || d.formOf) stats.push(`처치 ${e.kills || 0}`); if (d.transport) stats.push(`탑승 ${(e.load || []).length}/${d.transport}`); if (e.burrowed) stats.push(`잠복 ${Math.max(0, Math.ceil(RTS.HIDE.burrowMax - (G.tick - (e.burrowAt || 0)) / RTS.HZ))}초`); if ((d.abilities || []).some(a => a === 'cloak' || a === 'burrow') && RTS.hideCost) { const hc = RTS.hideCost(G, e); stats.push(hc ? `다음 숨기 체력 -${hc}` : '다음 숨기 무료'); } if ((e.cloakUntil || 0) > G.tick) stats.push(`은신 ${Math.ceil((e.cloakUntil - G.tick) / RTS.HZ)}초`); if (d.aura && !e.morphing) stats.push('수호 오라');
+      if (d.fused || d.superOf || d.formOf) stats.push(`처치 ${e.kills || 0}`); if (d.transport) stats.push(`탑승 ${(e.load || []).length}/${d.transport}`); if (e.burrowed) stats.push(`잠복 ${Math.max(0, Math.ceil(RTS.HIDE.burrowMax - (G.tick - (e.burrowAt || 0)) / RTS.HZ))}초`); if ((d.abilities || []).includes('clone')) stats.push(`분신 ${e.cloneCh || 0}/${RTS.cloneMax(e)}`); if (e.expire) stats.push(`남은 시간 ${Math.max(0, Math.ceil((e.expire - G.tick) / RTS.HZ))}초`); if (e.stealthAxe) stats.push('스텔스 · 도끼 액셀'); if (e.aiming) stats.push(`저격 조준 ${Math.round(100 * (G.tick - e.aiming.at) / (e.aiming.until - e.aiming.at))}%`); if (e.burrowAuto) stats.push('자동 잠복(회복 1.5배)'); if ((d.abilities || []).some(a => a === 'cloak' || a === 'burrow' || a === 'stealth') && RTS.hideCost) { const hc = RTS.hideCost(G, e); stats.push(hc ? `다음 숨기 체력 -${hc}` : '다음 숨기 무료'); } if ((e.cloakUntil || 0) > G.tick) stats.push(`${e.stealthAxe ? '스텔스' : '은신'} ${Math.ceil((e.cloakUntil - G.tick) / RTS.HZ)}초`); if (d.aura && !e.morphing) stats.push('수호 오라');
       if (d.heal && (e.rank || 0) >= (RTS.DETECT ? RTS.DETECT.rank : 1)) stats.push('탐지');
       if (e.merging) { const j = RTS.mergeJob(G, e); stats.push(j && j.at ? `합체 중 ${Math.floor((G.tick - j.at) / j.total * 100)}%` : '합체 재료 모으는 중'); } let prod = ''; if (e.prod && e.prod.length) { const p = e.prod[0], u = p.kind === 'unit' ? RTS.defs.entities[p.id] : p.kind === 'level' ? { name: `강화 ${p.lv}단계` } : RTS.defs.upgrades[p.id]; prod = `<div class="k-prod"><span>${u.name}${!p.started ? ' · 보급 부족' : ''}</span><i><s style="width:${Math.round(p.t / p.total * 100)}%"></s></i><span>대기 ${e.prod.length}/5</span></div>`; }
       else if (e.built !== undefined && !RTS.complete(e)) prod = `<div class="k-prod"><span>건설 중</span><i><s style="width:${Math.round(e.built / e.buildT * 100)}%"></s></i></div>`;

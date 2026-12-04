@@ -241,6 +241,11 @@ RTS.Renderer = function (canvas, app) {
     RTS.on(G, 'morphStart', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 14, s: RTS.defOf(e).r * 1.5 }); });
     RTS.on(G, 'morph', ({ e }) => { if (!R.onScreen(e.x, e.y)) return; const d = RTS.defOf(e); fx({ k: 'ring', x: e.x, y: e.y, life: 18, s: d.r * 2 }); sparks(e.x, e.y, 14, '#ffd27a'); shake(e.x, e.y, 2); });
     RTS.on(G, 'superHint', ({ e, text }) => { if (e.team !== app.team) return; R.say(e.id, text, G.teams[e.team].faction); if (R.onScreen(e.x, e.y)) { fx({ k: 'ring', x: e.x, y: e.y, life: 30, s: 2.6 }); sparks(e.x, e.y, 16, '#ffd27a'); } app.sfx && app.sfx('merge', e); }); // 히든 슈퍼 합체 힌트: 유닛이 외친다
+    RTS.on(G, 'snipe', ({ e, t }) => { fx({ k: 'beam', x: e.x, y: e.y, x2: t.x, y2: t.y, life: 10, c: '#fff1c2', w: 3 }); fx({ k: 'muzzle', x: e.x, y: e.y, a: Math.atan2(t.y - e.y, t.x - e.x), s: 7, life: 5 }); if (R.onScreen(t.x, t.y)) { fx({ k: 'hit', x: t.x, y: t.y, life: 8 }); sparks(t.x, t.y, 8, '#ffe9a8'); } shake(t.x, t.y, 4); });
+    RTS.on(G, 'flyStart', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'dust', x: e.x, y: e.y, s: 22, life: 22 }); fx({ k: 'smoke', x: e.x, y: e.y, s: 6, vx: 0, life: 18 }); } });
+    RTS.on(G, 'clones', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 18, s: 2 }); });
+    RTS.on(G, 'cloneGone', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'puff', x: e.x, y: e.y, s: 10, life: 18 }); });
+    RTS.on(G, 'uncloak', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 12, s: 1 }); });
     RTS.on(G, 'hidePay', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'hit', x: e.x, y: e.y, life: 6 }); sparks(e.x, e.y, 5, '#ff6a5a'); } });
     RTS.on(G, 'cloak', ({ e }) => { if (R.onScreen(e.x, e.y)) fx({ k: 'ring', x: e.x, y: e.y, life: 16, s: 1.4 }); });
     RTS.on(G, 'burrow', ({ e }) => { if (R.onScreen(e.x, e.y)) { fx({ k: 'dust', x: e.x, y: e.y, s: 26, life: 30 }); fx({ k: 'smoke', x: e.x, y: e.y, s: 7, vx: 0, life: 22 }); } });
@@ -500,8 +505,10 @@ RTS.Renderer = function (canvas, app) {
     // 그리기 순서: 건물(바닥판 아래 끝)과 지상 유닛을 위에서 아래로 섞어 그린다(3/4 시점에서 앞에 있는 것이 뒤를 가린다). 나는 유닛은 맨 나중
     const drawU = e => { const d = RTS.defOf(e), [x, y] = pos(e), lp = e.leaping ? Math.min(1, (G.tick - e.leaping.at) / (e.leaping.until - e.leaping.at)) : 0, lift = d.air ? 20 + Math.sin(t * .06 + e.id) * 2 : e.leaping ? Math.sin(Math.PI * lp) * 42 : 0;
       // 숨은 유닛: 내 것은 반투명, 탐지된 상대는 흐릿하게. 잠복은 흙더미만 보인다. 도약 중에는 높이 떠서 바닥에 그림자
-      const hid = RTS.stealthed && RTS.stealthed(G, e), a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
-        c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); }
+      if (e.burrowed && RTS.TOXIC) { const rr = RTS.TOXIC.r * (e.burrowAuto ? RTS.TOXIC.autoR : 1) * TS; c.fillStyle = 'rgba(120,200,60,.10)'; c.strokeStyle = 'rgba(150,230,80,.35)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y + 2, rr, rr * .78, 0, 0, TAU); c.fill(); c.stroke(); } // 잠복 오염 범위
+      if (e.aiming) { const tg = G.byId[e.aiming.t]; if (tg && !tg.dead) { const k = (G.tick - e.aiming.at) / (e.aiming.until - e.aiming.at), [tx, ty] = pos(tg); c.strokeStyle = `rgba(255,60,50,${.25 + .55 * k})`; c.lineWidth = .8 + k * 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, y - 6); c.lineTo(tx, ty - 4); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(tx, ty - 4, 10 - k * 6, 0, TAU); c.stroke(); } } // 저격 조준선
+      const hid = (RTS.stealthed && RTS.stealthed(G, e)) || e.burrowed, a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
+        c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
       if (e.path && !d.air && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
@@ -622,7 +629,7 @@ RTS.Renderer = function (canvas, app) {
         case 'dust': { const r = f.s * (.5 + (1 - k) * 1.1); c.globalAlpha = .22 * k; circ(c, X, Y - (1 - k) * 4, r, '#b8a88a'); c.globalAlpha = 1; break; }
         case 'glint': add.push(f); break;
         case 'chip': { f.x += f.vx; f.y += f.vy; c.fillStyle = f.c; c.fillRect(X, Y, 3, 3); break; }
-        case 'beam': { c.strokeStyle = '#8affc4'; c.globalAlpha = k; c.lineWidth = 2; c.beginPath(); c.moveTo(X, Y); c.lineTo(f.x2 * TS, f.y2 * TS); c.stroke(); c.globalAlpha = 1; add.push(f); break; }
+        case 'beam': { c.strokeStyle = f.c || '#8affc4'; c.globalAlpha = k; c.lineWidth = f.w || 2; c.beginPath(); c.moveTo(X, Y); c.lineTo(f.x2 * TS, f.y2 * TS); c.stroke(); c.globalAlpha = 1; add.push(f); break; }
         case 'ring': { c.strokeStyle = '#ffd27a'; c.globalAlpha = k; c.lineWidth = 2; c.beginPath(); c.arc(X, Y, (1 - k) * f.s * TS + 8, 0, TAU); c.stroke(); c.globalAlpha = 1; break; }
       }
       return f.life > 0; });

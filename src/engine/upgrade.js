@@ -5,7 +5,9 @@
 //    체력 = 재료 체력 합, 공격력(초당 피해) = 재료 합 × 0.75 → 두 기 합체면 한 기 기준 1.5배.
 RTS.LEVEL = { max: 2, hp: .25, armor: 1, rate: .25, dmg: .25, range: .5, supply: 4,
   cost: [.6, 1], oreMin: [75, 150], gasMin: [50, 100], time: [.6, 1], timeMin: [20, 30] };
-RTS.RANK = { max: 2, hp: .2, dmg: .15, cost: [.4, .6] };
+// 상위 업그레이드일수록 자원·시간이 더 든다(2026-12): ★1 ×1.3, ★2 ×1.6, 합체 ×1.5, 슈퍼 합체 ×2 (RTS.TIER)
+RTS.TIER = { rank: [1.3, 1.6], merge: 1.5, super: 2, mergeCost: .2 };
+RTS.RANK = { max: 2, hp: .2, dmg: .15, cost: [.4 * 1.3, .6 * 1.6] };
 RTS.MERGE = { range: 10, dmg: .75, wait: 20, time: .4, timeMin: 12, timeMax: 45 }; // range: 재료를 찾는 거리(칸), wait: 모이는 제한 시간(초), time: 합체 시간 = 재료 생산 시간 합 × time(초, 최소·최대)
 
 const r25 = v => Math.round(v / 25) * 25, r5 = v => Math.round(v / 5) * 5;
@@ -92,7 +94,13 @@ RTS.fuseDef = function (parts, extra = {}) {
   return Object.assign(out, rest);
 };
 // 합체에 걸리는 시간(초). 재료가 다 모인 뒤부터 센다. merges[].time으로 따로 정할 수 있다
-RTS.mergeTime = m => { if (m.time) return m.time; const D = RTS.defs.entities, M = RTS.MERGE; let s = 0; for (const k of Object.keys(m.parts)) s += (D[k].time || 0) * m.parts[k]; return Math.max(M.timeMin, Math.min(M.timeMax, Math.round(s * M.time))); };
+// 유닛을 만드는 데 드는 시간(초). 합체 유닛은 생산 시간이 없으므로 재료 시간의 합(슈퍼 합체가 일반 합체보다 빨라지지 않게)
+RTS.buildTime = id => { const d = RTS.defs.entities[id]; if (!d) return 0; if (d.time) return d.time; const m = Object.values(RTS.defs.merges).find(x => x.into === id); if (!m) return 0; let s = 0; for (const p of Object.keys(m.parts)) s += RTS.buildTime(p) * m.parts[p]; return s; };
+RTS.mergeTier = m => m.kills ? RTS.TIER.super : RTS.TIER.merge;
+RTS.mergeTime = m => { const k = RTS.mergeTier(m); if (m.time) return Math.round(m.time * k); const D = RTS.defs.entities, M = RTS.MERGE; let s = 0; for (const p of Object.keys(m.parts)) s += RTS.buildTime(p) * m.parts[p]; return Math.round(Math.max(M.timeMin, Math.min(M.timeMax, s * M.time)) * k); };
+// 합체 비용 = 재료 값 합 × mergeCost × 배율(합체 30%, 슈퍼 합체 40%). 시작할 때 내고, 취소되면 돌려받는다
+RTS.mergeCost = m => { const D = RTS.defs.entities, k = RTS.TIER.mergeCost * RTS.mergeTier(m), out = {}; for (const p of Object.keys(m.parts)) for (const [r, v] of Object.entries(D[p].cost || {})) out[r] = (out[r] || 0) + v * m.parts[p];
+  for (const r of Object.keys(out)) { out[r] = Math.round(out[r] * k / 5) * 5; if (!out[r]) delete out[r]; } return out; };
 RTS.mergeJob = (G, e) => e && e.merging && G.merges ? G.merges.find(j => j.id === e.merging) || null : null;
 // 이 유닛이 재료로 쓰이는 합체(같은 진영). 일꾼처럼 곁다리 재료인 유닛에서는 main=true인 것만 고르면 된다
 RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId]) : []; };
@@ -114,7 +122,8 @@ RTS.commands.merge = function (G, team, c) {
   const why = RTS.mergeBlock(G, u, m); if (why) { RTS.say(G, team, why, 'warn'); return; }
   const { pick, miss } = RTS.mergePick(G, u, m);
   if (miss.length) { RTS.say(G, team, `합체 재료가 부족합니다(${RTS.MERGE.range}칸 안): ` + miss.map(([k, n]) => D[k].name + ' ' + n + '기').join(', '), 'warn'); return; }
-  const job = { id: (G.mergeN = (G.mergeN || 0) + 1), team, recipe: m.id, host: u.id, parts: pick.map(e => e.id), until: G.tick + RTS.MERGE.wait * RTS.HZ };
+  const cost = RTS.mergeCost(m), t = G.teams[team]; if (RTS.lack(G, team, t, cost)) return; RTS.pay(t, cost);
+  const job = { id: (G.mergeN = (G.mergeN || 0) + 1), team, recipe: m.id, host: u.id, parts: pick.map(e => e.id), until: G.tick + RTS.MERGE.wait * RTS.HZ, paid: cost };
   for (const e of pick) { e.merging = job.id; e.sieged = false; RTS.issue(G, e, { type: 'merge', job: job.id, host: u.id }); }
   (G.merges = G.merges || []).push(job);
   RTS.say(G, team, `${D[m.into].name} 합체: 재료가 모이는 중`, 'ok');
@@ -173,7 +182,8 @@ RTS.addSystem({ id: 'merge', run(G) {
     const live = parts.every(e => e && !e.dead && e.order && e.order.type === 'merge' && e.order.job === j.id);
     if (!live || (!j.at && G.tick > j.until)) {
       for (const e of parts) if (e && !e.dead && e.merging === j.id) { e.merging = 0; if (e.order && e.order.type === 'merge') RTS.issue(G, e, null); }
-      RTS.say(G, j.team, live ? '재료가 제때 모이지 못해 합체가 취소되었습니다' : '합체가 취소되었습니다', 'warn'); return false;
+      const t = G.teams[j.team]; if (t && j.paid) for (const r of Object.keys(j.paid)) t.res[r] += j.paid[r];
+      RTS.say(G, j.team, (live ? '재료가 제때 모이지 못해 합체가 취소되었습니다' : '합체가 취소되었습니다') + (j.paid && Object.keys(j.paid).length ? '(비용 돌려받음)' : ''), 'warn'); return false;
     }
     if (!j.at) { // 1단계: 재료가 모인다
       if (!parts.every(e => Math.hypot(e.x - host.x, e.y - host.y) <= RTS.defOf(e).r + RTS.defOf(host).r + 1)) return true;

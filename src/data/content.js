@@ -340,16 +340,29 @@ RTS.mod({ entities: {
 
 // ── 히든 슈퍼 합체(2026-11, super.js) ─────────────────────
 // 같은 합체 유닛 2기가 모두 처치 kills 이상이면(작은 합체 10, 큰 합체 20) 그 유닛을 길게 눌러 '합체'에 나온다. 그 전에는 메뉴에 없다.
-// 작은 슈퍼: 개척단 도약, 철갑회 은신, 포자군락 잠복. 큰 슈퍼: 기본 형태는 수호 오라(주변 아군 받는 피해 -25%, 스스로 초당 3 회복), 변신하면 하늘을 나는 수송선(8자리).
+// 작은 슈퍼: 개척단 슈퍼솔져(비행·★1 스텔스·★2 저격), 철갑회 그림자 기사(분신·★1 은신·★2 은신+분신), 포자군락 독충왕(잠복 오염·★1 땅속 이동·★2 자동 잠복). 큰 슈퍼: 기본 형태는 수호 오라(주변 아군 받는 피해 -25%, 스스로 초당 3 회복), 변신하면 하늘을 나는 수송선(8자리).
 RTS.mod({ abilities: {
-  leap: { short: '도약', name: '도약', key: 'E', target: 'point', range: 8, cooldown: 14, desc: '점프 장치로 8칸 안의 지점에 뛰어내린다. 착지 반경 1.6에 피해 30, 1초 기절',
-    use(G, u, c) { return RTS.leap(G, u, c.x, c.y); },
-    ai(G, u) { const t = RTS.scan(G, u, RTS.weapon(u), 8); if (t && Math.hypot(t.x - u.x, t.y - u.y) > 3.5) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'leap', x: t.x, y: t.y, one: true }); } },
-  cloak: { short: '은신', name: '은신', key: 'E', target: 'self', cooldown: 30, desc: '12초 동안 모습을 감춘다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보이고 공격받는다. 은신 중에도 공격할 수 있다. 첫 은신은 무료, 둘째부터 쓸 때마다 최대 체력 10%를 잃는다. 끝난 뒤 18초 쉰다',
-    need: (G, u) => RTS.hideNeed(G, u),
-    use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); },
-    ai(G, u) { if (u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'cloak' }); } },
-  burrow: { short: '잠복', name: '잠복', key: 'E', target: 'self', regen: 4, desc: '땅속에 숨는다(다시 누르면 나온다, 최대 12초). 숨은 동안 움직이거나 공격하지 못하고 초당 4 회복. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. 첫 잠복은 무료, 둘째부터 숨을 때마다 최대 체력 10%를 잃는다. 나온 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
+  fly: { short: '비행', name: '짧은 비행', key: 'E', target: 'point', range: 10, cooldown: 14, desc: '추진 장치로 10칸 안의 지점까지 짧게 날아간다. 벽·절벽을 넘고 고지대로 바로 올라갈 수 있다. 나는 동안에는 대공 무기에만 맞는다',
+    use(G, u, c) { return RTS.fly(G, u, c.x, c.y); },
+    ai(G, u) { const t = RTS.scan(G, u, RTS.weapon(u), 10); if (t && !u.stealthAxe && Math.hypot(t.x - u.x, t.y - u.y) > 6) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'fly', x: t.x, y: t.y, one: true }); } },
+  stealth: { short: '스텔스', name: '스텔스', key: 'R', target: 'self', desc: '★1. 최대 12초 동안 모습을 감춘다(다시 누르면 풀림). 스텔스 중에는 총을 쏘지 못하고 양날 도끼 「액셀」로 근접 공격만 한다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. 첫 스텔스는 무료, 둘째부터 최대 체력 10%를 잃는다. 풀린 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
+    need: (G, u) => RTS.rankNeed(u, 1) || (u.stealthAxe ? '' : RTS.hideNeed(G, u)),
+    use(G, u) { if (u.stealthAxe) RTS.stealthOff(G, u, 'manual'); else RTS.stealthOn(G, u); },
+    ai(G, u) { if (!u.stealthAxe && (u.rank || 0) >= 1 && u.hp < RTS.stat(G, u, 'hp') * .5 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'stealth' }); } },
+  snipe: { short: '저격', name: '초장거리 저격', key: 'T', target: 'point', range: 20, desc: '★2, 스텔스 중에만. 20칸 안의 보이는 적을 골라 2.5초 조준한 뒤 한 발(피해 180)을 쏜다. 조준 중에는 움직이지 못한다. 쏘고 나면 스텔스가 풀리고, 40초 뒤 다시 쓸 수 있다',
+    need: (G, u) => RTS.rankNeed(u, 2) || (u.stealthAxe ? '' : '스텔스 중에만 쓸 수 있습니다'),
+    use(G, u, c) { const t = RTS.snipeTarget(G, u, c.x, c.y); if (!t) { RTS.say(G, u.team, '저격할 적이 없습니다(보이는 적을 누르세요)', 'warn'); return false; }
+      u.aiming = { t: t.id, at: G.tick, until: G.tick + Math.round(RTS.SOLDIER.snipe.aim * RTS.HZ) }; u.path = null; u.needPath = false; RTS.emit(G, 'aim', { e: u, t }); return false; },
+    ai(G, u) { if (!u.stealthAxe || (u.rank || 0) < 2 || u.aiming) return; let best = null; RTS.query(G, u.x, u.y, 20, o => { if (!o.dead && RTS.foe(G, u.team, o.team) && RTS.defOf(o).kind === 'unit' && RTS.seen(G, u.team, o) && Math.hypot(o.x - u.x, o.y - u.y) <= 18 && (!best || o.hp > best.hp)) best = o; }); if (best) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'snipe', x: best.x, y: best.y, one: true }); } },
+  clone: { short: '분신', name: '분신술', key: 'E', target: 'self', cooldown: 1, desc: '모아 둔 분신을 한꺼번에 불러낸다. 분신은 본체 체력·공격력의 50%, 20초 뒤 사라진다. 15초마다 분신 1개가 충전된다(최대 2개, ★2면 4개)',
+    need: (G, u) => (u.cloneCh || 0) >= 1 ? '' : '충전된 분신이 없습니다',
+    use(G, u) { if (!RTS.makeClones(G, u, (u.cloakUntil || 0) > G.tick)) return false; },
+    ai(G, u) { if ((u.cloneCh || 0) >= 1 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'clone' }); } },
+  cloak: { short: '은신', name: '은신술', key: 'R', target: 'self', cooldown: 30, desc: '★1. 12초 동안 모습을 감춘다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보이고 공격받는다. 은신 중에도 공격할 수 있다. ★2면 충전된 분신도 함께 은신한 채 나온다. 첫 은신은 무료, 둘째부터 쓸 때마다 최대 체력 10%를 잃는다. 끝난 뒤 18초 쉰다',
+    need: (G, u) => RTS.rankNeed(u, 1) || RTS.hideNeed(G, u),
+    use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); if ((u.rank || 0) >= 2) RTS.makeClones(G, u, true); },
+    ai(G, u) { if ((u.rank || 0) >= 1 && u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'cloak' }); } },
+  burrow: { short: '잠복', name: '잠복', key: 'E', target: 'self', regen: 4, desc: '땅속에 숨는다(다시 누르면 나온다, 최대 12초). 공격하지 못하고 초당 4 회복. 둘레 3.5칸 땅을 오염시켜 적 지상 유닛은 초당 2씩 잃고 아군은 초당 2씩 더 회복한다. 상대의 탐지 유닛(★1 치료 유닛) 시야 안에서만 보인다. ★1: 땅속에서 느리게(속도 40%) 움직일 수 있다 — 움직이는 동안은 겨눌 수 있지만 공격마다 20%만 맞고 피해는 절반. ★2: 체력 20% 이하가 되면 자동으로 잠복(체력 대가 없음, 회복 1.5배, 오염 범위 절반, 움직이지 않음). 첫 잠복은 무료, 둘째부터 최대 체력 10%를 잃는다. 나온 뒤 숨어 있던 시간의 1.5배(최소 3초) 쉰다',
     need: (G, u) => u.burrowed ? '' : RTS.hideNeed(G, u),
     use(G, u) { if (u.burrowed) RTS.burrowOff(G, u); else RTS.burrowOn(G, u); u.path = null; u.needPath = false; RTS.issue(G, u, null); RTS.emit(G, 'burrow', { e: u, on: u.burrowed }); },
     ai(G, u) { const m = RTS.stat(G, u, 'hp'); if (!u.burrowed && u.hp < m * .35) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); else if (u.burrowed && u.hp > m * .9) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); } },
@@ -362,9 +375,9 @@ RTS.mod({ abilities: {
 // 슈퍼 합체는 재료 2기를 그냥 더한 것보다 강하다: 체력 ×1.3, 공격력 ×1.35, 방어 +1
 const SUP = d => { d.hp = Math.round(d.hp * 1.3); if (d.weapon) d.weapon.damage = Math.round(d.weapon.damage * 13.5) / 10; d.armor = (d.armor || 0) + 1; return d; };
 RTS.mod({ entities: {
-  p_supcmd:   SUP(RTS.fuseDef({ p_commando: 2 }, { name: '강철 돌격대장', abbr: '돌', art: 'super_commando', r: .55, abilities: ['stim', 'leap'], superOf: 'p_commando', desc: '특공대 2기(각 10킬)의 슈퍼 합체. 점프 장치로 도약해 착지 지점을 강타한다' })),
-  i_supduel:  SUP(RTS.fuseDef({ i_duelist: 2 }, { name: '그림자 기사', abbr: '그', art: 'super_duelist', r: .65, abilities: ['cloak'], superOf: 'i_duelist', desc: '쌍날기사 2기(각 10킬)의 슈퍼 합체. 은신 장치로 모습을 감춘다' })),
-  s_supvenom: SUP(RTS.fuseDef({ s_venom: 2 }, { name: '땅굴 독충왕', abbr: '왕', art: 'super_venom', r: .6, abilities: ['acid', 'burrow'], superOf: 's_venom', desc: '맹독충 2기(각 10킬)의 슈퍼 합체. 땅속에 숨어 회복한다' })),
+  p_supcmd:   SUP(RTS.fuseDef({ p_commando: 2 }, { name: '슈퍼솔져', abbr: '슈', art: 'super_commando', r: .55, abilities: ['stim', 'fly', 'stealth', 'snipe'], superOf: 'p_commando', desc: '특공대 2기(각 10킬)의 슈퍼 합체. 짧은 비행으로 벽과 절벽을 넘는다. ★1 스텔스(양날 도끼 액셀로 근접 공격), ★2 스텔스 중 초장거리 저격' })),
+  i_supduel:  SUP(RTS.fuseDef({ i_duelist: 2 }, { name: '그림자 기사', abbr: '그', art: 'super_duelist', r: .65, abilities: ['clone', 'cloak'], superOf: 'i_duelist', desc: '쌍날기사 2기(각 10킬)의 슈퍼 합체. 분신술로 분신을 불러낸다. ★1 은신술, ★2 은신하면 분신도 함께, 분신 최대 4개' })),
+  s_supvenom: SUP(RTS.fuseDef({ s_venom: 2 }, { name: '땅굴 독충왕', abbr: '왕', art: 'super_venom', r: .6, abilities: ['acid', 'burrow'], superOf: 's_venom', desc: '맹독충 2기(각 10킬)의 슈퍼 합체. 땅속에 숨어 회복하며 둘레 땅을 오염시킨다. ★1 땅속 이동, ★2 위기 때 자동 잠복' })),
   p_supertitan:  SUP(RTS.fuseDef({ p_titan: 2 }, { name: '수호 거신왕', abbr: '왕', art: 'super_titan', r: 1.45, abilities: ['shock', 'morph'], aura: true, superOf: 'p_titan', desc: '거대로봇 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
   i_superjug:    SUP(RTS.fuseDef({ i_juggernaut: 2 }, { name: '철벽 거신왕', abbr: '왕', art: 'super_juggernaut', r: 1.5, abilities: ['shock', 'morph'], aura: true, superOf: 'i_juggernaut', desc: '철갑거신 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
   s_superbeh:    SUP(RTS.fuseDef({ s_behemoth: 2 }, { name: '태고의 거수', abbr: '태', art: 'super_behemoth', r: 1.5, abilities: ['frenzy', 'morph'], aura: true, superOf: 's_behemoth', desc: '포자거수 2기(각 20킬)의 슈퍼 합체. 수호 오라: 6칸 안 아군이 받는 피해 -25%, 스스로 초당 3 회복. ★2면 수송선으로 변신' })),
@@ -376,6 +389,10 @@ RTS.mod({ entities: {
   superJug:      { faction: 'ironclad', at: 'i_foundry', parts: { i_juggernaut: 2 }, into: 'i_superjug', kills: 20 },
   superBeh:      { faction: 'swarm', at: 's_nest', parts: { s_behemoth: 2 }, into: 's_superbeh', kills: 20 },
 } });
+// 그림자 분신: 그림자 기사의 체력·공격력 50%, 능력 없음, 보급 0, 강화·합체 불가, RTS.CLONE.life초 뒤 사라진다(super.js)
+(function () { const b = RTS.defs.entities.i_supduel, c = JSON.parse(JSON.stringify(b)); delete c.id; delete c.superOf; delete c.fused;
+  Object.assign(c, { name: '그림자 분신', abbr: '분', abilities: [], supply: 0, cost: { ore: 0 }, clone: true, hp: Math.round(b.hp * RTS.CLONE.ratio), desc: '그림자 기사의 분신. 체력·공격력 50%, 20초 뒤 사라진다' });
+  if (c.weapon) c.weapon.damage = Math.round(b.weapon.damage * RTS.CLONE.ratio * 10) / 10; RTS.mod({ entities: { i_supclone: c } }); })();
 (function () { const D = RTS.defs.entities, tr = (base, o) => { const d = RTS.formDef(base, Object.assign({ ai: 'travel', air: true, hitAir: true }, o)); delete d.aura; d.transport = 8; d.abilities = d.abilities.filter(a => a !== 'shock' && a !== 'frenzy').concat(['loadnear', 'unload']); return d; };
   RTS.mod({ entities: {
     p_supertitan_f: tr('p_supertitan', { name: '거신 수송선', art: 'super_skyship', speed: 1.4, hp: .85, armor: -2, damage: .55, txt: '하늘을 나는 수송선. 지상 소형·중형 유닛 8기를 태운다(태우기 E, 내리기 R). 속도 ×1.4, 체력 ×0.85, 공격력 ×0.55', desc: '수호 거신왕이 변신한 수송선' }),
