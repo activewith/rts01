@@ -448,18 +448,66 @@ RTS.Renderer = function (canvas, app) {
     if (e.hp < d.hp * .45 && prog >= 1 && app.frame % 7 === 0 && !ghost) R.fx.push({ k: 'smoke', x: e.x + (Math.random() - .5) * d.size[0] * .6, y: e.y + (Math.random() - .5) * d.size[1] * .6, life: 24, max: 24, s: 8 });
     c.restore();
   }
+  // ── 자원 그림(2026-12): 광맥 = 바위 더미 위 3/4 시점 호박색 결정 무리, 분출구 = 바위 테두리 구덩이와 빛나는 에테르 웅덩이·갈라진 틈.
+  // 움직이지 않는 부분은 (모양 7종 × 남은 양 4단계 × 배율)마다 한 번 그려 저장하고, 매 프레임에는 빛·맥동만 덧그린다.
+  const NC = {}, NS = () => app.settings.lowSpec ? 1 : 2;
+  const srand = s => { s = (s * 2654435761) >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+  const nodeCv = (w, h, s) => { const cv = document.createElement('canvas'); cv.width = Math.ceil(w * s); cv.height = Math.ceil(h * s); const x = cv.getContext('2d'); x.scale(s, s); return [cv, x]; };
+  function rock(c, x, y, rx, ry, rnd, top, side) { // 울퉁불퉁한 돌 하나(윗면 밝게, 아래 어둡게)
+    const n = 7, pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = .78 + rnd() * .3; pts.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]); }
+    c.fillStyle = side; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py + ry * .55) : c.moveTo(px, py + ry * .55)); c.closePath(); c.fill();
+    c.fillStyle = top; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse(x - rx * .25, y - ry * .3, rx * .45, ry * .3, 0, 0, TAU); c.fill(); }
+  function shard(c, x, b, h, w, lean, P) { // 3/4 시점 결정 하나: 왼쪽 면 밝음, 오른쪽 면 그늘, 가운데 모서리, 끝 반짝임
+    const tip = [x + lean, b - h], sL = [x - w * .82 + lean * .62, b - h * .66], sR = [x + w * .86 + lean * .62, b - h * .6], rM = [x + w * .12 + lean * .72, b - h * .72], L = [x - w, b], R = [x + w, b], M = [x + w * .12, b + w * .35];
+    const poly = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath(); c.fill(); };
+    let g = c.createLinearGradient(x - w, b - h, x, b); g.addColorStop(0, P.hi); g.addColorStop(.45, P.lit); g.addColorStop(1, P.mid); poly([L, sL, tip, rM, M], g);
+    g = c.createLinearGradient(x, b - h, x + w, b); g.addColorStop(0, P.mid); g.addColorStop(1, P.dark); poly([M, rM, tip, sR, R], g);
+    poly([sL, tip, rM], P.top); // 끝 윗면
+    c.strokeStyle = P.line; c.lineWidth = .7; c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(sL[0], sL[1]); c.lineTo(tip[0], tip[1]); c.lineTo(sR[0], sR[1]); c.lineTo(R[0], R[1]); c.stroke();
+    c.strokeStyle = P.edge; c.lineWidth = .9; c.beginPath(); c.moveTo(M[0], M[1]); c.lineTo(rM[0], rM[1]); c.lineTo(tip[0], tip[1]); c.stroke(); // 빛 받는 모서리
+    c.strokeStyle = P.core; c.globalAlpha = .6; c.lineWidth = Math.max(.6, w * .16); c.beginPath(); c.moveTo(x - w * .5, b - h * .08); c.lineTo(x - w * .38 + lean * .55, b - h * .6); c.stroke(); c.globalAlpha = 1; } // 왼쪽 면 반사광 줄
+  const ORE_P = { hi: '#fff1b0', lit: '#ffc84a', mid: '#e0901f', dark: '#7a3c0e', top: '#ffe28a', line: 'rgba(70,30,6,.85)', edge: 'rgba(255,250,220,.95)', core: '#fff3c8' };
+  const ETH_P = { hi: '#ffd6fb', lit: '#f08ce6', mid: '#b4479f', dark: '#4e1648', top: '#ffb8f4', line: 'rgba(40,8,40,.85)', edge: 'rgba(255,235,255,.9)', core: '#fff0ff' };
+  function oreSprite(v, st) { // v = 모양(0~6), st = 남은 양 단계(1~4). 그림 원점 = 광맥 왼쪽 위에서 (-8, -34)
+    const s = NS(), key = 'o' + v + st + s; if (NC[key]) return NC[key];
+    const [cv, c] = nodeCv(80, 72, s), r = srand(v * 7919 + 13), f = st / 4; c.translate(8, 34);
+    c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(36, 31, 34, 8, 0, 0, TAU); c.fill(); // 바닥 그림자(오른쪽 아래로)
+    for (let i = 0; i < 7; i++) rock(c, 6 + i * 8.6 + r() * 3, 25 + r() * 4, 6 + r() * 3, 3.6 + r() * 1.4, r, i % 2 ? '#6c5a48' : '#5d4c3d', '#2f241b'); // 바위 더미
+    c.fillStyle = 'rgba(255,190,70,.75)'; for (let i = 0; i < 12; i++) c.fillRect(4 + r() * 56, 22 + r() * 9, 1.4, 1.4); // 금빛 알갱이
+    const cr = [], n = 8 + (v % 3); for (let i = 0; i < n; i++) { const big = i < 2, mid = i < 5; // 큰 결정 2, 중간 3, 나머지는 둘레 잔결정(앞줄 포함)
+      cr.push({ x: big ? 19 + i * 24 + r() * 5 : mid ? 10 + r() * 46 : 4 + r() * 56, b: big ? 24 + r() * 2 : mid ? 22 + r() * 6 : 26 + r() * 6, h: big ? 25 + r() * 8 : mid ? 15 + r() * 7 : 7 + r() * 6, w: big ? 7 + r() * 1.5 : mid ? 4.6 + r() * 1.4 : 2.6 + r() * 1.4, lean: (r() - .5) * (big ? 7 : 11) }); }
+    const keep = Math.max(2, Math.round(n * (.35 + .65 * f))), hk = .55 + .45 * f;
+    cr.slice(0, keep).sort((a, b) => a.b - b.b).forEach(q => shard(c, q.x, q.b, q.h * hk, q.w * (.8 + .2 * f), q.lean * hk, ORE_P));
+    return (NC[key] = { cv }); }
+  function ventSprite(v) { // 뒤 = 갈라진 바닥·구덩이·뒤쪽 테두리, 앞 = 앞쪽 테두리 바위와 에테르 결정. 원점 = 분출구 가운데에서 (-44, -40)
+    const s = NS(), key = 'v' + v + s; if (NC[key]) return NC[key];
+    const r = srand(v * 104729 + 7), [back, b] = nodeCv(88, 84, s), [front, f] = nodeCv(88, 84, s); b.translate(44, 40); f.translate(44, 40);
+    b.fillStyle = 'rgba(0,0,0,.3)'; b.beginPath(); b.ellipse(4, 8, 34, 22, 0, 0, TAU); b.fill();
+    let g = b.createRadialGradient(0, 2, 6, 0, 2, 34); g.addColorStop(0, '#3a2440'); g.addColorStop(.7, '#2a2230'); g.addColorStop(1, 'rgba(40,34,44,0)'); b.fillStyle = g; b.beginPath(); b.ellipse(0, 2, 34, 26, 0, 0, TAU); b.fill(); // 그을린 바닥
+    b.lineCap = b.lineJoin = 'round'; for (let i = 0; i < 7; i++) { let a = i / 7 * TAU + r() * .5, x = Math.cos(a) * 21, y = Math.sin(a) * 14; const pts = [[x, y]]; const a0 = a; // 테두리 밖으로 뻗는 갈라진 틈(지그재그)
+      for (let k = 0; k < 4; k++) { a = a0 + (k % 2 ? .55 : -.55) * r(); x += Math.cos(a) * (2.5 + r() * 2.5); y += Math.sin(a) * (1.8 + r() * 2); pts.push([x, y]); }
+      for (const [lw, col] of [[1.8, 'rgba(20,8,22,.8)'], [3.2, 'rgba(234,123,224,.12)'], [.9, 'rgba(226,110,214,.75)'], [.4, 'rgba(255,220,252,.8)']]) { b.strokeStyle = col; b.lineWidth = lw; b.beginPath(); pts.forEach(([px, py], j) => j ? b.lineTo(px, py) : b.moveTo(px, py)); b.stroke(); } }
+    const rim = (ctx, to) => { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + .1; if ((Math.sin(a) > 0) !== to) continue; rock(ctx, Math.cos(a) * 19, Math.sin(a) * 13 - 1, 5.5 + r() * 2.5, 3.6 + r() * 1.4, r, Math.sin(a) > 0 ? '#5a4f5c' : '#6a5e6c', '#272029'); } };
+    rim(b, false); // 뒤쪽 테두리
+    g = b.createRadialGradient(0, 0, 2, 0, 0, 17); g.addColorStop(0, '#120814'); g.addColorStop(1, '#2b1a2e'); b.fillStyle = g; b.beginPath(); b.ellipse(0, 0, 16, 10.5, 0, 0, TAU); b.fill(); // 구덩이 속
+    b.strokeStyle = 'rgba(0,0,0,.5)'; b.lineWidth = 1.5; b.beginPath(); b.ellipse(0, -1, 16, 10, 0, Math.PI, TAU); b.stroke();
+    rim(f, true); // 앞쪽 테두리(웅덩이 빛 위에 덮음)
+    const sh = [[-22, 6, 13, 3.6, -3], [-17, 12, 8, 2.6, 2], [21, 4, 11, 3.2, 3], [16, 14, 7, 2.4, -2]]; if (v % 2) sh.length = 3; for (const [x, y, h, w, l] of sh) shard(f, x, y, h, w, l, ETH_P);
+    return (NC[key] = { back, front }); }
   function drawNode(c, G, e, d) {
-    if (d.resource === 'ore') { const X = (e.x - 1) * TS, Y = (e.y - .5) * TS, k = Math.max(.45, e.amount / d.amount), seedA = e.id * 37 % 7;
-      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(X + 3, Y + 18, 58, 12);
+    if (d.resource === 'ore') { const X = (e.x - 1) * TS, Y = (e.y - .5) * TS, k = Math.max(0, e.amount / d.amount), v = e.id * 37 % 7, sp = oreSprite(v, Math.max(1, Math.min(4, Math.ceil(k * 4)))), t = app.frame;
+      c.drawImage(sp.cv, X - 8, Y - 34, 80, 72);
+      const p = .5 + .5 * Math.sin(t * .045 + e.id * 1.7); glowAt(c, X + 32, Y + 14, 22, '#ffcf6a', .08 + .1 * p * (.4 + .6 * k)); // 속에서 은은히 맥동
       light(e.x * TS, e.y * TS, 64, [1, .74, .32], .1 + .08 * k);
-      if (rich() && Math.random() < .012) fx({ k: 'glint', x: e.x + rnd(-.85, .85), y: e.y + rnd(-.45, .2), life: 16 });
-      for (let i = 0; i < 6; i++) { const cx = X + 7 + i * 10, h = (13 + ((i + seedA) * 5 % 11)) * k, wd = 7;
-        c.fillStyle = '#b36f1c'; c.beginPath(); c.moveTo(cx - wd, Y + 28); c.lineTo(cx, Y + 28 - h - 6); c.lineTo(cx + 1, Y + 28); c.fill();
-        c.fillStyle = '#ffc247'; c.beginPath(); c.moveTo(cx + 1, Y + 28); c.lineTo(cx, Y + 28 - h - 6); c.lineTo(cx + wd, Y + 28); c.fill();
-        c.fillStyle = '#fff0b8'; c.fillRect(cx - 1, Y + 28 - h - 2, 2, 5); }
-    } else { const X = e.x * TS, Y = e.y * TS; if (e.ext) return; light(X, Y, 100, [1, .4, .95], .5 + Math.sin(app.frame * .08 + e.id) * .12);
-      circ(c, X, Y, 27, '#2a1a30'); circ(c, X, Y, 19, '#5b2358'); circ(c, X, Y, 10 + Math.sin(app.frame * .08 + e.id) * 3, '#ea7be0');
-      if (app.frame % 11 === e.id % 11) R.fx.push({ k: 'steam', x: e.x, y: e.y, life: 30, max: 30, s: 7 }); }
+      if (rich() && Math.random() < .014) fx({ k: 'glint', x: e.x + rnd(-.8, .8), y: e.y - .5 + rnd(-.4, .45), life: 16 });
+    } else { const X = e.x * TS, Y = e.y * TS; if (e.ext) return; const t = app.frame, p = Math.sin(t * .08 + e.id), sp = ventSprite(e.id % 4);
+      light(X, Y, 100, [1, .4, .95], .5 + p * .12);
+      c.drawImage(sp.back, X - 44, Y - 40, 88, 84);
+      glowAt(c, X, Y, 24 + p * 2, '#ea7be0', .55 + p * .15); glowAt(c, X, Y - 1, 11 + p * 2, '#ffe0fb', .7); // 에테르 웅덩이
+      c.fillStyle = 'rgba(255,225,252,.85)'; for (let i = 0; i < 3; i++) { const a = t * .03 + i * 2.1 + e.id; c.fillRect(X + Math.cos(a) * 9 - .8, Y + Math.sin(a) * 5.5 - .8, 1.6, 1.6); } // 소용돌이 빛
+      c.drawImage(sp.front, X - 44, Y - 40, 88, 84);
+      if (app.frame % 11 === e.id % 11) R.fx.push({ k: 'steam', x: e.x, y: e.y - .1, life: 30, max: 30, s: 7 }); }
   }
 
   R.draw = function (alpha) {
