@@ -83,6 +83,7 @@ RTS.SETTINGS = [
     { id: 'gl', label: '고급 그래픽', desc: 'WebGL 조명·불빛·빛 번짐·부드러운 안개. 지원하지 않는 기기에서는 자동으로 꺼집니다', type: 'toggle', def: true, client: true },
     { id: 'clouds', label: '구름 그림자', desc: '고급 그래픽에서 구름 그림자가 지나갑니다', type: 'toggle', def: true, client: true },
     { id: 'weather', label: '날씨 입자', desc: '눈·먼지·포자가 날립니다(화려한 특수 효과가 켜져 있을 때)', type: 'toggle', def: true, client: true },
+    { id: 'liveParts', label: '유닛 부품 움직임', desc: '개척단 보병·공병의 무기·팔이 매 프레임 부드럽게 움직입니다. 끄면 6단계 그림으로 돌아갑니다', type: 'toggle', def: true, client: true },
     { id: 'depth', label: '입체감', desc: '건물 높이·그림자, 유닛 명암', type: 'toggle', def: true, client: true },
     { id: 'fxRich', label: '화려한 특수 효과', desc: '파편·불씨·포탄 연기. 느린 기기에서는 끈다', type: 'toggle', def: true, client: true },
     { id: 'shake', label: '폭발 화면 흔들림', type: 'toggle', def: true, client: true },
