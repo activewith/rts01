@@ -599,6 +599,8 @@ RTS.mount = function (root, opts = {}) {
   // TURN_URL: Metered(Open Relay) 무료 계정의 자격 증명 주소. 비워 두면 PeerJS 기본 설정을 쓴다.
   //   형식: https://앱이름.metered.live/api/v1/turn/credentials?apiKey=키
   //   키가 공개 코드에 들어가 남이 쓸 수도 있다. 카드를 등록하지 않은 무료 계정이면 과금될 수 없고, 최악의 경우 그달 무료 사용량(500MB)이 바닥나 중계만 안 된다(직접 연결은 계속 된다).
+  // 성능 보고서 서버(Cloudflare Worker 주소, server/report-worker.js). 비어 있으면 '보고서 올리기'가 보고서를 복사한다
+  const REPORT_URL = '';
   const TURN_URL = 'https://activewith.metered.live/api/v1/turn/credentials?apiKey=32e536f66c0e0d31bf2b6d5eda04ff5e39f0';
   const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
   let ICE = null, iceAt = 0;
@@ -1337,14 +1339,28 @@ RTS.mount = function (root, opts = {}) {
   app.perfCommit = perfCommit;
   function perfHTML() { const L = perfList(), set = perfSet(), m = PERF.merge(PERF.pick(L, set, RTS.BUILD)), adv = PERF.advise(m, set), tag = { ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '모으는 중' };
     const rows = L.slice(-5).reverse().map(r => `<tr><td>${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.what || '')}</td><td>${r.min}분</td><td>${r.fps}<small>/${r.fpsLow}</small></td><td>${r.sim[1]}</td><td>${r.draw[1]}</td><td>${r.unitsMax}</td></tr>`).join('');
-    return `<section id="s-perf"><h3>성능 기록</h3><p class="s-note">게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. 자동으로 바꾸지 않으니 권고를 보고 <b>적용</b>을 누르세요. <b>보고서 복사</b>로 개발자에게 보낼 수 있습니다.</p>`
+    return `<section id="s-perf"><h3>성능 기록</h3><p class="s-note">게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. 자동으로 바꾸지 않으니 권고를 보고 <b>적용</b>을 누르세요. <b>보고서 올리기</b>를 누르면 서버에 기록으로 남아 개발자(Claude)가 분석합니다.</p>`
       + (m ? `<p class="s-note">묶은 기록 ${m.games}판 ${m.min}분 · 평균 <b>${m.fps}fps</b> · 느린 순간(하위 10%) ${m.fpsLow}fps · 계산 ${m.sim90}ms · 그리기 ${m.draw90}ms(상위 10%, 60fps 예산 16.7ms)</p>` : '')
       + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
       + (rows ? `<table class="k-small" style="width:100%;margin:6px 0;text-align:right"><tr><th style="text-align:left">시각</th><th>방식</th><th>시간</th><th>fps/하위</th><th>계산</th><th>그리기</th><th>유닛</th></tr>${rows}</table>` : '<p class="s-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>')
-      + `<div class="k-go"><button id="s-perfcopy">보고서 복사</button><button id="s-perfclear">기록 지우기</button></div></section>`; }
+      + `<div class="s-row"><label>보고서 메모(선택)<small>언제·어디서 느렸는지 적으면 분석에 도움이 됩니다.</small></label><input id="s-perfmemo" type="text" maxlength="300" placeholder="예: 최종장 보스 나올 때 끊김" style="flex:1;min-width:10em"></div>`
+      + `<div class="k-go"><button id="s-perfup">보고서 올리기</button><button id="s-perfclear">기록 지우기</button></div>`
+      + `<p class="s-note" id="s-perfupst">${perfUpLast()}</p></section>`; }
+  // ── 보고서 올리기: REPORT_URL(Cloudflare Worker, server/report-worker.js)이 받아 GitHub 저장소 perf-reports 가지에 파일로 남긴다 ──
+  function perfUpLast() { let u = null; try { u = JSON.parse(store.get('perfUp') || 'null'); } catch (e) {} return u ? `마지막으로 올린 보고서: ${new Date(u.at).toLocaleString('ko-KR')}${u.path ? ' · ' + esc(u.path.split('/').pop()) : ''}` : (REPORT_URL ? '' : '보고서 서버가 아직 연결되지 않았습니다. 누르면 보고서를 복사합니다.'); }
+  function perfUpload(memo) { const nl = (() => { try { return JSON.parse(store.get('netLog') || '[]'); } catch (e) { return []; } })(), er = (() => { try { return JSON.parse(store.get('lastErr') || 'null'); } catch (e) { return null; } })();
+    const text = PERF.payload({ ver: RTS.BUILD, list: perfList(), set: perfSet(), dev: PERF.device(), name: store.get('name') || '', memo, lastErr: er, netLog: nl });
+    const copy = msg => { const t = PERF.report(perfList(), perfSet(), RTS.BUILD, PERF.device()) + (memo ? '\n메모: ' + memo : ''); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => notice(msg + ' · 보고서를 대신 복사했습니다', 'warn', 7000), () => notice(msg + ' · 화면을 찍어 주세요', 'warn', 7000)); };
+    if (!REPORT_URL) return Promise.resolve(copy('보고서 서버가 아직 연결되지 않았습니다'));
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), 20000);
+    // text/plain = 단순 요청(사전 확인 요청 없음). 서버가 JSON으로 읽는다
+    return fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: text, signal: ac ? ac.signal : undefined })
+      .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status)); store.set('perfUp', JSON.stringify({ at: Date.now(), path: j.path || '' })); notice('보고서를 올렸습니다', 'ok'); return j; }))
+      .catch(e => copy('올리지 못했습니다(' + (e.name === 'AbortError' ? '시간 초과' : e.message) + ')')).finally(() => clearTimeout(to)); }
   function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), items = RTS.SETTINGS.flatMap(g => g.items);
     el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf]; for (const [k, v] of Object.entries(a.set)) { const s = items.find(x => x.id === k); if (s) setValue(s, v); } notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
-    const cp = el.querySelector('#s-perfcopy'); if (cp) cp.onclick = () => { const t = PERF.report(perfList(), perfSet(), RTS.BUILD, PERF.device()); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => notice('성능 보고서를 복사했습니다', 'ok'), () => { notice('복사하지 못했습니다. 화면을 찍어 주세요', 'warn'); }); };
+    const up = el.querySelector('#s-perfup'); if (up) up.onclick = () => { if (up.disabled) return; const mi = el.querySelector('#s-perfmemo'); up.disabled = true; up.textContent = '올리는 중…';
+      perfUpload(mi ? mi.value.trim() : '').finally(() => { up.disabled = false; up.textContent = '보고서 올리기'; const st = el.querySelector('#s-perfupst'); if (st) st.innerHTML = perfUpLast(); }).then(() => { if (mi && JSON.parse(store.get('perfUp') || 'null')?.at > Date.now() - 5000) mi.value = ''; }); };
     const cl = el.querySelector('#s-perfclear'); if (cl) cl.onclick = () => { store.del('perf'); store.del('perfSeen'); renderSettings(); }; }
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); const G = app.G; if (!G) return;

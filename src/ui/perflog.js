@@ -66,7 +66,7 @@
       else if (set.depth) add('set', 'depthOff', '입체감을 끄세요(건물·유닛이 위에서 본 그림이 됩니다).', why, { depth: false });
       else add('dev', 'drawDev', '설정으로 더 낮출 것이 없습니다. 그리기 코드 최적화가 필요합니다.', why); }
     if (slow && simBound) { add('dev', 'simDev', '게임 계산(유닛 이동·길 찾기·AI)이 느립니다. 그래픽 설정으로는 나아지지 않고 계산 코드 최적화가 필요합니다.', `계산 상위 10% ${m.sim90}ms, 그리기 ${m.draw90}ms.`);
-      const b = m.bands.filter(x => x.min >= .5), drop = b.find(x => x.fps < 30); if (drop) add('tip', 'units', `유닛이 맵 전체 ${drop.from}기를 넘으면 ${drop.fps}fps로 떨어집니다. 그때까지는 작은 맵·상대 1명으로 하면 덜 느립니다.`, b.map(x => `${x.from}기~ ${x.fps}fps`).join(' · ')); }
+      const b = m.bands.filter(x => x.min >= .5), drop = b.find(x => x.fps < 30); if (drop) add('tip', 'units', drop.from > 0 ? `유닛이 맵 전체 ${drop.from}기를 넘으면 ${drop.fps}fps로 떨어집니다. 그때까지는 작은 맵·상대 1명으로 하면 덜 느립니다.` : `유닛 수가 적을 때부터 ${drop.fps}fps 안팎입니다(유닛 수보다 맵·미션 자체가 무겁습니다). 작은 맵·상대 1명으로 하면 덜 느립니다.`, b.map(x => `${x.from}기~ ${x.fps}fps`).join(' · ')); }
     if (slow && uiBound) add('dev', 'uiDev', '화면 정보(위쪽 자원·아래 정보 창·미니맵·소리) 갱신이 느립니다. 이 부분 코드 최적화가 필요합니다.', `화면 정보 ${m.ui90}ms, 계산 ${m.sim90}ms, 그리기 ${m.draw90}ms(상위 10%).`);
     if (slow && otherBound) add('tip', 'other', '게임 코드 밖(브라우저가 화면을 실제로 칠하는 시간·메모리 정리·다른 앱)에서 시간이 많이 듭니다. 다른 앱을 닫고, 홈 화면 앱으로 열고, 기기가 뜨겁거나 절전 모드면 풀어 보세요. 그래픽 설정을 낮추면 칠할 양이 줄어 도움이 될 수 있습니다.', `16.7ms를 넘긴 시간 중 계산·그리기로 설명되지 않는 부분이 ${m.other90}ms(상위 10%)입니다. 브라우저가 실제로 칠하는 시간·메모리 정리·다른 앱이 원인일 수 있습니다.`, drawBound || set.lowSpec ? undefined : { lowSpec: true });
     if (m.stallPerMin >= 1) add('dev', 'stall', `0.25초 넘게 멈추는 일이 분당 ${m.stallPerMin}번 있습니다.`, '그림을 새로 만들거나 메모리를 정리할 때 생기는 멈춤일 수 있습니다. 보고서를 개발자에게 보내 원인을 찾게 하세요.');
@@ -86,4 +86,12 @@
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
+
+  // 서버에 올릴 묶음(보고서 올리기). 글 보고서 + 원본 기록 전체 → 서버가 저장소 perf-reports 가지에 파일로 남긴다(server/report-worker.js).
+  P.MAX_UP = 200000; // 올리는 글자 수 상한(서버도 같은 값으로 거절)
+  P.payload = function (o) { const dev = o.dev || {}, set = o.set || {}, list = o.list || [];
+    const body = { kind: 'perf', v: 1, ver: o.ver, at: Date.now(), name: String(o.name || '').slice(0, 12), memo: String(o.memo || '').slice(0, 300), device: dev.model || '', dev, set,
+      report: P.report(list, set, o.ver, dev), perf: list, lastErr: o.lastErr || null, netLog: (o.netLog || []).slice(-150) };
+    let t = JSON.stringify(body); if (t.length > P.MAX_UP) { body.netLog = []; t = JSON.stringify(body); } if (t.length > P.MAX_UP) { body.perf = list.slice(-8); t = JSON.stringify(body); }
+    return t; };
 })();

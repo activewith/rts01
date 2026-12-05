@@ -39,6 +39,15 @@ a = P.advise(P.merge([stall]), SET); ok(kinds(a).includes('stall'), '멈춤 ' + 
 const sleep = game(60 * 60, i => [i === 100 ? 60000 : 16.7, 2, 3, 30]); ok(sleep.min < 1.1 && sleep.stallPerMin === 0, '잠든 간격 제외');
 // 묶기: 게임 시간 가중
 const m = P.merge([smooth, drawSlow]); ok(m.games === 2 && m.fps < 60 && m.fps > 25, '묶기 가중 ' + m.fps);
+// 유닛 수가 적을 때부터 느리면 '0기를 넘으면'이라고 쓰지 않는다
+const allSlow = game(25 * 60 * 3, () => [60, 34, 11, 20]);
+a = P.advise(P.merge([allSlow]), SET); const tu = a.find(x => x.id === 'units'); ok(tu && !/0기를 넘으면/.test(tu.text), '0기 구간 문구 ' + (tu && tu.text));
+// 올리기 묶음
+const DEV = { model: 'SM-T225', cores: 8, mem: 3, gpu: 'PowerVR Rogue GE8320', cpu: 120, scr: '1340×800', dpr: 1.5 };
+let pl = JSON.parse(P.payload({ ver: 'v1', list: [smooth, drawSlow], set: SET, dev: DEV, name: '아들', memo: '보스전 끊김', netLog: [[1, 'x']] }));
+ok(pl.kind === 'perf' && pl.device === 'SM-T225' && pl.perf.length === 2 && /권고:/.test(pl.report) && pl.memo === '보스전 끊김' && pl.netLog.length === 1, '올리기 묶음');
+const bigLog = Array.from({ length: 150 }, (_, i) => [i, 'y'.repeat(200)]), many = Array.from({ length: 20 }, () => smooth);
+const big = P.payload({ ver: 'v1', list: many, set: SET, dev: DEV, netLog: bigLog }); ok(big.length <= P.MAX_UP, '올리기 상한 ' + big.length);
 // 보고서
 const rep = P.report([smooth, drawSlow], SET, 'v1', { model: 'SM-T225', cores: 8, mem: 3, gpu: 'PowerVR Rogue GE8320', cpu: 120, scr: '1340×800', dpr: 1.5 });
 ok(/SM-T225/.test(rep) && /권고:/.test(rep) && /최근 판/.test(rep), '보고서');
