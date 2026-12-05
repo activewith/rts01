@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '6ab1187';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '81dbb05';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -3819,6 +3819,29 @@ RTS.HANDICAPS = {
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
     { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
     { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
+  // ════════════ 1편 최종장 → 2편으로 가는 이야기 ════════════
+  // 최종장(h3)에서 심장을 멈추면 바로 끝나지 않는다: 홀림이 풀려 남은 세력은 싸움을 멈추고(같은 편), 심장의 무덤에서 차원문이 열리는 장면 → 대사
+  // → 사람 부대가 차원문으로 걸어 들어가는 장면 → 성공. 결과 창 전에 시즌2 첫 화면(app.js showS2Intro)이 나오고, 그때부터 목록에 광맥전선2가 보인다.
+  const FIN = RTS.campDef(RTS.S2_NEED || 'h3') || RTS.campDef('h3'), PX = 60, PY = 60;
+  const humans = G => G.ents.filter(e => P(G).includes(e.team) && !e.dead && E[e.def].kind === 'unit' && !e.cloneOf);
+  if (FIN) { FIN.s2intro = true; const lead = (G, t) => ({ pioneers: HERO, ironclad: ALLY, swarm: '여왕 세라' })[G.teams[t].faction];
+    FIN.stages.push(
+      { enter: G => { const f = C().foe(G), n = C().npc(G); // 홀림이 풀린다: 남은 적은 같은 편이 되어 멈추고, 심장의 아이들은 흩어진다
+          if (f >= 0) { const t = G.teams[f]; t.side = 0; t.aiState.hold = true; for (const e of G.ents) if (e.team === f && !e.dead && E[e.def].kind === 'unit') { e.order = null; e.path = null; } }
+          for (const e of G.ents) if (e.team === n && !e.dead && E[e.def].kind === 'unit') RTS.kill(G, e, null, true); },
+        say: G => [['', '— 잿빛 심장이 멈췄다. 홀린 자들의 눈빛이 돌아온다 —'], [lead(G, P(G)[0]), '…무기를 내려라. 싸움은 끝났다.'], [AIDE, '잠깐만요, 심장이 무너진 자리에서… 빛이 새어 나와요!']],
+        goals: [{ text: '심장의 무덤 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
+      { say: G => [['잿빛 심장', '…나는 이 행성의 꿈이자… 문이었다…'], ['잿빛 심장', '…저 너머에서… 너희를 부르는 소리가 들린다…'], [lead(G, P(G)[0]), '차원문… 어디로 이어진 거지?'], [AIDE, '모르겠어요. 하지만 저쪽에서 따뜻한 바람이 불어와요.'], [lead(G, P(G)[0]), '가자. 모두 함께.']],
+        goals: [{ text: '차원문으로 들어가기', key: 'entered', test: G => G.camp.flags.inN > 0 && (humans(G).every(u => u.inside) || RTS.campStageSec(G) > 45) }] });
+    FIN.events = (FIN.events || []).concat([
+      { stage: 2, at: 11, run: G => { G.camp.flags.portal = [PX, PY]; // 대사 3줄(한 줄 3.5초 이상)을 본 뒤
+        G.camp.flags.portalAt = G.tick; RTS.emit(G, 'portal', { x: PX, y: PY, open: true }); } },
+      { stage: 3, at: 21, run: G => { for (const u of humans(G)) RTS.issue(G, u, { type: 'move', x: PX + (u.id % 5 - 2) * .3, y: PY + (u.id % 3 - 1) * .3 }); RTS.emit(G, 'portal', { x: PX, y: PY, march: true }); } },
+      { stage: 3, every: .5, from: 21, scale: false, run: G => { let k = G.camp.flags.inN || 0; // 차원문 둘레에 닿은 유닛은 빛 속으로 사라진다
+        for (const u of humans(G)) if (!u.inside && (u.x - PX) ** 2 + (u.y - PY) ** 2 < 2.6 * 2.6) { u.inside = u.id; /* 자기 자신을 '탄 곳'으로: 화면·공간 검색·행동에서 빠지고 수송 정리(super.js)에도 풀리지 않는다 */ u.order = null; u.path = null; k++; RTS.emit(G, 'portalIn', { x: u.x, y: u.y }); }
+        G.camp.flags.inN = k; } }]);
+    FIN.win = G => [[lead(G, P(G)[0]), '빛이… 우리를 끌어당긴다!'], ['', '— 잿빛 심장 · 끝. 그리고 새로운 이야기가 시작된다 —']]; }
+
   // 해금: 광맥전선2는 1편 최종장(RTS.S2_NEED, 히든 캠페인 「잿빛 심장」 마지막 장)을 깨야 목록에 나타난다(그 전에는 있는지도 보이지 않는다).
   //   그다음 프롤로그 → 미로(프롤로그를 깨면) → 진영 전투(미로 5장을 깨면). 각 묶음 안은 앞 장을 깨야 다음
   RTS.S2_NEED = 'h3';
@@ -4423,6 +4446,8 @@ RTS.Renderer = function (canvas, app) {
   // ── 특수 효과. 화면 전용이라 Math.random을 써도 된다(게임 상태에는 손대지 않는다). ──
   const rich = () => app.settings.fxRich !== false && !app.settings.lowSpec, depthOn = () => app.settings.depth !== false, rnd = (a, b) => a + Math.random() * (b - a);
   const fx = o => { o.max = o.life; R.fx.push(o); return o; };
+  R.canvas = canvas;
+  R.fxAt = (k, x, y) => { if (k === 'portalIn') { fx({ k: 'flashwide', x, y, s: 1.2, life: 10 }); sparks(x, y, 10, '#e6d2ff'); fx({ k: 'shock', x, y, s: 1, life: 12, delay: 0 }); } }; // 차원문으로 사라지는 빛(app.js)
   const shake = (x, y, amt) => { if (app.settings.shake === false || !R.onScreen(x, y)) return; R.shake = Math.min(14, Math.max(R.shake || 0, amt)); };
   const zOf = e => { const d = RTS.defOf(e); return d.air ? 20 : d.size && (art3d(d) || depthOn()) ? heightOf(d) : 0; };
   function sparks(x, y, n, col, a0, spread, z = 0) { for (let i = 0; i < n; i++) { const a = a0 === undefined ? rnd(0, TAU) : a0 + rnd(-spread, spread), v = rnd(.05, .14); fx({ k: 'spark', x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(6, 11) | 0, c: col }); } }
@@ -5598,7 +5623,9 @@ RTS.Renderer = function (canvas, app) {
   // ── 차원문: 미션 깃발(G.camp.flags.portal)과 '차원문' 표식 자리. 땅 위(조명을 받는 층)에 그린다 ──
   RTS.drawPortals = function (c, G, t, light) { if (!G.camp) return; const list = []; if (G.camp.flags.portal) list.push(G.camp.flags.portal);
     for (const q of RTS.campMarks(G)) if (/차원문/.test(q.label || '')) list.push([q.x, q.y]);
-    for (const [px, py] of list) { if (!RTS.onScreenPx(px, py)) continue; const X = px * 32, Y = py * 32, R = 46;
+    const open = G.camp.flags.portalAt !== undefined ? Math.min(1, (G.tick - G.camp.flags.portalAt) / 50) : 1; // 열리는 장면: 2.5초 동안 커진다
+    for (const [px, py] of list) { if (!RTS.onScreenPx(px, py)) continue; const X = px * 32, Y = py * 32, R = 46 * (G.camp.flags.portal && px === G.camp.flags.portal[0] && py === G.camp.flags.portal[1] ? .15 + .85 * open * open * (3 - 2 * open) : 1);
+      if (open < 1 && G.camp.flags.portal && px === G.camp.flags.portal[0]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(230,200,255,${.6 * (1 - open)})`; c.lineWidth = 6; c.beginPath(); c.ellipse(X, Y, 40 + open * 260, (40 + open * 260) * .72, 0, 0, TAU); c.stroke(); c.restore(); } // 퍼지는 빛 고리
       c.save(); c.globalCompositeOperation = 'lighter';
       const g = c.createRadialGradient(X, Y, 4, X, Y, R * 1.4); g.addColorStop(0, 'rgba(225,200,255,.55)'); g.addColorStop(.35, 'rgba(140,80,240,.42)'); g.addColorStop(1, 'rgba(60,20,120,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, R * 1.4, R * 1.05, 0, 0, TAU); c.fill();
       for (let i = 0; i < 4; i++) { const a0 = t * .04 * (i % 2 ? -1 : 1) + i * 1.6; c.strokeStyle = i % 2 ? 'rgba(130,240,255,.55)' : 'rgba(210,150,255,.6)'; c.lineWidth = 3 - i * .5; c.beginPath(); c.ellipse(X, Y, R * (.45 + i * .17), R * (.32 + i * .12), 0, a0, a0 + 4.2); c.stroke(); }
@@ -6189,6 +6216,9 @@ RTS.mount = function (root, opts = {}) {
     RTS.on(G, 'trained', ({ e }) => { if (e.team === app.team) app.sfx('trained', e); }); RTS.on(G, 'researched', ({ team }) => { if (team === app.team) app.sfx('research'); });
     RTS.on(G, 'morph', d => { const e = d && (d.e || d.b); if (e && e.team === app.team) app.sfx('morph'); }); RTS.on(G, 'heal', d => { const e = d && (d.e || d.t); if (e && e.team === app.team) app.sfx('heal', e); });
     RTS.on(G, 'campStage', d => { if (d.stage > 0 && music) music.sting('stage'); });
+    RTS.on(G, 'portal', d => { if (app.demo) return; const z = R.cam.z, W = R.canvas ? R.canvas.width : innerWidth, H = R.canvas ? R.canvas.height : innerHeight; // 차원문 장면: 카메라를 차원문으로
+      R.cam.x = d.x * 32 - W / 2 / z; R.cam.y = d.y * 32 - H * .42 / z; if (d.open) { R.shake = 10; if (music) music.sting('stage'); if (app.sfx) app.sfx('merge'); } });
+    RTS.on(G, 'portalIn', d => { if (R.fxAt) R.fxAt('portalIn', d.x, d.y); });
     RTS.on(G, 'merged', ({ e, from }) => { if (e.team !== app.team) return; app.sfx('merge'); if (from.some(i => app.sel.includes(i))) app.sel = [...app.sel.filter(i => !from.includes(i)), e.id]; });
     RTS.on(G, 'leveled', ({ e }) => { if (e.team === app.team) app.sfx('ok'); }); closePop();
     RTS.on(G, 'gameover', o => { if (!app.demo) finish(o); else setTimeout(demo, 2500); });
@@ -7033,15 +7063,15 @@ RTS.mount = function (root, opts = {}) {
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
-    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } if (win && M.s2intro && !net) showS2Intro(() => { $('k-end').hidden = false; }); else $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창(프롤로그를 깨면 시즌2 오프닝 먼저)
+    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } if (win && M.s2intro) showS2Intro(() => { $('k-end').hidden = false; }, net); else $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창(프롤로그를 깨면 시즌2 오프닝 먼저)
   // 시즌2 오프닝(2026-12): 로고·부제·짧은 이야기 → 시작(차원 미로 1장 브리핑) / 닫기(onClose, 없으면 그냥 닫음)
-  function showS2Intro(onClose) { const S = RTS.S2, old = $('k-s2'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'k-s2';
-    el.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#eef6e8;background:radial-gradient(ellipse at 50% 120%,#2d5a2a 0%,#173018 35%,#081008 70%),#050805;overflow:auto';
-    el.innerHTML = `<style>#k-s2 .s2l{opacity:0;transform:translateY(8px);animation:s2in .9s ease forwards}@keyframes s2in{to{opacity:1;transform:none}}#k-s2 h1{font-size:clamp(40px,9vw,88px);margin:0;letter-spacing:.06em;background:linear-gradient(180deg,#fff3c4,#ffc94a 55%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,190,80,.35))}#k-s2 .s2s{font-size:clamp(18px,4vw,30px);color:#9fe8a8;letter-spacing:.4em;margin:6px 0 26px}#k-s2 p{max-width:640px;margin:6px auto;font-size:17px;line-height:1.6;color:#d8e8d0}</style>
+  function showS2Intro(onClose, noStart) { const S = RTS.S2, old = $('k-s2'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'k-s2';
+    el.style.cssText = 'animation:s2flash 1.6s ease-out;position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#eef6e8;background:radial-gradient(ellipse at 50% 120%,#2d5a2a 0%,#173018 35%,#081008 70%),#050805;overflow:auto';
+    el.innerHTML = `<style>@keyframes s2flash{0%{box-shadow:inset 0 0 0 100vmax #fff}100%{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,0)}}#k-s2 .s2l{opacity:0;transform:translateY(8px);animation:s2in .9s ease forwards}@keyframes s2in{to{opacity:1;transform:none}}#k-s2 h1{font-size:clamp(40px,9vw,88px);margin:0;letter-spacing:.06em;background:linear-gradient(180deg,#fff3c4,#ffc94a 55%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,190,80,.35))}#k-s2 .s2s{font-size:clamp(18px,4vw,30px);color:#9fe8a8;letter-spacing:.4em;margin:6px 0 26px}#k-s2 p{max-width:640px;margin:6px auto;font-size:17px;line-height:1.6;color:#d8e8d0}</style>
       <div class="s2l" style="animation-delay:.1s;font-size:13px;letter-spacing:.5em;color:#ffd968">SEASON 2</div>
       <h1 class="s2l" style="animation-delay:.3s">${esc(S.title)}</h1><div class="s2l s2s" style="animation-delay:.9s">${esc(S.sub)}</div>
       ${S.story.map((t, i) => `<p class="s2l" style="animation-delay:${1.6 + i * 1.1}s">${esc(t)}</p>`).join('')}
-      <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
+      <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" ${noStart ? 'hidden' : ''} style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
     document.body.appendChild(el); if (music) music.sting('stage');
     el.querySelector('#s2-close').onclick = () => { el.remove(); if (onClose) onClose(); };
     el.querySelector('#s2-go').onclick = () => { el.remove(); if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }

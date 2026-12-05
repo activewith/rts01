@@ -60,6 +60,15 @@ G = mk('s2_9'); for (const e of G.ents) if (e.team === 1 && D[e.def].dropoff) RT
 for (const e of G.ents) if (e.team === 2 && D[e.def].dropoff) RTS.kill(G, e); run(G, 1); ok(G.over && G.camp.result.win, '두 세력 본진 → 성공');
 G = mk('s2_8'); ok(G.camp.flags.ponds.length === 3, '산란못 3'); RTS.kill(G, heroOf(G)); run(G, 1); ok(G.over && /한별/.test(G.camp.result.why), '진영 전투도 주인공 쓰러지면 실패');
 
+// 5-1. 1편 최종장: 심장을 멈추면 → 홀림이 풀림 → 차원문이 열리는 장면 → 사람 부대가 걸어 들어감 → 성공(시즌2 첫 화면 표시용 s2intro)
+G = mk('h3', 'hard'); ok(RTS.campDef('h3').s2intro, '최종장 → 시즌2 첫 화면');
+for (const id of G.camp.flags.wards) RTS.kill(G, G.byId[id]); run(G, 2); RTS.kill(G, G.byId[G.camp.flags.heart[0]]); run(G, 2);
+ok(!G.over && G.camp.stage === 2, '심장을 멈춰도 바로 끝나지 않음'); const fo = C.foe(G); ok(G.teams[fo].side === 0 && !RTS.foe(G, 0, fo), '홀림이 풀려 남은 적은 같은 편');
+run(G, 5); ok(!G.camp.flags.portal, '대사 동안 아직 닫힘'); run(G, 6); ok(G.camp.flags.portal && G.camp.stage === 3, '무덤에서 차원문 열림');
+const lines0 = G.lines.length; run(G, 20); ok(!G.over && !G.camp.flags.inN, '대사 동안 기다림'); run(G, 55);
+ok(G.over && G.camp.result.win && G.camp.flags.inN > 0, '부대가 차원문으로 들어가면 성공 (들어간 수 ' + G.camp.flags.inN + ', 사람 유닛 ' + mine(G).length + ')');
+ok(mine(G).filter(u => u.inside).length >= G.camp.flags.inN - 1 && G.camp.flags.inN > 0, '들어간 유닛은 사라짐 ' + mine(G).filter(u => u.inside).length + '/' + G.camp.flags.inN);
+
 // 6. 해금
 let st = RTS.campStatus({ done: {} }); const g = id => RTS.campGroup(id);
 ok(!st.open('s2_0') && !st.visible(g('s2pro')) && !st.visible(g('s2maze')) && !st.visible(g('s2war')), '1편 최종장 전에는 광맥전선2가 보이지 않음');

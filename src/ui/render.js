@@ -215,6 +215,8 @@ RTS.Renderer = function (canvas, app) {
   // ── 특수 효과. 화면 전용이라 Math.random을 써도 된다(게임 상태에는 손대지 않는다). ──
   const rich = () => app.settings.fxRich !== false && !app.settings.lowSpec, depthOn = () => app.settings.depth !== false, rnd = (a, b) => a + Math.random() * (b - a);
   const fx = o => { o.max = o.life; R.fx.push(o); return o; };
+  R.canvas = canvas;
+  R.fxAt = (k, x, y) => { if (k === 'portalIn') { fx({ k: 'flashwide', x, y, s: 1.2, life: 10 }); sparks(x, y, 10, '#e6d2ff'); fx({ k: 'shock', x, y, s: 1, life: 12, delay: 0 }); } }; // 차원문으로 사라지는 빛(app.js)
   const shake = (x, y, amt) => { if (app.settings.shake === false || !R.onScreen(x, y)) return; R.shake = Math.min(14, Math.max(R.shake || 0, amt)); };
   const zOf = e => { const d = RTS.defOf(e); return d.air ? 20 : d.size && (art3d(d) || depthOn()) ? heightOf(d) : 0; };
   function sparks(x, y, n, col, a0, spread, z = 0) { for (let i = 0; i < n; i++) { const a = a0 === undefined ? rnd(0, TAU) : a0 + rnd(-spread, spread), v = rnd(.05, .14); fx({ k: 'spark', x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(6, 11) | 0, c: col }); } }

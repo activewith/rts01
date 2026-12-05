@@ -218,6 +218,29 @@
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
     { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
     { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
+  // ════════════ 1편 최종장 → 2편으로 가는 이야기 ════════════
+  // 최종장(h3)에서 심장을 멈추면 바로 끝나지 않는다: 홀림이 풀려 남은 세력은 싸움을 멈추고(같은 편), 심장의 무덤에서 차원문이 열리는 장면 → 대사
+  // → 사람 부대가 차원문으로 걸어 들어가는 장면 → 성공. 결과 창 전에 시즌2 첫 화면(app.js showS2Intro)이 나오고, 그때부터 목록에 광맥전선2가 보인다.
+  const FIN = RTS.campDef(RTS.S2_NEED || 'h3') || RTS.campDef('h3'), PX = 60, PY = 60;
+  const humans = G => G.ents.filter(e => P(G).includes(e.team) && !e.dead && E[e.def].kind === 'unit' && !e.cloneOf);
+  if (FIN) { FIN.s2intro = true; const lead = (G, t) => ({ pioneers: HERO, ironclad: ALLY, swarm: '여왕 세라' })[G.teams[t].faction];
+    FIN.stages.push(
+      { enter: G => { const f = C().foe(G), n = C().npc(G); // 홀림이 풀린다: 남은 적은 같은 편이 되어 멈추고, 심장의 아이들은 흩어진다
+          if (f >= 0) { const t = G.teams[f]; t.side = 0; t.aiState.hold = true; for (const e of G.ents) if (e.team === f && !e.dead && E[e.def].kind === 'unit') { e.order = null; e.path = null; } }
+          for (const e of G.ents) if (e.team === n && !e.dead && E[e.def].kind === 'unit') RTS.kill(G, e, null, true); },
+        say: G => [['', '— 잿빛 심장이 멈췄다. 홀린 자들의 눈빛이 돌아온다 —'], [lead(G, P(G)[0]), '…무기를 내려라. 싸움은 끝났다.'], [AIDE, '잠깐만요, 심장이 무너진 자리에서… 빛이 새어 나와요!']],
+        goals: [{ text: '심장의 무덤 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
+      { say: G => [['잿빛 심장', '…나는 이 행성의 꿈이자… 문이었다…'], ['잿빛 심장', '…저 너머에서… 너희를 부르는 소리가 들린다…'], [lead(G, P(G)[0]), '차원문… 어디로 이어진 거지?'], [AIDE, '모르겠어요. 하지만 저쪽에서 따뜻한 바람이 불어와요.'], [lead(G, P(G)[0]), '가자. 모두 함께.']],
+        goals: [{ text: '차원문으로 들어가기', key: 'entered', test: G => G.camp.flags.inN > 0 && (humans(G).every(u => u.inside) || RTS.campStageSec(G) > 45) }] });
+    FIN.events = (FIN.events || []).concat([
+      { stage: 2, at: 11, run: G => { G.camp.flags.portal = [PX, PY]; // 대사 3줄(한 줄 3.5초 이상)을 본 뒤
+        G.camp.flags.portalAt = G.tick; RTS.emit(G, 'portal', { x: PX, y: PY, open: true }); } },
+      { stage: 3, at: 21, run: G => { for (const u of humans(G)) RTS.issue(G, u, { type: 'move', x: PX + (u.id % 5 - 2) * .3, y: PY + (u.id % 3 - 1) * .3 }); RTS.emit(G, 'portal', { x: PX, y: PY, march: true }); } },
+      { stage: 3, every: .5, from: 21, scale: false, run: G => { let k = G.camp.flags.inN || 0; // 차원문 둘레에 닿은 유닛은 빛 속으로 사라진다
+        for (const u of humans(G)) if (!u.inside && (u.x - PX) ** 2 + (u.y - PY) ** 2 < 2.6 * 2.6) { u.inside = u.id; /* 자기 자신을 '탄 곳'으로: 화면·공간 검색·행동에서 빠지고 수송 정리(super.js)에도 풀리지 않는다 */ u.order = null; u.path = null; k++; RTS.emit(G, 'portalIn', { x: u.x, y: u.y }); }
+        G.camp.flags.inN = k; } }]);
+    FIN.win = G => [[lead(G, P(G)[0]), '빛이… 우리를 끌어당긴다!'], ['', '— 잿빛 심장 · 끝. 그리고 새로운 이야기가 시작된다 —']]; }
+
   // 해금: 광맥전선2는 1편 최종장(RTS.S2_NEED, 히든 캠페인 「잿빛 심장」 마지막 장)을 깨야 목록에 나타난다(그 전에는 있는지도 보이지 않는다).
   //   그다음 프롤로그 → 미로(프롤로그를 깨면) → 진영 전투(미로 5장을 깨면). 각 묶음 안은 앞 장을 깨야 다음
   RTS.S2_NEED = 'h3';
