@@ -86,12 +86,4 @@
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
-
-  // 서버에 올릴 묶음(보고서 올리기). 글 보고서 + 원본 기록 전체 → 서버가 저장소 perf-reports 가지에 파일로 남긴다(server/report-worker.js).
-  P.MAX_UP = 200000; // 올리는 글자 수 상한(서버도 같은 값으로 거절)
-  P.payload = function (o) { const dev = o.dev || {}, set = o.set || {}, list = o.list || [];
-    const body = { kind: 'perf', v: 1, ver: o.ver, at: Date.now(), name: String(o.name || '').slice(0, 12), memo: String(o.memo || '').slice(0, 300), device: dev.model || '', dev, set,
-      report: P.report(list, set, o.ver, dev), perf: list, lastErr: o.lastErr || null, netLog: (o.netLog || []).slice(-150) };
-    let t = JSON.stringify(body); if (t.length > P.MAX_UP) { body.netLog = []; t = JSON.stringify(body); } if (t.length > P.MAX_UP) { body.perf = list.slice(-8); t = JSON.stringify(body); }
-    return t; };
 })();
