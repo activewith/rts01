@@ -155,7 +155,8 @@ RTS.addBuff = function (G, u, id, sec, mods) { u.buffs = u.buffs.filter(b => b.i
 RTS.canPlace = function (G, team, defId, tx, ty, margin = 0) {
   const d = D()[defId], [w, h] = d.size;
   if (d.placeOn) { const v = G.ents.find(e => e.def === d.placeOn && !e.dead && Math.round(e.x - 1) === tx && Math.round(e.y - 1) === ty); return v && !v.ext ? v : null; }
-  for (let y = -margin; y < h + margin; y++) for (let x = -margin; x < w + margin; x++) if (!RTS.walkable(G, tx + x, ty + y)) return null;
+  for (let y = -margin; y < h + margin; y++) for (let x = -margin; x < w + margin; x++) if (!RTS.walkable(G, tx + x, ty + y) || (G.water && RTS.tile(G, tx + x, ty + y) === 5)) return null; // 얕은 물 위에도 짓지 못한다
+  if (d.coast && !RTS.coastOk(G, tx, ty, w, h)) return null; // 조선소류: 물가에만(water.js)
   if (d.dropoff) for (const e of G.ents) if (e.team === -1 && !e.dead && RTS.edgeDist({ def: 'none_', x: tx + w / 2, y: ty + h / 2 }, e) < Math.max(w, h) / 2 + 1.5) return null;
   return true;
 };
@@ -372,9 +373,9 @@ function runBuilding(G, b) {
   if (p.kind === 'level') { RTS.levelDone(G, b, p.lv); return; }
   if (p.kind === 'upgrade') { t.upgrades[p.id] = 1; delete t.research[p.id]; t.mods = {}; say(G, b.team, RTS.defs.upgrades[p.id].name + ' 연구 완료', 'ok'); RTS.emit(G, 'researched', { team: b.team, id: p.id }); return; }
   const r = RTS.rectOf(b), side = b.rally ? Math.atan2(b.rally.y - b.y, b.rally.x - b.x) : 1.57;
-  const pos = D()[p.id].air ? { x: b.x, y: b.y } : RTS.openSpot(G, b.x + Math.cos(side) * (r.w / 2 + .7), b.y + Math.sin(side) * (r.h / 2 + .7));
   const ud = D()[p.id];
-  for (let k = 0; k < (ud.count || 1); k++) { const q = k ? RTS.openSpot(G, pos.x + .6, pos.y + .6) : pos; trainedOne(G, b, t, p.id, ud, q); }
+  const pos = ud.air ? { x: b.x, y: b.y } : ud.naval ? RTS.asMv(ud, () => RTS.waterSpot(G, b)) : RTS.openSpot(G, b.x + Math.cos(side) * (r.w / 2 + .7), b.y + Math.sin(side) * (r.h / 2 + .7)); // 배는 조선소 둘레 물에서 나온다
+  for (let k = 0; k < (ud.count || 1); k++) { const q = k ? RTS.asMv(ud, () => RTS.openSpot(G, pos.x + .6, pos.y + .6)) : pos; trainedOne(G, b, t, p.id, ud, q); }
 }
 function trainedOne(G, b, t, id, ud, pos) {
   const u = RTS.spawn(G, id, b.team, pos.x, pos.y); t.stats.made++;
@@ -384,7 +385,8 @@ function trainedOne(G, b, t, id, ud, pos) {
 }
 
 // ── 이동 ───────────────────────────────────────────────────
-function pathFor(G, u) {
+function pathFor(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
+function pathFor0(G, u) {
   const d = defOf(u); u.needPath = false; u.pathT = G.tick; u.stuck = 0;
   const t = u.destEnt && G.byId[u.destEnt];
   if (d.air) { u.path = [[u.dest.x, u.dest.y]]; u.pathI = 0; return; }
@@ -404,7 +406,7 @@ function moveUnits(G) {
     u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
     if (!u.path || u.stunned > G.tick) continue;
-    const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ;
+    const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ * (G.water ? RTS.wadeMul(G, u) : 1); // 얕은 물을 걸으면 느리다
     if (d <= step) { u.x = wp[0]; u.y = wp[1]; if (++u.pathI >= u.path.length) u.path = null; }
     else { u.x += dx / d * step; u.y += dy / d * step; u.facing = Math.atan2(dy, dx); }
   }
@@ -426,7 +428,7 @@ function separate(G) {
     if (noPush && da.gather) { fixPos(G, a); continue; }
     RTS.query(G, a.x, a.y, 1.2, b => {
       if (b === a || b.dead || b.id < a.id) return;
-      const db = defOf(b); if (db.kind !== 'unit' || !!da.air !== !!db.air) return;
+      const db = defOf(b); if (db.kind !== 'unit' || !!da.air !== !!db.air || !!da.naval !== !!db.naval) return;
       if (db.gather && b.order && b.order.type === 'gather') return;
       const min = (da.r + db.r) * .95, dx = b.x - a.x, dy = b.y - a.y; let dd = Math.hypot(dx, dy);
       if (dd >= min) return;
@@ -438,7 +440,8 @@ function separate(G) {
     fixPos(G, a);
   }
 }
-function fixPos(G, u) {
+function fixPos(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { fixPos0(G, u); } finally { RTS.MV = o; } }
+function fixPos0(G, u) {
   if (defOf(u).air) { u.x = Math.max(.5, Math.min(G.w - .5, u.x)); u.y = Math.max(.5, Math.min(G.h - .5, u.y)); return; }
   if (RTS.walkable(G, u.x | 0, u.y | 0)) return;
   if (RTS.walkable(G, u.px | 0, u.y | 0)) { u.x = u.px; return; }

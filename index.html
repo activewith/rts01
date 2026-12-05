@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '4af58fd';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'ad05197';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -290,7 +290,7 @@ RTS.createGame = function (opts) {
   G.nofog = !!opts.nofog || !G.cfg.fog || !!easy;
   const spec = RTS.defs.maps[opts.map];
   const m = RTS.defs.mapgens[spec.gen](spec, G);
-  G.w = m.w; G.h = m.h; G.tiles = m.tiles; G.bases = m.bases; G.siteSpots = m.sites || []; G.postSpots = m.posts || []; G.tribeSpot = m.tribe || null; G.tribeFixed = !!m.tribeFixed; if (m.elev) G.elev = m.elev;
+  G.w = m.w; G.h = m.h; G.tiles = m.tiles; G.bases = m.bases; G.siteSpots = m.sites || []; G.postSpots = m.posts || []; G.tribeSpot = m.tribe || null; G.tribeFixed = !!m.tribeFixed; if (m.elev) G.elev = m.elev; G.water = m.tiles.some(v => v === 4 || v === 5); // 물이 있는 맵(water.js)
   RTS.initRuntime(G);
   opts.players.forEach((p, i) => {
     const size = G.w * G.h;
@@ -417,9 +417,13 @@ RTS.tile = (G, x, y) => (x < 0 || y < 0 || x >= G.w || y >= G.h ? 1 : G.tiles[y 
 RTS.walkable = (G, x, y) => {
   if (x < 0 || y < 0 || x >= G.w || y >= G.h) return false;
   const i = y * G.w + x;
-  return RTS.terrainPass[G.tiles[i]] && !G._occ[i];
+  return (RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
 };
-RTS.terrainPass = [true, false, true, false]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음)
+RTS.terrainPass = [true, false, true, false, false, true]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음), 4 깊은 물(배만), 5 얕은 물(지상은 느리게, 배도 다님)
+// 물(2026-12, water.js): 배(def.naval)를 움직이는 동안만 RTS.MV = 1로 두고 navalPass로 통행을 판정한다. 길 찾기·빈칸 찾기·위치 고치기가 모두 walkable을 거치므로 함께 바뀐다.
+RTS.navalPass = [false, false, false, false, true, true];
+RTS.MV = 0;
+RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = d && d.naval ? 1 : 0; try { return fn(); } finally { RTS.MV = o; } };
 // 고지대: G.elev[i] = 높이 단계×4. 경사로 칸은 아래 단계×4 + 0~4(위로 갈수록 큼). 4 미만이면 게임 판정에서 아래 단계로 본다.
 // 높이가 없는 맵(G.elev 없음)은 모두 0단계다. 공중 유닛은 높이 규칙을 받지 않는다.
 RTS.lvl = (G, x, y) => { if (!G.elev) return 0; const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= G.w || yi >= G.h ? 0 : G.elev[yi * G.w + xi] >> 2; };
@@ -475,7 +479,7 @@ RTS.openSpot = function (G, x, y, maxR = 14) {
   return RTS.nearestFree(G, x, y, maxR);
 };
 // 지상 유닛이 갇힌 곳에 있으면 가까운 열린 곳으로 옮긴다. 옮겼으면 true
-RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def];
+RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
   if (d.kind !== 'unit' || d.air || d.immobile || u.inside || u.dead || !RTS.pocketAt(G, u.x | 0, u.y | 0)) return false;
   const f = RTS.openSpot(G, u.x, u.y); if (RTS.pocketAt(G, f.x | 0, f.y | 0)) return false;
   u.x = u.px = f.x; u.y = u.py = f.y; u.stuck = 0; u.stuckN = 0; if (u.dest) u.needPath = true; return true; };
@@ -612,12 +616,18 @@ RTS.defs.mapgens.free = function (spec, G) {
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) tiles[y * w + x] = v; };
   const disc = (cx, cy, r, v) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) set(x, y, v); };
   const line = (a, b, c, d, t, v) => { const n = Math.ceil(Math.hypot(c - a, d - b)) || 1; for (let i = 0; i <= n; i++) disc(a + (c - a) * i / n, b + (d - b) * i / n, t + (v === 1 ? rng() * .9 : 0), v); };
+  if (spec.grid) RTS.gridTiles(spec, tiles); // 글자 그림(미로·물 맵): 한 글자 = cell×cell 칸
   for (const [x, y, r] of spec.sand || []) disc(x, y, r, 2);
   for (const [x, y, r] of spec.rocks || []) { disc(x, y, r, 1); for (let i = 0; i < 6; i++) { const a = rng() * 6.28; disc(x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8, r * .45, 1); } }
   for (const [a, b, c, d, t] of spec.walls || []) line(a, b, c, d, t, 1);
-  for (const b of spec.bases) disc(b.x, b.y, 10, 0);
+  for (const [x, y, r] of spec.water || []) disc(x, y, r, 4); // 물(2026-12): 깊은 물 원 · 강(rivers: 선) · 얕은 물(shallow: 원, fords: 선)
+  for (const [a, b, c, d, t] of spec.rivers || []) line(a, b, c, d, t, 4);
+  for (const [x, y, r] of spec.shallow || []) disc(x, y, r, 5);
+  for (const [a, b, c, d, t] of spec.fords || []) line(a, b, c, d, t, 5);
+  for (const b of spec.bases) disc(b.x, b.y, b.clear === undefined ? 10 : b.clear, 0);
   for (const [a, b, c, d, t] of spec.lanes || []) line(a, b, c, d, t, 0);
   for (const [x, y, r] of spec.clear || []) disc(x, y, r, 0); // 미션 지점 둘레 비우기
+  if (spec.beach !== false) RTS.beachRim(w, h, tiles); // 깊은 물 둘레의 땅 한 칸은 얕은 물(물가)
   for (let x = 0; x < w; x++) { set(x, 0, 1); set(x, h - 1, 1); }
   for (let y = 0; y < h; y++) { set(0, y, 1); set(w - 1, y, 1); }
   const nodes = [], bases = [], sites = [], posts = [], cx = w / 2, cy = h / 2;
@@ -669,6 +679,17 @@ RTS.raiseHighs = function (spec, w, h, tiles, rng) {
     if (cliff) tiles[i] = 3; }
   return E;
 };
+
+// 글자 그림 → 타일. '#' 암벽, '~' 깊은 물, ',' 얕은 물, 's' 모래, 그 밖(공백·'.' 등)은 땅. 그림이 맵보다 작으면 나머지는 땅
+RTS.GRID_CH = { '#': 1, '~': 4, ',': 5, s: 2, '^': 3 };
+RTS.gridTiles = function (spec, tiles) { const c = spec.cell || 1, w = spec.w, h = spec.h;
+  spec.grid.forEach((row, gy) => { for (let gx = 0; gx < row.length; gx++) { const v = RTS.GRID_CH[row[gx]]; if (v === undefined) continue;
+    for (let y = gy * c; y < Math.min(h, gy * c + c); y++) for (let x = gx * c; x < Math.min(w, gx * c + c); x++) tiles[y * w + x] = v; } }); };
+// 물가: 깊은 물(4) 바로 옆(8방향) 땅·모래 칸을 얕은 물(5)로
+RTS.beachRim = function (w, h, tiles) { const mark = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (tiles[i] !== 0 && tiles[i] !== 2) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (tiles[i + dy * w + dx] === 4) { mark.push(i); dy = dx = 2; } }
+  for (const i of mark) tiles[i] = 5; };
 
 // sim.js — 엔티티, 스탯, 명령, 이동, 전투, 생산, 승패. 규칙 대부분은 여기 있다.
 const D = () => RTS.defs.entities;
@@ -827,7 +848,8 @@ RTS.addBuff = function (G, u, id, sec, mods) { u.buffs = u.buffs.filter(b => b.i
 RTS.canPlace = function (G, team, defId, tx, ty, margin = 0) {
   const d = D()[defId], [w, h] = d.size;
   if (d.placeOn) { const v = G.ents.find(e => e.def === d.placeOn && !e.dead && Math.round(e.x - 1) === tx && Math.round(e.y - 1) === ty); return v && !v.ext ? v : null; }
-  for (let y = -margin; y < h + margin; y++) for (let x = -margin; x < w + margin; x++) if (!RTS.walkable(G, tx + x, ty + y)) return null;
+  for (let y = -margin; y < h + margin; y++) for (let x = -margin; x < w + margin; x++) if (!RTS.walkable(G, tx + x, ty + y) || (G.water && RTS.tile(G, tx + x, ty + y) === 5)) return null; // 얕은 물 위에도 짓지 못한다
+  if (d.coast && !RTS.coastOk(G, tx, ty, w, h)) return null; // 조선소류: 물가에만(water.js)
   if (d.dropoff) for (const e of G.ents) if (e.team === -1 && !e.dead && RTS.edgeDist({ def: 'none_', x: tx + w / 2, y: ty + h / 2 }, e) < Math.max(w, h) / 2 + 1.5) return null;
   return true;
 };
@@ -1044,9 +1066,9 @@ function runBuilding(G, b) {
   if (p.kind === 'level') { RTS.levelDone(G, b, p.lv); return; }
   if (p.kind === 'upgrade') { t.upgrades[p.id] = 1; delete t.research[p.id]; t.mods = {}; say(G, b.team, RTS.defs.upgrades[p.id].name + ' 연구 완료', 'ok'); RTS.emit(G, 'researched', { team: b.team, id: p.id }); return; }
   const r = RTS.rectOf(b), side = b.rally ? Math.atan2(b.rally.y - b.y, b.rally.x - b.x) : 1.57;
-  const pos = D()[p.id].air ? { x: b.x, y: b.y } : RTS.openSpot(G, b.x + Math.cos(side) * (r.w / 2 + .7), b.y + Math.sin(side) * (r.h / 2 + .7));
   const ud = D()[p.id];
-  for (let k = 0; k < (ud.count || 1); k++) { const q = k ? RTS.openSpot(G, pos.x + .6, pos.y + .6) : pos; trainedOne(G, b, t, p.id, ud, q); }
+  const pos = ud.air ? { x: b.x, y: b.y } : ud.naval ? RTS.asMv(ud, () => RTS.waterSpot(G, b)) : RTS.openSpot(G, b.x + Math.cos(side) * (r.w / 2 + .7), b.y + Math.sin(side) * (r.h / 2 + .7)); // 배는 조선소 둘레 물에서 나온다
+  for (let k = 0; k < (ud.count || 1); k++) { const q = k ? RTS.asMv(ud, () => RTS.openSpot(G, pos.x + .6, pos.y + .6)) : pos; trainedOne(G, b, t, p.id, ud, q); }
 }
 function trainedOne(G, b, t, id, ud, pos) {
   const u = RTS.spawn(G, id, b.team, pos.x, pos.y); t.stats.made++;
@@ -1056,7 +1078,8 @@ function trainedOne(G, b, t, id, ud, pos) {
 }
 
 // ── 이동 ───────────────────────────────────────────────────
-function pathFor(G, u) {
+function pathFor(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
+function pathFor0(G, u) {
   const d = defOf(u); u.needPath = false; u.pathT = G.tick; u.stuck = 0;
   const t = u.destEnt && G.byId[u.destEnt];
   if (d.air) { u.path = [[u.dest.x, u.dest.y]]; u.pathI = 0; return; }
@@ -1076,7 +1099,7 @@ function moveUnits(G) {
     u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
     if (!u.path || u.stunned > G.tick) continue;
-    const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ;
+    const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ * (G.water ? RTS.wadeMul(G, u) : 1); // 얕은 물을 걸으면 느리다
     if (d <= step) { u.x = wp[0]; u.y = wp[1]; if (++u.pathI >= u.path.length) u.path = null; }
     else { u.x += dx / d * step; u.y += dy / d * step; u.facing = Math.atan2(dy, dx); }
   }
@@ -1098,7 +1121,7 @@ function separate(G) {
     if (noPush && da.gather) { fixPos(G, a); continue; }
     RTS.query(G, a.x, a.y, 1.2, b => {
       if (b === a || b.dead || b.id < a.id) return;
-      const db = defOf(b); if (db.kind !== 'unit' || !!da.air !== !!db.air) return;
+      const db = defOf(b); if (db.kind !== 'unit' || !!da.air !== !!db.air || !!da.naval !== !!db.naval) return;
       if (db.gather && b.order && b.order.type === 'gather') return;
       const min = (da.r + db.r) * .95, dx = b.x - a.x, dy = b.y - a.y; let dd = Math.hypot(dx, dy);
       if (dd >= min) return;
@@ -1110,7 +1133,8 @@ function separate(G) {
     fixPos(G, a);
   }
 }
-function fixPos(G, u) {
+function fixPos(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { fixPos0(G, u); } finally { RTS.MV = o; } }
+function fixPos0(G, u) {
   if (defOf(u).air) { u.x = Math.max(.5, Math.min(G.w - .5, u.x)); u.y = Math.max(.5, Math.min(G.h - .5, u.y)); return; }
   if (RTS.walkable(G, u.x | 0, u.y | 0)) return;
   if (RTS.walkable(G, u.px | 0, u.y | 0)) { u.x = u.px; return; }
@@ -2209,7 +2233,7 @@ RTS.aiThink = function (G, t) {
   RTS.aiDiplomacy(G, t, diff, units);
   if (RTS.aiTribe) RTS.aiTribe(G, t, diff, units);
   // 투자는 생산보다 먼저 판단해 병력에 자금이 전부 묶이지 않게 한다
-  if (!S.saveHq && !S.danger && !S.techNeed) RTS.aiInvest(G, t, diff, workers.length >= Math.min(wantWorkers, 14) && !(plan.delayTech && !S.rushDone));
+  if (!S.saveHq && !S.danger && !S.techNeed && !S.navalNeed) RTS.aiInvest(G, t, diff, workers.length >= Math.min(wantWorkers, 14) && !(plan.delayTech && !S.rushDone));
   // 생산: 작전에 따라 에테르 없는 유닛(t1)과 에테르 유닛(t2) 비중을 바꾼다
   const hold = (S.saving || S.saveHq) && !threat;
   // 시간이 지날수록 에테르 유닛 비중을 늘리고(10분부터 20분까지 최대 2배), 합체가 열린 재료는 더 뽑는다
@@ -2219,7 +2243,7 @@ RTS.aiThink = function (G, t) {
   let healers = RTS.healerCount(G, t.id); const healCap = RTS.healerCap(G, t.id);
   for (const b of builds) {
     const d = D[b.def]; if (hold || !RTS.complete(b) || b.prod.length || !d.trains || d.dropoff) continue;
-    const keep = S.techNeed && !threat ? S.techNeed : null, fits = c => !keep || (t.res.ore - (c.ore || 0) >= (keep.ore || 0) && t.res.gas - (c.gas || 0) >= (keep.gas || 0));
+    const keep = (S.techNeed || S.navalNeed) && !threat ? (S.techNeed || S.navalNeed) : null, /* navalNeed: 조선소 값 모으기(water.js) */ fits = c => !keep || (t.res.ore - (c.ore || 0) >= (keep.ore || 0) && t.res.gas - (c.gas || 0) >= (keep.gas || 0));
     const opts = P.army.filter(a => d.trains.includes(a.u) && RTS.techOk(t, D[a.u]) && RTS.canPay(t, D[a.u].cost) && fits(D[a.u].cost) && !(D[a.u].heal && healers >= healCap));
     if (!opts.length) continue;
     const wt = o => o.w * (D[o.u].cost.gas > 0 ? plan.t2 * late : plan.t1) * (fuseWant[o.u] || 1);
@@ -2488,6 +2512,53 @@ RTS.netGameOpts = function (o) {
   return { map: o.map, seed: o.seed, settings: o.settings, net: true, coop: !!o.coop, players: p };
 };
 
+// water.js — 물 지형(2026-12, 광맥전선2 「원시 지구」). DOM 없음, 시드 난수만 쓴다(두 기기 동일).
+// 타일 4 = 깊은 물(배만 다닌다), 5 = 얕은 물(지상 유닛은 느리게 걷고 배도 다닌다, 건물은 못 짓는다). 맵 데이터는 water·rivers·shallow·fords·grid(map.js).
+// 배(def.naval): RTS.MV = 1인 동안 물만 통행(map.js). 길 찾기·위치 고치기·생산 자리가 모두 이 판정을 따른다.
+// 잠수(def.dive): 늘 숨어 있다(은신과 같은 규칙, RTS.seen). 쏘고 나면 surface초 동안 드러난다. 탐지 = ★1 치료 유닛 또는 음파 탐지(def.sonar) 유닛.
+// 조선소(def.coast): 바닥판 둘레 coastR칸 안에 깊은 물이 coastN칸 이상 있어야 짓는다. 배는 그 둘레 물에서 나온다.
+RTS.WATER = { wade: .6, coastR: 3, coastN: 6, surface: 2.5 };
+// 얕은 물 속도 배율: 공중·배·물에 강한 유닛(def.amphib, 포자군락 생체는 진영 규칙 swim)은 그대로
+RTS.wadeMul = function (G, u) { const d = RTS.defOf(u); if (d.air || d.naval || d.amphib) return 1; if (RTS.tile(G, u.x | 0, u.y | 0) !== 5) return 1;
+  const f = u.team >= 0 && G.teams[u.team] && RTS.defs.factions[G.teams[u.team].faction], bio = (d.tags || []).includes('bio');
+  return f && bio ? (f.swim ? 1 : f.wade || RTS.WATER.wade) : RTS.WATER.wade; }; // 진영 규칙: swim(생체가 물에서 느려지지 않음), wade(생체의 얕은 물 속도 배율)
+RTS.coastOk = function (G, tx, ty, w, h) { const R = RTS.WATER.coastR; let n = 0;
+  for (let y = ty - R; y < ty + h + R; y++) for (let x = tx - R; x < tx + w + R; x++) if (RTS.tile(G, x, y) === 4 && ++n >= RTS.WATER.coastN) return true;
+  return false; };
+// 조선소 둘레에서 가장 가까운 물 칸(배가 나올 자리). RTS.MV = 1에서 부른다
+RTS.waterSpot = function (G, b) { const r = RTS.rectOf(b), cx = b.x, cy = b.y; let best = null, bd = 1e9;
+  for (let y = Math.floor(r.y0) - 4; y <= r.y0 + r.h + 4; y++) for (let x = Math.floor(r.x0) - 4; x <= r.x0 + r.w + 4; x++) { if (!RTS.walkable(G, x, y)) continue;
+    const q = (x + .5 - cx) ** 2 + (y + .5 - cy) ** 2; if (q < bd) { bd = q; best = { x: x + .5, y: y + .5 }; } }
+  return best || RTS.nearestFree(G, cx, cy, 10); };
+// 잠수 유닛은 늘 숨는다(쏜 직후만 드러남). 음파 탐지 유닛도 탐지 유닛이다
+(function () {
+  const st0 = RTS.stealthed; RTS.stealthed = (G, t) => st0(G, t) || (!!RTS.defOf(t).dive && !t.inside && G.tick - (t.firedAt === undefined ? -1e9 : t.firedAt) > RTS.WATER.surface * RTS.HZ);
+  const det0 = RTS.detector; RTS.detector = (G, e) => det0(G, e) || (!!RTS.defOf(e).sonar && !e.inside);
+})();
+
+// ── AI: 물이 있는 맵이면 본진 근처 물가에 조선소를 하나 짓는다. 배 생산은 진영 ai.army 가중치(조선소가 있을 때만 고를 수 있다)로 기존 생산 흐름을 탄다 ──
+RTS.NAVAL = { pioneers: 'p_dock', ironclad: 'i_dock', swarm: 's_dock' };
+RTS.NAVAL_AI = { after: 240, near: 34, water: 30, save: 60 }; // 몇 초 뒤부터, 본진에서 몇 칸 안, 그 안에 깊은 물이 몇 칸 이상이면, 값을 모으는 최대 초
+(function () {
+  const think0 = RTS.aiThink;
+  RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
+})();
+RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold) return;
+  if (G.tick < A.after * RTS.HZ || !RTS.techOk(t, D[dock])) return;
+  if (G.ents.some(e => e.team === t.id && !e.dead && e.def === dock)) return;
+  const home = G.byId[S.home]; if (!home || home.dead) return;
+  if (S.dockNo && G.tick < S.dockNo) return; // 자리가 없었으면 한동안 다시 찾지 않는다
+  if (!RTS.canPay(t, D[dock].cost)) { if (!S.navalSince) S.navalSince = G.tick; if (G.tick - S.navalSince < A.save * RTS.HZ) S.navalNeed = D[dock].cost; else if (G.tick - S.navalSince > A.save * 3 * RTS.HZ) S.navalSince = 0; return; } // 병력 생산·투자를 아껴 값을 모은다(ai.js keep)
+  S.navalSince = 0;
+  let water = 0; for (let y = (home.y | 0) - A.near; y <= home.y + A.near; y += 2) for (let x = (home.x | 0) - A.near; x <= home.x + A.near; x += 2) if (RTS.tile(G, x, y) === 4) water++;
+  if (water * 4 < A.water) { S.dockNo = G.tick + 120 * RTS.HZ; return; }
+  const d = D[dock]; let spot = null;
+  for (let r = 4; r <= A.near && !spot; r++) for (let k = 0; k < 16 && !spot; k++) { const a = k / 16 * Math.PI * 2, x = Math.round(home.x + Math.cos(a) * r - d.size[0] / 2), y = Math.round(home.y + Math.sin(a) * r - d.size[1] / 2);
+    if (RTS.canPlace(G, t.id, dock, x, y, 0)) spot = { x, y }; }
+  if (!spot) { S.dockNo = G.tick + 120 * RTS.HZ; return; }
+  const w = G.ents.filter(e => e.team === t.id && !e.dead && D[e.def].gather && !(e.order && e.order.type === 'build')).sort((a, b) => Math.hypot(a.x - spot.x, a.y - spot.y) - Math.hypot(b.x - spot.x, b.y - spot.y) || a.id - b.id)[0];
+  if (w) RTS.command(G, t.id, { type: 'place', ids: [w.id], def: dock, tx: spot.x, ty: spot.y }); };
+
 // campaign.js — 캠페인 모드. 이어지는 이야기 속 미션을 차례로 깬다.
 // 미션 데이터는 src/data/campaign.js의 RTS.CAMPAIGN. 게임 상태에는 G.camp(미션 id, 단계, 깃발·누적값)만 들어가서 저장·이어하기와 두 기기 결정성이 유지된다.
 //
@@ -2582,7 +2653,7 @@ RTS.camp = {
   n: (G, base) => Math.max(1, Math.round(base * RTS.campK(G))),
   // (x, y) 둘레에 유닛을 만든다. goal이 있으면 공격 이동. 만든 유닛 id 목록
   spawnAt(G, team, list, x, y, goal) { const ids = [];
-    list.forEach((id, k) => { const a = k * 1.3, rr = 1.5 + k * .35, p = RTS.nearestFree(G, x + Math.cos(a) * rr, y + Math.sin(a) * rr), u = RTS.spawn(G, id, team, p.x, p.y); ids.push(u.id); if (goal) RTS.issue(G, u, { type: 'amove', x: goal.x, y: goal.y }); });
+    list.forEach((id, k) => { const a = k * 1.3, rr = 1.5 + k * .35, p = RTS.asMv(CD()[id], () => RTS.nearestFree(G, x + Math.cos(a) * rr, y + Math.sin(a) * rr)), u = RTS.spawn(G, id, team, p.x, p.y); ids.push(u.id); if (goal) RTS.issue(G, u, { type: 'amove', x: goal.x, y: goal.y }); });
     return ids; },
   // team 쪽 본진 근처(없으면 맵 반대편)에 유닛을 만들어 목표로 공격 이동
   wave(G, team, list, goal) { const h = RTS.camp.hq(G, team) || { x: G.w - 10, y: G.h - 10 }; return RTS.camp.spawnAt(G, team, list, h.x, h.y + 3, goal); },
@@ -3528,6 +3599,240 @@ RTS.HANDICAPS = {
   ] };
 })();
 
+// season2.js — 광맥전선2 「원시 지구」 도입부(2026-12). 개척단 이야기.
+// 프롤로그(전편 최종장 다시: 주인공 한별 + 특전사부대, 모든 진영이 다 갖춘 채 시작) → 심장의 무덤에서 차원문 → 시즌2 화면(app.js)
+// → 차원 미로 5장(주인공·공병 1기 이상을 잃으면 실패, 살아남은 부대는 다음 장으로) → 원시 지구 진영 전투 4장.
+// 새 유닛: 주인공 한별(p_hero), 물 유닛(진영마다 수상·잠수 1종씩 + 조선소), 봉인석(n_seal). 물 규칙은 src/engine/water.js.
+(function () {
+  const E = RTS.defs.entities, C = () => RTS.camp;
+  // ════════════ 유닛·건물 ════════════
+  const sup = E.p_supcmd;
+  RTS.mod({ entities: {
+    // 주인공: 슈퍼솔져 특수기능(비행·스텔스·저격)을 모두 갖고 빛난다. 크기 1.5배. 생산하지 않는다(미션이 내보낸다)
+    p_hero: Object.assign({}, sup, { name: '대장 한별', abbr: '별', key: undefined, art: 'hero', r: Math.round(sup.r * 1.5 * 100) / 100, hp: Math.round(sup.hp * 2.6), armor: (sup.armor || 0) + 3, speed: Math.round(sup.speed * 1.12 * 100) / 100, sight: 12,
+      supply: 0, cost: { ore: 0 }, time: 1, hero: true, glow: '#ffe28a', superOf: undefined, recipe: undefined, parts: undefined,
+      weapon: Object.assign({}, sup.weapon, { damage: Math.round(sup.weapon.damage * 2.2), range: sup.weapon.range + 1 }),
+      desc: '개척단의 대장. 짧은 비행·스텔스·저격을 모두 쓰고 몸에서 빛이 난다. 쓰러지면 미션 실패' }),
+    // ── 물 유닛(water.js): naval = 물에서만 다님, sonar = 잠수 유닛을 드러냄, dive = 늘 잠수(쏜 직후 2.5초만 드러남) ──
+    p_boat: { kind: 'unit', name: '초계정', abbr: '초', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .62, hp: 160, armor: 1, speed: 3.6, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 8, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 경비정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다' },
+    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', key: 'S', art: 'p_sub', naval: true, dive: true, r: .56, hp: 140, speed: 3.1, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['p_lab'],
+      weapon: { damage: 32, range: 5, cooldown: 2, air: false, speed: 9, art: 'shell' }, desc: '물속에 숨어 다니는 잠수정. 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
+    i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .6, hp: 150, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 7, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다' },
+    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', key: 'S', art: 'i_eel', naval: true, dive: true, r: .55, hp: 150, armor: 1, speed: 3, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['i_core'],
+      weapon: { damage: 28, range: 4.5, cooldown: 1.8, air: false, speed: 10, art: 'shell' }, desc: '물속을 헤엄치는 잠수 기계. 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
+    s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .58, hp: 140, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
+      weapon: { damage: 9, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지)' },
+    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', key: 'S', art: 's_lurker', naval: true, dive: true, r: .6, hp: 160, speed: 2.9, sight: 8, supply: 2, cost: { ore: 100, gas: 75 }, time: 24, tags: ['bio'], requires: ['s_den'],
+      weapon: { damage: 30, range: 4.5, cooldown: 1.9, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '물 밑에 숨어 기다리는 포자충. 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
+    // 조선소: 물가(바닥판 둘레 3칸 안에 깊은 물 6칸 이상)에만 짓는다
+    p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_sub'], desc: '물가에 짓는다. 초계정·잠항정 생산' },
+    i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_eel'], desc: '물가에 터를 잡는다. 수상 드론정·장어봇 생산' },
+    s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_lurker'], desc: '물가에 변태한다. 헤엄충·심연충 생산' },
+    // 차원 미로의 봉인석: 부수면 길이 열린다(npc 팀 건물, 공격하지 않는다)
+    n_seal: { kind: 'building', name: '봉인석', abbr: '봉', art: 'n_seal', size: [2, 2], hp: 1100, armor: 2, sight: 6, cost: { ore: 0 }, time: 1, desc: '차원 미로를 잠근 봉인. 모두 부수면 차원문이 열린다' },
+  } });
+  delete E.p_hero.key; delete E.p_hero.superOf;
+  // 일꾼이 짓는 목록·진영 AI 생산 가중치(조선소가 있어야 고를 수 있다)·진영 원시 지구 적응
+  E.p_worker.builds.push('p_dock'); E.i_worker.builds.push('i_dock'); E.s_drone.builds.push('s_dock');
+  const F = RTS.defs.factions;
+  F.pioneers.ai.army.push({ u: 'p_boat', w: 1.4 }, { u: 'p_sub', w: 1 }); F.ironclad.ai.army.push({ u: 'i_skiff', w: 1.4 }, { u: 'i_eel', w: 1 }); F.swarm.ai.army.push({ u: 's_swimmer', w: 1.4 }, { u: 's_lurker', w: 1 });
+  // 원시 지구 적응(얕은 물): 개척단 방수 장비(생체 ×0.8), 포자군락은 물에 강하다(느려지지 않음), 철갑회는 기본(×0.6)
+  F.pioneers.wade = .8; F.swarm.swim = true;
+  RTS.CAMP_ARMY.pioneers.sea = ['p_boat', 'p_boat', 'p_sub']; RTS.CAMP_ARMY.ironclad.sea = ['i_skiff', 'i_skiff', 'i_eel']; RTS.CAMP_ARMY.swarm.sea = ['s_swimmer', 's_swimmer', 's_lurker'];
+
+  // ════════════ 맵 ════════════
+  // 차원 미로: 글자 그림(한 글자 = 4×4칸). '#' 벽, '~' 깊은 물, ',' 얕은 물. 출구(E)는 표식 자리. 테마 void(보라 결정)
+  RTS.mod({ maps: {
+    mz1: { name: '차원 미로 · 갈라진 문', gen: 'free', camp: true, w: 72, h: 48, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 첫 번째 차원 미로',
+      grid: ['##################', '#....#.....#.....#', '#....#..#..#..#..#', '#..###..#.....#..#', '#.......####..#..#', '####.#....#...#..#', '#....#.#..#.###..#', '#.####.#..#...#..#', '#......#.....##..#', '#.######.#.......#', '#........#......E#', '##################'] },
+    mz2: { name: '차원 미로 · 봉인의 회랑', gen: 'free', camp: true, w: 80, h: 56, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 봉인석 넷이 잠근 회랑',
+      grid: ['####################', '#...#........#.....#', '#...#..####..#..#..#', '#......#..#.....#..#', '###.####..######...#', '#........#......#.##', '#.######.#.####.#..#', '#.#....#.#....#.#..#', '#.#.##.#.####.#.##.#', '#.#..#.......#.....#', '#.##.#########.###.#', '#....#...........#.#', '#....#.#########...#', '####################'] },
+    mz3: { name: '차원 미로 · 물의 차원', gen: 'free', camp: true, w: 88, h: 56, theme: 'void', cell: 4, bases: [], desc: '캠페인 · 물이 흐르는 차원. 얕은 여울로 건넌다',
+      grid: ['######################', '#...,,~~~~~~~~~..#...#', '#...,~~~~...~~~,,#...#', '#..,,~~~.....~~~,....#', '###,~~~...#...~~~,####', '#..,~~~..###..~~~,...#', '#..,~~~~.....~~~~,...#', '#...,~~~~~,~~~~~,....#', '##..,,~~~~,~~~~,,..###', '#.....,~~~,~~~,......#', '#..##.,~~~~~~~,..##..#', '#.....,,~~~~~,,......#', '#......,,,,,,,......E#', '######################'] },
+    mz4: { name: '차원 미로 · 무너지는 길', gen: 'free', camp: true, w: 128, h: 40, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 무너지는 긴 회랑',
+      grid: ['################################', '#....#.....#......#.....#......#', '#....#..#..#..##..#..#..#..##..#', '#.......#.....#.......#.....#..#', '#..##...####..#..###..###...#..#', '#..#.......#.....#.......#.....#', '#..#..###..#..#..#..###..#..#..#', '#.....#.......#.....#.......#.E#', '#.....#.......#.....#.......#..#', '################################'] },
+    // 원시 지구: 정글(jungle). 강·호수·바다가 있다
+    s2_landing: { name: '원시 지구 · 첫 발자국', gen: 'free', camp: true, w: 112, h: 96, theme: 'jungle', desc: '캠페인 · 차원문이 열린 정글과 큰 강',
+      bases: [{ x: 40, y: 60 }, { x: 92, y: 24 }, { x: 88, y: 78, ore: 6, vents: 1 }, { x: 20, y: 20, ore: 5, vents: 1 }],
+      water: [[64, 96, 14], [108, 50, 9]], rivers: [[0, 40, 30, 36, 3.5], [30, 36, 58, 44, 3.5], [58, 44, 70, 70, 3.5], [70, 70, 64, 96, 4], [58, 44, 84, 46, 3], [84, 46, 108, 50, 3]],
+      fords: [[44, 34, 44, 46, 2.5], [62, 52, 72, 54, 2.5], [96, 42, 96, 54, 2.5]], rocks: [[20, 76, 4], [76, 18, 3.5], [100, 88, 3], [30, 86, 3]], sand: [[6, 70, 6], [64, 86, 8]], clear: [[10, 80, 5]] },
+    s2_delta: { name: '원시 지구 · 강 하구', gen: 'free', camp: true, w: 112, h: 96, theme: 'jungle', desc: '캠페인 · 세 갈래 강이 바다로 흘러드는 하구',
+      bases: [{ x: 16, y: 80 }, { x: 96, y: 16 }, { x: 18, y: 26, ore: 6, vents: 1 }, { x: 94, y: 72, ore: 6, vents: 1 }, { x: 56, y: 48, ore: 5, vents: 1 }],
+      water: [[112, 96, 22], [0, 0, 10], [0, 98, 10], [114, 0, 10]], rivers: [[0, 54, 40, 50, 3.5], [40, 50, 56, 60, 3.5], [56, 60, 92, 84, 4], [56, 36, 56, 60, 3.5], [56, 36, 50, 0, 3.5], [56, 60, 70, 96, 3.5]],
+      fords: [[26, 46, 26, 60, 2.5], [44, 44, 50, 58, 2.5], [48, 30, 64, 30, 2.5], [66, 62, 74, 74, 2.5]], rocks: [[36, 82, 3.5], [78, 14, 3.5], [86, 40, 3], [24, 10, 3]], sand: [[96, 70, 7]] },
+    s2_isles: { name: '원시 지구 · 화산 군도', gen: 'free', camp: true, w: 120, h: 80, theme: 'jungle', desc: '캠페인 · 바다 위 섬들. 한 곳의 모래톱만 걸어서 건넌다',
+      grid: ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~', '~~..........~~~~~~~~~~~~~~~~~~', '~.............~~~~~~~~~.....~~', '~..............~~~~~~.........~', '~...............~~~~...........', '~...............~~~~...........', '~..............,,,,,...........', '~~............~~~~~~~..........', '~~~~.........~~~~~~~~~........~', '~~~~~~....~~~~~~~~~~~~~~~...~~~', '~~~~~~~~~~~~~~...~~~~~~~~~~~~~~', '~~~~~~~~~~~~~.....~~~~~~~~~~~~~', '~~~~....~~~~~.....~~~~.......~~', '~~.........~~~...~~~..........~', '~...........~~~~~~~...........~', '~............~~~~~............~', '~............~~~~~~...........~', '~~..........~~~~~~~~.........~~', '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'],
+      cell: 4, bases: [{ x: 22, y: 20, clear: 6 }, { x: 98, y: 18, clear: 6 }, { x: 98, y: 62, ore: 6, vents: 1, clear: 6 }, { x: 24, y: 62, ore: 6, vents: 1, clear: 6 }, { x: 62, y: 46, ore: 4, vents: 1, clear: 4 }], rocks: [[40, 28, 3], [84, 30, 2.5], [60, 46, 1.5]] },
+    s2_mangrove: { name: '원시 지구 · 맹그로브 늪', gen: 'free', camp: true, w: 104, h: 104, theme: 'jungle', desc: '캠페인 · 얕은 웅덩이와 깊은 석호가 섞인 늪',
+      bases: [{ x: 16, y: 88 }, { x: 88, y: 16 }, { x: 20, y: 24, ore: 6, vents: 1 }, { x: 84, y: 84, ore: 6, vents: 1 }, { x: 52, y: 52, ore: 5, vents: 1 }],
+      water: [[34, 60, 8], [70, 44, 8], [52, 28, 6], [52, 78, 6], [86, 54, 5], [18, 50, 5]], shallow: [[44, 44, 7], [60, 60, 7], [30, 36, 5], [74, 68, 5], [40, 76, 5], [66, 28, 5]],
+      rocks: [[36, 92, 3], [68, 12, 3], [92, 36, 3], [12, 68, 3]], sand: [[52, 52, 5]] },
+    s2_rift: { name: '원시 지구 · 대륙의 끝', gen: 'free', camp: true, w: 128, h: 96, theme: 'jungle', desc: '캠페인 · 대륙 끝 절벽과 바다. 두 세력이 버티는 땅',
+      bases: [{ x: 18, y: 50 }, { x: 108, y: 18 }, { x: 108, y: 80 }, { x: 44, y: 18, ore: 6, vents: 1 }, { x: 44, y: 82, ore: 6, vents: 1 }, { x: 80, y: 50, ore: 6, vents: 1 }],
+      water: [[128, 50, 14], [64, 0, 9], [64, 96, 9]], rivers: [[64, 8, 64, 34, 3], [64, 66, 64, 88, 3], [90, 50, 116, 50, 3]], fords: [[56, 34, 72, 34, 2], [56, 66, 72, 66, 2]],
+      walls: [[30, 30, 30, 40, 1.5], [30, 60, 30, 70, 1.5], [84, 30, 96, 34, 1.4], [84, 70, 96, 66, 1.4]], rocks: [[54, 50, 3], [94, 50, 2.5]], sand: [[120, 50, 6]] },
+  } });
+
+  // ════════════ 캠페인 도구 ════════════
+  const P = G => G.camp.ps, me = 0, HERO = '대장 한별', AIDE = '기술병 미르', ALLY = '지휘관 벨카';
+  const ELITE = { id: 'elite', until: 1e9, mods: { hp: 1.4, damage: 1.3, speed: 1.05 } }; // 특전사(능력치 최대): ★2 + 이 보정
+  const mk = (G, team, def, x, y, rank, elite) => { const d = E[def], p = RTS.asMv(d, () => RTS.nearestFree(G, x, y, 10)), u = RTS.spawn(G, def, team, p.x, p.y); if (rank) u.rank = rank; if (elite) u.buffs.push(Object.assign({}, ELITE, { mods: Object.assign({}, ELITE.mods) })); u.hp = RTS.stat(G, u, 'hp'); return u; };
+  // 여러 유닛을 (x, y) 둘레 원으로: list = [[def, 수], …]
+  const ring = (G, team, list, x, y, rank, elite) => { const ids = []; let k = 0; for (const [def, n] of list) for (let i = 0; i < n; i++, k++) { const a = k * 2.399, r = 1.6 + Math.sqrt(k) * 1.1; ids.push(mk(G, team, def, x + Math.cos(a) * r, y + Math.sin(a) * r, rank, elite).id); } return ids; };
+  const hero = (G, x, y) => { const u = mk(G, me, 'p_hero', x, y, 2, true); G.camp.flags.hero = u.id; return u; };
+  const heroOf = G => { const u = G.byId[G.camp.flags.hero]; return u && !u.dead ? u : null; };
+  const nearOf = (u, x, y, r) => !!u && (u.x - x) ** 2 + (u.y - y) ** 2 <= r * r;
+  const workerNear = (G, x, y, r) => G.ents.some(e => e.team === me && !e.dead && E[e.def].gather && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r);
+  const workers = G => G.ents.filter(e => e.team === me && !e.dead && E[e.def].gather).length;
+  // 차원문 도착: 주인공과 공병 1기 이상이 그 자리에
+  const exitGoal = (key, x, y, r, text, label) => ({ text, key, at: [x, y, r, label || '차원문'], test: G => nearOf(heroOf(G), x, y, r) && workerNear(G, x, y, r) });
+  // 미로 규칙: 주인공 또는 공병 전부를 잃으면 바로 실패(stages의 fail 앞에 붙인다)
+  const mazeRule = M => { M.stages.forEach(S => { const f0 = S.fail; S.fail = G => (!heroOf(G) ? `${HERO}이(가) 쓰러졌습니다` : M.workerRule && !workers(G) ? '공병이 모두 쓰러졌습니다' : '') || (f0 ? f0(G) : ''); }); return M; };
+  const razeIds = (flag, text, label) => ({ text: G => `${text} (남은 ${C().alive(G, G.camp.flags[flag])})`, brief: text, prog: G => { const ids = G.camp.flags[flag] || []; return [ids.length - C().alive(G, ids), Math.max(1, ids.length)]; }, label: label || '목표' });
+  const marksOf = (flag, label) => G => (G.camp.flags[flag] || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 3.5, label }));
+  const razeHq = (team, text) => ({ text: G => `${text} (남은 ${C().left(G, team, 'hq')})`, brief: text, prog: G => [C().left(G, team, 'hq') ? 0 : 1, 1] });
+  const guards = (G, x, y, tier, n, team) => { const t = team === undefined ? C().npc(G) : team; return C().spawnAt(G, t, C().army(C().fac(G, t), tier, C().n(G, n)), x, y); };
+  const tierOf = n => (n < 4 ? 1 : n < 7 ? 2 : 3);
+  const wave = (G, team, from, tier, n, to, say) => { const t = team === undefined ? C().foe(G) : team, tgt = to || C().nearest(G, undefined, from); if (!tgt || t < 0) return;
+    C().spawnAt(G, t, C().army(C().fac(G, t), tier, C().n(G, n)), from.x, from.y, tgt); if (say) RTS.campSay(G, AIDE, say); };
+  // 다 갖춘 기지: 이미 있는 본진 둘레에 생산·연구·보급·방어 건물
+  const fullBase = (G, team, lv) => { const h = C().hq(G, team); if (!h) return; const f = C().fac(G, team), R = (role, dx, dy) => C().building(G, team, C().rid(f, role), h.x + dx, h.y + dy, lv || 0);
+    R('barracks', 7, -1); R('barracks', 7, 4); R('lab', -7, -3); R('factory', -7, 3); for (const [dx, dy] of [[0, 6], [3, 6], [-3, 6], [0, -6], [4, -6], [-4, -6]]) R('supply', dx, dy);
+    for (const [dx, dy] of [[11, 0], [-11, 0], [0, 10], [0, -10]]) R('defense', dx, dy); };
+  // 모든 유닛을 일정 비율로(강화 없음). 슈퍼 합체 유닛까지
+  const ROSTER = { pioneers: [['p_rifle', 8], ['p_gren', 4], ['p_medic', 2], ['p_tank', 3], ['p_gunship', 2], ['p_commando', 2], ['p_titan', 1], ['p_supcmd', 1], ['p_supertitan', 1]],
+    ironclad: [['i_blade', 8], ['i_striker', 4], ['i_mender', 2], ['i_colossus', 3], ['i_wasp', 2], ['i_duelist', 2], ['i_juggernaut', 1], ['i_supduel', 1], ['i_superjug', 1]],
+    swarm: [['s_claw', 10], ['s_spitter', 4], ['s_nurse', 2], ['s_brute', 3], ['s_drake', 2], ['s_venom', 2], ['s_behemoth', 1], ['s_supvenom', 1], ['s_superbeh', 1]] };
+  RTS.S2_ROSTER = ROSTER;
+  // 특전사부대: 슈퍼솔져 2, 특공대 3, 척탄병 5, 소총병 10, 의무병 2, 공병 3 — ★2 + 특전사 보정
+  const SPECIAL = [['p_supcmd', 2], ['p_commando', 3], ['p_gren', 5], ['p_rifle', 10], ['p_medic', 2], ['p_worker', 3]];
+  RTS.S2_SPECIAL = SPECIAL;
+  // 미로 부대: 앞 장에서 살아남은 부대(carry.s2squad)를 이어받는다. 없으면 기본 소수 정예
+  const SQUAD0 = [['p_supcmd', 1], ['p_commando', 1], ['p_gren', 2], ['p_rifle', 3], ['p_medic', 1], ['p_worker', 2]];
+  const squadFrom = (G, x, y, carry, extra) => { const list = carry && carry.s2squad && carry.s2squad.length ? carry.s2squad : SQUAD0.flatMap(([d, n]) => Array.from({ length: n }, () => ({ d, r: 2, el: 1 })));
+    let k = 0; for (const s of list.concat(extra || [])) { if (!E[s.d] || E[s.d].hero) continue; const a = k * 2.399, r = 2 + Math.sqrt(k) * 1.1; k++; const u = mk(G, me, s.d, x + Math.cos(a) * r, y + Math.sin(a) * r, s.r || 0, s.el);
+      if (E[s.d].gather) u.order = null; }
+    if (!G.ents.some(e => e.team === me && !e.dead && E[e.def].gather)) mk(G, me, 'p_worker', x + 1, y + 1, 2, 1); }; // 공병이 없으면 하나는 붙여 준다(미로 규칙)
+  // 프롤로그 뒤 미로로 가는 부대: 살아남은 특전사 중 소수 정예만(종류별 상한, 최대 12)
+  const PICK = [['p_worker', 2], ['p_supcmd', 2], ['p_commando', 2], ['p_medic', 1], ['p_gren', 2], ['p_rifle', 3]];
+  const squadPick = G => { const el = G.ents.filter(e => e.team === me && !e.dead && (e.buffs || []).some(b => b.id === 'elite') && !E[e.def].hero), out = [];
+    for (const [d, n] of PICK) el.filter(e => e.def === d).slice(0, n).forEach(e => out.push({ d, r: e.rank || 0, el: 1 }));
+    if (!out.some(s => E[s.d].gather)) out.push({ d: 'p_worker', r: 2, el: 1 }); return { s2squad: out }; };
+  const squadOut = G => ({ s2squad: G.ents.filter(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !E[e.def].hero && !e.cloneOf).map(e => ({ d: e.def, r: e.rank || 0, el: (e.buffs || []).some(b => b.id === 'elite') ? 1 : 0 })) });
+  const solo = (foe, extra) => [Object.assign({ role: 'me', faction: 'pioneers', base: null, noBase: true }, extra && extra.me), Object.assign({ role: 'foe', faction: foe, base: null, noBase: true, name: '차원의 그림자' }, extra && extra.foe), { role: 'npc', faction: (extra && extra.npc) || foe, name: '미로의 수호자' }];
+
+  // ════════════ 프롤로그 ════════════
+  const pro = [mazeRule({ id: 's2_0', title: '프롤로그 · 잿빛 심장, 다시', map: 'cm_core', music: 'boss', players: 1, tribe: false, s2intro: true,
+    teams: [{ role: 'me', faction: 'pioneers', base: 0, name: '개척단' }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회', allyAi: 'normal' }, { role: 'foe', faction: 'swarm', base: 2, name: '홀린 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm', name: '잿빛 심장' }],
+    brief: ['행성의 한가운데, 잿빛 심장이 다시 깨어났다. 이번엔 대장 한별이 직접 특전사부대를 이끈다.', '모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 심장을 멈춰라.', '대장 한별이 쓰러지면 실패한다.'],
+    setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
+      G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
+      guards(G, 60, 66, 2, 4);
+      [0, 1, 2].forEach(t => { fullBase(G, t); const h = C().hq(G, t), cx = t === 2 ? 60 : h.x + (60 - h.x) * .22, cy = t === 2 ? 26 : h.y - 8; ring(G, t, ROSTER[C().fac(G, t)], cx, cy); G.teams[t].res.ore += 600; G.teams[t].res.gas += 300; });
+      const h0 = C().hq(G, 0); hero(G, h0.x + 6, h0.y - 10); ring(G, me, SPECIAL, h0.x + 8, h0.y - 13, 2, true); },
+    stages: [
+      { say: [[HERO, '다시 여기다. 이번엔 끝을 낸다.'], [AIDE, '대장님, 특전사부대 준비 끝! 기지도 병력도 다 갖췄어요.'], [ALLY, '철갑회도 함께 간다. 결계부터 부숴라.']], marks: marksOf('wards', '결계'), goals: [razeIds('wards', '심장의 결계 넷 부수기', '결계')] },
+      { say: [['잿빛 심장', '…또 왔구나… 빛나는 자여…'], [HERO, '심장을 멈춘다. 전원 돌격!']], marks: marksOf('heart', '잿빛 심장'), goals: [razeIds('heart', '잿빛 심장 멈추기', '잿빛 심장')] },
+      { say: [['잿빛 심장', '…나는… 문이었다…'], [AIDE, '심장이 무너진 자리에서… 뭔가 빛나요!']], goals: [{ text: '무덤에서 무엇이 열리는지 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
+      { enter: G => RTS.emit(G, 'portal', { x: 60, y: 60 }), say: [[AIDE, '차원문이에요! 저 너머로 길이 이어져 있어요.'], [HERO, '내가 먼저 들어간다. 공병도 따라와!']], goals: [exitGoal('enter', 60, 60, 4, '대장 한별과 공병이 차원문으로 들어가기')] },
+    ],
+    events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 심장의 무덤에서 차원문이 열렸다 —'); } },
+      { every: 60, from: 120, run: (G, n) => { const npc = C().npc(G), h = G.byId[(G.camp.flags.heart || [])[0]]; if (!h || h.dead) return; const tgt = C().nearest(G, undefined, h); if (!tgt) return;
+        if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '잿빛 심장', '…가라, 나의 아이들아…'); } }],
+    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 광맥전선2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
+
+  // ════════════ 차원 미로 5장 ════════════
+  const mzSay = (a, b) => [[HERO, a], [AIDE, b]];
+  const maze = [
+    mazeRule({ id: 's2_1', title: '1장 · 갈라진 문', map: 'mz1', players: 1, tribe: false, workerRule: true, teams: solo('swarm'),
+      brief: ['차원문 너머는 끝없는 미로였다. 출구의 차원문을 찾아라.', '대장 한별과 공병 1기 이상이 함께 출구에 닿아야 한다. 둘 중 하나라도 모두 잃으면 실패.', '살아남은 부대는 다음 장으로 이어진다. 한별의 짧은 비행(E)으로 벽을 넘을 수 있다.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); guards(G, 30, 18, 1, 3); guards(G, 46, 14, 1, 3); guards(G, 48, 30, 2, 3); guards(G, 60, 38, 2, 4); },
+      stages: [{ say: mzSay('여긴… 하늘도 땅도 보랏빛이다.', '출구는 남동쪽 끝에서 느껴져요. 길이 꼬불꼬불해요!'), goals: [exitGoal('exit', 66, 42, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ at: 70, run: G => wave(G, undefined, { x: 10, y: 10 }, 1, 4, null, '뒤에서 그림자들이 따라와요!') }, { every: 80, from: 150, run: (G, n) => wave(G, undefined, { x: 10, y: 10 }, tierOf(n), 3 + n) }],
+      win: mzSay('하나 지났다.', '다음 문이 열려요. 모두 뛰어요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_2', title: '2장 · 봉인의 회랑', map: 'mz2', players: 1, tribe: false, workerRule: true, teams: solo('ironclad', { npc: 'ironclad' }),
+      brief: ['회랑 곳곳의 봉인석 넷이 출구를 잠갔다.', '봉인석을 모두 부수면 출구 차원문이 열린다. 봉인석마다 수호자가 지킨다.', '한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); const n = C().npc(G);
+        G.camp.flags.seals = [[74, 6], [42, 30], [10, 46], [62, 46]].map(([x, y]) => { const e = C().building(G, n, 'n_seal', x, y); guards(G, x, y + 3, 2, 3); return e && e.id; }).filter(Boolean); guards(G, 30, 22, 1, 3); },
+      stages: [{ say: mzSay('돌기둥이 빛난다. 저게 문을 잠근 거군.', '봉인석이 넷이에요. 지도에 표시했어요.'), marks: marksOf('seals', '봉인석'), goals: [razeIds('seals', '봉인석 넷 부수기', '봉인석')] },
+        { say: mzSay('문이 열렸다!', '출구는 남동쪽이에요!'), goals: [exitGoal('exit', 74, 46, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ every: 75, from: 90, run: (G, n) => wave(G, undefined, { x: 40, y: 6 }, tierOf(n), 3 + n, null, n === 1 ? '철갑 그림자들이 몰려와요!' : '') }],
+      win: mzSay('둘 지났다.', '공기가 축축해요… 물소리가 들려요.'), carryOut: squadOut }),
+    mazeRule({ id: 's2_3', title: '3장 · 물의 차원', map: 'mz3', players: 1, tribe: false, workerRule: true, teams: solo('swarm'),
+      brief: ['물이 흐르는 차원. 지상 부대는 얕은 여울로만 건넌다. 떠 있던 초계정 2척이 합류한다.', '물속에 숨은 심연충은 초계정의 음파 탐지나 ★1 의무병만 드러낸다.', '가운데 섬의 등대를 지나 출구로. 한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); mk(G, me, 'p_boat', 26, 14, 1, 1); mk(G, me, 'p_boat', 26, 18, 1, 1);
+        const n = C().npc(G); C().spawnAt(G, n, ['s_swimmer', 's_swimmer'], 46, 6); C().spawnAt(G, n, ['s_lurker'], 32, 30); C().spawnAt(G, n, ['s_lurker', 's_swimmer'], 60, 30); guards(G, 46, 22, 2, 3); guards(G, 74, 26, 2, 3); guards(G, 40, 46, 1, 3); },
+      stages: [{ say: mzSay('물이다… 배가 떠 있다!', '깊은 물은 못 건너요. 얕은 여울(밝은 물)로 가요. 물속에 뭔가 있어요!'), goals: [{ text: '가운데 섬의 등대에 닿기', key: 'isle', at: [46, 22, 5, '등대'], test: G => C().near(G, 46, 22, 5) }] },
+        { say: mzSay('출구가 보인다.', '남동쪽 끝이에요!'), goals: [exitGoal('exit', 82, 50, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ every: 70, from: 80, run: (G, n) => { const t = C().foe(G), tgt = C().nearest(G, undefined, { x: 46, y: 6 }); if (!tgt) return; C().spawnAt(G, t, C().army('swarm', 'sea', C().n(G, 1 + Math.ceil(n / 2))), 46, 6, tgt); if (n === 1) RTS.campSay(G, AIDE, '물 위로 헤엄충이 와요! 초계정으로 막아요!'); } }],
+      win: mzSay('셋 지났다.', '앞쪽 길이… 흔들려요. 무너지고 있어요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_4', title: '4장 · 무너지는 길', map: 'mz4', players: 1, tribe: false, workerRule: true, teams: solo('ironclad', { npc: 'swarm' }),
+      brief: ['미로가 뒤쪽부터 무너진다. 그림자 부대가 쉬지 않고 쫓아온다.', '5분 안에 동쪽 끝 출구에 닿아라. 시간이 지나면 길이 사라진다.', '한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 12); squadFrom(G, 12, 14, carry); guards(G, 40, 20, 1, 3); guards(G, 70, 14, 2, 3); guards(G, 96, 22, 2, 4); },
+      stages: [{ say: mzSay('달려! 뒤돌아보지 마라!', '동쪽 끝까지 5분이에요!'), goals: [exitGoal('exit', 122, 30, 4, '5분 안에 출구 차원문에 도착 (한별 + 공병)')],
+        fail: G => RTS.campStageSec(G) > 300 ? '길이 무너졌습니다' : '' }],
+      events: [{ every: 22, from: 15, run: (G, n) => wave(G, undefined, { x: 6, y: 20 }, tierOf(n), 2 + Math.floor(n / 2), null, n === 1 ? '뒤에서 쫓아와요! 멈추면 안 돼요!' : '') },
+        { at: 150, run: G => RTS.campSay(G, AIDE, '절반 남았어요! 2분 30초!') }, { at: 240, run: G => RTS.campSay(G, AIDE, '1분! 서둘러요!') }],
+      win: mzSay('빛이다… 바깥 공기다!', '대장님, 이건… 하늘이 파래요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_5', title: '5장 · 원시 지구', map: 's2_landing', players: 1, tribe: false, workerRule: true,
+      teams: [{ role: 'me', faction: 'pioneers', base: null, noBase: true }, { role: 'foe', faction: 'swarm', base: 1, name: '원시 포자군락', aiState: { hold: true, noTribe: true, noDip: true } }, { role: 'npc', faction: 'swarm', name: '정글의 짐승' }],
+      brief: ['미로를 빠져나오자 거대한 양치식물과 강이 펼쳐졌다. 여기는… 원시 지구다.', '빈터를 찾아 기지를 세워라: 사령부·병영 하나·보급고 둘을 완공하면 성공.', '이곳에도 포자가 먼저 와 있다. 한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { G.primal = true; hero(G, 10, 80); squadFrom(G, 12, 82, carry); G.camp.flags.portal = [8, 80]; guards(G, 30, 70, 1, 3); guards(G, 60, 62, 1, 4); },
+      stages: [
+        { say: mzSay('이 냄새… 숲이다. 진짜 숲이야.', '빈터는 북동쪽, 강 건너기 전이에요. 얕은 여울로 건너요.'), goals: [exitGoal('site', 40, 60, 6, '빈터에 도착 (한별 + 공병)', '빈터')] },
+        { enter: G => { const t = G.teams[me]; t.res.ore += 700; t.res.gas += 200; RTS.campSay(G, AIDE, '차원 보급 캡슐이 떨어졌어요! 광석 700, 에테르 200!'); },
+          say: mzSay('여기에 기지를 세운다.', '사령부부터요. 그다음 병영 하나, 보급고 둘!'),
+          goals: [{ text: '사령부 완공', prog: G => [Math.min(1, C().countRole(G, 'hq')), 1] }, { text: '병영 완공', prog: G => [Math.min(1, C().countRole(G, 'barracks')), 1] }, { text: '보급고 둘 완공', prog: G => [Math.min(2, C().countRole(G, 'supply')), 2] }] }],
+      events: [{ stage: 1, every: 70, from: 90, run: (G, n) => wave(G, undefined, { x: 92, y: 24 }, 1, 2 + n, null, n === 1 ? '포자충이 정찰하러 와요!' : '') }],
+      win: [[HERO, '여기서부터 다시 시작이다.'], [AIDE, '대장님… 저기 강 건너에, 다른 깃발도 보여요.'], ['', '— 차원 미로를 빠져나왔습니다 · 원시 지구 진영 전투가 열립니다 —']], carryOut: squadOut }),
+  ];
+
+  // ════════════ 원시 지구 진영 전투 4장 ════════════
+  const ESCORT = [['p_commando', 1], ['p_rifle', 4], ['p_medic', 1]]; // 진영 전투에서 한별과 함께 시작하는 호위(특전사)
+  const war = (o) => mazeRule(Object.assign({ players: 1, tribe: false }, o, { setup(G, carry) { G.primal = true; const h = C().hq(G, me); if (h) { hero(G, h.x + 5, h.y - 5); ring(G, me, ESCORT, h.x + 7, h.y - 6, 2, true); } if (o.setup) o.setup(G, carry); } }));
+  const warM = [
+    war({ id: 's2_6', title: '전투 1 · 강 하구', map: 's2_delta', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['세 갈래 강이 바다로 흘러드는 하구. 포자군락이 북동쪽에 둥지를 틀었다.', '여울로 강을 건너거나 조선소를 지어 물길로 가라. 포자군락 생체는 물에서 느려지지 않는다.', '포자군락 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
+      stages: [{ say: [[HERO, '첫 싸움이다. 강을 우리 편으로 만든다.'], [AIDE, '물가에 조선소(공병 N)를 지으면 배를 만들 수 있어요.']], goals: [razeHq(1, '원시 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '하구를 되찾았다.'], [AIDE, '남쪽 바다 건너 섬에서 연기가 올라요. 철갑회 깃발이에요!']] }),
+    war({ id: 's2_7', title: '전투 2 · 화산 군도', map: 's2_isles', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'npc', faction: 'ironclad' }],
+      brief: ['바다 위 섬들. 걸어서 건널 수 있는 건 가운데 모래톱 한 곳뿐이다.', '조선소로 바다를 장악하고, 강습기나 배로 섬을 넘어라. 잠수 장어봇을 조심하라(초계정·★1 의무병이 드러낸다).', '녹슨 철갑회 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
+      stages: [{ say: [[ALLY + '(녹슨 자)', '…이 행성도 우리 것이다…'], [HERO, '여기까지 따라왔나. 바다에서 끝낸다.']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '바다는 우리 것이다.'], [AIDE, '늪지대 쪽에서 이상한 물결이 일어요. 물 밑에 뭔가 많아요.']] }),
+    war({ id: 's2_8', title: '전투 3 · 맹그로브 늪', map: 's2_mangrove', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '늪의 포자군락', aiState: { noTribe: true }, boost: { easy: 1, normal: 1.1, hard: 1.2 } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['얕은 웅덩이와 깊은 석호가 뒤섞인 늪. 석호마다 심연충이 숨어 있다.', '늪 곳곳의 산란못 셋을 부수고 본진을 무너뜨려라.', '한별이 쓰러지면 실패.'],
+      setup(G) { const n = C().npc(G); G.camp.flags.ponds = [[34, 52], [70, 36], [52, 70]].map(([x, y]) => { const e = C().building(G, n, 's_dock', x, y, 1); guards(G, x, y + 3, 2, 3); return e && e.id; }).filter(Boolean);
+        C().spawnAt(G, n, ['s_lurker', 's_lurker'], 34, 60); C().spawnAt(G, n, ['s_lurker', 's_lurker'], 70, 44); },
+      stages: [{ say: [[AIDE, '산란못이 셋이에요. 물속 심연충은 초계정이 있어야 보여요.'], [HERO, '눈을 먼저 키운다. 조선소부터!']], marks: marksOf('ponds', '산란못'), goals: [razeIds('ponds', '늪의 산란못 셋 부수기', '산란못')] },
+        { say: [[HERO, '이제 본진이다.']], goals: [razeHq(1, '늪의 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '늪이 조용해졌다.'], [AIDE, '대륙 끝에서 두 세력이 손을 잡았대요. 마지막 싸움이에요.']] }),
+    war({ id: 's2_9', title: '전투 4 · 대륙의 끝', map: 's2_rift', music: 'boss',
+      teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'foe', faction: 'swarm', base: 2, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['대륙 끝, 녹슨 철갑회와 원시 포자군락이 함께 버틴다.', '두 세력의 본진을 모두 무너뜨려라. 바다와 강, 여울을 모두 써야 한다.', '한별이 쓰러지면 실패. 이 싸움이 시즌2 도입부의 끝이다.'],
+      stages: [{ say: [[HERO, '이 땅에서 싸움을 끝낸다. 그다음은 함께 사는 법을 찾는다.'], [AIDE, '북동쪽 철갑회, 남동쪽 포자군락이에요!']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기'), razeHq(2, '원시 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '…끝났다. 이제 이 행성, 아니 이 지구에서 무엇을 할지 정할 차례다.'], ['', '— 광맥전선2 · 원시 지구 도입부 끝 —']] }),
+  ];
+
+  RTS.CAMPAIGN.groups.push(
+    { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
+    { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
+    { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
+  // 해금: 프롤로그는 처음부터, 미로는 프롤로그를 깨면, 진영 전투는 미로 5장을 깨면(각 묶음 안은 앞 장을 깨야 다음)
+  const st0 = RTS.campStatus;
+  RTS.campStatus = function (p) { const s = st0(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false);
+    const proDone = done('s2_0'), mazeDone = done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
+    s.s2 = { proDone, mazeDone };
+    s.groupOpen = g => g.kind === 's2pro' || (g.kind === 's2maze' && proDone) || (g.kind === 's2war' && mazeDone) || g0(g);
+    s.visible = g => !!g.s2 || v0(g);
+    s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
+    return s; };
+  // 시즌2 오프닝 화면 글(app.js)
+  RTS.S2 = { title: '광맥전선 2', sub: '원시 지구', first: 's2_1',
+    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '대장 한별과 특전사부대는 빛을 따라 문 너머로 뛰어들었다.', '끝없이 꼬인 차원 미로, 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '그리고 그곳에도, 이미 누군가 와 있었다.'] };
+})();
+
 // learn.js — 캠페인 학습 미션 문제 은행. 수학(자동 생성)·국어·통합교과(문항 목록). DOM 없음, 게임 계산과 무관.
 // RTS.learnQuestion(과목, 수준, rnd, 단계) → { subject, name, q, passage?, choices: [4개], ans(정답 번호), why }
 //   과목: 'math' | 'ko' | 'life' | 'any'(셋 중 무작위). 수준: 0 = 7세(취학 전), 1 = 1~2학년, 2 = 3~4학년, 3 = 5~6학년. rnd: 0~1 난수 함수(기본 Math.random)
@@ -3745,9 +4050,12 @@ RTS.TERRAIN_DECOR = { // 테마별 장식: 풀(grass), 얼음 조각(ice), 마�
   ochre: { kind: 'dry', tuft: ['#8c6a3c', '#a17a46', '#5e4428'], pebble: ['#3c2a20', '#8d6b4a'] },
   frost: { kind: 'ice', tuft: ['#d8e6f0', '#eef6fb', '#b6cada'], pebble: ['#3a4a5e', '#8fa3b6'] },
   moss: { kind: 'grass', tuft: ['#5d8a4e', '#6f9c5c', '#3f6538'], pebble: ['#232c25', '#4b5a48'] },
+  void: { kind: 'ice', tuft: ['#b48cff', '#d7c2ff', '#7a5cc8'], pebble: ['#1c1530', '#5a4590'] }, // 차원 미로: 보라 결정 조각
+  jungle: { kind: 'grass', tuft: ['#5f9c3c', '#7ab84a', '#3c6a2a'], pebble: ['#2a2420', '#5c5248'] },
 };
+RTS.WATER_COL = ['#24506a', '#4a8a90']; // 테마에 water가 없을 때 [깊은 물, 얕은 물]
 // 지형 그림 판 번호: 그림 모양을 바꾸면 올린다(기기에 저장해 둔 지형 그림을 버리고 다시 굽게 된다. render.js)
-RTS.TERRAIN_VER = 1;
+RTS.TERRAIN_VER = 2; // 2: 물(2026-12)
 // 굽기는 제너레이터다(2026-11-30). 몇 줄마다 yield 하므로 render.js가 한 프레임에 몇 ms씩 나눠 진행한다.
 //   한 번에 굽던 때는 A7 Lite 최종장에서 화면이 약 25초 멈췄다(둘이 하기 연결 기록). RTS.bakeTerrainHD는 끝까지 한 번에 도는 예전 방식(검사·혼자 쓰기용).
 RTS.bakeTerrainGen = function* (G, th, themeId, low) {
@@ -3776,6 +4084,8 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     return F; };
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const rockV = yield* field(1), sandV = yield* field(2);
+  // 물(2026-12): 깊은 물(4)·얕은 물(5) 칸을 보간해 물가를 부드럽게. 물은 땅보다 낮게(명암·물가 그림자) 칠한다
+  const hasW = G.water, deepV = hasW ? yield* field(4) : null, shalV = hasW ? yield* field(5) : null, wc = (th.water || RTS.WATER_COL).map(hex);
   // 고지대: 단계(경사로는 반 단계)를 보간한 뒤 경사로가 아닌 곳은 경계를 가파르게 깎는다. 절벽 타일(3)은 바위 절벽면 색으로 칠한다.
   let elv = null, cliffV = null; const HE = 24;
   if (G.elev) { const F = new Float32Array(N), RP = new Float32Array(N), K = SC / TS, E0 = G.elev, Tf = new Float32Array(G.w * G.h), Tr = new Uint8Array(G.w * G.h), at0 = (tx, ty) => E0[Math.min(G.h - 1, Math.max(0, ty)) * G.w + Math.min(G.w - 1, Math.max(0, tx))];
@@ -3791,9 +4101,10 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, e = F[i], fl = Math.floor(e), fr = e - fl, n = cg(nC, x, y) - .5, rp = Math.min(1, RP[i] * 1.6);
       const sharp = fl + ss(.18, .62, fr + n * .25); elv[i] = sharp * (1 - rp) + e * rp; }
     cliffV = yield* field(3); }
-  const rock = new Float32Array(N), sand = new Float32Array(N);
+  const rock = new Float32Array(N), sand = new Float32Array(N), wat = hasW ? new Float32Array(N) : null, deep = hasW ? new Float32Array(N) : null;
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, n = cg(nC, x, y) - .5;
-    rock[i] = ss(.42, .58, rockV[i] + n * .3); sand[i] = ss(.25, .75, sandV[i] + n * .5); }
+    rock[i] = ss(.42, .58, rockV[i] + n * .3); sand[i] = ss(.25, .75, sandV[i] + n * .5);
+    if (hasW) { wat[i] = ss(.3, .55, deepV[i] + shalV[i] + n * .25); deep[i] = ss(.35, .75, deepV[i] + n * .2); } }
   // 3/4 시점 암벽: 바닥 칸(rock)은 그대로 두고, 윗면을 HH만큼 위로 올려 그린다. 화면에서 암벽이 덮는 곳(cov) = 바닥 칸 + 그 위(북쪽) LIFT px,
   //   윗면(top) = HH px 아래가 암벽인 곳, 절벽면 = cov - top(바닥 칸 남쪽 HH px 띠). 북쪽으로 솟은 부분은 그 뒤에 선 유닛을 가리므로 따로 떼어 낸다(아래 cv.over)
   const LIFT = 14, Lp = Math.round(LIFT / SC), FB = Math.round(18 / SC) + Lp, HC = 42, Hf = new Float32Array(N), top = new Float32Array(N), cov = new Float32Array(N);
@@ -3802,7 +4113,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, b = cg(nB, x, y), a = cg(nA, x, y);
     const tp = y + FB < H ? rockFoot[i + FB * W] * cov[i] : cov[i]; top[i] = tp;
     const c2 = cg(nC, x, y), hz = T[((y * 7 + x * 13) & 65535)] - .5; // 암벽 윗면: 능선(ridged) + 거친 결
-    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0); }
+    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0) - (wat ? wat[i] * (4 + deep[i] * 6) : 0); }
   const L = [-.52, -.62, .58], Ll = Math.hypot(...L); L[0] /= Ll; L[1] /= Ll; L[2] /= Ll; // 햇빛 방향(빛 쪽을 향함): 왼쪽 위
   const tanE = L[2] / Math.hypot(L[0], L[1]), sx = L[0] / Math.hypot(L[0], L[1]), sy = L[1] / Math.hypot(L[0], L[1]);
   const img = new ImageData(W, H), D = img.data;
@@ -3831,6 +4142,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
       let rv = rP[1][ch] + (rP[2][ch] - rP[1][ch]) * wR1; rv += (rP[0][ch] - rv) * wR2; v += (rv - v) * tp;
       if (face > 0) v += ((rP[0][ch] + (rP[1][ch] - rP[0][ch]) * rfk) * fmul - v) * wF;
       if (slope > 0 || cl > 0) v += ((rP[1][ch] + (rP[2][ch] - rP[1][ch]) * (wall > 0 ? wstr : rfk)) * (wall > 0 ? .7 + .45 * wtop : wall < 0 ? .62 : .92) - v) * Math.min(.9, Math.max(slope, cl * (wall ? .95 : .7)));
+      if (wat && wat[i] > 0) { const wv = wc[1][ch] + (wc[0][ch] - wc[1][ch]) * deep[i], rip = 1 + (cg(nB, x * 3 % W, y * 3 % H) - .5) * .18; v += (wv * rip / Math.max(.6, k) - v) * wat[i] * .92; } // 물 색(명암은 반만 받는다)
       D[i * 4 + ch] = v * k > 255 ? 255 : v * k; }
     D[i * 4 + 3] = 255; }
   const lo = document.createElement('canvas'); lo.width = W; lo.height = H; lo.getContext('2d').putImageData(img, 0, 0);
@@ -3843,12 +4155,13 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.setTransform(OUT, 0, 0, OUT, 0, 0); const CW2 = G.w * TS, CH2 = G.h * TS; // 장식은 월드 px 좌표로
   // 장식: 자잘한 돌, 풀·얼음·덤불, 암벽 균열. 통행 판정과 무관하게 아주 작게만 그린다.
   const dec = RTS.TERRAIN_DECOR[themeId] || RTS.TERRAIN_DECOR.dusk, at = (px, py) => { const i = Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0)); return { ro: Math.max(cov[i], cliffV ? cliffV[i] : 0), tp: top[i], sa: sand[i] }; };
-  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05) continue;
+  const inWater = (px, py) => wat && wat[Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0))] > .1;
+  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || inWater(px, py)) continue;
     const z = 1 + r() * 2.2; x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(px + 1, py + 1, z * 1.2, z * .8, 0, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[0]; x.beginPath(); x.ellipse(px, py, z * 1.1, z * .75, r() * 3, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[1]; x.beginPath(); x.ellipse(px - z * .3, py - z * .3, z * .5, z * .32, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round';
-  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4)) continue;
+  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4) || inWater(px, py)) continue;
     const c = dec.tuft[(r() * 3) | 0], m = 3 + (r() * 4 | 0);
     if (dec.kind === 'grass' || dec.kind === 'dry') { x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(px + 1.5, py + 1, 4, 1.6, 0, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = c; x.lineWidth = dec.kind === 'dry' ? 1 : 1.3; for (let j = 0; j < m; j++) { const a = -Math.PI / 2 + (r() - .5) * 1.6, l = 3 + r() * (dec.kind === 'dry' ? 6 : 5); x.beginPath(); x.moveTo(px + (r() - .5) * 3, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5, py + Math.sin(a) * l * .6, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } }
@@ -3886,9 +4199,9 @@ RTS.terrainCut = function* (cv, mk, list, P) { const { TS, SC, OUT, CWt } = P; c
 RTS.bakeTerrainHD = function (G, th, themeId, low) { const g = RTS.bakeTerrainGen(G, th, themeId, low); let r; while (!(r = g.next()).done); return r.value; };
 // 굽는 동안 잠깐 쓸 거친 바닥: 칸마다 한 점(땅·모래·암벽 색). 몇 ms면 된다
 RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-  const g = hex(th.ground[1]), sd = hex(th.sand[1]), rk = hex(th.rock[1]), cf = hex(th.rock[0]), cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
+  const g = hex(th.ground[1]), sd = hex(th.sand[1]), rk = hex(th.rock[1]), cf = hex(th.rock[0]), wq = (th.water || RTS.WATER_COL).map(hex), cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
   const x = cv.getContext('2d'), img = x.createImageData(G.w, G.h), D = img.data;
-  for (let i = 0; i < G.w * G.h; i++) { const t = G.tiles[i], c = t === 1 ? rk : t === 2 ? sd : t === 3 ? cf : g, e = G.elev ? 1 + G.elev[i] * .025 : 1; D[i * 4] = c[0] * e; D[i * 4 + 1] = c[1] * e; D[i * 4 + 2] = c[2] * e; D[i * 4 + 3] = 255; }
+  for (let i = 0; i < G.w * G.h; i++) { const t = G.tiles[i], c = t === 1 ? rk : t === 2 ? sd : t === 3 ? cf : t === 4 ? wq[0] : t === 5 ? wq[1] : g, e = G.elev ? 1 + G.elev[i] * .025 : 1; D[i * 4] = c[0] * e; D[i * 4 + 1] = c[1] * e; D[i * 4 + 2] = c[2] * e; D[i * 4 + 3] = 255; }
   x.putImageData(img, 0, 0); cv.over = []; cv.quick = true; return cv; };
 
 // render.js — Canvas 2D 렌더러. 게임 상태를 읽기만 하고 바꾸지 않는다.
@@ -3909,6 +4222,9 @@ RTS.THEMES = {
   ochre: { ground: ['#6f5238', '#664a32', '#785a3e'], sand: ['#a07c4e', '#957145', '#aa8656'], rock: ['#33222a', '#46303a', '#6f4d52'] },
   frost: { ground: ['#5d7383', '#566b7a', '#64798a'], sand: ['#a9bccb', '#9eb2c2', '#b4c6d4'], rock: ['#1f2a3b', '#2b3a50', '#4a6280'] },
   moss:  { ground: ['#3c5a3a', '#365335', '#426140'], sand: ['#4f6e70', '#486668', '#577678'], rock: ['#1e2620', '#2b362c', '#4a5a47'] },
+  // 광맥전선2(2026-12): 차원 미로(void), 원시 지구 정글(jungle). water = [깊은 물, 얕은 물]
+  void:  { ground: ['#3a3152', '#332b4a', '#41375c'], sand: ['#4b5f78', '#43576f', '#536a85'], rock: ['#1a1428', '#2a2040', '#5a4590'], water: ['#1c2a5c', '#3a5a8a'] },
+  jungle: { ground: ['#3f6a34', '#37602e', '#4a763c'], sand: ['#b7a476', '#a8966a', '#c4b283'], rock: ['#2a2420', '#3a322c', '#5c5248'], water: ['#1d5e74', '#3f8f8f'] },
 };
 const NEUTRAL = { main: '#b9c2cf', dark: '#566274', light: '#eef2f7' };
 const TS = 32, TAU = Math.PI * 2;
@@ -4057,7 +4373,7 @@ RTS.Renderer = function (canvas, app) {
   const fogGL = R.fogGL = { data: null, w: 0, h: 0, v: 0 };
   let bake = null, bakeFor = null, bakeLow = false; const fog = document.createElement('canvas'); const fogC = fog.getContext('2d'); let fogImg = null;
   const ringCol = e => e.team === app.team ? '#7dffa8' : app.G.coop && e.team >= 0 && RTS.ally(app.G, app.team, e.team) ? '#8fd3ff' : e.team === RTS.TRIBE ? (RTS.foe(app.G, app.team, e.team) ? '#ff6a5a' : '#ffe27a') : e.team < 0 ? '#ffe27a' : '#ff6a5a';
-  const stateOf = (d, e, t) => ({ t, faction: e.team >= 0 && app.G.teams[e.team] ? app.G.teams[e.team].faction : 'pioneers', tint: d.tint, moving: !!e.path, cargo: e.cargo ? e.cargoType : null, sieged: e.sieged, m: matOf(e.team >= 0 && app.G.teams[e.team]?.faction), facing: e.facing, low: !!app.settings.lowSpec });
+  const stateOf = (d, e, t) => ({ t, primal: !!app.G.primal, faction: e.team >= 0 && app.G.teams[e.team] ? app.G.teams[e.team].faction : 'pioneers', tint: d.tint, moving: !!e.path, cargo: e.cargo ? e.cargoType : null, sieged: e.sieged, m: matOf(e.team >= 0 && app.G.teams[e.team]?.faction), facing: e.facing, low: !!app.settings.lowSpec });
 
   // 지형 그림 열쇠: 같은 맵·시드·타일·높이면 같은 그림이다. 둘이 하기 재접속은 같은 판을 새 게임 객체로 복원하므로, 열쇠가 같으면 다시 굽지 않는다
   //   (A7 Lite에서 최종장 지형 굽기가 수십 초 걸려, 재접속할 때마다 화면이 멈추고 그동안 상대 기기가 연결 끊김으로 판단하는 일이 되풀이됐다)
@@ -4170,6 +4486,7 @@ RTS.Renderer = function (canvas, app) {
         else { explode(e.x, e.y, s, { z }); debris(e.x, e.y, 6 + (s * 6 | 0), [col, '#59677b', '#2a2c33'], 1 + s * .6, z); }
         app.sfx(bio ? 'boom' : d.r > .6 ? 'bigboom' : 'boom', e); } });
   };
+  RTS.onScreenPx = (x, y) => R.onScreen(x, y);
   R.onScreen = (x, y) => { const c = R.cam, w = canvas.width / c.z, h = canvas.height / c.z, px = x * TS, py = y * TS; return px > c.x - 64 && py > c.y - 64 && px < c.x + w + 64 && py < c.y + h + 64; };
 
   // 프레임 수: 표시(설정 '프레임 수 표시')와 첫 게임 자동 저사양 판단. 시작 3초 뒤부터 15초 동안 평균이 32fps보다 낮으면 한 번만 저사양 모드를 켠다.
@@ -4191,7 +4508,7 @@ RTS.Renderer = function (canvas, app) {
     for (let i = 0; i < N; i++) fogGL.data[i] = t.vis[i] ? 0 : t.seen[i] ? 140 : 255; fogGL.w = G.w; fogGL.h = G.h; fogGL.v++;
   }
   // 테마별 주변광(빛 지도 바탕)과 색조. 주변광이 1보다 낮을수록 불빛이 도드라진다.
-  R.LIGHTING = { dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
+  R.LIGHTING = { void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
   const amb = () => R.LIGHTING[(RTS.defs.maps[app.G.mapId] || {}).theme] || R.LIGHTING.dusk;
   function screenLights(cam, ox, oy) { const z = cam.z, out = [], W = canvas.width, H = canvas.height;
     for (let i = 0; i < lights.length; i += 6) { const x = (lights[i] - cam.x) * z + ox, y = (lights[i + 1] - cam.y) * z + oy, r = lights[i + 2] * z;
@@ -4203,6 +4520,7 @@ RTS.Renderer = function (canvas, app) {
     return out.sort((a, b) => b[3] - a[3]); }
   // 날씨 입자: 화면 기준으로 떠다니고 카메라가 움직이면 땅보다 조금 빠르게 밀려 가까이 있는 느낌을 준다.
   const WX = { frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
+    void: { n: 46, col: 'rgba(200,160,255,.6)', vx: .1, vy: -.22, sz: [1, 2.4], kind: 'mote' }, jungle: { n: 36, col: 'rgba(255,250,170,.55)', vx: .3, vy: -.1, sz: [1, 2], kind: 'mote' },
     dusk: { n: 34, col: 'rgba(170,230,255,.55)', vx: .15, vy: -.12, sz: [1, 2], kind: 'mote' }, moss: { n: 40, col: 'rgba(210,240,150,.5)', vx: .25, vy: -.18, sz: [1, 2.2], kind: 'mote' } };
   let wxP = [], wxCam = null, wxTheme = null;
   function drawWeather(c, G, W, H) { if (app.settings.weather === false || !rich()) return; const th = (RTS.defs.maps[G.mapId] || {}).theme, S = WX[th]; if (!S) return;
@@ -4442,6 +4760,8 @@ RTS.Renderer = function (canvas, app) {
     for (const d of R.decals) if (R.onScreen(d.x, d.y)) { const X = d.x * TS, Y = d.y * TS; glowAt(c, X, Y, d.s * 1.25, '#0a0806', .5); // 그을음 + 잔해
       if (d.rub) for (const [dx, dy, w, h, r, col] of d.rub) { c.save(); c.translate(X + dx, Y + dy); c.rotate(r); c.fillStyle = col; c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(-w / 2, -h / 2, w, 1); c.restore(); } }
 
+    if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
+    if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
     if (R.tracks.length > 500) R.tracks.splice(0, R.tracks.length - 500);
@@ -4471,8 +4791,10 @@ RTS.Renderer = function (canvas, app) {
       const hid = (RTS.stealthed && RTS.stealthed(G, e)) || e.burrowed, a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
         c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
+      if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light); // 주인공 빛
+      if (d.naval && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
-      if (e.path && !d.air && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
+      if (e.path && !d.air && !d.naval && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
         if (!bio && d.r >= .55) R.tracks.push({ x: e.x, y: e.y, a: e.facing, w: d.r * TS * .7, life: 150 });
         if ((t + e.id) % 18 === 0) fx({ k: 'dust', x: e.x - Math.cos(e.facing) * d.r * .9, y: e.y - Math.sin(e.facing) * d.r * .9, s: d.r * TS * .8, life: 28 }); }
       if (LON) { light(x, y - lift, d.r * TS * 3, col3((RTS.TEAM[e.team] || NEUTRAL).main), d.air ? .3 : .2); if (d.air) light(x - Math.cos(e.facing) * 12, y - lift - Math.sin(e.facing) * 12, 30, [1, .7, .35], .45); }
@@ -4485,7 +4807,7 @@ RTS.Renderer = function (canvas, app) {
         c.strokeStyle = '#ffe6a6'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = `rgba(255,236,170,${.18 + .18 * Math.sin(t * .5)})`; c.beginPath(); c.arc(x, y - lift, d.r * TS + 4, 0, TAU); c.fill();
         if (t % 6 === 0) sparks(x / TS, (y - lift) / TS, 2, '#ffe6a6'); if (LON) light(x, y - lift, d.r * TS * 4, [1, .9, .6], .45); }
       if (e.stunned > G.tick) { c.fillStyle = '#ffe27a'; c.fillRect(x - 6 + Math.sin(t * .4) * 5, y - d.r * TS - 8, 3, 3); }
-      if (e.buffs.length) { c.strokeStyle = '#ff5a3c'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, d.r * TS + 2, 0, TAU); c.stroke(); }
+      if (e.buffs.length && e.buffs.some(b => b.until < 1e8)) { c.strokeStyle = '#ff5a3c'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, d.r * TS + 2, 0, TAU); c.stroke(); }
       if (e.rank) stars(c, x, y - lift + d.r * TS + 5, e.rank); // 발밑에 별
       if (e.ranking) { const f = Math.min(1, (G.tick - e.ranking.at) / (e.ranking.until - e.ranking.at)), rr = d.r * TS + 5; c.lineWidth = 2.5; c.strokeStyle = 'rgba(20,14,4,.7)'; c.beginPath(); c.arc(x, y - lift, rr, 0, TAU); c.stroke(); c.strokeStyle = '#ffd24a'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); } // ★ 강화 진행
       if (RTS.defOf(e).transport && (e.load || []).length) { c.fillStyle = 'rgba(10,14,22,.8)'; c.fillRect(x - 12, y - lift + d.r * TS + 10, 24, 11); c.fillStyle = '#9fe0ff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.fillText(`${e.load.length}/${RTS.defOf(e).transport}`, x, y - lift + d.r * TS + 19); c.textAlign = 'left'; } // 탑승 수
@@ -4658,6 +4980,7 @@ RTS.Renderer = function (canvas, app) {
   //    s.recoil: 방금 쏜 정도(1 → 0), s.feet: 3/4 시점(발은 몸통 아래에 가려지므로 몸통 그림에 넣고 under 부품은 그리지 않는다)
   //    base와 part.draw는 s.t에 따라 바뀌면 안 된다. 아이콘·맞은 번쩍임은 U.<이름>이 정지 모습을 이어 그린다(아래 whole).
   const LIVE = RTS.art.live = RTS.art.live || {};
+  RTS.UH = { poly, rr, ell, dot, ln, grad, visor, OUT }; // 다른 파일(s2art.js)이 쓰는 도형
   const walk = s => s.moving ? Math.sin(s.t * .4) : 0, bobOf = (s, a) => s.moving ? Math.sin(s.t * .8) * a : 0;
   const bootPart = (y, r, col, sign, amp) => ({ under: true, box: [-2 - r - .8 - amp - 1.5, y - r - 1.5, -2 + r + .8 + amp + 1.5, y + r + 1.5], pivot: [-2, y],
     draw(c) { ell(c, -2, y, r + .8, r, col); }, move: s => [walk(s) * amp * sign, 0, 0] });
@@ -5174,6 +5497,7 @@ RTS.Renderer = function (canvas, app) {
     live(c, w, d, P, s) { const f = Math.sin(s.t * .35) * 1.5; c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(48, 52 - 34 - 6); c.quadraticCurveTo(50 + f, 52 - 34 - 13, 51, 52 - 34 - 6); c.fill(); glow(c, 50, 52 - 34 - 8, 12, '#ff8a2a', .6); GL(s)(50, 10, 26, '#ff8a2a', .5); } };
 
   RTS.BUILD3D = A;
+  RTS.B3H = { box, cyl, dome, hexPrism, blob, cone, spike, glow, win, lamp, pipe, roof, lit, mix }; // 다른 파일(s2art.js)이 새 건물 그림을 그릴 때 쓰는 도형
   // base를 그릴 때 그림자를 shCtx(검정)에 함께 그린다
   RTS.b3dBase = function (art, c, shCtx, w, d, P, s) { SH = shCtx; if (SH) SH.fillStyle = '#000'; try { art.base(c, w, d, P, s); } finally { SH = null; } };
   RTS.b3dLive = function (art, c, w, d, P, s) { SH = null; LIVE = true; try { art.live(c, w, d, P, s); } finally { LIVE = false; } };
@@ -5193,6 +5517,102 @@ RTS.Renderer = function (canvas, app) {
     c.fillStyle = '#d9a23b'; c.fillRect(mx - 3, my - 3, 6, 6); c.strokeStyle = '#d9a23b'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a) * L, my + Math.sin(a) * L * .7 + L * .35); c.stroke();
     const hx = mx + Math.cos(a) * L * .85, hy = my + Math.sin(a) * L * .6 + L * .3; c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy + 8 + Math.sin(t * .05) * 3); c.stroke(); c.fillStyle = '#59677b'; c.fillRect(hx - 3, hy + 8 + Math.sin(t * .05) * 3, 6, 4);
     c.restore(); };
+})();
+
+// s2art.js — 광맥전선2 그림(화면 전용, 2026-12): 주인공 한별, 물 유닛 6종, 조선소 3종, 봉인석, 차원문, 물결 반짝임.
+// 유닛 그림 규칙은 unitart.js(원점 = 몸 중심, +x 앞쪽, px), 건물은 build3d.js(바닥판 (0,0)~(w,d), 높이는 화면 위쪽)와 같다.
+(function () {
+  const U = RTS.art.units, H = RTS.UH, B = RTS.B3H, TAU = Math.PI * 2, { poly, rr, ell, dot, ln, grad, OUT } = H;
+  const GOLD = '#ffd968', GOLD2 = '#c98a1c';
+  // ── 주인공 한별: 슈퍼솔져 그림 1.5배 + 금빛 망토·어깨·가슴 빛 ──
+  U.hero = function (c, p, s) { c.save(); c.scale(1.5, 1.5);
+    poly(c, [-6, -7, -15, -9, -17, 0, -15, 9, -6, 7], grad(c, -17, -9, -6, 9, '#fff1b0', GOLD2), OUT, .9); // 망토
+    U.super_commando(c, p, s);
+    ell(c, -1, -7.5, 3.2, 2.2, GOLD, OUT, .8); ell(c, -1, 7.5, 3.2, 2.2, GOLD, OUT, .8); // 금빛 어깨
+    const k = .6 + .4 * Math.sin((s.t || 0) * .2); c.globalAlpha = .55 + .35 * k; dot(c, 1, 0, 2.2, '#fffbe0'); c.globalAlpha = 1; dot(c, 1, 0, 1.1, '#ffe27a'); // 가슴 빛
+    c.restore(); };
+  // 주인공 빛(render.js가 매 프레임 유닛 아래·위에 부른다): 발밑 금빛 고리와 빛 번짐
+  RTS.heroGlow = function (c, x, y, r, t, light) { const k = .5 + .5 * Math.sin(t * .1);
+    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, r * .3, x, y, r * 2.2); g.addColorStop(0, `rgba(255,226,140,${.28 + .12 * k})`); g.addColorStop(1, 'rgba(255,200,90,0)');
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * 2.2, r * 1.7, 0, 0, TAU); c.fill(); c.restore();
+    c.strokeStyle = `rgba(255,230,150,${.45 + .3 * k})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y + 2, r * 1.15, r * .8, 0, 0, TAU); c.stroke();
+    if (light) light(x, y, r * 6, [1, .86, .5], .55 + .2 * k); };
+
+  // ── 물 유닛(위에서 본 모습, 물 위에 떠서 조금 흔들린다) ──
+  const bob = s => Math.sin((s.t || 0) * .15) * .4;
+  U.p_boat = function (c, p, s) { const b = bob(s);
+    poly(c, [16, 0 + b, 9, -6.5, -12, -6, -14, -3, -14, 3, -12, 6, 9, 6.5], grad(c, 0, -7, 0, 7, '#c9d3dc', '#6f7c89')); // 선체
+    poly(c, [14, 0 + b, 8, -4.6, -10, -4.4, -10, 4.4, 8, 4.6], '#8e9aa6', null); ln(c, [-12, -5.2, 10, -5.6], p.main, 1.6); ln(c, [-12, 5.2, 10, 5.6], p.main, 1.6); // 팀 색 띠
+    rr(c, -6, -3.4, 8, 6.8, 1.5, p.dark); rr(c, -4.5, -2.4, 4, 4.8, 1, '#9fe3ff', null); // 조타실 유리
+    ell(c, 8, 0, 2.6, 2.6, '#454f5c'); ln(c, [8, 0, 15, 0], '#1d232c', 1.8); // 기관총
+    dot(c, -13, 0, 1.3, '#ffcf6a'); // 꼬리 등
+    ln(c, [-3, -3.2, -1, -6, 1, -3.2], '#2a333f', .9); }; // 음파 안테나
+  U.p_sub = function (c, p, s) { poly(c, [15, 0, 12, -3.6, -10, -4, -15, -2, -15, 2, -10, 4, 12, 3.6], grad(c, 0, -4, 0, 4, '#56606e', '#232a33'));
+    ln(c, [-10, 0, 12, 0], p.main, 1.2); rr(c, -3, -2.2, 7, 4.4, 2, '#3a434f'); dot(c, 2, 0, 1, '#9fe3ff'); // 함교
+    poly(c, [-14, -2, -18, -5, -16, 0, -18, 5, -14, 2], '#2c343f'); dot(c, 14, 0, .9, '#ff9a6a'); };
+  U.i_skiff = function (c, p, s) { const k = .6 + .4 * Math.sin((s.t || 0) * .3);
+    rr(c, -12, -8, 24, 4, 2, '#7d8792'); rr(c, -12, 4, 24, 4, 2, '#7d8792'); // 쌍동선
+    poly(c, [12, 0, 4, -5, -8, -5, -11, 0, -8, 5, 4, 5], grad(c, -11, -5, 12, 5, '#a9b4bf', '#4d5864')); ln(c, [-8, 0, 8, 0], p.main, 2);
+    ell(c, 2, 0, 3, 3, '#2f3944'); c.globalAlpha = k; dot(c, 2, 0, 1.6, '#7ff6ff'); c.globalAlpha = 1; ln(c, [3, 0, 13, 0], '#1d232c', 1.4); dot(c, -12, -6, 1.1, '#7ff6ff'); dot(c, -12, 6, 1.1, '#7ff6ff'); };
+  U.i_eel = function (c, p, s) { const w = Math.sin((s.t || 0) * .25);
+    for (let i = 3; i >= 0; i--) { const x = 8 - i * 6, y = Math.sin(i * 1.1 + (s.t || 0) * .25) * 2.2; ell(c, x, y, 4.2 - i * .4, 3.4 - i * .3, i ? '#4a5560' : '#6b7682'); if (!i) { ln(c, [x + 2, y - 1.5, x + 7, y - 2 - w], p.main, 1.2); ln(c, [x + 2, y + 1.5, x + 7, y + 2 + w], p.main, 1.2); dot(c, x + 2.5, y, 1, '#7ff6ff'); } }
+    poly(c, [-14, Math.sin(3.3 + (s.t || 0) * .25) * 2.2, -19, -4, -18, 4], p.dark); };
+  U.s_swimmer = function (c, p, s) { const k = Math.sin((s.t || 0) * .5) * 3;
+    for (const sg of [-1, 1]) { ln(c, [2, 4 * sg, -2, (11 + k * sg) * sg * sg * sg], '#3e2a4a', 2.2); ln(c, [-4, 4 * sg, -9, (9 - k * sg) * sg * sg * sg], '#3e2a4a', 2.2); } // 헤엄 다리
+    ell(c, 0, 0, 10, 6, grad(c, -10, -6, 10, 6, p.light, p.dark)); ell(c, -1, 0, 6, 3.6, p.main, null); ell(c, 8, 0, 3.5, 3.2, '#3e2a4a'); dot(c, 9.5, -1.4, .9, '#d9ff6a'); dot(c, 9.5, 1.4, .9, '#d9ff6a'); };
+  U.s_lurker = function (c, p, s) { const k = (s.t || 0) * .2;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.sin(k + i) * .2; ln(c, [Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a) * 13, Math.sin(a) * 13], '#3a2440', 2); }
+    ell(c, 0, 0, 8, 7.5, grad(c, -8, -8, 8, 8, p.main, '#2a1630')); dot(c, 3, 0, 2, '#d9ff6a'); dot(c, 3, 0, 1, '#2a1630'); };
+
+  // ── 원시 지구 적응: 개척단 보병·공병 위장(덧그림). unitart의 몸통(base)에 잎사귀 위장 무늬 ──
+  const L = RTS.art.live || {};
+  if (L.trooper) { const b0 = L.trooper.base; L.trooper.base = function (c, p, s) { b0(c, p, s); if (!s.primal) return; c.save(); c.globalAlpha = .55;
+    for (const [x, y, r] of [[-3, -4, 2.2], [1, 5, 2], [-5, 3, 1.8], [3, -6, 1.6]]) ell(c, x, y, r * 1.4, r * .8, '#3f6a2c', null, 1, x * .3); c.restore(); ln(c, [-2.5, -4, 4, -4.5], '#4e7a34', 1.4); }; }
+  if (L.worker) { const b0 = L.worker.base; L.worker.base = function (c, p, s) { b0(c, p, s); if (!s.primal) return; ln(c, [-1.4, -3.6, 5.4, -3.6], '#4e7a34', 1.6); dot(c, -1, 3, 1.6, '#3f6a2c'); }; }
+
+  // ── 건물(3/4 시점) ──
+  const A = RTS.BUILD3D;
+  A.p_dock = { H: 46, base(c, w, d, P, s) { const m = s.m || {}; B.box(c, 2, 4, w - 4, d - 6, 0, 8, '#6d7480'); // 콘크리트 부두
+      B.box(c, 6, 8, w * .5, d * .55, 8, 22, '#8a929e'); c.fillStyle = P.main; c.fillRect(6, 8 + d * .55 - 8 - 22 + 2, w * .5, 3); // 정비고
+      B.win(c, s, 10, 8 + d * .55 - 30 + 8, 6, 5, '#ffd27a'); B.win(c, s, 19, 8 + d * .55 - 30 + 8, 6, 5, '#ffd27a');
+      B.box(c, w - 18, 10, 6, 6, 8, 30, '#c98a2c'); c.strokeStyle = '#c98a2c'; c.lineWidth = 3; c.beginPath(); c.moveTo(w - 15, 10 - 38); c.lineTo(w - 40, 10 - 30); c.stroke(); // 기중기
+      c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath(); c.moveTo(w - 38, 10 - 30); c.lineTo(w - 38, 10 - 14); c.stroke();
+      for (let x = 8; x < w - 6; x += 12) { c.fillStyle = '#3a3f46'; c.fillRect(x, d - 4, 3, 5); } },
+    live(c, w, d, P, s) { B.lamp(c, s, w - 15, 10 - 39, '#ff5a3c', 40); if (s.busy && s.t % 20 === 0) (s.emit || (() => {}))('steam', w * .3, 8); } };
+  A.i_dock = { H: 40, base(c, w, d, P, s) { B.box(c, 2, 6, w - 4, d - 8, 0, 6, '#59626c'); // 금속 진수대
+      for (const x of [8, w - 16]) B.box(c, x, 10, 8, d - 18, 6, 18, '#7b8691'); B.box(c, 8, 10, w - 16, 8, 24, 5, '#9aa6b2'); c.fillStyle = P.main; c.fillRect(8, 10 - 29 + 8, w - 16, 2);
+      B.cyl(c, w / 2, d * .62, 7, 6, 10, '#3d4650'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .2); B.glow(c, w / 2, d * .62 - 18, 10, '#7ff6ff', .4 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 18, 40, '#7ff6ff', .4); } };
+  A.s_dock = { H: 28, tex: false, base(c, w, d, P, s) { B.blob(c, w / 2, d * .55, w * .46, d * .4, '#4a2e52', 2, 6); // 산란못: 살덩이 둑 + 못
+      c.fillStyle = '#1f4a52'; c.beginPath(); c.ellipse(w / 2, d * .55 - 4, w * .32, d * .25, 0, 0, TAU); c.fill(); c.strokeStyle = '#6a3a74'; c.lineWidth = 2; c.stroke();
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; B.blob(c, w / 2 + Math.cos(a) * w * .38, d * .55 + Math.sin(a) * d * .3, 4, 3, P.main, 4, 0); } },
+    live(c, w, d, P, s) { const k = Math.sin(s.t * .12); for (let i = 0; i < 3; i++) { const a = s.t * .03 + i * 2.1; c.fillStyle = 'rgba(190,255,120,.55)'; c.beginPath(); c.arc(w / 2 + Math.cos(a) * w * .18, d * .55 - 4 + Math.sin(a) * d * .12, 1.6 + k * .5, 0, TAU); c.fill(); }
+      (s.glow || (() => {}))(w / 2, d * .55 - 4, 30, '#b8ff6a', .25); } };
+  A.n_seal = { H: 58, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(80,40,120,.35)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .48, d * .34, 0, 0, TAU); c.fill();
+      B.hexPrism(c, w / 2, d * .62, 10, 0, 8, '#3a2a58'); B.cone(c, w / 2, d * .62, 7, 8, 40, '#8a5cd8'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .15); B.glow(c, w / 2, d * .62 - 30, 16 + k * 6, '#c08cff', .5 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 30, 60, '#b07cff', .6 + .3 * k);
+      for (let i = 0; i < 3; i++) { const a = s.t * .05 + i * 2.09, x = w / 2 + Math.cos(a) * 14, y = d * .62 - 24 + Math.sin(a) * 6; c.fillStyle = '#e6d2ff'; c.fillRect(x - 1, y - 1, 2, 2); } } };
+
+  // ── 차원문: 미션 깃발(G.camp.flags.portal)과 '차원문' 표식 자리. 땅 위(조명을 받는 층)에 그린다 ──
+  RTS.drawPortals = function (c, G, t, light) { if (!G.camp) return; const list = []; if (G.camp.flags.portal) list.push(G.camp.flags.portal);
+    for (const q of RTS.campMarks(G)) if (/차원문/.test(q.label || '')) list.push([q.x, q.y]);
+    for (const [px, py] of list) { if (!RTS.onScreenPx(px, py)) continue; const X = px * 32, Y = py * 32, R = 46;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(X, Y, 4, X, Y, R * 1.4); g.addColorStop(0, 'rgba(225,200,255,.55)'); g.addColorStop(.35, 'rgba(140,80,240,.42)'); g.addColorStop(1, 'rgba(60,20,120,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, R * 1.4, R * 1.05, 0, 0, TAU); c.fill();
+      for (let i = 0; i < 4; i++) { const a0 = t * .04 * (i % 2 ? -1 : 1) + i * 1.6; c.strokeStyle = i % 2 ? 'rgba(130,240,255,.55)' : 'rgba(210,150,255,.6)'; c.lineWidth = 3 - i * .5; c.beginPath(); c.ellipse(X, Y, R * (.45 + i * .17), R * (.32 + i * .12), 0, a0, a0 + 4.2); c.stroke(); }
+      for (let i = 0; i < 10; i++) { const a = t * .03 + i * .63, rr0 = R * (.3 + ((t * .01 + i * .17) % 1)); c.fillStyle = 'rgba(240,230,255,.8)'; c.fillRect(X + Math.cos(a) * rr0, Y + Math.sin(a) * rr0 * .72, 2, 2); }
+      c.restore(); if (light) light(X, Y, 150, [.6, .4, 1], .45); } };
+  // ── 물결 반짝임(고급 그래픽): 화면 안 물 칸에 천천히 움직이는 밝은 결. 지형 그림 위, 유닛 아래 ──
+  RTS.drawWater = function (c, G, t, cam, vw, vh) { if (!G.water) return; const x0 = Math.max(0, cam.x / 32 | 0), y0 = Math.max(0, cam.y / 32 | 0), x1 = Math.min(G.w - 1, (cam.x + vw) / 32 | 0), y1 = Math.min(G.h - 1, (cam.y + vh) / 32 | 0);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = G.tiles[y * G.w + x]; if (v !== 4 && v !== 5) continue; const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      if (h % 3) continue; const ph = (t * .03 + (h % 628) / 100) % TAU, k = Math.max(0, Math.sin(ph)); if (k < .2) continue;
+      const px = x * 32 + (h >> 4) % 24 + 4 + Math.cos(t * .01 + h) * 3, py = y * 32 + (h >> 9) % 24 + 4;
+      c.strokeStyle = v === 4 ? `rgba(150,210,255,${.16 * k})` : `rgba(200,240,230,${.2 * k})`; c.lineWidth = 1.6; c.beginPath(); c.moveTo(px - 5, py); c.quadraticCurveTo(px, py - 2, px + 5, py); c.stroke(); }
+    c.restore(); };
+  // 배가 움직이면 꼬리에 물결 자국
+  RTS.wake = function (c, x, y, a, r, t) { c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = 'rgba(220,240,255,.35)'; c.lineWidth = 1.4;
+    for (let i = 1; i <= 3; i++) { const o = (t * .6 + i * 8) % 24; c.globalAlpha = 1 - o / 24; c.beginPath(); c.moveTo(-r - o, -r * .5 - o * .4); c.lineTo(-r * .6, 0); c.lineTo(-r - o, r * .5 + o * .4); c.stroke(); } c.restore(); };
 })();
 
 // glfx.js — WebGL 후처리(화면 전용). 2D로 그린 전장 그림을 받아 조명·빛 번짐·안개·구름 그림자·충격파 굴절·색 보정을 입힌다.
@@ -6568,21 +6988,25 @@ RTS.mount = function (root, opts = {}) {
       const lb2 = el.querySelector('#c-learn2'); if (lb2) lb2.onclick = () => learnOpen({ title: M.title + ' · 다음 미션 열기', step: learnStepOf(brief, lv), passText: '통과! 다음 미션 열기', onPass: () => { campSave(RTS.campLearnDone(campLoad(), brief)); const n = RTS.campNext(brief); notice('다음 미션이 열렸습니다', 'ok'); renderCamp(n && RTS.campStatus(campLoad()).open(n.id) && RTS.campGroup(n.group).kind !== 'duo' ? n.id : null); } }); return; }
     const item = (M, ok) => { const r = p.done[M.id]; return `<button class="c-m${ok ? '' : ' lock'}" data-id="${M.id}" ${ok ? '' : 'disabled'}><b>${esc(M.title)}</b><span>${r && r.learn === false && learnOn() ? '<em class="c-pend">학습 미션 남음 · 눌러서 풀기</em> · ' : ''}${r ? `완료 · 최고 ${campFmt(r.best)} (${esc((RTS.CAMP_LEVELS[r.level] || {}).name || '')}${r.hard && r.level !== 'hard' ? ', 어려움도 깸' : ''})` : ok ? esc(M.brief[0]) : '앞 미션을 깨면 열립니다'}</span></button>`; };
     let h = `<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1><p class="k-sub">진영마다 5장. 한 진영을 끝까지 깨면 2인 캠페인 「연합 전선」이 열립니다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}, 설정에서 바꿈).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}`;
+    let s2h = false;
     for (const g of RTS.CAMPAIGN.groups) {
+      if (g.s2 && !s2h) { s2h = true; h += `<h1 class="c-s2" style="margin-top:28px;font-size:30px;line-height:1.25;background:linear-gradient(90deg,#ffe08a,#7fe0a0);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(RTS.S2.title)} · ${esc(RTS.S2.sub)}</h1><p class="k-sub">대장 한별과 특전사부대의 새 이야기(개척단). 프롤로그는 처음부터 할 수 있습니다. 미로와 진영 전투에서는 한별이 쓰러지면 실패합니다.</p>${st.s2 && st.s2.proDone ? '<div class="k-go" style="justify-content:flex-start"><button id="c-s2intro">시즌2 오프닝 다시 보기</button></div>' : ''}`; }
       if (g.kind === 'hidden' && st.hint && !st.hidOpen) { h += `<h2>？？？</h2><p class="k-sub c-hint">2인 캠페인 마지막 장 끝에서 누군가 속삭였다. "…아직 부족하다." — 가장 어려운 길로 끝까지 가 보자.</p>`; continue; }
       if (!st.visible(g)) continue;
       const gOpen = st.groupOpen(g);
-      h += `<h2>${esc(g.name)}${g.kind === 'duo' ? ' <small>(두 기기 · 둘이 하기에서 시작)</small>' : g.kind !== 'solo' ? ' <small>(1인·2인)</small>' : ''}</h2>`;
-      if (!gOpen) { h += `<p class="k-sub k-small">${g.kind === 'duo' ? (RTS.CAMP_RULES.duoNeed === 'all' ? '세 진영의 5장을 모두 깨면 열립니다' : '아무 진영이나 5장까지 깨면 열립니다') : '잠겨 있습니다'}</p>`; continue; }
+      h += `<h2>${esc(g.name)}${g.kind === 'duo' ? ' <small>(두 기기 · 둘이 하기에서 시작)</small>' : g.kind !== 'solo' && !g.s2 ? ' <small>(1인·2인)</small>' : ''}</h2>`;
+      if (!gOpen) { h += `<p class="k-sub k-small">${g.kind === 's2maze' ? '프롤로그를 깨면 열립니다' : g.kind === 's2war' ? '차원 미로 5장을 깨면 열립니다' : g.kind === 'duo' ? (RTS.CAMP_RULES.duoNeed === 'all' ? '세 진영의 5장을 모두 깨면 열립니다' : '아무 진영이나 5장까지 깨면 열립니다') : '잠겨 있습니다'}</p>`; continue; }
       h += `<div class="c-list">${g.missions.map(M => item(M, st.open(M.id))).join('')}</div>`; }
     h += `<details class="c-code"><summary>진행 코드 (다른 기기로 옮기기)</summary><p class="k-sub k-small">진행 상황은 이 브라우저에 저장됩니다. 다른 기기에서 이어 하려면 아래 코드를 복사해 그 기기에 붙여 넣으세요. 2인 미션은 함께 한 두 기기 모두에 기록됩니다.</p>
         <textarea class="k-in" id="c-code" rows="2" readonly>${esc(campCode(p))}</textarea><div class="k-netjoin"><input class="k-in" id="c-in" placeholder="받은 진행 코드 붙여 넣기" autocomplete="off"><button id="c-load">불러오기</button></div></details>
       <div class="k-go"><button id="c-menu">메뉴로</button></div>`;
     el.innerHTML = h;
     el.querySelectorAll('.c-m').forEach(b => { b.onclick = () => renderCamp(b.dataset.id); });
+    const s2b = el.querySelector('#c-s2intro'); if (s2b) s2b.onclick = () => showS2Intro(null);
     el.querySelector('#c-code').onfocus = e => e.target.select();
     el.querySelector('#c-load').onclick = () => { const q = campParse(el.querySelector('#c-in').value); if (!q) { notice('진행 코드가 올바르지 않습니다', 'warn'); return; } campSave(Object.assign(campLoad(), q)); notice('진행 상황을 불러왔습니다', 'ok'); renderCamp(null); };
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; renderMenu(); }; }
+  app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
     showGame(RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}))); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
@@ -6595,7 +7019,9 @@ RTS.mount = function (root, opts = {}) {
       if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (둘이 하기 → 캠페인)');
       if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
       if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
-      if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!'); }
+      if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!');
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
+      if (before.s2 && !before.s2.mazeDone && after.s2 && after.s2.mazeDone) news.push('원시 지구 진영 전투 4장이 열렸습니다!'); }
     const pendNow = later && RTS.campLearnPending(campLoad(), C.id), st = RTS.campStatus(campLoad()), canNext = win && next && (st.open(next.id) || pendNow) && RTS.campGroup(next.group).kind !== 'duo' && !net;
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';
@@ -6604,7 +7030,19 @@ RTS.mount = function (root, opts = {}) {
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
-    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창
+    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } if (win && M.s2intro && !net) showS2Intro(() => { $('k-end').hidden = false; }); else $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창(프롤로그를 깨면 시즌2 오프닝 먼저)
+  // 시즌2 오프닝(2026-12): 로고·부제·짧은 이야기 → 시작(차원 미로 1장 브리핑) / 닫기(onClose, 없으면 그냥 닫음)
+  function showS2Intro(onClose) { const S = RTS.S2, old = $('k-s2'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'k-s2';
+    el.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#eef6e8;background:radial-gradient(ellipse at 50% 120%,#2d5a2a 0%,#173018 35%,#081008 70%),#050805;overflow:auto';
+    el.innerHTML = `<style>#k-s2 .s2l{opacity:0;transform:translateY(8px);animation:s2in .9s ease forwards}@keyframes s2in{to{opacity:1;transform:none}}#k-s2 h1{font-size:clamp(40px,9vw,88px);margin:0;letter-spacing:.06em;background:linear-gradient(180deg,#fff3c4,#ffc94a 55%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,190,80,.35))}#k-s2 .s2s{font-size:clamp(18px,4vw,30px);color:#9fe8a8;letter-spacing:.4em;margin:6px 0 26px}#k-s2 p{max-width:640px;margin:6px auto;font-size:17px;line-height:1.6;color:#d8e8d0}</style>
+      <div class="s2l" style="animation-delay:.1s;font-size:13px;letter-spacing:.5em;color:#ffd968">SEASON 2</div>
+      <h1 class="s2l" style="animation-delay:.3s">${esc(S.title)}</h1><div class="s2l s2s" style="animation-delay:.9s">${esc(S.sub)}</div>
+      ${S.story.map((t, i) => `<p class="s2l" style="animation-delay:${1.6 + i * 1.1}s">${esc(t)}</p>`).join('')}
+      <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
+    document.body.appendChild(el); if (music) music.sting('stage');
+    el.querySelector('#s2-close').onclick = () => { el.remove(); if (onClose) onClose(); };
+    el.querySelector('#s2-go').onclick = () => { el.remove(); if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }
+  app.showS2Intro = showS2Intro;
   // 둘이 하기 캠페인이 끝난 뒤: 연결을 유지한 채 대기실로 돌아간다(방장이 다음 미션을 고른다)
   function netToLobby() { const N = app.net; if (!N) { app.toMenu(); return; } N.L = null; N.match = false; N.away = null; N.myLearn = N.peerLearn = N.sentLearn = null; /* 다음 미션은 학습 미션을 다시 푼다 */ dropResume(); awayHide(); N.stage = N.conn && N.conn.open ? 'lobby' : (N.role === 'host' ? 'host' : 'choose');
     $('k-end').hidden = true; $('k-net').hidden = false; if (N.role === 'host') sendLobby(); renderNet(); demo(); }

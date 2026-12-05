@@ -16,6 +16,9 @@ RTS.THEMES = {
   ochre: { ground: ['#6f5238', '#664a32', '#785a3e'], sand: ['#a07c4e', '#957145', '#aa8656'], rock: ['#33222a', '#46303a', '#6f4d52'] },
   frost: { ground: ['#5d7383', '#566b7a', '#64798a'], sand: ['#a9bccb', '#9eb2c2', '#b4c6d4'], rock: ['#1f2a3b', '#2b3a50', '#4a6280'] },
   moss:  { ground: ['#3c5a3a', '#365335', '#426140'], sand: ['#4f6e70', '#486668', '#577678'], rock: ['#1e2620', '#2b362c', '#4a5a47'] },
+  // 광맥전선2(2026-12): 차원 미로(void), 원시 지구 정글(jungle). water = [깊은 물, 얕은 물]
+  void:  { ground: ['#3a3152', '#332b4a', '#41375c'], sand: ['#4b5f78', '#43576f', '#536a85'], rock: ['#1a1428', '#2a2040', '#5a4590'], water: ['#1c2a5c', '#3a5a8a'] },
+  jungle: { ground: ['#3f6a34', '#37602e', '#4a763c'], sand: ['#b7a476', '#a8966a', '#c4b283'], rock: ['#2a2420', '#3a322c', '#5c5248'], water: ['#1d5e74', '#3f8f8f'] },
 };
 const NEUTRAL = { main: '#b9c2cf', dark: '#566274', light: '#eef2f7' };
 const TS = 32, TAU = Math.PI * 2;
@@ -164,7 +167,7 @@ RTS.Renderer = function (canvas, app) {
   const fogGL = R.fogGL = { data: null, w: 0, h: 0, v: 0 };
   let bake = null, bakeFor = null, bakeLow = false; const fog = document.createElement('canvas'); const fogC = fog.getContext('2d'); let fogImg = null;
   const ringCol = e => e.team === app.team ? '#7dffa8' : app.G.coop && e.team >= 0 && RTS.ally(app.G, app.team, e.team) ? '#8fd3ff' : e.team === RTS.TRIBE ? (RTS.foe(app.G, app.team, e.team) ? '#ff6a5a' : '#ffe27a') : e.team < 0 ? '#ffe27a' : '#ff6a5a';
-  const stateOf = (d, e, t) => ({ t, faction: e.team >= 0 && app.G.teams[e.team] ? app.G.teams[e.team].faction : 'pioneers', tint: d.tint, moving: !!e.path, cargo: e.cargo ? e.cargoType : null, sieged: e.sieged, m: matOf(e.team >= 0 && app.G.teams[e.team]?.faction), facing: e.facing, low: !!app.settings.lowSpec });
+  const stateOf = (d, e, t) => ({ t, primal: !!app.G.primal, faction: e.team >= 0 && app.G.teams[e.team] ? app.G.teams[e.team].faction : 'pioneers', tint: d.tint, moving: !!e.path, cargo: e.cargo ? e.cargoType : null, sieged: e.sieged, m: matOf(e.team >= 0 && app.G.teams[e.team]?.faction), facing: e.facing, low: !!app.settings.lowSpec });
 
   // 지형 그림 열쇠: 같은 맵·시드·타일·높이면 같은 그림이다. 둘이 하기 재접속은 같은 판을 새 게임 객체로 복원하므로, 열쇠가 같으면 다시 굽지 않는다
   //   (A7 Lite에서 최종장 지형 굽기가 수십 초 걸려, 재접속할 때마다 화면이 멈추고 그동안 상대 기기가 연결 끊김으로 판단하는 일이 되풀이됐다)
@@ -277,6 +280,7 @@ RTS.Renderer = function (canvas, app) {
         else { explode(e.x, e.y, s, { z }); debris(e.x, e.y, 6 + (s * 6 | 0), [col, '#59677b', '#2a2c33'], 1 + s * .6, z); }
         app.sfx(bio ? 'boom' : d.r > .6 ? 'bigboom' : 'boom', e); } });
   };
+  RTS.onScreenPx = (x, y) => R.onScreen(x, y);
   R.onScreen = (x, y) => { const c = R.cam, w = canvas.width / c.z, h = canvas.height / c.z, px = x * TS, py = y * TS; return px > c.x - 64 && py > c.y - 64 && px < c.x + w + 64 && py < c.y + h + 64; };
 
   // 프레임 수: 표시(설정 '프레임 수 표시')와 첫 게임 자동 저사양 판단. 시작 3초 뒤부터 15초 동안 평균이 32fps보다 낮으면 한 번만 저사양 모드를 켠다.
@@ -298,7 +302,7 @@ RTS.Renderer = function (canvas, app) {
     for (let i = 0; i < N; i++) fogGL.data[i] = t.vis[i] ? 0 : t.seen[i] ? 140 : 255; fogGL.w = G.w; fogGL.h = G.h; fogGL.v++;
   }
   // 테마별 주변광(빛 지도 바탕)과 색조. 주변광이 1보다 낮을수록 불빛이 도드라진다.
-  R.LIGHTING = { dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
+  R.LIGHTING = { void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
   const amb = () => R.LIGHTING[(RTS.defs.maps[app.G.mapId] || {}).theme] || R.LIGHTING.dusk;
   function screenLights(cam, ox, oy) { const z = cam.z, out = [], W = canvas.width, H = canvas.height;
     for (let i = 0; i < lights.length; i += 6) { const x = (lights[i] - cam.x) * z + ox, y = (lights[i + 1] - cam.y) * z + oy, r = lights[i + 2] * z;
@@ -310,6 +314,7 @@ RTS.Renderer = function (canvas, app) {
     return out.sort((a, b) => b[3] - a[3]); }
   // 날씨 입자: 화면 기준으로 떠다니고 카메라가 움직이면 땅보다 조금 빠르게 밀려 가까이 있는 느낌을 준다.
   const WX = { frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
+    void: { n: 46, col: 'rgba(200,160,255,.6)', vx: .1, vy: -.22, sz: [1, 2.4], kind: 'mote' }, jungle: { n: 36, col: 'rgba(255,250,170,.55)', vx: .3, vy: -.1, sz: [1, 2], kind: 'mote' },
     dusk: { n: 34, col: 'rgba(170,230,255,.55)', vx: .15, vy: -.12, sz: [1, 2], kind: 'mote' }, moss: { n: 40, col: 'rgba(210,240,150,.5)', vx: .25, vy: -.18, sz: [1, 2.2], kind: 'mote' } };
   let wxP = [], wxCam = null, wxTheme = null;
   function drawWeather(c, G, W, H) { if (app.settings.weather === false || !rich()) return; const th = (RTS.defs.maps[G.mapId] || {}).theme, S = WX[th]; if (!S) return;
@@ -549,6 +554,8 @@ RTS.Renderer = function (canvas, app) {
     for (const d of R.decals) if (R.onScreen(d.x, d.y)) { const X = d.x * TS, Y = d.y * TS; glowAt(c, X, Y, d.s * 1.25, '#0a0806', .5); // 그을음 + 잔해
       if (d.rub) for (const [dx, dy, w, h, r, col] of d.rub) { c.save(); c.translate(X + dx, Y + dy); c.rotate(r); c.fillStyle = col; c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(-w / 2, -h / 2, w, 1); c.restore(); } }
 
+    if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
+    if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
     if (R.tracks.length > 500) R.tracks.splice(0, R.tracks.length - 500);
@@ -578,8 +585,10 @@ RTS.Renderer = function (canvas, app) {
       const hid = (RTS.stealthed && RTS.stealthed(G, e)) || e.burrowed, a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
         c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
+      if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light); // 주인공 빛
+      if (d.naval && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
-      if (e.path && !d.air && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
+      if (e.path && !d.air && !d.naval && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
         if (!bio && d.r >= .55) R.tracks.push({ x: e.x, y: e.y, a: e.facing, w: d.r * TS * .7, life: 150 });
         if ((t + e.id) % 18 === 0) fx({ k: 'dust', x: e.x - Math.cos(e.facing) * d.r * .9, y: e.y - Math.sin(e.facing) * d.r * .9, s: d.r * TS * .8, life: 28 }); }
       if (LON) { light(x, y - lift, d.r * TS * 3, col3((RTS.TEAM[e.team] || NEUTRAL).main), d.air ? .3 : .2); if (d.air) light(x - Math.cos(e.facing) * 12, y - lift - Math.sin(e.facing) * 12, 30, [1, .7, .35], .45); }
@@ -592,7 +601,7 @@ RTS.Renderer = function (canvas, app) {
         c.strokeStyle = '#ffe6a6'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = `rgba(255,236,170,${.18 + .18 * Math.sin(t * .5)})`; c.beginPath(); c.arc(x, y - lift, d.r * TS + 4, 0, TAU); c.fill();
         if (t % 6 === 0) sparks(x / TS, (y - lift) / TS, 2, '#ffe6a6'); if (LON) light(x, y - lift, d.r * TS * 4, [1, .9, .6], .45); }
       if (e.stunned > G.tick) { c.fillStyle = '#ffe27a'; c.fillRect(x - 6 + Math.sin(t * .4) * 5, y - d.r * TS - 8, 3, 3); }
-      if (e.buffs.length) { c.strokeStyle = '#ff5a3c'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, d.r * TS + 2, 0, TAU); c.stroke(); }
+      if (e.buffs.length && e.buffs.some(b => b.until < 1e8)) { c.strokeStyle = '#ff5a3c'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, d.r * TS + 2, 0, TAU); c.stroke(); }
       if (e.rank) stars(c, x, y - lift + d.r * TS + 5, e.rank); // 발밑에 별
       if (e.ranking) { const f = Math.min(1, (G.tick - e.ranking.at) / (e.ranking.until - e.ranking.at)), rr = d.r * TS + 5; c.lineWidth = 2.5; c.strokeStyle = 'rgba(20,14,4,.7)'; c.beginPath(); c.arc(x, y - lift, rr, 0, TAU); c.stroke(); c.strokeStyle = '#ffd24a'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); } // ★ 강화 진행
       if (RTS.defOf(e).transport && (e.load || []).length) { c.fillStyle = 'rgba(10,14,22,.8)'; c.fillRect(x - 12, y - lift + d.r * TS + 10, 24, 11); c.fillStyle = '#9fe0ff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.fillText(`${e.load.length}/${RTS.defOf(e).transport}`, x, y - lift + d.r * TS + 19); c.textAlign = 'left'; } // 탑승 수

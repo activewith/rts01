@@ -280,6 +280,7 @@
     live(c, w, d, P, s) { const f = Math.sin(s.t * .35) * 1.5; c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(48, 52 - 34 - 6); c.quadraticCurveTo(50 + f, 52 - 34 - 13, 51, 52 - 34 - 6); c.fill(); glow(c, 50, 52 - 34 - 8, 12, '#ff8a2a', .6); GL(s)(50, 10, 26, '#ff8a2a', .5); } };
 
   RTS.BUILD3D = A;
+  RTS.B3H = { box, cyl, dome, hexPrism, blob, cone, spike, glow, win, lamp, pipe, roof, lit, mix }; // 다른 파일(s2art.js)이 새 건물 그림을 그릴 때 쓰는 도형
   // base를 그릴 때 그림자를 shCtx(검정)에 함께 그린다
   RTS.b3dBase = function (art, c, shCtx, w, d, P, s) { SH = shCtx; if (SH) SH.fillStyle = '#000'; try { art.base(c, w, d, P, s); } finally { SH = null; } };
   RTS.b3dLive = function (art, c, w, d, P, s) { SH = null; LIVE = true; try { art.live(c, w, d, P, s); } finally { LIVE = false; } };

@@ -3,9 +3,13 @@ RTS.tile = (G, x, y) => (x < 0 || y < 0 || x >= G.w || y >= G.h ? 1 : G.tiles[y 
 RTS.walkable = (G, x, y) => {
   if (x < 0 || y < 0 || x >= G.w || y >= G.h) return false;
   const i = y * G.w + x;
-  return RTS.terrainPass[G.tiles[i]] && !G._occ[i];
+  return (RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
 };
-RTS.terrainPass = [true, false, true, false]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음)
+RTS.terrainPass = [true, false, true, false, false, true]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음), 4 깊은 물(배만), 5 얕은 물(지상은 느리게, 배도 다님)
+// 물(2026-12, water.js): 배(def.naval)를 움직이는 동안만 RTS.MV = 1로 두고 navalPass로 통행을 판정한다. 길 찾기·빈칸 찾기·위치 고치기가 모두 walkable을 거치므로 함께 바뀐다.
+RTS.navalPass = [false, false, false, false, true, true];
+RTS.MV = 0;
+RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = d && d.naval ? 1 : 0; try { return fn(); } finally { RTS.MV = o; } };
 // 고지대: G.elev[i] = 높이 단계×4. 경사로 칸은 아래 단계×4 + 0~4(위로 갈수록 큼). 4 미만이면 게임 판정에서 아래 단계로 본다.
 // 높이가 없는 맵(G.elev 없음)은 모두 0단계다. 공중 유닛은 높이 규칙을 받지 않는다.
 RTS.lvl = (G, x, y) => { if (!G.elev) return 0; const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= G.w || yi >= G.h ? 0 : G.elev[yi * G.w + xi] >> 2; };
@@ -61,7 +65,7 @@ RTS.openSpot = function (G, x, y, maxR = 14) {
   return RTS.nearestFree(G, x, y, maxR);
 };
 // 지상 유닛이 갇힌 곳에 있으면 가까운 열린 곳으로 옮긴다. 옮겼으면 true
-RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def];
+RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
   if (d.kind !== 'unit' || d.air || d.immobile || u.inside || u.dead || !RTS.pocketAt(G, u.x | 0, u.y | 0)) return false;
   const f = RTS.openSpot(G, u.x, u.y); if (RTS.pocketAt(G, f.x | 0, f.y | 0)) return false;
   u.x = u.px = f.x; u.y = u.py = f.y; u.stuck = 0; u.stuckN = 0; if (u.dest) u.needPath = true; return true; };
@@ -198,12 +202,18 @@ RTS.defs.mapgens.free = function (spec, G) {
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) tiles[y * w + x] = v; };
   const disc = (cx, cy, r, v) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) set(x, y, v); };
   const line = (a, b, c, d, t, v) => { const n = Math.ceil(Math.hypot(c - a, d - b)) || 1; for (let i = 0; i <= n; i++) disc(a + (c - a) * i / n, b + (d - b) * i / n, t + (v === 1 ? rng() * .9 : 0), v); };
+  if (spec.grid) RTS.gridTiles(spec, tiles); // 글자 그림(미로·물 맵): 한 글자 = cell×cell 칸
   for (const [x, y, r] of spec.sand || []) disc(x, y, r, 2);
   for (const [x, y, r] of spec.rocks || []) { disc(x, y, r, 1); for (let i = 0; i < 6; i++) { const a = rng() * 6.28; disc(x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8, r * .45, 1); } }
   for (const [a, b, c, d, t] of spec.walls || []) line(a, b, c, d, t, 1);
-  for (const b of spec.bases) disc(b.x, b.y, 10, 0);
+  for (const [x, y, r] of spec.water || []) disc(x, y, r, 4); // 물(2026-12): 깊은 물 원 · 강(rivers: 선) · 얕은 물(shallow: 원, fords: 선)
+  for (const [a, b, c, d, t] of spec.rivers || []) line(a, b, c, d, t, 4);
+  for (const [x, y, r] of spec.shallow || []) disc(x, y, r, 5);
+  for (const [a, b, c, d, t] of spec.fords || []) line(a, b, c, d, t, 5);
+  for (const b of spec.bases) disc(b.x, b.y, b.clear === undefined ? 10 : b.clear, 0);
   for (const [a, b, c, d, t] of spec.lanes || []) line(a, b, c, d, t, 0);
   for (const [x, y, r] of spec.clear || []) disc(x, y, r, 0); // 미션 지점 둘레 비우기
+  if (spec.beach !== false) RTS.beachRim(w, h, tiles); // 깊은 물 둘레의 땅 한 칸은 얕은 물(물가)
   for (let x = 0; x < w; x++) { set(x, 0, 1); set(x, h - 1, 1); }
   for (let y = 0; y < h; y++) { set(0, y, 1); set(w - 1, y, 1); }
   const nodes = [], bases = [], sites = [], posts = [], cx = w / 2, cy = h / 2;
@@ -255,3 +265,14 @@ RTS.raiseHighs = function (spec, w, h, tiles, rng) {
     if (cliff) tiles[i] = 3; }
   return E;
 };
+
+// 글자 그림 → 타일. '#' 암벽, '~' 깊은 물, ',' 얕은 물, 's' 모래, 그 밖(공백·'.' 등)은 땅. 그림이 맵보다 작으면 나머지는 땅
+RTS.GRID_CH = { '#': 1, '~': 4, ',': 5, s: 2, '^': 3 };
+RTS.gridTiles = function (spec, tiles) { const c = spec.cell || 1, w = spec.w, h = spec.h;
+  spec.grid.forEach((row, gy) => { for (let gx = 0; gx < row.length; gx++) { const v = RTS.GRID_CH[row[gx]]; if (v === undefined) continue;
+    for (let y = gy * c; y < Math.min(h, gy * c + c); y++) for (let x = gx * c; x < Math.min(w, gx * c + c); x++) tiles[y * w + x] = v; } }); };
+// 물가: 깊은 물(4) 바로 옆(8방향) 땅·모래 칸을 얕은 물(5)로
+RTS.beachRim = function (w, h, tiles) { const mark = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (tiles[i] !== 0 && tiles[i] !== 2) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (tiles[i + dy * w + dx] === 4) { mark.push(i); dy = dx = 2; } }
+  for (const i of mark) tiles[i] = 5; };

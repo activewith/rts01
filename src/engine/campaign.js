@@ -92,7 +92,7 @@ RTS.camp = {
   n: (G, base) => Math.max(1, Math.round(base * RTS.campK(G))),
   // (x, y) 둘레에 유닛을 만든다. goal이 있으면 공격 이동. 만든 유닛 id 목록
   spawnAt(G, team, list, x, y, goal) { const ids = [];
-    list.forEach((id, k) => { const a = k * 1.3, rr = 1.5 + k * .35, p = RTS.nearestFree(G, x + Math.cos(a) * rr, y + Math.sin(a) * rr), u = RTS.spawn(G, id, team, p.x, p.y); ids.push(u.id); if (goal) RTS.issue(G, u, { type: 'amove', x: goal.x, y: goal.y }); });
+    list.forEach((id, k) => { const a = k * 1.3, rr = 1.5 + k * .35, p = RTS.asMv(CD()[id], () => RTS.nearestFree(G, x + Math.cos(a) * rr, y + Math.sin(a) * rr)), u = RTS.spawn(G, id, team, p.x, p.y); ids.push(u.id); if (goal) RTS.issue(G, u, { type: 'amove', x: goal.x, y: goal.y }); });
     return ids; },
   // team 쪽 본진 근처(없으면 맵 반대편)에 유닛을 만들어 목표로 공격 이동
   wave(G, team, list, goal) { const h = RTS.camp.hq(G, team) || { x: G.w - 10, y: G.h - 10 }; return RTS.camp.spawnAt(G, team, list, h.x, h.y + 3, goal); },

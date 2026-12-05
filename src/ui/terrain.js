@@ -6,9 +6,12 @@ RTS.TERRAIN_DECOR = { // 테마별 장식: 풀(grass), 얼음 조각(ice), 마�
   ochre: { kind: 'dry', tuft: ['#8c6a3c', '#a17a46', '#5e4428'], pebble: ['#3c2a20', '#8d6b4a'] },
   frost: { kind: 'ice', tuft: ['#d8e6f0', '#eef6fb', '#b6cada'], pebble: ['#3a4a5e', '#8fa3b6'] },
   moss: { kind: 'grass', tuft: ['#5d8a4e', '#6f9c5c', '#3f6538'], pebble: ['#232c25', '#4b5a48'] },
+  void: { kind: 'ice', tuft: ['#b48cff', '#d7c2ff', '#7a5cc8'], pebble: ['#1c1530', '#5a4590'] }, // 차원 미로: 보라 결정 조각
+  jungle: { kind: 'grass', tuft: ['#5f9c3c', '#7ab84a', '#3c6a2a'], pebble: ['#2a2420', '#5c5248'] },
 };
+RTS.WATER_COL = ['#24506a', '#4a8a90']; // 테마에 water가 없을 때 [깊은 물, 얕은 물]
 // 지형 그림 판 번호: 그림 모양을 바꾸면 올린다(기기에 저장해 둔 지형 그림을 버리고 다시 굽게 된다. render.js)
-RTS.TERRAIN_VER = 1;
+RTS.TERRAIN_VER = 2; // 2: 물(2026-12)
 // 굽기는 제너레이터다(2026-11-30). 몇 줄마다 yield 하므로 render.js가 한 프레임에 몇 ms씩 나눠 진행한다.
 //   한 번에 굽던 때는 A7 Lite 최종장에서 화면이 약 25초 멈췄다(둘이 하기 연결 기록). RTS.bakeTerrainHD는 끝까지 한 번에 도는 예전 방식(검사·혼자 쓰기용).
 RTS.bakeTerrainGen = function* (G, th, themeId, low) {
@@ -37,6 +40,8 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     return F; };
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const rockV = yield* field(1), sandV = yield* field(2);
+  // 물(2026-12): 깊은 물(4)·얕은 물(5) 칸을 보간해 물가를 부드럽게. 물은 땅보다 낮게(명암·물가 그림자) 칠한다
+  const hasW = G.water, deepV = hasW ? yield* field(4) : null, shalV = hasW ? yield* field(5) : null, wc = (th.water || RTS.WATER_COL).map(hex);
   // 고지대: 단계(경사로는 반 단계)를 보간한 뒤 경사로가 아닌 곳은 경계를 가파르게 깎는다. 절벽 타일(3)은 바위 절벽면 색으로 칠한다.
   let elv = null, cliffV = null; const HE = 24;
   if (G.elev) { const F = new Float32Array(N), RP = new Float32Array(N), K = SC / TS, E0 = G.elev, Tf = new Float32Array(G.w * G.h), Tr = new Uint8Array(G.w * G.h), at0 = (tx, ty) => E0[Math.min(G.h - 1, Math.max(0, ty)) * G.w + Math.min(G.w - 1, Math.max(0, tx))];
@@ -52,9 +57,10 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, e = F[i], fl = Math.floor(e), fr = e - fl, n = cg(nC, x, y) - .5, rp = Math.min(1, RP[i] * 1.6);
       const sharp = fl + ss(.18, .62, fr + n * .25); elv[i] = sharp * (1 - rp) + e * rp; }
     cliffV = yield* field(3); }
-  const rock = new Float32Array(N), sand = new Float32Array(N);
+  const rock = new Float32Array(N), sand = new Float32Array(N), wat = hasW ? new Float32Array(N) : null, deep = hasW ? new Float32Array(N) : null;
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, n = cg(nC, x, y) - .5;
-    rock[i] = ss(.42, .58, rockV[i] + n * .3); sand[i] = ss(.25, .75, sandV[i] + n * .5); }
+    rock[i] = ss(.42, .58, rockV[i] + n * .3); sand[i] = ss(.25, .75, sandV[i] + n * .5);
+    if (hasW) { wat[i] = ss(.3, .55, deepV[i] + shalV[i] + n * .25); deep[i] = ss(.35, .75, deepV[i] + n * .2); } }
   // 3/4 시점 암벽: 바닥 칸(rock)은 그대로 두고, 윗면을 HH만큼 위로 올려 그린다. 화면에서 암벽이 덮는 곳(cov) = 바닥 칸 + 그 위(북쪽) LIFT px,
   //   윗면(top) = HH px 아래가 암벽인 곳, 절벽면 = cov - top(바닥 칸 남쪽 HH px 띠). 북쪽으로 솟은 부분은 그 뒤에 선 유닛을 가리므로 따로 떼어 낸다(아래 cv.over)
   const LIFT = 14, Lp = Math.round(LIFT / SC), FB = Math.round(18 / SC) + Lp, HC = 42, Hf = new Float32Array(N), top = new Float32Array(N), cov = new Float32Array(N);
@@ -63,7 +69,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, b = cg(nB, x, y), a = cg(nA, x, y);
     const tp = y + FB < H ? rockFoot[i + FB * W] * cov[i] : cov[i]; top[i] = tp;
     const c2 = cg(nC, x, y), hz = T[((y * 7 + x * 13) & 65535)] - .5; // 암벽 윗면: 능선(ridged) + 거친 결
-    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0); }
+    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0) - (wat ? wat[i] * (4 + deep[i] * 6) : 0); }
   const L = [-.52, -.62, .58], Ll = Math.hypot(...L); L[0] /= Ll; L[1] /= Ll; L[2] /= Ll; // 햇빛 방향(빛 쪽을 향함): 왼쪽 위
   const tanE = L[2] / Math.hypot(L[0], L[1]), sx = L[0] / Math.hypot(L[0], L[1]), sy = L[1] / Math.hypot(L[0], L[1]);
   const img = new ImageData(W, H), D = img.data;
@@ -92,6 +98,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
       let rv = rP[1][ch] + (rP[2][ch] - rP[1][ch]) * wR1; rv += (rP[0][ch] - rv) * wR2; v += (rv - v) * tp;
       if (face > 0) v += ((rP[0][ch] + (rP[1][ch] - rP[0][ch]) * rfk) * fmul - v) * wF;
       if (slope > 0 || cl > 0) v += ((rP[1][ch] + (rP[2][ch] - rP[1][ch]) * (wall > 0 ? wstr : rfk)) * (wall > 0 ? .7 + .45 * wtop : wall < 0 ? .62 : .92) - v) * Math.min(.9, Math.max(slope, cl * (wall ? .95 : .7)));
+      if (wat && wat[i] > 0) { const wv = wc[1][ch] + (wc[0][ch] - wc[1][ch]) * deep[i], rip = 1 + (cg(nB, x * 3 % W, y * 3 % H) - .5) * .18; v += (wv * rip / Math.max(.6, k) - v) * wat[i] * .92; } // 물 색(명암은 반만 받는다)
       D[i * 4 + ch] = v * k > 255 ? 255 : v * k; }
     D[i * 4 + 3] = 255; }
   const lo = document.createElement('canvas'); lo.width = W; lo.height = H; lo.getContext('2d').putImageData(img, 0, 0);
@@ -104,12 +111,13 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.setTransform(OUT, 0, 0, OUT, 0, 0); const CW2 = G.w * TS, CH2 = G.h * TS; // 장식은 월드 px 좌표로
   // 장식: 자잘한 돌, 풀·얼음·덤불, 암벽 균열. 통행 판정과 무관하게 아주 작게만 그린다.
   const dec = RTS.TERRAIN_DECOR[themeId] || RTS.TERRAIN_DECOR.dusk, at = (px, py) => { const i = Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0)); return { ro: Math.max(cov[i], cliffV ? cliffV[i] : 0), tp: top[i], sa: sand[i] }; };
-  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05) continue;
+  const inWater = (px, py) => wat && wat[Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0))] > .1;
+  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || inWater(px, py)) continue;
     const z = 1 + r() * 2.2; x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(px + 1, py + 1, z * 1.2, z * .8, 0, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[0]; x.beginPath(); x.ellipse(px, py, z * 1.1, z * .75, r() * 3, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[1]; x.beginPath(); x.ellipse(px - z * .3, py - z * .3, z * .5, z * .32, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round';
-  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4)) continue;
+  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4) || inWater(px, py)) continue;
     const c = dec.tuft[(r() * 3) | 0], m = 3 + (r() * 4 | 0);
     if (dec.kind === 'grass' || dec.kind === 'dry') { x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(px + 1.5, py + 1, 4, 1.6, 0, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = c; x.lineWidth = dec.kind === 'dry' ? 1 : 1.3; for (let j = 0; j < m; j++) { const a = -Math.PI / 2 + (r() - .5) * 1.6, l = 3 + r() * (dec.kind === 'dry' ? 6 : 5); x.beginPath(); x.moveTo(px + (r() - .5) * 3, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5, py + Math.sin(a) * l * .6, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } }
@@ -147,7 +155,7 @@ RTS.terrainCut = function* (cv, mk, list, P) { const { TS, SC, OUT, CWt } = P; c
 RTS.bakeTerrainHD = function (G, th, themeId, low) { const g = RTS.bakeTerrainGen(G, th, themeId, low); let r; while (!(r = g.next()).done); return r.value; };
 // 굽는 동안 잠깐 쓸 거친 바닥: 칸마다 한 점(땅·모래·암벽 색). 몇 ms면 된다
 RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-  const g = hex(th.ground[1]), sd = hex(th.sand[1]), rk = hex(th.rock[1]), cf = hex(th.rock[0]), cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
+  const g = hex(th.ground[1]), sd = hex(th.sand[1]), rk = hex(th.rock[1]), cf = hex(th.rock[0]), wq = (th.water || RTS.WATER_COL).map(hex), cv = document.createElement('canvas'); cv.width = G.w; cv.height = G.h;
   const x = cv.getContext('2d'), img = x.createImageData(G.w, G.h), D = img.data;
-  for (let i = 0; i < G.w * G.h; i++) { const t = G.tiles[i], c = t === 1 ? rk : t === 2 ? sd : t === 3 ? cf : g, e = G.elev ? 1 + G.elev[i] * .025 : 1; D[i * 4] = c[0] * e; D[i * 4 + 1] = c[1] * e; D[i * 4 + 2] = c[2] * e; D[i * 4 + 3] = 255; }
+  for (let i = 0; i < G.w * G.h; i++) { const t = G.tiles[i], c = t === 1 ? rk : t === 2 ? sd : t === 3 ? cf : t === 4 ? wq[0] : t === 5 ? wq[1] : g, e = G.elev ? 1 + G.elev[i] * .025 : 1; D[i * 4] = c[0] * e; D[i * 4 + 1] = c[1] * e; D[i * 4 + 2] = c[2] * e; D[i * 4 + 3] = 255; }
   x.putImageData(img, 0, 0); cv.over = []; cv.quick = true; return cv; };

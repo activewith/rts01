@@ -1,0 +1,233 @@
+// season2.js — 광맥전선2 「원시 지구」 도입부(2026-12). 개척단 이야기.
+// 프롤로그(전편 최종장 다시: 주인공 한별 + 특전사부대, 모든 진영이 다 갖춘 채 시작) → 심장의 무덤에서 차원문 → 시즌2 화면(app.js)
+// → 차원 미로 5장(주인공·공병 1기 이상을 잃으면 실패, 살아남은 부대는 다음 장으로) → 원시 지구 진영 전투 4장.
+// 새 유닛: 주인공 한별(p_hero), 물 유닛(진영마다 수상·잠수 1종씩 + 조선소), 봉인석(n_seal). 물 규칙은 src/engine/water.js.
+(function () {
+  const E = RTS.defs.entities, C = () => RTS.camp;
+  // ════════════ 유닛·건물 ════════════
+  const sup = E.p_supcmd;
+  RTS.mod({ entities: {
+    // 주인공: 슈퍼솔져 특수기능(비행·스텔스·저격)을 모두 갖고 빛난다. 크기 1.5배. 생산하지 않는다(미션이 내보낸다)
+    p_hero: Object.assign({}, sup, { name: '대장 한별', abbr: '별', key: undefined, art: 'hero', r: Math.round(sup.r * 1.5 * 100) / 100, hp: Math.round(sup.hp * 2.6), armor: (sup.armor || 0) + 3, speed: Math.round(sup.speed * 1.12 * 100) / 100, sight: 12,
+      supply: 0, cost: { ore: 0 }, time: 1, hero: true, glow: '#ffe28a', superOf: undefined, recipe: undefined, parts: undefined,
+      weapon: Object.assign({}, sup.weapon, { damage: Math.round(sup.weapon.damage * 2.2), range: sup.weapon.range + 1 }),
+      desc: '개척단의 대장. 짧은 비행·스텔스·저격을 모두 쓰고 몸에서 빛이 난다. 쓰러지면 미션 실패' }),
+    // ── 물 유닛(water.js): naval = 물에서만 다님, sonar = 잠수 유닛을 드러냄, dive = 늘 잠수(쏜 직후 2.5초만 드러남) ──
+    p_boat: { kind: 'unit', name: '초계정', abbr: '초', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .62, hp: 160, armor: 1, speed: 3.6, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 8, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 경비정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다' },
+    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', key: 'S', art: 'p_sub', naval: true, dive: true, r: .56, hp: 140, speed: 3.1, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['p_lab'],
+      weapon: { damage: 32, range: 5, cooldown: 2, air: false, speed: 9, art: 'shell' }, desc: '물속에 숨어 다니는 잠수정. 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
+    i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .6, hp: 150, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 7, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다' },
+    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', key: 'S', art: 'i_eel', naval: true, dive: true, r: .55, hp: 150, armor: 1, speed: 3, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['i_core'],
+      weapon: { damage: 28, range: 4.5, cooldown: 1.8, air: false, speed: 10, art: 'shell' }, desc: '물속을 헤엄치는 잠수 기계. 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
+    s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .58, hp: 140, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
+      weapon: { damage: 9, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지)' },
+    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', key: 'S', art: 's_lurker', naval: true, dive: true, r: .6, hp: 160, speed: 2.9, sight: 8, supply: 2, cost: { ore: 100, gas: 75 }, time: 24, tags: ['bio'], requires: ['s_den'],
+      weapon: { damage: 30, range: 4.5, cooldown: 1.9, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '물 밑에 숨어 기다리는 포자충. 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
+    // 조선소: 물가(바닥판 둘레 3칸 안에 깊은 물 6칸 이상)에만 짓는다
+    p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_sub'], desc: '물가에 짓는다. 초계정·잠항정 생산' },
+    i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_eel'], desc: '물가에 터를 잡는다. 수상 드론정·장어봇 생산' },
+    s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_lurker'], desc: '물가에 변태한다. 헤엄충·심연충 생산' },
+    // 차원 미로의 봉인석: 부수면 길이 열린다(npc 팀 건물, 공격하지 않는다)
+    n_seal: { kind: 'building', name: '봉인석', abbr: '봉', art: 'n_seal', size: [2, 2], hp: 1100, armor: 2, sight: 6, cost: { ore: 0 }, time: 1, desc: '차원 미로를 잠근 봉인. 모두 부수면 차원문이 열린다' },
+  } });
+  delete E.p_hero.key; delete E.p_hero.superOf;
+  // 일꾼이 짓는 목록·진영 AI 생산 가중치(조선소가 있어야 고를 수 있다)·진영 원시 지구 적응
+  E.p_worker.builds.push('p_dock'); E.i_worker.builds.push('i_dock'); E.s_drone.builds.push('s_dock');
+  const F = RTS.defs.factions;
+  F.pioneers.ai.army.push({ u: 'p_boat', w: 1.4 }, { u: 'p_sub', w: 1 }); F.ironclad.ai.army.push({ u: 'i_skiff', w: 1.4 }, { u: 'i_eel', w: 1 }); F.swarm.ai.army.push({ u: 's_swimmer', w: 1.4 }, { u: 's_lurker', w: 1 });
+  // 원시 지구 적응(얕은 물): 개척단 방수 장비(생체 ×0.8), 포자군락은 물에 강하다(느려지지 않음), 철갑회는 기본(×0.6)
+  F.pioneers.wade = .8; F.swarm.swim = true;
+  RTS.CAMP_ARMY.pioneers.sea = ['p_boat', 'p_boat', 'p_sub']; RTS.CAMP_ARMY.ironclad.sea = ['i_skiff', 'i_skiff', 'i_eel']; RTS.CAMP_ARMY.swarm.sea = ['s_swimmer', 's_swimmer', 's_lurker'];
+
+  // ════════════ 맵 ════════════
+  // 차원 미로: 글자 그림(한 글자 = 4×4칸). '#' 벽, '~' 깊은 물, ',' 얕은 물. 출구(E)는 표식 자리. 테마 void(보라 결정)
+  RTS.mod({ maps: {
+    mz1: { name: '차원 미로 · 갈라진 문', gen: 'free', camp: true, w: 72, h: 48, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 첫 번째 차원 미로',
+      grid: ['##################', '#....#.....#.....#', '#....#..#..#..#..#', '#..###..#.....#..#', '#.......####..#..#', '####.#....#...#..#', '#....#.#..#.###..#', '#.####.#..#...#..#', '#......#.....##..#', '#.######.#.......#', '#........#......E#', '##################'] },
+    mz2: { name: '차원 미로 · 봉인의 회랑', gen: 'free', camp: true, w: 80, h: 56, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 봉인석 넷이 잠근 회랑',
+      grid: ['####################', '#...#........#.....#', '#...#..####..#..#..#', '#......#..#.....#..#', '###.####..######...#', '#........#......#.##', '#.######.#.####.#..#', '#.#....#.#....#.#..#', '#.#.##.#.####.#.##.#', '#.#..#.......#.....#', '#.##.#########.###.#', '#....#...........#.#', '#....#.#########...#', '####################'] },
+    mz3: { name: '차원 미로 · 물의 차원', gen: 'free', camp: true, w: 88, h: 56, theme: 'void', cell: 4, bases: [], desc: '캠페인 · 물이 흐르는 차원. 얕은 여울로 건넌다',
+      grid: ['######################', '#...,,~~~~~~~~~..#...#', '#...,~~~~...~~~,,#...#', '#..,,~~~.....~~~,....#', '###,~~~...#...~~~,####', '#..,~~~..###..~~~,...#', '#..,~~~~.....~~~~,...#', '#...,~~~~~,~~~~~,....#', '##..,,~~~~,~~~~,,..###', '#.....,~~~,~~~,......#', '#..##.,~~~~~~~,..##..#', '#.....,,~~~~~,,......#', '#......,,,,,,,......E#', '######################'] },
+    mz4: { name: '차원 미로 · 무너지는 길', gen: 'free', camp: true, w: 128, h: 40, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 무너지는 긴 회랑',
+      grid: ['################################', '#....#.....#......#.....#......#', '#....#..#..#..##..#..#..#..##..#', '#.......#.....#.......#.....#..#', '#..##...####..#..###..###...#..#', '#..#.......#.....#.......#.....#', '#..#..###..#..#..#..###..#..#..#', '#.....#.......#.....#.......#.E#', '#.....#.......#.....#.......#..#', '################################'] },
+    // 원시 지구: 정글(jungle). 강·호수·바다가 있다
+    s2_landing: { name: '원시 지구 · 첫 발자국', gen: 'free', camp: true, w: 112, h: 96, theme: 'jungle', desc: '캠페인 · 차원문이 열린 정글과 큰 강',
+      bases: [{ x: 40, y: 60 }, { x: 92, y: 24 }, { x: 88, y: 78, ore: 6, vents: 1 }, { x: 20, y: 20, ore: 5, vents: 1 }],
+      water: [[64, 96, 14], [108, 50, 9]], rivers: [[0, 40, 30, 36, 3.5], [30, 36, 58, 44, 3.5], [58, 44, 70, 70, 3.5], [70, 70, 64, 96, 4], [58, 44, 84, 46, 3], [84, 46, 108, 50, 3]],
+      fords: [[44, 34, 44, 46, 2.5], [62, 52, 72, 54, 2.5], [96, 42, 96, 54, 2.5]], rocks: [[20, 76, 4], [76, 18, 3.5], [100, 88, 3], [30, 86, 3]], sand: [[6, 70, 6], [64, 86, 8]], clear: [[10, 80, 5]] },
+    s2_delta: { name: '원시 지구 · 강 하구', gen: 'free', camp: true, w: 112, h: 96, theme: 'jungle', desc: '캠페인 · 세 갈래 강이 바다로 흘러드는 하구',
+      bases: [{ x: 16, y: 80 }, { x: 96, y: 16 }, { x: 18, y: 26, ore: 6, vents: 1 }, { x: 94, y: 72, ore: 6, vents: 1 }, { x: 56, y: 48, ore: 5, vents: 1 }],
+      water: [[112, 96, 22], [0, 0, 10], [0, 98, 10], [114, 0, 10]], rivers: [[0, 54, 40, 50, 3.5], [40, 50, 56, 60, 3.5], [56, 60, 92, 84, 4], [56, 36, 56, 60, 3.5], [56, 36, 50, 0, 3.5], [56, 60, 70, 96, 3.5]],
+      fords: [[26, 46, 26, 60, 2.5], [44, 44, 50, 58, 2.5], [48, 30, 64, 30, 2.5], [66, 62, 74, 74, 2.5]], rocks: [[36, 82, 3.5], [78, 14, 3.5], [86, 40, 3], [24, 10, 3]], sand: [[96, 70, 7]] },
+    s2_isles: { name: '원시 지구 · 화산 군도', gen: 'free', camp: true, w: 120, h: 80, theme: 'jungle', desc: '캠페인 · 바다 위 섬들. 한 곳의 모래톱만 걸어서 건넌다',
+      grid: ['~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~', '~~..........~~~~~~~~~~~~~~~~~~', '~.............~~~~~~~~~.....~~', '~..............~~~~~~.........~', '~...............~~~~...........', '~...............~~~~...........', '~..............,,,,,...........', '~~............~~~~~~~..........', '~~~~.........~~~~~~~~~........~', '~~~~~~....~~~~~~~~~~~~~~~...~~~', '~~~~~~~~~~~~~~...~~~~~~~~~~~~~~', '~~~~~~~~~~~~~.....~~~~~~~~~~~~~', '~~~~....~~~~~.....~~~~.......~~', '~~.........~~~...~~~..........~', '~...........~~~~~~~...........~', '~............~~~~~............~', '~............~~~~~~...........~', '~~..........~~~~~~~~.........~~', '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'],
+      cell: 4, bases: [{ x: 22, y: 20, clear: 6 }, { x: 98, y: 18, clear: 6 }, { x: 98, y: 62, ore: 6, vents: 1, clear: 6 }, { x: 24, y: 62, ore: 6, vents: 1, clear: 6 }, { x: 62, y: 46, ore: 4, vents: 1, clear: 4 }], rocks: [[40, 28, 3], [84, 30, 2.5], [60, 46, 1.5]] },
+    s2_mangrove: { name: '원시 지구 · 맹그로브 늪', gen: 'free', camp: true, w: 104, h: 104, theme: 'jungle', desc: '캠페인 · 얕은 웅덩이와 깊은 석호가 섞인 늪',
+      bases: [{ x: 16, y: 88 }, { x: 88, y: 16 }, { x: 20, y: 24, ore: 6, vents: 1 }, { x: 84, y: 84, ore: 6, vents: 1 }, { x: 52, y: 52, ore: 5, vents: 1 }],
+      water: [[34, 60, 8], [70, 44, 8], [52, 28, 6], [52, 78, 6], [86, 54, 5], [18, 50, 5]], shallow: [[44, 44, 7], [60, 60, 7], [30, 36, 5], [74, 68, 5], [40, 76, 5], [66, 28, 5]],
+      rocks: [[36, 92, 3], [68, 12, 3], [92, 36, 3], [12, 68, 3]], sand: [[52, 52, 5]] },
+    s2_rift: { name: '원시 지구 · 대륙의 끝', gen: 'free', camp: true, w: 128, h: 96, theme: 'jungle', desc: '캠페인 · 대륙 끝 절벽과 바다. 두 세력이 버티는 땅',
+      bases: [{ x: 18, y: 50 }, { x: 108, y: 18 }, { x: 108, y: 80 }, { x: 44, y: 18, ore: 6, vents: 1 }, { x: 44, y: 82, ore: 6, vents: 1 }, { x: 80, y: 50, ore: 6, vents: 1 }],
+      water: [[128, 50, 14], [64, 0, 9], [64, 96, 9]], rivers: [[64, 8, 64, 34, 3], [64, 66, 64, 88, 3], [90, 50, 116, 50, 3]], fords: [[56, 34, 72, 34, 2], [56, 66, 72, 66, 2]],
+      walls: [[30, 30, 30, 40, 1.5], [30, 60, 30, 70, 1.5], [84, 30, 96, 34, 1.4], [84, 70, 96, 66, 1.4]], rocks: [[54, 50, 3], [94, 50, 2.5]], sand: [[120, 50, 6]] },
+  } });
+
+  // ════════════ 캠페인 도구 ════════════
+  const P = G => G.camp.ps, me = 0, HERO = '대장 한별', AIDE = '기술병 미르', ALLY = '지휘관 벨카';
+  const ELITE = { id: 'elite', until: 1e9, mods: { hp: 1.4, damage: 1.3, speed: 1.05 } }; // 특전사(능력치 최대): ★2 + 이 보정
+  const mk = (G, team, def, x, y, rank, elite) => { const d = E[def], p = RTS.asMv(d, () => RTS.nearestFree(G, x, y, 10)), u = RTS.spawn(G, def, team, p.x, p.y); if (rank) u.rank = rank; if (elite) u.buffs.push(Object.assign({}, ELITE, { mods: Object.assign({}, ELITE.mods) })); u.hp = RTS.stat(G, u, 'hp'); return u; };
+  // 여러 유닛을 (x, y) 둘레 원으로: list = [[def, 수], …]
+  const ring = (G, team, list, x, y, rank, elite) => { const ids = []; let k = 0; for (const [def, n] of list) for (let i = 0; i < n; i++, k++) { const a = k * 2.399, r = 1.6 + Math.sqrt(k) * 1.1; ids.push(mk(G, team, def, x + Math.cos(a) * r, y + Math.sin(a) * r, rank, elite).id); } return ids; };
+  const hero = (G, x, y) => { const u = mk(G, me, 'p_hero', x, y, 2, true); G.camp.flags.hero = u.id; return u; };
+  const heroOf = G => { const u = G.byId[G.camp.flags.hero]; return u && !u.dead ? u : null; };
+  const nearOf = (u, x, y, r) => !!u && (u.x - x) ** 2 + (u.y - y) ** 2 <= r * r;
+  const workerNear = (G, x, y, r) => G.ents.some(e => e.team === me && !e.dead && E[e.def].gather && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r);
+  const workers = G => G.ents.filter(e => e.team === me && !e.dead && E[e.def].gather).length;
+  // 차원문 도착: 주인공과 공병 1기 이상이 그 자리에
+  const exitGoal = (key, x, y, r, text, label) => ({ text, key, at: [x, y, r, label || '차원문'], test: G => nearOf(heroOf(G), x, y, r) && workerNear(G, x, y, r) });
+  // 미로 규칙: 주인공 또는 공병 전부를 잃으면 바로 실패(stages의 fail 앞에 붙인다)
+  const mazeRule = M => { M.stages.forEach(S => { const f0 = S.fail; S.fail = G => (!heroOf(G) ? `${HERO}이(가) 쓰러졌습니다` : M.workerRule && !workers(G) ? '공병이 모두 쓰러졌습니다' : '') || (f0 ? f0(G) : ''); }); return M; };
+  const razeIds = (flag, text, label) => ({ text: G => `${text} (남은 ${C().alive(G, G.camp.flags[flag])})`, brief: text, prog: G => { const ids = G.camp.flags[flag] || []; return [ids.length - C().alive(G, ids), Math.max(1, ids.length)]; }, label: label || '목표' });
+  const marksOf = (flag, label) => G => (G.camp.flags[flag] || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 3.5, label }));
+  const razeHq = (team, text) => ({ text: G => `${text} (남은 ${C().left(G, team, 'hq')})`, brief: text, prog: G => [C().left(G, team, 'hq') ? 0 : 1, 1] });
+  const guards = (G, x, y, tier, n, team) => { const t = team === undefined ? C().npc(G) : team; return C().spawnAt(G, t, C().army(C().fac(G, t), tier, C().n(G, n)), x, y); };
+  const tierOf = n => (n < 4 ? 1 : n < 7 ? 2 : 3);
+  const wave = (G, team, from, tier, n, to, say) => { const t = team === undefined ? C().foe(G) : team, tgt = to || C().nearest(G, undefined, from); if (!tgt || t < 0) return;
+    C().spawnAt(G, t, C().army(C().fac(G, t), tier, C().n(G, n)), from.x, from.y, tgt); if (say) RTS.campSay(G, AIDE, say); };
+  // 다 갖춘 기지: 이미 있는 본진 둘레에 생산·연구·보급·방어 건물
+  const fullBase = (G, team, lv) => { const h = C().hq(G, team); if (!h) return; const f = C().fac(G, team), R = (role, dx, dy) => C().building(G, team, C().rid(f, role), h.x + dx, h.y + dy, lv || 0);
+    R('barracks', 7, -1); R('barracks', 7, 4); R('lab', -7, -3); R('factory', -7, 3); for (const [dx, dy] of [[0, 6], [3, 6], [-3, 6], [0, -6], [4, -6], [-4, -6]]) R('supply', dx, dy);
+    for (const [dx, dy] of [[11, 0], [-11, 0], [0, 10], [0, -10]]) R('defense', dx, dy); };
+  // 모든 유닛을 일정 비율로(강화 없음). 슈퍼 합체 유닛까지
+  const ROSTER = { pioneers: [['p_rifle', 8], ['p_gren', 4], ['p_medic', 2], ['p_tank', 3], ['p_gunship', 2], ['p_commando', 2], ['p_titan', 1], ['p_supcmd', 1], ['p_supertitan', 1]],
+    ironclad: [['i_blade', 8], ['i_striker', 4], ['i_mender', 2], ['i_colossus', 3], ['i_wasp', 2], ['i_duelist', 2], ['i_juggernaut', 1], ['i_supduel', 1], ['i_superjug', 1]],
+    swarm: [['s_claw', 10], ['s_spitter', 4], ['s_nurse', 2], ['s_brute', 3], ['s_drake', 2], ['s_venom', 2], ['s_behemoth', 1], ['s_supvenom', 1], ['s_superbeh', 1]] };
+  RTS.S2_ROSTER = ROSTER;
+  // 특전사부대: 슈퍼솔져 2, 특공대 3, 척탄병 5, 소총병 10, 의무병 2, 공병 3 — ★2 + 특전사 보정
+  const SPECIAL = [['p_supcmd', 2], ['p_commando', 3], ['p_gren', 5], ['p_rifle', 10], ['p_medic', 2], ['p_worker', 3]];
+  RTS.S2_SPECIAL = SPECIAL;
+  // 미로 부대: 앞 장에서 살아남은 부대(carry.s2squad)를 이어받는다. 없으면 기본 소수 정예
+  const SQUAD0 = [['p_supcmd', 1], ['p_commando', 1], ['p_gren', 2], ['p_rifle', 3], ['p_medic', 1], ['p_worker', 2]];
+  const squadFrom = (G, x, y, carry, extra) => { const list = carry && carry.s2squad && carry.s2squad.length ? carry.s2squad : SQUAD0.flatMap(([d, n]) => Array.from({ length: n }, () => ({ d, r: 2, el: 1 })));
+    let k = 0; for (const s of list.concat(extra || [])) { if (!E[s.d] || E[s.d].hero) continue; const a = k * 2.399, r = 2 + Math.sqrt(k) * 1.1; k++; const u = mk(G, me, s.d, x + Math.cos(a) * r, y + Math.sin(a) * r, s.r || 0, s.el);
+      if (E[s.d].gather) u.order = null; }
+    if (!G.ents.some(e => e.team === me && !e.dead && E[e.def].gather)) mk(G, me, 'p_worker', x + 1, y + 1, 2, 1); }; // 공병이 없으면 하나는 붙여 준다(미로 규칙)
+  // 프롤로그 뒤 미로로 가는 부대: 살아남은 특전사 중 소수 정예만(종류별 상한, 최대 12)
+  const PICK = [['p_worker', 2], ['p_supcmd', 2], ['p_commando', 2], ['p_medic', 1], ['p_gren', 2], ['p_rifle', 3]];
+  const squadPick = G => { const el = G.ents.filter(e => e.team === me && !e.dead && (e.buffs || []).some(b => b.id === 'elite') && !E[e.def].hero), out = [];
+    for (const [d, n] of PICK) el.filter(e => e.def === d).slice(0, n).forEach(e => out.push({ d, r: e.rank || 0, el: 1 }));
+    if (!out.some(s => E[s.d].gather)) out.push({ d: 'p_worker', r: 2, el: 1 }); return { s2squad: out }; };
+  const squadOut = G => ({ s2squad: G.ents.filter(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !E[e.def].hero && !e.cloneOf).map(e => ({ d: e.def, r: e.rank || 0, el: (e.buffs || []).some(b => b.id === 'elite') ? 1 : 0 })) });
+  const solo = (foe, extra) => [Object.assign({ role: 'me', faction: 'pioneers', base: null, noBase: true }, extra && extra.me), Object.assign({ role: 'foe', faction: foe, base: null, noBase: true, name: '차원의 그림자' }, extra && extra.foe), { role: 'npc', faction: (extra && extra.npc) || foe, name: '미로의 수호자' }];
+
+  // ════════════ 프롤로그 ════════════
+  const pro = [mazeRule({ id: 's2_0', title: '프롤로그 · 잿빛 심장, 다시', map: 'cm_core', music: 'boss', players: 1, tribe: false, s2intro: true,
+    teams: [{ role: 'me', faction: 'pioneers', base: 0, name: '개척단' }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회', allyAi: 'normal' }, { role: 'foe', faction: 'swarm', base: 2, name: '홀린 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm', name: '잿빛 심장' }],
+    brief: ['행성의 한가운데, 잿빛 심장이 다시 깨어났다. 이번엔 대장 한별이 직접 특전사부대를 이끈다.', '모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 심장을 멈춰라.', '대장 한별이 쓰러지면 실패한다.'],
+    setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
+      G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
+      guards(G, 60, 66, 2, 4);
+      [0, 1, 2].forEach(t => { fullBase(G, t); const h = C().hq(G, t), cx = t === 2 ? 60 : h.x + (60 - h.x) * .22, cy = t === 2 ? 26 : h.y - 8; ring(G, t, ROSTER[C().fac(G, t)], cx, cy); G.teams[t].res.ore += 600; G.teams[t].res.gas += 300; });
+      const h0 = C().hq(G, 0); hero(G, h0.x + 6, h0.y - 10); ring(G, me, SPECIAL, h0.x + 8, h0.y - 13, 2, true); },
+    stages: [
+      { say: [[HERO, '다시 여기다. 이번엔 끝을 낸다.'], [AIDE, '대장님, 특전사부대 준비 끝! 기지도 병력도 다 갖췄어요.'], [ALLY, '철갑회도 함께 간다. 결계부터 부숴라.']], marks: marksOf('wards', '결계'), goals: [razeIds('wards', '심장의 결계 넷 부수기', '결계')] },
+      { say: [['잿빛 심장', '…또 왔구나… 빛나는 자여…'], [HERO, '심장을 멈춘다. 전원 돌격!']], marks: marksOf('heart', '잿빛 심장'), goals: [razeIds('heart', '잿빛 심장 멈추기', '잿빛 심장')] },
+      { say: [['잿빛 심장', '…나는… 문이었다…'], [AIDE, '심장이 무너진 자리에서… 뭔가 빛나요!']], goals: [{ text: '무덤에서 무엇이 열리는지 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
+      { enter: G => RTS.emit(G, 'portal', { x: 60, y: 60 }), say: [[AIDE, '차원문이에요! 저 너머로 길이 이어져 있어요.'], [HERO, '내가 먼저 들어간다. 공병도 따라와!']], goals: [exitGoal('enter', 60, 60, 4, '대장 한별과 공병이 차원문으로 들어가기')] },
+    ],
+    events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 심장의 무덤에서 차원문이 열렸다 —'); } },
+      { every: 60, from: 120, run: (G, n) => { const npc = C().npc(G), h = G.byId[(G.camp.flags.heart || [])[0]]; if (!h || h.dead) return; const tgt = C().nearest(G, undefined, h); if (!tgt) return;
+        if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '잿빛 심장', '…가라, 나의 아이들아…'); } }],
+    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 광맥전선2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
+
+  // ════════════ 차원 미로 5장 ════════════
+  const mzSay = (a, b) => [[HERO, a], [AIDE, b]];
+  const maze = [
+    mazeRule({ id: 's2_1', title: '1장 · 갈라진 문', map: 'mz1', players: 1, tribe: false, workerRule: true, teams: solo('swarm'),
+      brief: ['차원문 너머는 끝없는 미로였다. 출구의 차원문을 찾아라.', '대장 한별과 공병 1기 이상이 함께 출구에 닿아야 한다. 둘 중 하나라도 모두 잃으면 실패.', '살아남은 부대는 다음 장으로 이어진다. 한별의 짧은 비행(E)으로 벽을 넘을 수 있다.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); guards(G, 30, 18, 1, 3); guards(G, 46, 14, 1, 3); guards(G, 48, 30, 2, 3); guards(G, 60, 38, 2, 4); },
+      stages: [{ say: mzSay('여긴… 하늘도 땅도 보랏빛이다.', '출구는 남동쪽 끝에서 느껴져요. 길이 꼬불꼬불해요!'), goals: [exitGoal('exit', 66, 42, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ at: 70, run: G => wave(G, undefined, { x: 10, y: 10 }, 1, 4, null, '뒤에서 그림자들이 따라와요!') }, { every: 80, from: 150, run: (G, n) => wave(G, undefined, { x: 10, y: 10 }, tierOf(n), 3 + n) }],
+      win: mzSay('하나 지났다.', '다음 문이 열려요. 모두 뛰어요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_2', title: '2장 · 봉인의 회랑', map: 'mz2', players: 1, tribe: false, workerRule: true, teams: solo('ironclad', { npc: 'ironclad' }),
+      brief: ['회랑 곳곳의 봉인석 넷이 출구를 잠갔다.', '봉인석을 모두 부수면 출구 차원문이 열린다. 봉인석마다 수호자가 지킨다.', '한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); const n = C().npc(G);
+        G.camp.flags.seals = [[74, 6], [42, 30], [10, 46], [62, 46]].map(([x, y]) => { const e = C().building(G, n, 'n_seal', x, y); guards(G, x, y + 3, 2, 3); return e && e.id; }).filter(Boolean); guards(G, 30, 22, 1, 3); },
+      stages: [{ say: mzSay('돌기둥이 빛난다. 저게 문을 잠근 거군.', '봉인석이 넷이에요. 지도에 표시했어요.'), marks: marksOf('seals', '봉인석'), goals: [razeIds('seals', '봉인석 넷 부수기', '봉인석')] },
+        { say: mzSay('문이 열렸다!', '출구는 남동쪽이에요!'), goals: [exitGoal('exit', 74, 46, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ every: 75, from: 90, run: (G, n) => wave(G, undefined, { x: 40, y: 6 }, tierOf(n), 3 + n, null, n === 1 ? '철갑 그림자들이 몰려와요!' : '') }],
+      win: mzSay('둘 지났다.', '공기가 축축해요… 물소리가 들려요.'), carryOut: squadOut }),
+    mazeRule({ id: 's2_3', title: '3장 · 물의 차원', map: 'mz3', players: 1, tribe: false, workerRule: true, teams: solo('swarm'),
+      brief: ['물이 흐르는 차원. 지상 부대는 얕은 여울로만 건넌다. 떠 있던 초계정 2척이 합류한다.', '물속에 숨은 심연충은 초계정의 음파 탐지나 ★1 의무병만 드러낸다.', '가운데 섬의 등대를 지나 출구로. 한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); mk(G, me, 'p_boat', 26, 14, 1, 1); mk(G, me, 'p_boat', 26, 18, 1, 1);
+        const n = C().npc(G); C().spawnAt(G, n, ['s_swimmer', 's_swimmer'], 46, 6); C().spawnAt(G, n, ['s_lurker'], 32, 30); C().spawnAt(G, n, ['s_lurker', 's_swimmer'], 60, 30); guards(G, 46, 22, 2, 3); guards(G, 74, 26, 2, 3); guards(G, 40, 46, 1, 3); },
+      stages: [{ say: mzSay('물이다… 배가 떠 있다!', '깊은 물은 못 건너요. 얕은 여울(밝은 물)로 가요. 물속에 뭔가 있어요!'), goals: [{ text: '가운데 섬의 등대에 닿기', key: 'isle', at: [46, 22, 5, '등대'], test: G => C().near(G, 46, 22, 5) }] },
+        { say: mzSay('출구가 보인다.', '남동쪽 끝이에요!'), goals: [exitGoal('exit', 82, 50, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ every: 70, from: 80, run: (G, n) => { const t = C().foe(G), tgt = C().nearest(G, undefined, { x: 46, y: 6 }); if (!tgt) return; C().spawnAt(G, t, C().army('swarm', 'sea', C().n(G, 1 + Math.ceil(n / 2))), 46, 6, tgt); if (n === 1) RTS.campSay(G, AIDE, '물 위로 헤엄충이 와요! 초계정으로 막아요!'); } }],
+      win: mzSay('셋 지났다.', '앞쪽 길이… 흔들려요. 무너지고 있어요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_4', title: '4장 · 무너지는 길', map: 'mz4', players: 1, tribe: false, workerRule: true, teams: solo('ironclad', { npc: 'swarm' }),
+      brief: ['미로가 뒤쪽부터 무너진다. 그림자 부대가 쉬지 않고 쫓아온다.', '5분 안에 동쪽 끝 출구에 닿아라. 시간이 지나면 길이 사라진다.', '한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 12); squadFrom(G, 12, 14, carry); guards(G, 40, 20, 1, 3); guards(G, 70, 14, 2, 3); guards(G, 96, 22, 2, 4); },
+      stages: [{ say: mzSay('달려! 뒤돌아보지 마라!', '동쪽 끝까지 5분이에요!'), goals: [exitGoal('exit', 122, 30, 4, '5분 안에 출구 차원문에 도착 (한별 + 공병)')],
+        fail: G => RTS.campStageSec(G) > 300 ? '길이 무너졌습니다' : '' }],
+      events: [{ every: 22, from: 15, run: (G, n) => wave(G, undefined, { x: 6, y: 20 }, tierOf(n), 2 + Math.floor(n / 2), null, n === 1 ? '뒤에서 쫓아와요! 멈추면 안 돼요!' : '') },
+        { at: 150, run: G => RTS.campSay(G, AIDE, '절반 남았어요! 2분 30초!') }, { at: 240, run: G => RTS.campSay(G, AIDE, '1분! 서둘러요!') }],
+      win: mzSay('빛이다… 바깥 공기다!', '대장님, 이건… 하늘이 파래요!'), carryOut: squadOut }),
+    mazeRule({ id: 's2_5', title: '5장 · 원시 지구', map: 's2_landing', players: 1, tribe: false, workerRule: true,
+      teams: [{ role: 'me', faction: 'pioneers', base: null, noBase: true }, { role: 'foe', faction: 'swarm', base: 1, name: '원시 포자군락', aiState: { hold: true, noTribe: true, noDip: true } }, { role: 'npc', faction: 'swarm', name: '정글의 짐승' }],
+      brief: ['미로를 빠져나오자 거대한 양치식물과 강이 펼쳐졌다. 여기는… 원시 지구다.', '빈터를 찾아 기지를 세워라: 사령부·병영 하나·보급고 둘을 완공하면 성공.', '이곳에도 포자가 먼저 와 있다. 한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { G.primal = true; hero(G, 10, 80); squadFrom(G, 12, 82, carry); G.camp.flags.portal = [8, 80]; guards(G, 30, 70, 1, 3); guards(G, 60, 62, 1, 4); },
+      stages: [
+        { say: mzSay('이 냄새… 숲이다. 진짜 숲이야.', '빈터는 북동쪽, 강 건너기 전이에요. 얕은 여울로 건너요.'), goals: [exitGoal('site', 40, 60, 6, '빈터에 도착 (한별 + 공병)', '빈터')] },
+        { enter: G => { const t = G.teams[me]; t.res.ore += 700; t.res.gas += 200; RTS.campSay(G, AIDE, '차원 보급 캡슐이 떨어졌어요! 광석 700, 에테르 200!'); },
+          say: mzSay('여기에 기지를 세운다.', '사령부부터요. 그다음 병영 하나, 보급고 둘!'),
+          goals: [{ text: '사령부 완공', prog: G => [Math.min(1, C().countRole(G, 'hq')), 1] }, { text: '병영 완공', prog: G => [Math.min(1, C().countRole(G, 'barracks')), 1] }, { text: '보급고 둘 완공', prog: G => [Math.min(2, C().countRole(G, 'supply')), 2] }] }],
+      events: [{ stage: 1, every: 70, from: 90, run: (G, n) => wave(G, undefined, { x: 92, y: 24 }, 1, 2 + n, null, n === 1 ? '포자충이 정찰하러 와요!' : '') }],
+      win: [[HERO, '여기서부터 다시 시작이다.'], [AIDE, '대장님… 저기 강 건너에, 다른 깃발도 보여요.'], ['', '— 차원 미로를 빠져나왔습니다 · 원시 지구 진영 전투가 열립니다 —']], carryOut: squadOut }),
+  ];
+
+  // ════════════ 원시 지구 진영 전투 4장 ════════════
+  const ESCORT = [['p_commando', 1], ['p_rifle', 4], ['p_medic', 1]]; // 진영 전투에서 한별과 함께 시작하는 호위(특전사)
+  const war = (o) => mazeRule(Object.assign({ players: 1, tribe: false }, o, { setup(G, carry) { G.primal = true; const h = C().hq(G, me); if (h) { hero(G, h.x + 5, h.y - 5); ring(G, me, ESCORT, h.x + 7, h.y - 6, 2, true); } if (o.setup) o.setup(G, carry); } }));
+  const warM = [
+    war({ id: 's2_6', title: '전투 1 · 강 하구', map: 's2_delta', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['세 갈래 강이 바다로 흘러드는 하구. 포자군락이 북동쪽에 둥지를 틀었다.', '여울로 강을 건너거나 조선소를 지어 물길로 가라. 포자군락 생체는 물에서 느려지지 않는다.', '포자군락 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
+      stages: [{ say: [[HERO, '첫 싸움이다. 강을 우리 편으로 만든다.'], [AIDE, '물가에 조선소(공병 N)를 지으면 배를 만들 수 있어요.']], goals: [razeHq(1, '원시 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '하구를 되찾았다.'], [AIDE, '남쪽 바다 건너 섬에서 연기가 올라요. 철갑회 깃발이에요!']] }),
+    war({ id: 's2_7', title: '전투 2 · 화산 군도', map: 's2_isles', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'npc', faction: 'ironclad' }],
+      brief: ['바다 위 섬들. 걸어서 건널 수 있는 건 가운데 모래톱 한 곳뿐이다.', '조선소로 바다를 장악하고, 강습기나 배로 섬을 넘어라. 잠수 장어봇을 조심하라(초계정·★1 의무병이 드러낸다).', '녹슨 철갑회 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
+      stages: [{ say: [[ALLY + '(녹슨 자)', '…이 행성도 우리 것이다…'], [HERO, '여기까지 따라왔나. 바다에서 끝낸다.']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '바다는 우리 것이다.'], [AIDE, '늪지대 쪽에서 이상한 물결이 일어요. 물 밑에 뭔가 많아요.']] }),
+    war({ id: 's2_8', title: '전투 3 · 맹그로브 늪', map: 's2_mangrove', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '늪의 포자군락', aiState: { noTribe: true }, boost: { easy: 1, normal: 1.1, hard: 1.2 } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['얕은 웅덩이와 깊은 석호가 뒤섞인 늪. 석호마다 심연충이 숨어 있다.', '늪 곳곳의 산란못 셋을 부수고 본진을 무너뜨려라.', '한별이 쓰러지면 실패.'],
+      setup(G) { const n = C().npc(G); G.camp.flags.ponds = [[34, 52], [70, 36], [52, 70]].map(([x, y]) => { const e = C().building(G, n, 's_dock', x, y, 1); guards(G, x, y + 3, 2, 3); return e && e.id; }).filter(Boolean);
+        C().spawnAt(G, n, ['s_lurker', 's_lurker'], 34, 60); C().spawnAt(G, n, ['s_lurker', 's_lurker'], 70, 44); },
+      stages: [{ say: [[AIDE, '산란못이 셋이에요. 물속 심연충은 초계정이 있어야 보여요.'], [HERO, '눈을 먼저 키운다. 조선소부터!']], marks: marksOf('ponds', '산란못'), goals: [razeIds('ponds', '늪의 산란못 셋 부수기', '산란못')] },
+        { say: [[HERO, '이제 본진이다.']], goals: [razeHq(1, '늪의 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '늪이 조용해졌다.'], [AIDE, '대륙 끝에서 두 세력이 손을 잡았대요. 마지막 싸움이에요.']] }),
+    war({ id: 's2_9', title: '전투 4 · 대륙의 끝', map: 's2_rift', music: 'boss',
+      teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'foe', faction: 'swarm', base: 2, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
+      brief: ['대륙 끝, 녹슨 철갑회와 원시 포자군락이 함께 버틴다.', '두 세력의 본진을 모두 무너뜨려라. 바다와 강, 여울을 모두 써야 한다.', '한별이 쓰러지면 실패. 이 싸움이 시즌2 도입부의 끝이다.'],
+      stages: [{ say: [[HERO, '이 땅에서 싸움을 끝낸다. 그다음은 함께 사는 법을 찾는다.'], [AIDE, '북동쪽 철갑회, 남동쪽 포자군락이에요!']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기'), razeHq(2, '원시 포자군락 본진 모두 무너뜨리기')] }],
+      win: [[HERO, '…끝났다. 이제 이 행성, 아니 이 지구에서 무엇을 할지 정할 차례다.'], ['', '— 광맥전선2 · 원시 지구 도입부 끝 —']] }),
+  ];
+
+  RTS.CAMPAIGN.groups.push(
+    { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
+    { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
+    { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
+  // 해금: 프롤로그는 처음부터, 미로는 프롤로그를 깨면, 진영 전투는 미로 5장을 깨면(각 묶음 안은 앞 장을 깨야 다음)
+  const st0 = RTS.campStatus;
+  RTS.campStatus = function (p) { const s = st0(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false);
+    const proDone = done('s2_0'), mazeDone = done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
+    s.s2 = { proDone, mazeDone };
+    s.groupOpen = g => g.kind === 's2pro' || (g.kind === 's2maze' && proDone) || (g.kind === 's2war' && mazeDone) || g0(g);
+    s.visible = g => !!g.s2 || v0(g);
+    s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
+    return s; };
+  // 시즌2 오프닝 화면 글(app.js)
+  RTS.S2 = { title: '광맥전선 2', sub: '원시 지구', first: 's2_1',
+    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '대장 한별과 특전사부대는 빛을 따라 문 너머로 뛰어들었다.', '끝없이 꼬인 차원 미로, 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '그리고 그곳에도, 이미 누군가 와 있었다.'] };
+})();

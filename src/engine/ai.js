@@ -125,7 +125,7 @@ RTS.aiThink = function (G, t) {
   RTS.aiDiplomacy(G, t, diff, units);
   if (RTS.aiTribe) RTS.aiTribe(G, t, diff, units);
   // 투자는 생산보다 먼저 판단해 병력에 자금이 전부 묶이지 않게 한다
-  if (!S.saveHq && !S.danger && !S.techNeed) RTS.aiInvest(G, t, diff, workers.length >= Math.min(wantWorkers, 14) && !(plan.delayTech && !S.rushDone));
+  if (!S.saveHq && !S.danger && !S.techNeed && !S.navalNeed) RTS.aiInvest(G, t, diff, workers.length >= Math.min(wantWorkers, 14) && !(plan.delayTech && !S.rushDone));
   // 생산: 작전에 따라 에테르 없는 유닛(t1)과 에테르 유닛(t2) 비중을 바꾼다
   const hold = (S.saving || S.saveHq) && !threat;
   // 시간이 지날수록 에테르 유닛 비중을 늘리고(10분부터 20분까지 최대 2배), 합체가 열린 재료는 더 뽑는다
@@ -135,7 +135,7 @@ RTS.aiThink = function (G, t) {
   let healers = RTS.healerCount(G, t.id); const healCap = RTS.healerCap(G, t.id);
   for (const b of builds) {
     const d = D[b.def]; if (hold || !RTS.complete(b) || b.prod.length || !d.trains || d.dropoff) continue;
-    const keep = S.techNeed && !threat ? S.techNeed : null, fits = c => !keep || (t.res.ore - (c.ore || 0) >= (keep.ore || 0) && t.res.gas - (c.gas || 0) >= (keep.gas || 0));
+    const keep = (S.techNeed || S.navalNeed) && !threat ? (S.techNeed || S.navalNeed) : null, /* navalNeed: 조선소 값 모으기(water.js) */ fits = c => !keep || (t.res.ore - (c.ore || 0) >= (keep.ore || 0) && t.res.gas - (c.gas || 0) >= (keep.gas || 0));
     const opts = P.army.filter(a => d.trains.includes(a.u) && RTS.techOk(t, D[a.u]) && RTS.canPay(t, D[a.u].cost) && fits(D[a.u].cost) && !(D[a.u].heal && healers >= healCap));
     if (!opts.length) continue;
     const wt = o => o.w * (D[o.u].cost.gas > 0 ? plan.t2 * late : plan.t1) * (fuseWant[o.u] || 1);

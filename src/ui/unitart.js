@@ -29,6 +29,7 @@
   //    s.recoil: 방금 쏜 정도(1 → 0), s.feet: 3/4 시점(발은 몸통 아래에 가려지므로 몸통 그림에 넣고 under 부품은 그리지 않는다)
   //    base와 part.draw는 s.t에 따라 바뀌면 안 된다. 아이콘·맞은 번쩍임은 U.<이름>이 정지 모습을 이어 그린다(아래 whole).
   const LIVE = RTS.art.live = RTS.art.live || {};
+  RTS.UH = { poly, rr, ell, dot, ln, grad, visor, OUT }; // 다른 파일(s2art.js)이 쓰는 도형
   const walk = s => s.moving ? Math.sin(s.t * .4) : 0, bobOf = (s, a) => s.moving ? Math.sin(s.t * .8) * a : 0;
   const bootPart = (y, r, col, sign, amp) => ({ under: true, box: [-2 - r - .8 - amp - 1.5, y - r - 1.5, -2 + r + .8 + amp + 1.5, y + r + 1.5], pivot: [-2, y],
     draw(c) { ell(c, -2, y, r + .8, r, col); }, move: s => [walk(s) * amp * sign, 0, 0] });
