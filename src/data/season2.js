@@ -218,13 +218,15 @@
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
     { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
     { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
-  // 해금: 프롤로그는 처음부터, 미로는 프롤로그를 깨면, 진영 전투는 미로 5장을 깨면(각 묶음 안은 앞 장을 깨야 다음)
+  // 해금: 광맥전선2는 1편 최종장(RTS.S2_NEED, 히든 캠페인 「잿빛 심장」 마지막 장)을 깨야 목록에 나타난다(그 전에는 있는지도 보이지 않는다).
+  //   그다음 프롤로그 → 미로(프롤로그를 깨면) → 진영 전투(미로 5장을 깨면). 각 묶음 안은 앞 장을 깨야 다음
+  RTS.S2_NEED = 'h3';
   const st0 = RTS.campStatus;
   RTS.campStatus = function (p) { const s = st0(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false);
-    const proDone = done('s2_0'), mazeDone = done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
-    s.s2 = { proDone, mazeDone };
-    s.groupOpen = g => g.kind === 's2pro' || (g.kind === 's2maze' && proDone) || (g.kind === 's2war' && mazeDone) || g0(g);
-    s.visible = g => !!g.s2 || v0(g);
+    const open = done(RTS.S2_NEED), proDone = open && done('s2_0'), mazeDone = proDone && done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
+    s.s2 = { open, proDone, mazeDone };
+    s.groupOpen = g => g.s2 ? open && (g.kind === 's2pro' || (g.kind === 's2maze' && proDone) || (g.kind === 's2war' && mazeDone)) : g0(g);
+    s.visible = g => g.s2 ? open : v0(g);
     s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
     return s; };
   // 시즌2 오프닝 화면 글(app.js)

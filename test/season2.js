@@ -62,9 +62,11 @@ G = mk('s2_8'); ok(G.camp.flags.ponds.length === 3, '산란못 3'); RTS.kill(G, 
 
 // 6. 해금
 let st = RTS.campStatus({ done: {} }); const g = id => RTS.campGroup(id);
-ok(st.open('s2_0') && !st.open('s2_1') && !st.open('s2_6'), '처음엔 프롤로그만'); ok(st.visible(g('s2maze')), '미로 묶음 보임(잠김)');
-st = RTS.campStatus({ done: { s2_0: { best: 1 } } }); ok(st.open('s2_1') && !st.open('s2_2'), '프롤로그 → 미로 1장');
-st = RTS.campStatus({ done: { s2_0: {}, s2_1: {}, s2_2: {}, s2_3: {}, s2_4: {}, s2_5: {} } }); ok(st.open('s2_6') && !st.open('s2_7'), '미로 끝 → 진영 전투');
+ok(!st.open('s2_0') && !st.visible(g('s2pro')) && !st.visible(g('s2maze')) && !st.visible(g('s2war')), '1편 최종장 전에는 광맥전선2가 보이지 않음');
+st = RTS.campStatus({ done: { s2_0: {}, s2_1: {} } }); ok(!st.open('s2_2') && !st.visible(g('s2maze')), '최종장 없이 기록만 있어도 숨김');
+st = RTS.campStatus({ done: { h3: { best: 1 } } }); ok(st.open('s2_0') && !st.open('s2_1') && !st.open('s2_6') && st.visible(g('s2maze')), '최종장 → 프롤로그만 열림(미로 묶음은 잠긴 채 보임)');
+st = RTS.campStatus({ done: { h3: {}, s2_0: { best: 1 } } }); ok(st.open('s2_1') && !st.open('s2_2'), '프롤로그 → 미로 1장');
+st = RTS.campStatus({ done: { h3: {}, s2_0: {}, s2_1: {}, s2_2: {}, s2_3: {}, s2_4: {}, s2_5: {} } }); ok(st.open('s2_6') && !st.open('s2_7'), '미로 끝 → 진영 전투');
 ok(RTS.campStatus({ done: {} }).open('p1'), '전편 캠페인은 그대로');
 
 // 7. 결정성·저장 복원(물 미로)
