@@ -385,7 +385,7 @@ function trainedOne(G, b, t, id, ud, pos) {
 }
 
 // ── 이동 ───────────────────────────────────────────────────
-function pathFor(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
+function pathFor(G, u) { const o = RTS.MV; RTS.MV = RTS.mvOf(defOf(u)); try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
 function pathFor0(G, u) {
   const d = defOf(u); u.needPath = false; u.pathT = G.tick; u.stuck = 0;
   const t = u.destEnt && G.byId[u.destEnt];
@@ -440,7 +440,7 @@ function separate(G) {
     fixPos(G, a);
   }
 }
-function fixPos(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { fixPos0(G, u); } finally { RTS.MV = o; } }
+function fixPos(G, u) { const o = RTS.MV; RTS.MV = RTS.mvOf(defOf(u)); try { fixPos0(G, u); } finally { RTS.MV = o; } }
 function fixPos0(G, u) {
   if (defOf(u).air) { u.x = Math.max(.5, Math.min(G.w - .5, u.x)); u.y = Math.max(.5, Math.min(G.h - .5, u.y)); return; }
   if (RTS.walkable(G, u.x | 0, u.y | 0)) return;

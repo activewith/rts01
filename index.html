@@ -236,7 +236,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'c76c4eb';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '3846ed1';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -417,13 +417,15 @@ RTS.tile = (G, x, y) => (x < 0 || y < 0 || x >= G.w || y >= G.h ? 1 : G.tiles[y 
 RTS.walkable = (G, x, y) => {
   if (x < 0 || y < 0 || x >= G.w || y >= G.h) return false;
   const i = y * G.w + x;
-  return (RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
+  return (RTS.MV === 2 ? RTS.amphiPass : RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
 };
 RTS.terrainPass = [true, false, true, false, false, true]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음), 4 깊은 물(배만), 5 얕은 물(지상은 느리게, 배도 다님)
 // 물(2026-12, water.js): 배(def.naval)를 움직이는 동안만 RTS.MV = 1로 두고 navalPass로 통행을 판정한다. 길 찾기·빈칸 찾기·위치 고치기가 모두 walkable을 거치므로 함께 바뀐다.
 RTS.navalPass = [false, false, false, false, true, true];
+RTS.amphiPass = [true, false, true, false, true, true]; // 수륙양용(def.hover, 호버크래프트 2026-12-06): 땅·모래·깊은 물·얕은 물 모두. RTS.MV = 2
 RTS.MV = 0;
-RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = d && d.naval ? 1 : 0; try { return fn(); } finally { RTS.MV = o; } };
+RTS.mvOf = d => (d && d.hover ? 2 : d && d.naval ? 1 : 0);
+RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = RTS.mvOf(d); try { return fn(); } finally { RTS.MV = o; } };
 // 고지대: G.elev[i] = 높이 단계×4. 경사로 칸은 아래 단계×4 + 0~4(위로 갈수록 큼). 4 미만이면 게임 판정에서 아래 단계로 본다.
 // 높이가 없는 맵(G.elev 없음)은 모두 0단계다. 공중 유닛은 높이 규칙을 받지 않는다.
 RTS.lvl = (G, x, y) => { if (!G.elev) return 0; const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= G.w || yi >= G.h ? 0 : G.elev[yi * G.w + xi] >> 2; };
@@ -479,7 +481,7 @@ RTS.openSpot = function (G, x, y, maxR = 14) {
   return RTS.nearestFree(G, x, y, maxR);
 };
 // 지상 유닛이 갇힌 곳에 있으면 가까운 열린 곳으로 옮긴다. 옮겼으면 true
-RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
+RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval || d.hover) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
   if (d.kind !== 'unit' || d.air || d.immobile || u.inside || u.dead || !RTS.pocketAt(G, u.x | 0, u.y | 0)) return false;
   const f = RTS.openSpot(G, u.x, u.y); if (RTS.pocketAt(G, f.x | 0, f.y | 0)) return false;
   u.x = u.px = f.x; u.y = u.py = f.y; u.stuck = 0; u.stuckN = 0; if (u.dest) u.needPath = true; return true; };
@@ -1131,7 +1133,7 @@ function trainedOne(G, b, t, id, ud, pos) {
 }
 
 // ── 이동 ───────────────────────────────────────────────────
-function pathFor(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
+function pathFor(G, u) { const o = RTS.MV; RTS.MV = RTS.mvOf(defOf(u)); try { pathFor0(G, u); } finally { RTS.MV = o; } } // 배는 물길로(water.js)
 function pathFor0(G, u) {
   const d = defOf(u); u.needPath = false; u.pathT = G.tick; u.stuck = 0;
   const t = u.destEnt && G.byId[u.destEnt];
@@ -1186,7 +1188,7 @@ function separate(G) {
     fixPos(G, a);
   }
 }
-function fixPos(G, u) { const o = RTS.MV; RTS.MV = defOf(u).naval ? 1 : 0; try { fixPos0(G, u); } finally { RTS.MV = o; } }
+function fixPos(G, u) { const o = RTS.MV; RTS.MV = RTS.mvOf(defOf(u)); try { fixPos0(G, u); } finally { RTS.MV = o; } }
 function fixPos0(G, u) {
   if (defOf(u).air) { u.x = Math.max(.5, Math.min(G.w - .5, u.x)); u.y = Math.max(.5, Math.min(G.h - .5, u.y)); return; }
   if (RTS.walkable(G, u.x | 0, u.y | 0)) return;
@@ -2573,7 +2575,7 @@ RTS.netGameOpts = function (o) {
 // 조선소(def.coast): 바닥판 둘레 coastR칸 안에 깊은 물이 coastN칸 이상 있어야 짓는다. 배는 그 둘레 물에서 나온다.
 RTS.WATER = { wade: .6, coastR: 3, coastN: 6, surface: 2.5 };
 // 얕은 물 속도 배율: 공중·배·물에 강한 유닛(def.amphib, 포자군락 생체는 진영 규칙 swim)은 그대로
-RTS.wadeMul = function (G, u) { const d = RTS.defOf(u); if (d.air || d.naval || d.amphib) return 1; if (RTS.tile(G, u.x | 0, u.y | 0) !== 5) return 1;
+RTS.wadeMul = function (G, u) { const d = RTS.defOf(u); if (d.air || d.naval || d.amphib || d.hover) return 1; if (RTS.tile(G, u.x | 0, u.y | 0) !== 5) return 1;
   const f = u.team >= 0 && G.teams[u.team] && RTS.defs.factions[G.teams[u.team].faction], bio = (d.tags || []).includes('bio');
   return f && bio ? (f.swim ? 1 : f.wade || RTS.WATER.wade) : RTS.WATER.wade; }; // 진영 규칙: swim(생체가 물에서 느려지지 않음), wade(생체의 얕은 물 속도 배율)
 RTS.coastOk = function (G, tx, ty, w, h) { const R = RTS.WATER.coastR; let n = 0;
@@ -2612,6 +2614,33 @@ RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.
   if (!spot) { S.dockNo = G.tick + 120 * RTS.HZ; return; }
   const w = G.ents.filter(e => e.team === t.id && !e.dead && D[e.def].gather && !(e.order && e.order.type === 'build')).sort((a, b) => Math.hypot(a.x - spot.x, a.y - spot.y) - Math.hypot(b.x - spot.x, b.y - spot.y) || a.id - b.id)[0];
   if (w) RTS.command(G, t.id, { type: 'place', ids: [w.id], def: dock, tx: spot.x, ty: spot.y }); };
+
+// ── 호버크래프트(2026-12-06): 수륙양용(def.hover, RTS.MV = 2). ★1 방어막(hshield), ★2 분리 공격(hsplit). 수송선 ★2 스텔스(tcloak) ──
+// 방어막: shieldTime초 동안 둘레 shieldR칸 안의 내 편(유닛·건물)이 받는 피해 ×shieldTaken. 분리: 반쪽 2기(def.half, 체력을 나눠 갖고 공격력 splitDmg배)로
+// splitTime초 싸운 뒤 남은 반쪽 자리에 다시 하나로 합친다(체력 = 남은 반쪽 합). 둘 다 쓰러지면 호버크래프트도 쓰러진다. 분리하는 동안 본체는 빠져 있다(inside = 자기 id).
+RTS.HOVER = { shieldR: 5, shieldTime: 8, shieldTaken: .5, shieldCd: 30, splitTime: 15, splitCd: 35, splitDmg: .65, gap: 1.3 };
+(function () { const dmg0 = RTS.damage;
+  RTS.damage = function (G, t, dmg, src) {
+    if (G._shT !== G.tick) { G._shT = G.tick; G._sh = G.ents.filter(e => !e.dead && !e.inside && (e.shieldUntil || 0) > G.tick); }
+    if (G._sh.length && !t.inside) { const R = RTS.HOVER.shieldR; for (const s of G._sh) if (RTS.ally(G, s.team, t.team) && (s.x - t.x) ** 2 + (s.y - t.y) ** 2 <= R * R) { dmg *= RTS.HOVER.shieldTaken; break; } }
+    return dmg0(G, t, dmg, src); }; })();
+RTS.hoverShield = function (G, u) { u.shieldUntil = G.tick + Math.round(RTS.HOVER.shieldTime * RTS.HZ); G._shT = -1; RTS.emit(G, 'shield', { e: u }); };
+RTS.hoverSplit = function (G, u) { const d = RTS.defOf(u), H = RTS.HOVER; if (!d.half || u.split || u.inside) return false;
+  const a = (u.facing || 0) + Math.PI / 2, ids = [], hp = Math.max(1, u.hp / 2);
+  for (const sg of [-1, 1]) { const hd = RTS.defs.entities[d.half], p = RTS.asMv(hd, () => RTS.nearestFree(G, u.x + Math.cos(a) * H.gap * sg, u.y + Math.sin(a) * H.gap * sg, 4)) || { x: u.x, y: u.y };
+    const h = RTS.spawn(G, d.half, u.team, p.x, p.y); h.rank = u.rank || 0; h.hp = Math.min(RTS.stat(G, h, 'hp'), hp); h.cloneOf = u.id; h.splitOf = u.id; h.facing = u.facing; h.buffs = (u.buffs || []).map(b => Object.assign({}, b, { mods: Object.assign({}, b.mods) }));
+    if (u.order && (u.order.type === 'attack' || u.order.type === 'amove')) RTS.issue(G, h, Object.assign({}, u.order)); ids.push(h.id); RTS.emit(G, 'merged', { e: h, from: [] }); }
+  u.split = { ids, until: G.tick + Math.round(H.splitTime * RTS.HZ) }; u.inside = u.id; u.order = null; u.path = null; u.needPath = false; u.queue = []; u.tgt = 0; u.shieldUntil = 0;
+  RTS.emit(G, 'notice', { team: u.team, text: `${d.name}: 둘로 나뉘어 공격합니다(${H.splitTime}초)`, kind: 'ok' }); return true; };
+RTS.hoverJoin = function (G, u) { const sp = u.split; if (!sp) return; const hs = sp.ids.map(i => G.byId[i]).filter(h => h && !h.dead); u.split = null; u.inside = 0;
+  if (!hs.length) { RTS.kill(G, u, null); return; }
+  const x = hs.reduce((s, h) => s + h.x, 0) / hs.length, y = hs.reduce((s, h) => s + h.y, 0) / hs.length, p = RTS.asMv(RTS.defOf(u), () => RTS.nearestFree(G, x, y, 6)) || { x: hs[0].x, y: hs[0].y };
+  u.x = u.px = p.x; u.y = u.py = p.y; u.hp = Math.max(1, Math.min(RTS.stat(G, u, 'hp'), hs.reduce((s, h) => s + h.hp, 0))); u.kills = (u.kills || 0) + hs.reduce((s, h) => s + (h.kills || 0), 0); u.facing = hs[0].facing;
+  for (const h of hs) RTS.kill(G, h, null, true); u.cds.hsplit = G.tick + Math.round(RTS.HOVER.splitCd * RTS.HZ); RTS.emit(G, 'merged', { e: u, from: hs.map(h => h.id) }); };
+RTS.addSystem({ id: 'hover', run(G) { for (const e of G.ents) { if (e.dead || !e.split) continue; e.order = null; e.path = null;
+  const alive = e.split.ids.some(i => G.byId[i] && !G.byId[i].dead); if (!alive || G.tick >= e.split.until) RTS.hoverJoin(G, e); } } });
+// 숨은 수송선: 은신과 같은 규칙(첫 번째 무료, 둘째부터 체력 10%, 12초, 끝난 뒤 쉬는 시간은 능력 재사용 대기)
+RTS.foesNearOf = (G, u, r) => { let n = 0; RTS.query(G, u.x, u.y, r, o => { if (!o.dead && RTS.foe(G, u.team, o.team) && RTS.defOf(o).kind === 'unit' && Math.hypot(o.x - u.x, o.y - u.y) <= r) n++; }); return n; };
 
 // campaign.js — 캠페인 모드. 이어지는 이야기 속 미션을 차례로 깬다.
 // 미션 데이터는 src/data/campaign.js의 RTS.CAMPAIGN. 게임 상태에는 G.camp(미션 id, 단계, 깃발·누적값)만 들어가서 저장·이어하기와 두 기기 결정성이 유지된다.
@@ -3670,35 +3699,59 @@ RTS.HANDICAPS = {
     // ── 물 유닛(water.js): naval = 물에서만 다님, sonar = 잠수 유닛을 드러냄, dive = 늘 잠수(쏜 직후 2.5초만 드러남) ──
     // 2026-12-06: 고속정(예전 초계정)을 크게, 수송선 추가(공격 없음·방어 높음·크기 고속정의 2배), 잠수 유닛은 생산하지 않고 합체로만(고속정 2 + 수송선 1)
     p_boat: { kind: 'unit', name: '고속정', abbr: '고', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .85, hp: 180, armor: 1, speed: 3.7, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 9, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 고속정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다. 2척 + 수송선 1척을 합체하면 잠항정' },
-    p_transport: { kind: 'unit', name: '수송선', abbr: '수', key: 'T', art: 'p_transport', naval: true, transport: 6, maxR: .9, r: 1.7, hp: 520, armor: 5, speed: 2.7, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
-      desc: '지상 소형·중형 유닛 6기를 태워 물을 건넌다(유닛을 고른 채 수송선을 우클릭·탭, 주변 태우기 E, 모두 내리기 R). 공격하지 못하지만 방어가 높다. 가라앉으면 탄 유닛이 다친다' },
-    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', art: 'p_sub', naval: true, dive: true, r: 1.05, hp: 420, armor: 2, speed: 3.2, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
-      weapon: { damage: 40, range: 5.5, cooldown: 1.8, air: false, speed: 9, art: 'shell' }, desc: '고속정 2척 + 수송선 1척을 합체한 잠수정(조선소 강화 1단계). 물속에 숨어 다니며 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
+      weapon: { damage: 9, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 고속정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다. 2척을 합체하면 잠항정' },
+    p_transport: { kind: 'unit', name: '수송선', abbr: '수', key: 'T', art: 'p_transport', naval: true, transport: 6, maxR: .9, r: 1.7, hp: 520, armor: 5, speed: 2.7, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '지상 소형·중형 유닛 6기를 태워 물을 건넌다(유닛을 고른 채 수송선을 우클릭·탭, 주변 태우기 E, 모두 내리기 R). 공격하지 못하지만 방어가 높다. ★2 스텔스(F). 가라앉으면 탄 유닛이 다친다' },
+    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', art: 'p_sub', naval: true, dive: true, r: 1.05, hp: 380, armor: 2, speed: 3.3, sight: 9, supply: 4, cost: { ore: 200, gas: 50 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 40, range: 5.5, cooldown: 1.8, air: false, speed: 9, art: 'shell' }, desc: '고속정 2척을 합체한 잠수정(조선소 강화 1단계). 잠항정 1 + 수송선 1을 합체하면 호버크래프트. 물속에 숨어 다니며 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
     i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .82, hp: 165, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 8, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 쌍동 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다. 2척 + 수송 바지선 1척을 합체하면 장어봇' },
-    i_barge: { kind: 'unit', name: '수송 바지선', abbr: '바', key: 'T', art: 'i_barge', naval: true, transport: 6, maxR: .9, r: 1.64, hp: 560, armor: 5, speed: 2.6, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
-      desc: '철판 갑판의 수송 바지선. 지상 소형·중형 유닛 6기를 태운다(태우기 E, 내리기 R). 공격하지 못하지만 방어가 높다' },
-    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', art: 'i_eel', naval: true, dive: true, r: 1, hp: 430, armor: 3, speed: 3.1, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
-      weapon: { damage: 36, range: 5, cooldown: 1.7, air: false, speed: 10, art: 'shell' }, desc: '수상 드론정 2척 + 수송 바지선 1척을 합체한 잠수 기계(부두 강화 1단계). 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
+      weapon: { damage: 8, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 쌍동 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다. 2척을 합체하면 장어봇' },
+    i_barge: { kind: 'unit', name: '수송 바지선', abbr: '바', key: 'T', art: 'i_barge', naval: true, transport: 6, maxR: .9, r: 1.64, hp: 560, armor: 5, speed: 2.6, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '철판 갑판의 수송 바지선. 지상 소형·중형 유닛 6기를 태운다(태우기 E, 내리기 R). 공격하지 못하지만 방어가 높다. ★2 스텔스(F)' },
+    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', art: 'i_eel', naval: true, dive: true, r: 1, hp: 380, armor: 3, speed: 3.2, sight: 9, supply: 4, cost: { ore: 200, gas: 50 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 36, range: 5, cooldown: 1.7, air: false, speed: 10, art: 'shell' }, desc: '수상 드론정 2척을 합체한 잠수 기계(부두 강화 1단계). 장어봇 1 + 바지선 1을 합체하면 부양 강습정. 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
     s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .8, hp: 150, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
-      weapon: { damage: 10, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지). 2기 + 운반충 1기를 합체하면 심연충' },
-    s_carrier: { kind: 'unit', name: '운반충', abbr: '운', key: 'T', art: 's_carrier', naval: true, transport: 6, maxR: .9, r: 1.6, hp: 500, armor: 4, speed: 2.8, sight: 9, supply: 2, cost: { ore: 100, gas: 25 }, time: 22, tags: ['bio'], abilities: ['loadnear', 'unload'],
-      desc: '등껍질 속에 지상 소형·중형 유닛 6기를 품고 헤엄친다(태우기 E, 내리기 R). 공격하지 못하지만 껍질이 단단하다' },
-    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', art: 's_lurker', naval: true, dive: true, r: 1.05, hp: 440, armor: 2, speed: 3, sight: 9, supply: 3.5, cost: { ore: 250, gas: 75 }, time: 24, tags: ['bio'], fused: true,
-      weapon: { damage: 38, range: 5, cooldown: 1.8, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '헤엄충 2기 + 운반충 1기를 합체한 심연의 포자충(산란못 강화 1단계). 물 밑에 숨어 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
+      weapon: { damage: 10, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지). 2기를 합체하면 심연충' },
+    s_carrier: { kind: 'unit', name: '운반충', abbr: '운', key: 'T', art: 's_carrier', naval: true, transport: 6, maxR: .9, r: 1.6, hp: 500, armor: 4, speed: 2.8, sight: 9, supply: 2, cost: { ore: 100, gas: 25 }, time: 22, tags: ['bio'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '등껍질 속에 지상 소형·중형 유닛 6기를 품고 헤엄친다(태우기 E, 내리기 R). 공격하지 못하지만 껍질이 단단하다. ★2 스텔스(F)' },
+    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', art: 's_lurker', naval: true, dive: true, r: 1.05, hp: 360, armor: 2, speed: 3.1, sight: 9, supply: 3, cost: { ore: 150, gas: 50 }, time: 24, tags: ['bio'], fused: true,
+      weapon: { damage: 38, range: 5, cooldown: 1.8, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '헤엄충 2기를 합체한 심연의 포자충(산란못 강화 1단계). 심연충 1 + 운반충 1을 합체하면 늪 활공충. 물 밑에 숨어 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
     // 조선소: 물가(바닥판 둘레 3칸 안에 깊은 물 6칸 이상)에만 짓는다
     p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_transport'], desc: '물가에 짓는다. 고속정·수송선 생산. 강화 1단계면 고속정 2 + 수송선 1 → 잠항정 합체' },
     i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_barge'], desc: '물가에 터를 잡는다. 수상 드론정·수송 바지선 생산. 강화 1단계면 드론정 2 + 바지선 1 → 장어봇 합체' },
     s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_carrier'], desc: '물가에 변태한다. 헤엄충·운반충 생산. 강화 1단계면 헤엄충 2 + 운반충 1 → 심연충 합체' },
     // 차원 미로의 봉인석: 부수면 길이 열린다(npc 팀 건물, 공격하지 않는다)
     n_seal: { kind: 'building', name: '봉인석', abbr: '봉', art: 'n_seal', size: [2, 2], hp: 1100, armor: 2, sight: 6, cost: { ore: 0 }, time: 1, desc: '차원 미로를 잠근 봉인. 모두 부수면 차원문이 열린다' },
-  }, merges: { // 잠수 유닛 합체: 물 유닛 3척이 모이면(합체 건물 강화 1단계, lv)
-    navalSub: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_boat: 2, p_transport: 1 }, into: 'p_sub' },
-    navalEel: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_skiff: 2, i_barge: 1 }, into: 'i_eel' },
-    navalLurk: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_swimmer: 2, s_carrier: 1 }, into: 's_lurker' },
+    // 호버크래프트: 잠수 유닛 1 + 수송 1 합체. 수륙양용(def.hover) — 땅·얕은 물·깊은 물을 모두 다닌다. ★1 방어막, ★2 분리 공격(water.js RTS.HOVER)
+    p_hover: { kind: 'unit', name: '호버크래프트', abbr: '호', art: 'p_hover', hover: true, half: 'p_hover_h', r: 1.25, hp: 780, armor: 4, speed: 3.6, sight: 10, supply: 6, cost: { ore: 325, gas: 75 }, time: 30, tags: ['mech'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 24, range: 6, cooldown: .9, speed: 26, art: 'tracer' }, desc: '잠항정 1 + 수송선 1을 합체한 수륙양용 호버크래프트(조선소 강화 1단계). 땅과 물을 모두 다닌다. ★1 방어막(Q): 8초 동안 둘레 5칸 아군이 받는 피해 절반. ★2 분리 공격(W): 15초 동안 둘로 나뉘어 싸운 뒤 다시 합친다' },
+    i_hover: { kind: 'unit', name: '부양 강습정', abbr: '부', art: 'i_hover', hover: true, half: 'i_hover_h', r: 1.25, hp: 800, armor: 5, speed: 3.5, sight: 10, supply: 6, cost: { ore: 325, gas: 75 }, time: 30, tags: ['mech'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 22, range: 6, cooldown: .8, speed: 30, art: 'tracer' }, desc: '장어봇 1 + 수송 바지선 1을 합체한 부양 강습정(부두 강화 1단계). 땅과 물을 모두 다닌다. ★1 방어막(Q), ★2 분리 공격(W)' },
+    s_hover: { kind: 'unit', name: '늪 활공충', abbr: '활', art: 's_hover', hover: true, half: 's_hover_h', r: 1.25, hp: 760, armor: 3, speed: 3.8, sight: 10, supply: 5, cost: { ore: 250, gas: 75 }, time: 28, tags: ['bio'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 25, range: 5.5, cooldown: .95, splash: .6, speed: 20, art: 'shell' }, desc: '심연충 1 + 운반충 1을 합체한 늪 활공충(산란못 강화 1단계). 땅과 물을 모두 미끄러진다. ★1 방어막(Q), ★2 분리 공격(W)' },
+  }, abilities: {
+    hshield: { short: '방어막', name: '방어막', key: 'Q', target: 'self', cooldown: 30, desc: '★1. 8초 동안 둘레 5칸 안의 내 편 유닛·건물이 받는 피해가 절반이 된다. 30초 뒤 다시 쓸 수 있다',
+      need: (G, u) => RTS.rankNeed(u, 1), use(G, u) { RTS.hoverShield(G, u); },
+      ai(G, u) { if ((u.rank || 0) >= 1 && RTS.foesNearOf(G, u, 7) >= 2) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'hshield' }); } },
+    hsplit: { short: '분리', name: '분리 공격', key: 'W', target: 'self', desc: '★2. 둘로 나뉘어(체력을 반씩, 각 공격력 65%) 15초 동안 싸운 뒤 남은 쪽 자리에서 다시 하나로 합친다(체력 = 남은 반쪽 합). 둘 다 쓰러지면 끝. 합친 뒤 35초 쉰다',
+      need: (G, u) => RTS.rankNeed(u, 2), use(G, u) { return RTS.hoverSplit(G, u); },
+      ai(G, u) { if ((u.rank || 0) >= 2 && RTS.foesNearOf(G, u, 6) >= 2) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'hsplit' }); } },
+    tcloak: { short: '스텔스', name: '스텔스', key: 'F', target: 'self', cooldown: 30, desc: '★2. 12초 동안 모습을 감춘다(탄 유닛도 함께). 상대의 탐지 유닛 시야 안에서만 보인다. 첫 번째는 무료, 둘째부터 최대 체력 10%를 잃는다',
+      need: (G, u) => RTS.rankNeed(u, 2) || RTS.hideNeed(G, u), use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); },
+      ai(G, u) { if ((u.rank || 0) >= 2 && u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.foesNearOf(G, u, 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'tcloak' }); } },
+  }, merges: { // 물 유닛 합체(합체 건물 강화 1단계, lv): 수상 2 → 잠수, 잠수 1 + 수송 1 → 호버크래프트
+    navalSub: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_boat: 2 }, into: 'p_sub' },
+    navalEel: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_skiff: 2 }, into: 'i_eel' },
+    navalLurk: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_swimmer: 2 }, into: 's_lurker' },
+    navalHover: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_sub: 1, p_transport: 1 }, into: 'p_hover' },
+    navalHoverI: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_eel: 1, i_barge: 1 }, into: 'i_hover' },
+    navalHoverS: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_lurker: 1, s_carrier: 1 }, into: 's_hover' },
   } });
   delete E.p_hero.key; delete E.p_hero.superOf;
+  // 분리 공격의 반쪽: 체력 절반, 공격력 RTS.HOVER.splitDmg배, 조금 빠름. 능력·보급·값 없음, 강화·합체 불가
+  for (const id of ['p_hover', 'i_hover', 's_hover']) { const b = E[id], h = JSON.parse(JSON.stringify(b)); delete h.id; delete h.half; delete h.fused;
+    Object.assign(h, { name: b.name + '(분리)', abbr: b.abbr, r: .85, hp: Math.round(b.hp / 2), speed: +(b.speed * 1.15).toFixed(2), abilities: [], supply: 0, cost: { ore: 0 }, splitHalf: true, art: id + '_h', desc: b.name + '이(가) 분리 공격으로 나뉜 반쪽. 15초 뒤 다시 합친다' });
+    h.weapon.damage = Math.round(b.weapon.damage * RTS.HOVER.splitDmg * 10) / 10; RTS.mod({ entities: { [id + '_h']: h } }); }
   // 일꾼이 짓는 목록·진영 AI 생산 가중치(조선소가 있어야 고를 수 있다)·진영 원시 지구 적응
   E.p_worker.builds.push('p_dock'); E.i_worker.builds.push('i_dock'); E.s_drone.builds.push('s_dock');
   const F = RTS.defs.factions;
@@ -4952,7 +5005,8 @@ RTS.Renderer = function (canvas, app) {
         c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
       if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light); // 주인공 빛
-      if (d.naval && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결
+      if ((d.naval || (d.hover && G.water && [4, 5].includes(RTS.tile(G, e.x | 0, e.y | 0)))) && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결(호버크래프트는 물 위에서)
+      if ((e.shieldUntil || 0) > G.tick && RTS.drawShield) RTS.drawShield(c, x, y, RTS.HOVER.shieldR * TS, t, e.shieldUntil - G.tick); // 호버크래프트 방어막
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
       if (e.path && !d.air && !d.naval && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
         if (!bio && d.r >= .55) R.tracks.push({ x: e.x, y: e.y, a: e.facing, w: d.r * TS * .7, life: 150 });
@@ -5766,9 +5820,37 @@ RTS.Renderer = function (canvas, app) {
     ell(c, -1, 0, 14, 8.2, grad(c, -14, -8, 14, 8, p.light, p.dark)); // 등껍질
     for (const [x, y, r] of [[-5, -3, 3], [1, -3.2, 3], [7, -2.4, 2.4], [-5, 3, 3], [1, 3.2, 3], [7, 2.4, 2.4]]) ell(c, x, y, r, r * .8, p.main, 'rgba(30,10,40,.6)', .6); // 품는 주머니 6
     ell(c, 13, 0, 3.4, 3, '#3e2a4a'); dot(c, 14.4, -1.3, .9, '#d9ff6a'); dot(c, 14.4, 1.3, .9, '#d9ff6a'); };
+  // 호버크래프트(2026-12-06): 검은 고무 치마 + 갑판 + 뒤쪽 대형 프로펠러 2개(돌아감) + 조종석·포탑. 땅에서도 물에서도 떠 있다
+  const fan = (c, x, y, r, s, col) => { ell(c, x, y, r, r, '#20262e', OUT, .6); const a = (s.t || 0) * .9; c.strokeStyle = col; c.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) { const q = a + i * 2.094; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(q) * r * .85, y + Math.sin(q) * r * .85); c.stroke(); } dot(c, x, y, r * .25, '#8a939c'); ell(c, x, y, r, r, null, '#5c6670', .7); };
+  const skirt = (c, w, h) => { c.save(); c.globalAlpha = .45; ell(c, 1.5, 1.8, w + 1.5, h + 1.5, 'rgba(0,0,0,.6)', null); c.restore(); rr(c, -w, -h, w * 2, h * 2, h * .9, '#1b1e23', OUT, .6); }; // 그림자·고무 치마
+  U.p_hover = function (c, p, s) { const { poly, rr: R2, ell: E2 } = THIN; skirt(c, 15, 8.6);
+    R2(c, -12.5, -6.8, 26, 13.6, 5.5, grad(c, 0, -7, 0, 7, '#e9edf0', '#9aa6b1')); // 갑판
+    for (const y of [-6.2, 6.2]) ln(c, [-11, y, 11, y], p.main, 1.3);
+    poly(c, [13.5, 0, 9, -4.5, 9, 4.5], p.main, null); // 뱃머리 팀 색
+    R2(c, -2, -3.6, 8, 7.2, 2.4, grad(c, -2, -3.6, 6, 3.6, '#fafcfd', '#8d99a4')); poly(c, [6, -3, 7.5, -1.8, 7.5, 1.8, 6, 3], '#244a68', null); // 조종석
+    E2(c, -4.5, 0, 2.6, 2.6, '#3a434e'); ln(c, [-4, 0, 3, 0], '#151a20', 1.4); // 포탑(조종석 뒤)
+    fan(c, -11.5, -3.6, 3.3, s, 'rgba(200,210,220,.85)'); fan(c, -11.5, 3.6, 3.3, s, 'rgba(200,210,220,.85)');
+    ln(c, [-15.2, -7.5, -15.2, 7.5], '#2b3139', 1.2); dot(c, 12, -5, .7, '#ff4a3a'); dot(c, 12, 5, .7, '#5aff7a'); };
+  U.i_hover = function (c, p, s) { const { poly, rr: R2, ell: E2 } = THIN, k = .6 + .4 * Math.sin((s.t || 0) * .3); skirt(c, 14.5, 9);
+    R2(c, -12, -7.2, 25, 14.4, 3, grad(c, -12, -7, 13, 7, '#a9b4bf', '#4d5864')); // 철판 몸체
+    c.globalAlpha = .6 + .4 * k; ell(c, 0, 0, 13.6, 8.2, null, '#7ff6ff', .8); c.globalAlpha = 1; // 부양 고리
+    ln(c, [-10, 0, 11, 0], p.main, 1.6); E2(c, 3, 0, 3.4, 3.4, '#2f3944'); dot(c, 3, 0, 1.6, '#7ff6ff'); ln(c, [4, 0, 14, 0], '#1d232c', 1.4); // 포탑
+    fan(c, -10, -4, 3, s, 'rgba(127,246,255,.8)'); fan(c, -10, 4, 3, s, 'rgba(127,246,255,.8)'); };
+  U.s_hover = function (c, p, s) { const { poly, ell: E2 } = THIN, k = Math.sin((s.t || 0) * .3) * 1.6; // 가오리처럼 넓적한 몸, 물결치는 날개
+    c.save(); c.globalAlpha = .45; ell(c, 1.5, 2, 15, 10, 'rgba(0,0,0,.6)', null); c.restore();
+    poly(c, [14, 0, 6, -5, -2, -12 - k, -8, -9, -14, -2, -18, 0, -14, 2, -8, 9, -2, 12 + k, 6, 5], grad(c, -14, -10, 14, 10, p.light, p.dark));
+    E2(c, 1, 0, 7, 4.2, p.main, 'rgba(30,10,40,.6)'); for (const y of [-1.6, 1.6]) dot(c, 11.5, y, 1, '#d9ff6a'); ln(c, [-14, 0, -19, 0], '#3e2a4a', 1.4);
+    for (const [x, y] of [[-4, -6], [-4, 6], [2, -3], [2, 3]]) dot(c, x, y, 1.1, 'rgba(217,255,106,.6)'); };
+  // 방어막(water.js hshield): 둘레 5칸 반투명 돔. render.js가 유닛 아래에서 부른다
+  RTS.drawShield = function (c, x, y, R, t, left) { const k = .5 + .5 * Math.sin(t * .2), fade = Math.min(1, left / 20);
+    c.save(); c.globalAlpha = fade; const g = c.createRadialGradient(x, y, R * .55, x, y, R); g.addColorStop(0, 'rgba(120,220,255,0)'); g.addColorStop(.85, `rgba(120,220,255,${.10 + .06 * k})`); g.addColorStop(1, `rgba(170,240,255,${.35 + .2 * k})`);
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, R, R * .78, 0, 0, TAU); c.fill(); c.strokeStyle = `rgba(190,245,255,${.5 + .3 * k})`; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(190,245,255,.25)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.ellipse(x, y, R * i / 4, R * .78 * i / 4, 0, 0, TAU); c.stroke(); } c.restore(); };
   // 물 유닛 크기(2026-12-06): 유닛 그림은 px 그대로 그려지므로(render.js가 늘리지 않는다) 몸집(r)에 맞춰 키운다. 수송선은 고속정의 2배
-  for (const [id, k] of [['p_boat', 1.7], ['p_transport', 3.6], ['p_sub', 2], ['i_skiff', 1.9], ['i_barge', 3.5], ['i_eel', 1.65], ['s_swimmer', 2.2], ['s_carrier', 3.3], ['s_lurker', 2.5]]) {
+  for (const [id, k] of [['p_boat', 1.7], ['p_transport', 3.6], ['p_sub', 2], ['i_skiff', 1.9], ['i_barge', 3.5], ['i_eel', 1.65], ['s_swimmer', 2.2], ['s_carrier', 3.3], ['s_lurker', 2.5], ['p_hover', 2.6], ['i_hover', 2.6], ['s_hover', 2.5]]) {
     const f = U[id]; U[id] = function (c, p, s) { c.save(); c.scale(k, k); f(c, p, Object.assign({}, s, { lw: 1 / k })); c.restore(); }; }
+  for (const id of ['p_hover', 'i_hover', 's_hover']) { const f /* 분리 반쪽: 키운 그림의 0.68배 */ = U[id]; U[id + '_h'] = function (c, p, s) { c.save(); c.scale(.68, .68); f(c, p, s); c.restore(); }; }
   // ── 원시 지구 적응: 개척단 보병·공병 위장(덧그림). unitart의 몸통(base)에 잎사귀 위장 무늬 ──
   const L = RTS.art.live || {};
   if (L.trooper) { const b0 = L.trooper.base; L.trooper.base = function (c, p, s) { b0(c, p, s); if (!s.primal) return; c.save(); c.globalAlpha = .55;

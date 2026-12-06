@@ -15,35 +15,59 @@
     // ── 물 유닛(water.js): naval = 물에서만 다님, sonar = 잠수 유닛을 드러냄, dive = 늘 잠수(쏜 직후 2.5초만 드러남) ──
     // 2026-12-06: 고속정(예전 초계정)을 크게, 수송선 추가(공격 없음·방어 높음·크기 고속정의 2배), 잠수 유닛은 생산하지 않고 합체로만(고속정 2 + 수송선 1)
     p_boat: { kind: 'unit', name: '고속정', abbr: '고', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .85, hp: 180, armor: 1, speed: 3.7, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 9, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 고속정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다. 2척 + 수송선 1척을 합체하면 잠항정' },
-    p_transport: { kind: 'unit', name: '수송선', abbr: '수', key: 'T', art: 'p_transport', naval: true, transport: 6, maxR: .9, r: 1.7, hp: 520, armor: 5, speed: 2.7, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
-      desc: '지상 소형·중형 유닛 6기를 태워 물을 건넌다(유닛을 고른 채 수송선을 우클릭·탭, 주변 태우기 E, 모두 내리기 R). 공격하지 못하지만 방어가 높다. 가라앉으면 탄 유닛이 다친다' },
-    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', art: 'p_sub', naval: true, dive: true, r: 1.05, hp: 420, armor: 2, speed: 3.2, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
-      weapon: { damage: 40, range: 5.5, cooldown: 1.8, air: false, speed: 9, art: 'shell' }, desc: '고속정 2척 + 수송선 1척을 합체한 잠수정(조선소 강화 1단계). 물속에 숨어 다니며 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
+      weapon: { damage: 9, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 고속정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다. 2척을 합체하면 잠항정' },
+    p_transport: { kind: 'unit', name: '수송선', abbr: '수', key: 'T', art: 'p_transport', naval: true, transport: 6, maxR: .9, r: 1.7, hp: 520, armor: 5, speed: 2.7, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '지상 소형·중형 유닛 6기를 태워 물을 건넌다(유닛을 고른 채 수송선을 우클릭·탭, 주변 태우기 E, 모두 내리기 R). 공격하지 못하지만 방어가 높다. ★2 스텔스(F). 가라앉으면 탄 유닛이 다친다' },
+    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', art: 'p_sub', naval: true, dive: true, r: 1.05, hp: 380, armor: 2, speed: 3.3, sight: 9, supply: 4, cost: { ore: 200, gas: 50 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 40, range: 5.5, cooldown: 1.8, air: false, speed: 9, art: 'shell' }, desc: '고속정 2척을 합체한 잠수정(조선소 강화 1단계). 잠항정 1 + 수송선 1을 합체하면 호버크래프트. 물속에 숨어 다니며 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
     i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .82, hp: 165, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 8, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 쌍동 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다. 2척 + 수송 바지선 1척을 합체하면 장어봇' },
-    i_barge: { kind: 'unit', name: '수송 바지선', abbr: '바', key: 'T', art: 'i_barge', naval: true, transport: 6, maxR: .9, r: 1.64, hp: 560, armor: 5, speed: 2.6, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
-      desc: '철판 갑판의 수송 바지선. 지상 소형·중형 유닛 6기를 태운다(태우기 E, 내리기 R). 공격하지 못하지만 방어가 높다' },
-    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', art: 'i_eel', naval: true, dive: true, r: 1, hp: 430, armor: 3, speed: 3.1, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
-      weapon: { damage: 36, range: 5, cooldown: 1.7, air: false, speed: 10, art: 'shell' }, desc: '수상 드론정 2척 + 수송 바지선 1척을 합체한 잠수 기계(부두 강화 1단계). 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
+      weapon: { damage: 8, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 쌍동 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다. 2척을 합체하면 장어봇' },
+    i_barge: { kind: 'unit', name: '수송 바지선', abbr: '바', key: 'T', art: 'i_barge', naval: true, transport: 6, maxR: .9, r: 1.64, hp: 560, armor: 5, speed: 2.6, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '철판 갑판의 수송 바지선. 지상 소형·중형 유닛 6기를 태운다(태우기 E, 내리기 R). 공격하지 못하지만 방어가 높다. ★2 스텔스(F)' },
+    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', art: 'i_eel', naval: true, dive: true, r: 1, hp: 380, armor: 3, speed: 3.2, sight: 9, supply: 4, cost: { ore: 200, gas: 50 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 36, range: 5, cooldown: 1.7, air: false, speed: 10, art: 'shell' }, desc: '수상 드론정 2척을 합체한 잠수 기계(부두 강화 1단계). 장어봇 1 + 바지선 1을 합체하면 부양 강습정. 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
     s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .8, hp: 150, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
-      weapon: { damage: 10, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지). 2기 + 운반충 1기를 합체하면 심연충' },
-    s_carrier: { kind: 'unit', name: '운반충', abbr: '운', key: 'T', art: 's_carrier', naval: true, transport: 6, maxR: .9, r: 1.6, hp: 500, armor: 4, speed: 2.8, sight: 9, supply: 2, cost: { ore: 100, gas: 25 }, time: 22, tags: ['bio'], abilities: ['loadnear', 'unload'],
-      desc: '등껍질 속에 지상 소형·중형 유닛 6기를 품고 헤엄친다(태우기 E, 내리기 R). 공격하지 못하지만 껍질이 단단하다' },
-    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', art: 's_lurker', naval: true, dive: true, r: 1.05, hp: 440, armor: 2, speed: 3, sight: 9, supply: 3.5, cost: { ore: 250, gas: 75 }, time: 24, tags: ['bio'], fused: true,
-      weapon: { damage: 38, range: 5, cooldown: 1.8, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '헤엄충 2기 + 운반충 1기를 합체한 심연의 포자충(산란못 강화 1단계). 물 밑에 숨어 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
+      weapon: { damage: 10, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지). 2기를 합체하면 심연충' },
+    s_carrier: { kind: 'unit', name: '운반충', abbr: '운', key: 'T', art: 's_carrier', naval: true, transport: 6, maxR: .9, r: 1.6, hp: 500, armor: 4, speed: 2.8, sight: 9, supply: 2, cost: { ore: 100, gas: 25 }, time: 22, tags: ['bio'], abilities: ['loadnear', 'unload', 'tcloak'],
+      desc: '등껍질 속에 지상 소형·중형 유닛 6기를 품고 헤엄친다(태우기 E, 내리기 R). 공격하지 못하지만 껍질이 단단하다. ★2 스텔스(F)' },
+    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', art: 's_lurker', naval: true, dive: true, r: 1.05, hp: 360, armor: 2, speed: 3.1, sight: 9, supply: 3, cost: { ore: 150, gas: 50 }, time: 24, tags: ['bio'], fused: true,
+      weapon: { damage: 38, range: 5, cooldown: 1.8, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '헤엄충 2기를 합체한 심연의 포자충(산란못 강화 1단계). 심연충 1 + 운반충 1을 합체하면 늪 활공충. 물 밑에 숨어 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
     // 조선소: 물가(바닥판 둘레 3칸 안에 깊은 물 6칸 이상)에만 짓는다
     p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_transport'], desc: '물가에 짓는다. 고속정·수송선 생산. 강화 1단계면 고속정 2 + 수송선 1 → 잠항정 합체' },
     i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_barge'], desc: '물가에 터를 잡는다. 수상 드론정·수송 바지선 생산. 강화 1단계면 드론정 2 + 바지선 1 → 장어봇 합체' },
     s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_carrier'], desc: '물가에 변태한다. 헤엄충·운반충 생산. 강화 1단계면 헤엄충 2 + 운반충 1 → 심연충 합체' },
     // 차원 미로의 봉인석: 부수면 길이 열린다(npc 팀 건물, 공격하지 않는다)
     n_seal: { kind: 'building', name: '봉인석', abbr: '봉', art: 'n_seal', size: [2, 2], hp: 1100, armor: 2, sight: 6, cost: { ore: 0 }, time: 1, desc: '차원 미로를 잠근 봉인. 모두 부수면 차원문이 열린다' },
-  }, merges: { // 잠수 유닛 합체: 물 유닛 3척이 모이면(합체 건물 강화 1단계, lv)
-    navalSub: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_boat: 2, p_transport: 1 }, into: 'p_sub' },
-    navalEel: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_skiff: 2, i_barge: 1 }, into: 'i_eel' },
-    navalLurk: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_swimmer: 2, s_carrier: 1 }, into: 's_lurker' },
+    // 호버크래프트: 잠수 유닛 1 + 수송 1 합체. 수륙양용(def.hover) — 땅·얕은 물·깊은 물을 모두 다닌다. ★1 방어막, ★2 분리 공격(water.js RTS.HOVER)
+    p_hover: { kind: 'unit', name: '호버크래프트', abbr: '호', art: 'p_hover', hover: true, half: 'p_hover_h', r: 1.25, hp: 780, armor: 4, speed: 3.6, sight: 10, supply: 6, cost: { ore: 325, gas: 75 }, time: 30, tags: ['mech'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 24, range: 6, cooldown: .9, speed: 26, art: 'tracer' }, desc: '잠항정 1 + 수송선 1을 합체한 수륙양용 호버크래프트(조선소 강화 1단계). 땅과 물을 모두 다닌다. ★1 방어막(Q): 8초 동안 둘레 5칸 아군이 받는 피해 절반. ★2 분리 공격(W): 15초 동안 둘로 나뉘어 싸운 뒤 다시 합친다' },
+    i_hover: { kind: 'unit', name: '부양 강습정', abbr: '부', art: 'i_hover', hover: true, half: 'i_hover_h', r: 1.25, hp: 800, armor: 5, speed: 3.5, sight: 10, supply: 6, cost: { ore: 325, gas: 75 }, time: 30, tags: ['mech'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 22, range: 6, cooldown: .8, speed: 30, art: 'tracer' }, desc: '장어봇 1 + 수송 바지선 1을 합체한 부양 강습정(부두 강화 1단계). 땅과 물을 모두 다닌다. ★1 방어막(Q), ★2 분리 공격(W)' },
+    s_hover: { kind: 'unit', name: '늪 활공충', abbr: '활', art: 's_hover', hover: true, half: 's_hover_h', r: 1.25, hp: 760, armor: 3, speed: 3.8, sight: 10, supply: 5, cost: { ore: 250, gas: 75 }, time: 28, tags: ['bio'], fused: true, abilities: ['hshield', 'hsplit'],
+      weapon: { damage: 25, range: 5.5, cooldown: .95, splash: .6, speed: 20, art: 'shell' }, desc: '심연충 1 + 운반충 1을 합체한 늪 활공충(산란못 강화 1단계). 땅과 물을 모두 미끄러진다. ★1 방어막(Q), ★2 분리 공격(W)' },
+  }, abilities: {
+    hshield: { short: '방어막', name: '방어막', key: 'Q', target: 'self', cooldown: 30, desc: '★1. 8초 동안 둘레 5칸 안의 내 편 유닛·건물이 받는 피해가 절반이 된다. 30초 뒤 다시 쓸 수 있다',
+      need: (G, u) => RTS.rankNeed(u, 1), use(G, u) { RTS.hoverShield(G, u); },
+      ai(G, u) { if ((u.rank || 0) >= 1 && RTS.foesNearOf(G, u, 7) >= 2) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'hshield' }); } },
+    hsplit: { short: '분리', name: '분리 공격', key: 'W', target: 'self', desc: '★2. 둘로 나뉘어(체력을 반씩, 각 공격력 65%) 15초 동안 싸운 뒤 남은 쪽 자리에서 다시 하나로 합친다(체력 = 남은 반쪽 합). 둘 다 쓰러지면 끝. 합친 뒤 35초 쉰다',
+      need: (G, u) => RTS.rankNeed(u, 2), use(G, u) { return RTS.hoverSplit(G, u); },
+      ai(G, u) { if ((u.rank || 0) >= 2 && RTS.foesNearOf(G, u, 6) >= 2) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'hsplit' }); } },
+    tcloak: { short: '스텔스', name: '스텔스', key: 'F', target: 'self', cooldown: 30, desc: '★2. 12초 동안 모습을 감춘다(탄 유닛도 함께). 상대의 탐지 유닛 시야 안에서만 보인다. 첫 번째는 무료, 둘째부터 최대 체력 10%를 잃는다',
+      need: (G, u) => RTS.rankNeed(u, 2) || RTS.hideNeed(G, u), use(G, u) { RTS.hidePay(G, u); u.cloakUntil = G.tick + RTS.HIDE.cloak * RTS.HZ; RTS.emit(G, 'cloak', { e: u }); },
+      ai(G, u) { if ((u.rank || 0) >= 2 && u.hp < RTS.stat(G, u, 'hp') * .6 && RTS.foesNearOf(G, u, 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'tcloak' }); } },
+  }, merges: { // 물 유닛 합체(합체 건물 강화 1단계, lv): 수상 2 → 잠수, 잠수 1 + 수송 1 → 호버크래프트
+    navalSub: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_boat: 2 }, into: 'p_sub' },
+    navalEel: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_skiff: 2 }, into: 'i_eel' },
+    navalLurk: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_swimmer: 2 }, into: 's_lurker' },
+    navalHover: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_sub: 1, p_transport: 1 }, into: 'p_hover' },
+    navalHoverI: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_eel: 1, i_barge: 1 }, into: 'i_hover' },
+    navalHoverS: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_lurker: 1, s_carrier: 1 }, into: 's_hover' },
   } });
   delete E.p_hero.key; delete E.p_hero.superOf;
+  // 분리 공격의 반쪽: 체력 절반, 공격력 RTS.HOVER.splitDmg배, 조금 빠름. 능력·보급·값 없음, 강화·합체 불가
+  for (const id of ['p_hover', 'i_hover', 's_hover']) { const b = E[id], h = JSON.parse(JSON.stringify(b)); delete h.id; delete h.half; delete h.fused;
+    Object.assign(h, { name: b.name + '(분리)', abbr: b.abbr, r: .85, hp: Math.round(b.hp / 2), speed: +(b.speed * 1.15).toFixed(2), abilities: [], supply: 0, cost: { ore: 0 }, splitHalf: true, art: id + '_h', desc: b.name + '이(가) 분리 공격으로 나뉜 반쪽. 15초 뒤 다시 합친다' });
+    h.weapon.damage = Math.round(b.weapon.damage * RTS.HOVER.splitDmg * 10) / 10; RTS.mod({ entities: { [id + '_h']: h } }); }
   // 일꾼이 짓는 목록·진영 AI 생산 가중치(조선소가 있어야 고를 수 있다)·진영 원시 지구 적응
   E.p_worker.builds.push('p_dock'); E.i_worker.builds.push('i_dock'); E.s_drone.builds.push('s_dock');
   const F = RTS.defs.factions;

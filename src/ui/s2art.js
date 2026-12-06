@@ -85,9 +85,37 @@
     ell(c, -1, 0, 14, 8.2, grad(c, -14, -8, 14, 8, p.light, p.dark)); // 등껍질
     for (const [x, y, r] of [[-5, -3, 3], [1, -3.2, 3], [7, -2.4, 2.4], [-5, 3, 3], [1, 3.2, 3], [7, 2.4, 2.4]]) ell(c, x, y, r, r * .8, p.main, 'rgba(30,10,40,.6)', .6); // 품는 주머니 6
     ell(c, 13, 0, 3.4, 3, '#3e2a4a'); dot(c, 14.4, -1.3, .9, '#d9ff6a'); dot(c, 14.4, 1.3, .9, '#d9ff6a'); };
+  // 호버크래프트(2026-12-06): 검은 고무 치마 + 갑판 + 뒤쪽 대형 프로펠러 2개(돌아감) + 조종석·포탑. 땅에서도 물에서도 떠 있다
+  const fan = (c, x, y, r, s, col) => { ell(c, x, y, r, r, '#20262e', OUT, .6); const a = (s.t || 0) * .9; c.strokeStyle = col; c.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) { const q = a + i * 2.094; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(q) * r * .85, y + Math.sin(q) * r * .85); c.stroke(); } dot(c, x, y, r * .25, '#8a939c'); ell(c, x, y, r, r, null, '#5c6670', .7); };
+  const skirt = (c, w, h) => { c.save(); c.globalAlpha = .45; ell(c, 1.5, 1.8, w + 1.5, h + 1.5, 'rgba(0,0,0,.6)', null); c.restore(); rr(c, -w, -h, w * 2, h * 2, h * .9, '#1b1e23', OUT, .6); }; // 그림자·고무 치마
+  U.p_hover = function (c, p, s) { const { poly, rr: R2, ell: E2 } = THIN; skirt(c, 15, 8.6);
+    R2(c, -12.5, -6.8, 26, 13.6, 5.5, grad(c, 0, -7, 0, 7, '#e9edf0', '#9aa6b1')); // 갑판
+    for (const y of [-6.2, 6.2]) ln(c, [-11, y, 11, y], p.main, 1.3);
+    poly(c, [13.5, 0, 9, -4.5, 9, 4.5], p.main, null); // 뱃머리 팀 색
+    R2(c, -2, -3.6, 8, 7.2, 2.4, grad(c, -2, -3.6, 6, 3.6, '#fafcfd', '#8d99a4')); poly(c, [6, -3, 7.5, -1.8, 7.5, 1.8, 6, 3], '#244a68', null); // 조종석
+    E2(c, -4.5, 0, 2.6, 2.6, '#3a434e'); ln(c, [-4, 0, 3, 0], '#151a20', 1.4); // 포탑(조종석 뒤)
+    fan(c, -11.5, -3.6, 3.3, s, 'rgba(200,210,220,.85)'); fan(c, -11.5, 3.6, 3.3, s, 'rgba(200,210,220,.85)');
+    ln(c, [-15.2, -7.5, -15.2, 7.5], '#2b3139', 1.2); dot(c, 12, -5, .7, '#ff4a3a'); dot(c, 12, 5, .7, '#5aff7a'); };
+  U.i_hover = function (c, p, s) { const { poly, rr: R2, ell: E2 } = THIN, k = .6 + .4 * Math.sin((s.t || 0) * .3); skirt(c, 14.5, 9);
+    R2(c, -12, -7.2, 25, 14.4, 3, grad(c, -12, -7, 13, 7, '#a9b4bf', '#4d5864')); // 철판 몸체
+    c.globalAlpha = .6 + .4 * k; ell(c, 0, 0, 13.6, 8.2, null, '#7ff6ff', .8); c.globalAlpha = 1; // 부양 고리
+    ln(c, [-10, 0, 11, 0], p.main, 1.6); E2(c, 3, 0, 3.4, 3.4, '#2f3944'); dot(c, 3, 0, 1.6, '#7ff6ff'); ln(c, [4, 0, 14, 0], '#1d232c', 1.4); // 포탑
+    fan(c, -10, -4, 3, s, 'rgba(127,246,255,.8)'); fan(c, -10, 4, 3, s, 'rgba(127,246,255,.8)'); };
+  U.s_hover = function (c, p, s) { const { poly, ell: E2 } = THIN, k = Math.sin((s.t || 0) * .3) * 1.6; // 가오리처럼 넓적한 몸, 물결치는 날개
+    c.save(); c.globalAlpha = .45; ell(c, 1.5, 2, 15, 10, 'rgba(0,0,0,.6)', null); c.restore();
+    poly(c, [14, 0, 6, -5, -2, -12 - k, -8, -9, -14, -2, -18, 0, -14, 2, -8, 9, -2, 12 + k, 6, 5], grad(c, -14, -10, 14, 10, p.light, p.dark));
+    E2(c, 1, 0, 7, 4.2, p.main, 'rgba(30,10,40,.6)'); for (const y of [-1.6, 1.6]) dot(c, 11.5, y, 1, '#d9ff6a'); ln(c, [-14, 0, -19, 0], '#3e2a4a', 1.4);
+    for (const [x, y] of [[-4, -6], [-4, 6], [2, -3], [2, 3]]) dot(c, x, y, 1.1, 'rgba(217,255,106,.6)'); };
+  // 방어막(water.js hshield): 둘레 5칸 반투명 돔. render.js가 유닛 아래에서 부른다
+  RTS.drawShield = function (c, x, y, R, t, left) { const k = .5 + .5 * Math.sin(t * .2), fade = Math.min(1, left / 20);
+    c.save(); c.globalAlpha = fade; const g = c.createRadialGradient(x, y, R * .55, x, y, R); g.addColorStop(0, 'rgba(120,220,255,0)'); g.addColorStop(.85, `rgba(120,220,255,${.10 + .06 * k})`); g.addColorStop(1, `rgba(170,240,255,${.35 + .2 * k})`);
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y, R, R * .78, 0, 0, TAU); c.fill(); c.strokeStyle = `rgba(190,245,255,${.5 + .3 * k})`; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = 'rgba(190,245,255,.25)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.ellipse(x, y, R * i / 4, R * .78 * i / 4, 0, 0, TAU); c.stroke(); } c.restore(); };
   // 물 유닛 크기(2026-12-06): 유닛 그림은 px 그대로 그려지므로(render.js가 늘리지 않는다) 몸집(r)에 맞춰 키운다. 수송선은 고속정의 2배
-  for (const [id, k] of [['p_boat', 1.7], ['p_transport', 3.6], ['p_sub', 2], ['i_skiff', 1.9], ['i_barge', 3.5], ['i_eel', 1.65], ['s_swimmer', 2.2], ['s_carrier', 3.3], ['s_lurker', 2.5]]) {
+  for (const [id, k] of [['p_boat', 1.7], ['p_transport', 3.6], ['p_sub', 2], ['i_skiff', 1.9], ['i_barge', 3.5], ['i_eel', 1.65], ['s_swimmer', 2.2], ['s_carrier', 3.3], ['s_lurker', 2.5], ['p_hover', 2.6], ['i_hover', 2.6], ['s_hover', 2.5]]) {
     const f = U[id]; U[id] = function (c, p, s) { c.save(); c.scale(k, k); f(c, p, Object.assign({}, s, { lw: 1 / k })); c.restore(); }; }
+  for (const id of ['p_hover', 'i_hover', 's_hover']) { const f /* 분리 반쪽: 키운 그림의 0.68배 */ = U[id]; U[id + '_h'] = function (c, p, s) { c.save(); c.scale(.68, .68); f(c, p, s); c.restore(); }; }
   // ── 원시 지구 적응: 개척단 보병·공병 위장(덧그림). unitart의 몸통(base)에 잎사귀 위장 무늬 ──
   const L = RTS.art.live || {};
   if (L.trooper) { const b0 = L.trooper.base; L.trooper.base = function (c, p, s) { b0(c, p, s); if (!s.primal) return; c.save(); c.globalAlpha = .55;

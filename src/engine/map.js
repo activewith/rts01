@@ -3,13 +3,15 @@ RTS.tile = (G, x, y) => (x < 0 || y < 0 || x >= G.w || y >= G.h ? 1 : G.tiles[y 
 RTS.walkable = (G, x, y) => {
   if (x < 0 || y < 0 || x >= G.w || y >= G.h) return false;
   const i = y * G.w + x;
-  return (RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
+  return (RTS.MV === 2 ? RTS.amphiPass : RTS.MV ? RTS.navalPass : RTS.terrainPass)[G.tiles[i]] && !G._occ[i];
 };
 RTS.terrainPass = [true, false, true, false, false, true]; // 0 땅, 1 암벽, 2 모래, 3 고지대 절벽(지나갈 수 없음), 4 깊은 물(배만), 5 얕은 물(지상은 느리게, 배도 다님)
 // 물(2026-12, water.js): 배(def.naval)를 움직이는 동안만 RTS.MV = 1로 두고 navalPass로 통행을 판정한다. 길 찾기·빈칸 찾기·위치 고치기가 모두 walkable을 거치므로 함께 바뀐다.
 RTS.navalPass = [false, false, false, false, true, true];
+RTS.amphiPass = [true, false, true, false, true, true]; // 수륙양용(def.hover, 호버크래프트 2026-12-06): 땅·모래·깊은 물·얕은 물 모두. RTS.MV = 2
 RTS.MV = 0;
-RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = d && d.naval ? 1 : 0; try { return fn(); } finally { RTS.MV = o; } };
+RTS.mvOf = d => (d && d.hover ? 2 : d && d.naval ? 1 : 0);
+RTS.asMv = (d, fn) => { const o = RTS.MV; RTS.MV = RTS.mvOf(d); try { return fn(); } finally { RTS.MV = o; } };
 // 고지대: G.elev[i] = 높이 단계×4. 경사로 칸은 아래 단계×4 + 0~4(위로 갈수록 큼). 4 미만이면 게임 판정에서 아래 단계로 본다.
 // 높이가 없는 맵(G.elev 없음)은 모두 0단계다. 공중 유닛은 높이 규칙을 받지 않는다.
 RTS.lvl = (G, x, y) => { if (!G.elev) return 0; const xi = x | 0, yi = y | 0; return xi < 0 || yi < 0 || xi >= G.w || yi >= G.h ? 0 : G.elev[yi * G.w + xi] >> 2; };
@@ -65,7 +67,7 @@ RTS.openSpot = function (G, x, y, maxR = 14) {
   return RTS.nearestFree(G, x, y, maxR);
 };
 // 지상 유닛이 갇힌 곳에 있으면 가까운 열린 곳으로 옮긴다. 옮겼으면 true
-RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
+RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval || d.hover) return false; // 배는 갇힘 판정을 하지 않는다(물길은 좁아도 된다)
   if (d.kind !== 'unit' || d.air || d.immobile || u.inside || u.dead || !RTS.pocketAt(G, u.x | 0, u.y | 0)) return false;
   const f = RTS.openSpot(G, u.x, u.y); if (RTS.pocketAt(G, f.x | 0, f.y | 0)) return false;
   u.x = u.px = f.x; u.y = u.py = f.y; u.stuck = 0; u.stuckN = 0; if (u.dest) u.needPath = true; return true; };
