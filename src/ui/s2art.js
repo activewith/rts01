@@ -19,16 +19,43 @@
 
   // ── 물 유닛(위에서 본 모습, 물 위에 떠서 조금 흔들린다) ──
   const bob = s => Math.sin((s.t || 0) * .15) * .4;
-  U.p_boat = function (c, p, s) { const b = bob(s);
-    poly(c, [16, 0 + b, 9, -6.5, -12, -6, -14, -3, -14, 3, -12, 6, 9, 6.5], grad(c, 0, -7, 0, 7, '#c9d3dc', '#6f7c89')); // 선체
-    poly(c, [14, 0 + b, 8, -4.6, -10, -4.4, -10, 4.4, 8, 4.6], '#8e9aa6', null); ln(c, [-12, -5.2, 10, -5.6], p.main, 1.6); ln(c, [-12, 5.2, 10, 5.6], p.main, 1.6); // 팀 색 띠
-    rr(c, -6, -3.4, 8, 6.8, 1.5, p.dark); rr(c, -4.5, -2.4, 4, 4.8, 1, '#9fe3ff', null); // 조타실 유리
-    ell(c, 8, 0, 2.6, 2.6, '#454f5c'); ln(c, [8, 0, 15, 0], '#1d232c', 1.8); // 기관총
-    dot(c, -13, 0, 1.3, '#ffcf6a'); // 꼬리 등
-    ln(c, [-3, -3.2, -1, -6, 1, -3.2], '#2a333f', .9); }; // 음파 안테나
-  U.p_sub = function (c, p, s) { poly(c, [15, 0, 12, -3.6, -10, -4, -15, -2, -15, 2, -10, 4, 12, 3.6], grad(c, 0, -4, 0, 4, '#56606e', '#232a33'));
-    ln(c, [-10, 0, 12, 0], p.main, 1.2); rr(c, -3, -2.2, 7, 4.4, 2, '#3a434f'); dot(c, 2, 0, 1, '#9fe3ff'); // 함교
-    poly(c, [-14, -2, -18, -5, -16, 0, -18, 5, -14, 2], '#2c343f'); dot(c, 14, 0, .9, '#ff9a6a'); };
+  // 고속정(2026-12-06): 흰 V자 선체 + 뾰족한 뱃머리 + 팀 색 띠·뱃머리 화살표 + 조타실 + 뒤쪽 쌍발 엔진. 물 위에 떠 있는 테(물에 잠긴 그림자)
+  // 크게 키우는 배(수송선 등)는 외곽선이 굵어지지 않게 가는 선 도형을 쓴다
+  const THIN = { poly: (c, pts, f, st = OUT, lw = .45) => poly(c, pts, f, st, lw), rr: (c, x, y, w, h, r, f, st = OUT, lw = .45) => rr(c, x, y, w, h, r, f, st, lw), ell: (c, x, y, rx, ry, f, st = OUT, lw = .45, rot = 0) => ell(c, x, y, rx, ry, f, st, lw, rot) };
+  const waterline = (c, pts) => { c.save(); c.translate(1.2, 1.4); c.scale(1.06, 1.12); poly(c, pts, 'rgba(8,28,46,.38)', null); c.restore(); };
+  U.p_boat = function (c, p, s) { const b = bob(s), H = [16.5, b, 11, -5.6, 2, -6.6, -12, -6.4, -14.5, -5, -14.5, 5, -12, 6.4, 2, 6.6, 11, 5.6];
+    waterline(c, H);
+    poly(c, H, grad(c, 0, -7, 0, 7, '#ffffff', '#b9c4ce'), OUT, 1.3); // 흰 선체
+    poly(c, [14, b, 9.5, -4.2, -11.5, -4.6, -11.5, 4.6, 9.5, 4.2], grad(c, -11, 0, 14, 0, '#c3ccd4', '#e8edf1'), null); // 갑판
+    ln(c, [-13.5, -5.9, 1.5, -6.2, 10.6, -5.2, 16, b], p.main, 2.2); ln(c, [-13.5, 5.9, 1.5, 6.2, 10.6, 5.2, 16, b], p.main, 2.2); // 팀 색 뱃전 띠
+    poly(c, [15, b, 11.5, -2.6, 12.6, b, 11.5, 2.6], p.main, null); // 뱃머리 화살표
+    for (const y of [-2.2, 2.2]) rr(c, -16.4, y - 1.4, 3.4, 2.8, .8, '#2b3139'); // 쌍발 엔진
+    rr(c, -8, -3.6, 9, 7.2, 2.4, grad(c, -8, -3.6, 1, 3.6, '#fafcfd', '#9aa6b1')); // 조타실
+    poly(c, [1, -3.1, 2.6, -2, 2.6, 2, 1, 3.1, -1.2, 3.1, -1.2, -3.1], '#244a68', 'rgba(0,0,0,.5)', .8); dot(c, .4, -1.6, .7, 'rgba(220,245,255,.8)'); // 앞유리
+    rr(c, -6.5, -2.4, 4.2, 4.8, 1.2, p.main, null); // 지붕 팀 색
+    ell(c, -4.4, 0, 1.4, 1.4, null, '#ff8a2a', 1.1); // 구명 튜브
+    ell(c, 8, 0, 2.5, 2.5, '#3a434e'); ln(c, [8.5, 0, 15, 0], '#151a20', 1.7); // 기관총
+    ln(c, [-9, 0, -11.5, 0], '#2a333f', 1); dot(c, -11.6, 0, .9, '#ff5a3c'); // 음파 안테나 마스트
+    dot(c, -14, -5, .8, '#ff4a3a'); dot(c, -14, 5, .8, '#5aff7a'); }; // 항해등(좌 빨강·우 초록)
+  // 수송선(크기 고속정의 2배, 그림 좌표는 같은 비율): 네모난 선체 + 뱃머리 상륙 경사판 + 넓은 화물 갑판 + 꼬리 함교·굴뚝
+  U.p_transport = function (c, p, s) { const { poly, rr, ell } = THIN; const b = bob(s) * .6, H = [14.6, -4.4 + b, 14.6, 4.4 + b, 12, 7, -12.6, 7, -14.6, 5, -14.6, -5, -12.6, -7, 12, -7];
+    waterline(c, H);
+    poly(c, H, grad(c, 0, -7, 0, 7, '#9aa5b0', '#56616d'), OUT, .6); // 회색 장갑 선체
+    for (const y of [-6.2, 6.2]) { ln(c, [-12.4, y, 12, y], p.main, 1.5); for (let x = -11; x < 12; x += 3.2) dot(c, x, y * .9, .35, '#2a3038'); } // 팀 색 띠·리벳
+    rr(c, -6.5, -5, 17, 10, 1, '#3b434c'); // 화물 갑판(움푹)
+    c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .5; for (let x = -4.5; x < 10; x += 2.5) { c.beginPath(); c.moveTo(x, -4.6); c.lineTo(x, 4.6); c.stroke(); }
+    for (const [x, y] of [[-3.5, -2.4], [.5, -2.4], [4.5, -2.4], [-3.5, 2.4], [.5, 2.4], [4.5, 2.4]]) rr(c, x - 1.3, y - 1.4, 2.6, 2.8, .5, '#6b5a3a', 'rgba(0,0,0,.4)', .4); // 화물 자리 6
+    rr(c, 11, -4.6, 3.8, 9.2, .8, grad(c, 11, 0, 15, 0, '#7f8994', '#5b6570')); for (const y of [-3, -1, 1, 3]) ln(c, [11.5, y, 14.3, y], 'rgba(0,0,0,.35)', .5); // 상륙 경사판
+    rr(c, -13.6, -5, 6.4, 10, 1.4, grad(c, -13.6, -5, -7, 5, '#d6dce2', '#8a949e')); rr(c, -12.6, -3.6, 4.4, 7.2, 1, p.main, null); // 함교 + 지붕 팀 색
+    poly(c, [-7.4, -3, -6.6, -2, -6.6, 2, -7.4, 3], '#244a68', null); // 함교 창
+    ell(c, -10.4, 0, 1.6, 1.6, '#2b3139'); dot(c, -10.4, 0, .8, '#555d66'); // 굴뚝
+    dot(c, -14, -6, .8, '#ff4a3a'); dot(c, -14, 6, .8, '#5aff7a'); dot(c, 14, 0, .7, '#fff6c8'); // 항해등
+    if (s.moving) { c.globalAlpha = .55; ln(c, [15.6, -4.4, 16.6, 0, 15.6, 4.4], '#e6f4ff', 1.2); c.globalAlpha = 1; } }; // 뱃머리 물보라
+  U.p_sub = function (c, p, s) { const { poly, rr, ell } = THIN; const H = [15.5, 0, 13, -3.4, -9, -4, -14, -2.4, -14, 2.4, -9, 4, 13, 3.4];
+    c.save(); c.globalAlpha = .45; ell(c, 0, 0, 16, 5.4, 'rgba(10,30,50,.6)', null); c.restore(); // 물속 그림자
+    poly(c, H, grad(c, 0, -4, 0, 4, '#5c6876', '#1f262e')); ln(c, [-9, 0, 12, 0], p.main, 1.2);
+    rr(c, -3, -2, 7, 4, 2, '#36404c'); ln(c, [1, 0, 1, -3.4], '#1a1f26', .8); dot(c, 2.2, 0, .9, '#9fe3ff'); // 함교·잠망경
+    poly(c, [-13.4, -2, -17, -5.2, -15.4, 0, -17, 5.2, -13.4, 2], '#2c343f'); for (const y of [-1.6, 1.6]) dot(c, 13.4, y, .6, '#ff9a6a'); }; // 꼬리 날개·어뢰 구멍
   U.i_skiff = function (c, p, s) { const k = .6 + .4 * Math.sin((s.t || 0) * .3);
     rr(c, -12, -8, 24, 4, 2, '#7d8792'); rr(c, -12, 4, 24, 4, 2, '#7d8792'); // 쌍동선
     poly(c, [12, 0, 4, -5, -8, -5, -11, 0, -8, 5, 4, 5], grad(c, -11, -5, 12, 5, '#a9b4bf', '#4d5864')); ln(c, [-8, 0, 8, 0], p.main, 2);
@@ -43,6 +70,24 @@
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.sin(k + i) * .2; ln(c, [Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a) * 13, Math.sin(a) * 13], '#3a2440', 2); }
     ell(c, 0, 0, 8, 7.5, grad(c, -8, -8, 8, 8, p.main, '#2a1630')); dot(c, 3, 0, 2, '#d9ff6a'); dot(c, 3, 0, 1, '#2a1630'); };
 
+  // 수송 바지선(철갑회): 두 부력통 위 철판 갑판 + 청록 표시등 + 뒤쪽 제어탑
+  U.i_barge = function (c, p, s) { const { poly, rr, ell } = THIN; const b = bob(s) * .5, k = .6 + .4 * Math.sin((s.t || 0) * .3);
+    for (const y of [-5.6, 5.6]) { waterline(c, [14, y - 1.8 + b, 14, y + 1.8 + b, -14, y + 1.8, -14, y - 1.8]); rr(c, -14.5, y - 2.2, 29, 4.4, 2.2, grad(c, 0, y - 2.2, 0, y + 2.2, '#8a95a0', '#46505b')); }
+    rr(c, -12.5, -6, 25, 12, 1.2, grad(c, -12, -6, 12, 6, '#7c8792', '#4c5662')); // 철판 갑판
+    c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .5; for (let x = -9; x < 12; x += 3) { c.beginPath(); c.moveTo(x, -5.6); c.lineTo(x + 1.5, 5.6); c.stroke(); }
+    ln(c, [-12, -6, 12, -6], p.main, 1.4); ln(c, [-12, 6, 12, 6], p.main, 1.4);
+    rr(c, -13, -3.4, 5.5, 6.8, 1.2, '#2f3944'); c.globalAlpha = k; dot(c, -10.2, 0, 1.5, '#7ff6ff'); c.globalAlpha = 1; // 제어탑 눈
+    for (const x of [-4, 2, 8]) dot(c, x, 0, .9, '#7ff6ff'); rr(c, 12, -4, 2.6, 8, .6, '#5a6470'); }; // 화물 표시등·앞 경사판
+  // 운반충(포자군락): 넓은 등껍질에 부대를 품고 노 같은 다리로 헤엄친다
+  U.s_carrier = function (c, p, s) { const { poly, rr, ell } = THIN; const k = Math.sin((s.t || 0) * .35) * 2.4;
+    for (const sg of [-1, 1]) for (const x of [8, 1, -6]) ln(c, [x, 6.5 * sg, x - 3, (11 + (x === 1 ? -k : k) * .6) * sg], '#3e2a4a', 2.4); // 노 다리
+    waterline(c, [14, 0, 10, -7.5, -10, -8, -15, -3, -15, 3, -10, 8, 10, 7.5]);
+    ell(c, -1, 0, 14, 8.2, grad(c, -14, -8, 14, 8, p.light, p.dark)); // 등껍질
+    for (const [x, y, r] of [[-5, -3, 3], [1, -3.2, 3], [7, -2.4, 2.4], [-5, 3, 3], [1, 3.2, 3], [7, 2.4, 2.4]]) ell(c, x, y, r, r * .8, p.main, 'rgba(30,10,40,.6)', .6); // 품는 주머니 6
+    ell(c, 13, 0, 3.4, 3, '#3e2a4a'); dot(c, 14.4, -1.3, .9, '#d9ff6a'); dot(c, 14.4, 1.3, .9, '#d9ff6a'); };
+  // 물 유닛 크기(2026-12-06): 유닛 그림은 px 그대로 그려지므로(render.js가 늘리지 않는다) 몸집(r)에 맞춰 키운다. 수송선은 고속정의 2배
+  for (const [id, k] of [['p_boat', 1.7], ['p_transport', 3.6], ['p_sub', 2], ['i_skiff', 1.9], ['i_barge', 3.5], ['i_eel', 1.65], ['s_swimmer', 2.2], ['s_carrier', 3.3], ['s_lurker', 2.5]]) {
+    const f = U[id]; U[id] = function (c, p, s) { c.save(); c.scale(k, k); f(c, p, Object.assign({}, s, { lw: 1 / k })); c.restore(); }; }
   // ── 원시 지구 적응: 개척단 보병·공병 위장(덧그림). unitart의 몸통(base)에 잎사귀 위장 무늬 ──
   const L = RTS.art.live || {};
   if (L.trooper) { const b0 = L.trooper.base; L.trooper.base = function (c, p, s) { b0(c, p, s); if (!s.primal) return; c.save(); c.globalAlpha = .55;
@@ -72,9 +117,20 @@
     live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .15); B.glow(c, w / 2, d * .62 - 30, 16 + k * 6, '#c08cff', .5 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 30, 60, '#b07cff', .6 + .3 * k);
       for (let i = 0; i < 3; i++) { const a = s.t * .05 + i * 2.09, x = w / 2 + Math.cos(a) * 14, y = d * .62 - 24 + Math.sin(a) * 6; c.fillStyle = '#e6d2ff'; c.fillRect(x - 1, y - 1, 2, 2); } } };
 
+  // 등대(2026-12-06, 3장 표식): 돌 받침 + 흰·빨강 줄무늬 탑 + 돌아가는 불빛. 화면 장식(통행 무관)
+  function lighthouse(c, X, Y, t, light) { const H = 70;
+    c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(X + 16, Y + 6, 26, 9, 0, 0, TAU); c.fill(); // 그림자
+    c.fillStyle = '#463e54'; c.beginPath(); c.ellipse(X, Y, 16, 7, 0, 0, TAU); c.fill(); c.fillRect(X - 16, Y - 8, 32, 8); c.fillStyle = '#6a6080'; c.beginPath(); c.ellipse(X, Y - 8, 16, 7, 0, 0, TAU); c.fill(); // 돌 받침
+    for (let k = 0; k < 4; k++) { const y0 = Y - 8 - k * 14, w0 = 11 - k * 1.3, w1 = 11 - (k + 1) * 1.3; c.fillStyle = k % 2 ? '#d8404a' : '#f2eee6';
+      c.beginPath(); c.moveTo(X - w0, y0); c.lineTo(X - w1, y0 - 14); c.lineTo(X + w1, y0 - 14); c.lineTo(X + w0, y0); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.moveTo(X + w0 * .35, y0); c.lineTo(X + w1 * .35, y0 - 14); c.lineTo(X + w1, y0 - 14); c.lineTo(X + w0, y0); c.closePath(); c.fill(); }
+    const top = Y - 8 - 56; c.fillStyle = '#2a2a34'; c.fillRect(X - 9, top - 3, 18, 4); c.fillStyle = '#fff2b0'; c.fillRect(X - 6, top - 13, 12, 10); c.fillStyle = '#3a3440'; c.beginPath(); c.moveTo(X - 8, top - 13); c.lineTo(X, top - 22); c.lineTo(X + 8, top - 13); c.closePath(); c.fill();
+    const a = t * .05; c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(X, top - 8, 2, X, top - 8, 150); g.addColorStop(0, 'rgba(255,240,170,.5)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(X, top - 8); c.arc(X, top - 8, 150, a - .16, a + .16); c.closePath(); c.fill(); c.beginPath(); c.moveTo(X, top - 8); c.arc(X, top - 8, 110, a + Math.PI - .14, a + Math.PI + .14); c.closePath(); c.fill();
+    c.restore(); if (light) light(X, top - 8, 120, [1, .93, .6], .6); }
   // ── 차원문: 미션 깃발(G.camp.flags.portal)과 '차원문' 표식 자리. 땅 위(조명을 받는 층)에 그린다 ──
   RTS.drawPortals = function (c, G, t, light) { if (!G.camp) return; const list = []; if (G.camp.flags.portal) list.push(G.camp.flags.portal);
-    for (const q of RTS.campMarks(G)) if (/차원문/.test(q.label || '')) list.push([q.x, q.y]);
+    for (const q of RTS.campMarks(G)) { if (/차원문/.test(q.label || '')) list.push([q.x, q.y]); else if (/등대/.test(q.label || '') && RTS.onScreenPx(q.x, q.y)) lighthouse(c, q.x * 32, q.y * 32, t, light); }
     const open = G.camp.flags.portalAt !== undefined ? Math.min(1, (G.tick - G.camp.flags.portalAt) / 50) : 1; // 열리는 장면: 2.5초 동안 커진다
     for (const [px, py] of list) { if (!RTS.onScreenPx(px, py)) continue; const X = px * 32, Y = py * 32, R = 46 * (G.camp.flags.portal && px === G.camp.flags.portal[0] && py === G.camp.flags.portal[1] ? .15 + .85 * open * open * (3 - 2 * open) : 1);
       if (open < 1 && G.camp.flags.portal && px === G.camp.flags.portal[0]) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(230,200,255,${.6 * (1 - open)})`; c.lineWidth = 6; c.beginPath(); c.ellipse(X, Y, 40 + open * 260, (40 + open * 260) * .72, 0, 0, TAU); c.stroke(); c.restore(); } // 퍼지는 빛 고리

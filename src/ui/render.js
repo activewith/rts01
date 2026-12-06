@@ -17,8 +17,8 @@ RTS.THEMES = {
   frost: { ground: ['#5d7383', '#566b7a', '#64798a'], sand: ['#a9bccb', '#9eb2c2', '#b4c6d4'], rock: ['#1f2a3b', '#2b3a50', '#4a6280'] },
   moss:  { ground: ['#3c5a3a', '#365335', '#426140'], sand: ['#4f6e70', '#486668', '#577678'], rock: ['#1e2620', '#2b362c', '#4a5a47'] },
   // 광맥전선2(2026-12): 차원 미로(void), 원시 지구 정글(jungle). water = [깊은 물, 얕은 물]
-  void:  { ground: ['#3a3152', '#332b4a', '#41375c'], sand: ['#4b5f78', '#43576f', '#536a85'], rock: ['#1a1428', '#2a2040', '#5a4590'], water: ['#1c2a5c', '#3a5a8a'] },
-  jungle: { ground: ['#3f6a34', '#37602e', '#4a763c'], sand: ['#b7a476', '#a8966a', '#c4b283'], rock: ['#2a2420', '#3a322c', '#5c5248'], water: ['#1d5e74', '#3f8f8f'] },
+  void:  { ground: ['#3a3152', '#332b4a', '#41375c'], sand: ['#4b5f78', '#43576f', '#536a85'], rock: ['#1a1428', '#2a2040', '#5a4590'], water: ['#1c2a5c', '#3a5a8a'], foam: '#c8b8ff' },
+  jungle: { ground: ['#3f6a34', '#37602e', '#4a763c'], sand: ['#b7a476', '#a8966a', '#c4b283'], rock: ['#2a2420', '#3a322c', '#5c5248'], water: ['#1d5e74', '#367f80'], foam: '#eafff2' },
 };
 const NEUTRAL = { main: '#b9c2cf', dark: '#566274', light: '#eef2f7' };
 const TS = 32, TAU = Math.PI * 2;

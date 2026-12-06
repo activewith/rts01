@@ -11,7 +11,7 @@ RTS.TERRAIN_DECOR = { // 테마별 장식: 풀(grass), 얼음 조각(ice), 마�
 };
 RTS.WATER_COL = ['#24506a', '#4a8a90']; // 테마에 water가 없을 때 [깊은 물, 얕은 물]
 // 지형 그림 판 번호: 그림 모양을 바꾸면 올린다(기기에 저장해 둔 지형 그림을 버리고 다시 굽게 된다. render.js)
-RTS.TERRAIN_VER = 2; // 2: 물(2026-12)
+RTS.TERRAIN_VER = 3; // 2: 물(2026-12), 3: 물 깊이·물가 거품·젖은 기슭·물가 장식(2026-12-06)
 // 굽기는 제너레이터다(2026-11-30). 몇 줄마다 yield 하므로 render.js가 한 프레임에 몇 ms씩 나눠 진행한다.
 //   한 번에 굽던 때는 A7 Lite 최종장에서 화면이 약 25초 멈췄다(둘이 하기 연결 기록). RTS.bakeTerrainHD는 끝까지 한 번에 도는 예전 방식(검사·혼자 쓰기용).
 RTS.bakeTerrainGen = function* (G, th, themeId, low) {
@@ -41,7 +41,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const rockV = yield* field(1), sandV = yield* field(2);
   // 물(2026-12): 깊은 물(4)·얕은 물(5) 칸을 보간해 물가를 부드럽게. 물은 땅보다 낮게(명암·물가 그림자) 칠한다
-  const hasW = G.water, deepV = hasW ? yield* field(4) : null, shalV = hasW ? yield* field(5) : null, wc = (th.water || RTS.WATER_COL).map(hex);
+  const hasW = G.water, deepV = hasW ? yield* field(4) : null, shalV = hasW ? yield* field(5) : null, wc = (th.water || RTS.WATER_COL).map(hex), foam = hex(th.foam || '#e6f6f2');
   // 고지대: 단계(경사로는 반 단계)를 보간한 뒤 경사로가 아닌 곳은 경계를 가파르게 깎는다. 절벽 타일(3)은 바위 절벽면 색으로 칠한다.
   let elv = null, cliffV = null; const HE = 24;
   if (G.elev) { const F = new Float32Array(N), RP = new Float32Array(N), K = SC / TS, E0 = G.elev, Tf = new Float32Array(G.w * G.h), Tr = new Uint8Array(G.w * G.h), at0 = (tx, ty) => E0[Math.min(G.h - 1, Math.max(0, ty)) * G.w + Math.min(G.w - 1, Math.max(0, tx))];
@@ -57,10 +57,31 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, e = F[i], fl = Math.floor(e), fr = e - fl, n = cg(nC, x, y) - .5, rp = Math.min(1, RP[i] * 1.6);
       const sharp = fl + ss(.18, .62, fr + n * .25); elv[i] = sharp * (1 - rp) + e * rp; }
     cliffV = yield* field(3); }
+  // 물가·깊은 물 경계를 칸 모양이 보이지 않게 넓게 흐린 뒤 노이즈와 함께 자른다(2026-12-06)
+  const blur = function* (A, R) { const B = new Float32Array(N), C = new Float32Array(N);
+    for (let y = 0; y < H; (++y & 7) || (yield)) { let acc = 0; const o = y * W; for (let x = -R; x < W; x++) { if (x + R < W) acc += A[o + x + R]; if (x - R - 1 >= 0) acc -= A[o + x - R - 1]; if (x >= 0) B[o + x] = acc / (2 * R + 1); } }
+    for (let x = 0; x < W; x++) { let acc = 0; for (let y = -R; y < H; y++) { if (y + R < H) acc += B[(y + R) * W + x]; if (y - R - 1 >= 0) acc -= B[(y - R - 1) * W + x]; if (y >= 0) C[y * W + x] = acc / (2 * R + 1); } if (!(x & 63)) yield; }
+    return C; };
+  // 넓게 흐리기는 4분의 1 크기에서 하고 이중 선형으로 키운다(큰 맵에서 세로 흐리기가 느리다)
+  const blurLow = function* (A, R) { const f = 4, w2 = Math.ceil(W / f), h2 = Math.ceil(H / f), S = new Float32Array(w2 * h2), Cn = new Float32Array(w2 * h2);
+    for (let y = 0; y < H; (++y & 15) || (yield)) for (let x = 0; x < W; x++) { const j = (y / f | 0) * w2 + (x / f | 0); S[j] += A[y * W + x]; Cn[j]++; }
+    for (let j = 0; j < S.length; j++) S[j] /= Cn[j] || 1;
+    const r2 = Math.max(1, Math.round(R / f)), B = new Float32Array(w2 * h2), C = new Float32Array(w2 * h2);
+    for (let y = 0; y < h2; y++) { let acc = 0; const o = y * w2; for (let x = -r2; x < w2; x++) { if (x + r2 < w2) acc += S[o + x + r2]; if (x - r2 - 1 >= 0) acc -= S[o + x - r2 - 1]; if (x >= 0) B[o + x] = acc / (2 * r2 + 1); } }
+    for (let x = 0; x < w2; x++) { let acc = 0; for (let y = -r2; y < h2; y++) { if (y + r2 < h2) acc += B[(y + r2) * w2 + x]; if (y - r2 - 1 >= 0) acc -= B[(y - r2 - 1) * w2 + x]; if (y >= 0) C[y * w2 + x] = acc / (2 * r2 + 1); } }
+    const O = new Float32Array(N);
+    for (let y = 0; y < H; (++y & 15) || (yield)) { const fy = Math.max(0, (y + .5) / f - .5), y0 = Math.min(h2 - 1, fy | 0), y1 = Math.min(h2 - 1, y0 + 1), v = fy - y0;
+      for (let x = 0; x < W; x++) { const fx = Math.max(0, (x + .5) / f - .5), x0 = Math.min(w2 - 1, fx | 0), x1 = Math.min(w2 - 1, x0 + 1), u = fx - x0;
+        O[y * W + x] = (C[y0 * w2 + x0] * (1 - u) + C[y0 * w2 + x1] * u) * (1 - v) + (C[y1 * w2 + x0] * (1 - u) + C[y1 * w2 + x1] * u) * v; } }
+    return O; };
+  let wsum = null, dsum = null; if (hasW) { const S0 = new Float32Array(N); for (let i = 0; i < N; i++) S0[i] = deepV[i] + shalV[i]; wsum = yield* blur(S0, Math.round(22 / SC)); dsum = yield* blurLow(deepV, Math.round(30 / SC)); }
   const rock = new Float32Array(N), sand = new Float32Array(N), wat = hasW ? new Float32Array(N) : null, deep = hasW ? new Float32Array(N) : null;
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, n = cg(nC, x, y) - .5;
     rock[i] = ss(.42, .58, rockV[i] + n * .3); sand[i] = ss(.25, .75, sandV[i] + n * .5);
-    if (hasW) { wat[i] = ss(.3, .55, deepV[i] + shalV[i] + n * .25); deep[i] = ss(.35, .75, deepV[i] + n * .2); } }
+    if (hasW) { wat[i] = ss(.38, .62, wsum[i] + n * .4); deep[i] = ss(.18, .62, dsum[i] + n * .35); } }
+  // 물 깊이(2026-12-06): 깊은 물 칸을 넓게 흐려 물가에서 멀수록 짙게(abyss), 물 둘레는 젖은 기슭(bank)으로 어둡게
+  let abyss = null, bank = null;
+  if (hasW) { abyss = yield* blurLow(deep, Math.round(96 / SC)); bank = yield* blurLow(wat, Math.round(16 / SC)); }
   // 3/4 시점 암벽: 바닥 칸(rock)은 그대로 두고, 윗면을 HH만큼 위로 올려 그린다. 화면에서 암벽이 덮는 곳(cov) = 바닥 칸 + 그 위(북쪽) LIFT px,
   //   윗면(top) = HH px 아래가 암벽인 곳, 절벽면 = cov - top(바닥 칸 남쪽 HH px 띠). 북쪽으로 솟은 부분은 그 뒤에 선 유닛을 가리므로 따로 떼어 낸다(아래 cv.over)
   const LIFT = 14, Lp = Math.round(LIFT / SC), FB = Math.round(18 / SC) + Lp, HC = 42, Hf = new Float32Array(N), top = new Float32Array(N), cov = new Float32Array(N);
@@ -69,7 +90,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   for (let y = 0; y < H; (++y & 1) || (yield)) for (let x = 0; x < W; x++) { const i = y * W + x, b = cg(nB, x, y), a = cg(nA, x, y);
     const tp = y + FB < H ? rockFoot[i + FB * W] * cov[i] : cov[i]; top[i] = tp;
     const c2 = cg(nC, x, y), hz = T[((y * 7 + x * 13) & 65535)] - .5; // 암벽 윗면: 능선(ridged) + 거친 결
-    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0) - (wat ? wat[i] * (4 + deep[i] * 6) : 0); }
+    Hf[i] = cov[i] * HC + tp * ((b - .5) * 12 + (1 - Math.abs(c2 * 2 - 1)) * 9 + hz * 2.2) + (1 - cov[i]) * ((a - .5) * 6 + (b - .5) * 2.5 - sand[i] * 2) + (elv ? elv[i] * HE : 0) - (wat ? wat[i] * (2.5 + deep[i] * 4) : 0); }
   const L = [-.52, -.62, .58], Ll = Math.hypot(...L); L[0] /= Ll; L[1] /= Ll; L[2] /= Ll; // 햇빛 방향(빛 쪽을 향함): 왼쪽 위
   const tanE = L[2] / Math.hypot(L[0], L[1]), sx = L[0] / Math.hypot(L[0], L[1]), sy = L[1] / Math.hypot(L[0], L[1]);
   const img = new ImageData(W, H), D = img.data;
@@ -93,12 +114,19 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     const egy = elv && y > 1 && y < H - 2 ? elv[i + 2 * W] - elv[i - 2 * W] : 0, wall = cl > .05 ? (egy < -.08 ? 1 : egy > .08 ? -1 : 0) : 0;
     const wstr = .35 + .2 * Math.sin(x * SC * .9 + b * 9) + .12 * (a - .5), wtop = wall > 0 ? Math.max(0, Math.min(1, (elv[i] - Math.floor(elv[i])) * 2.2)) : 0;
     const k = (face > .3 ? 1 : sh) * (1 - occ * .52) * ao * (.9 + .2 * a) * (.92 + ev * .11);
+    // 물(표본마다 한 번): 깊이·바닥 비침·거품·젖은 기슭
+    let wW = 0, dW = 0, ab = 0, rip = 1, bed = 0, fo = 0, wet = 0;
+    if (wat) { wW = wat[i]; if (bank[i] > .02 && wW < .5) wet = 1 - .22 * Math.min(1, bank[i] * 2.2) * (1 - wW * 2);
+      if (wW > 0) { dW = deep[i]; ab = ss(.35, .95, abyss[i]); rip = 1 + (cg(nB, x * 3 % W, y * 3 % H) - .5) * .18; const nn = cg(nC, x * 2 % W, y * 2 % H);
+        bed = (1 - dW) * (.06 + .14 * ss(.45, .75, nn)); fo = Math.min(.45, ss(.28, .42, wW) * (1 - ss(.46, .66, wW)) * (.55 + .6 * cg(nC, x * 4 % W, y * 4 % H)) * .7); } }
     for (let ch = 0; ch < 3; ch++) { let v = gP[1][ch] + (gP[2][ch] - gP[1][ch]) * wA; v += (gP[0][ch] - v) * wB; v += (dry[ch] - v) * wD; v += (lush[ch] - v) * wL;
       let sv = sP[1][ch] + (sP[2][ch] - sP[1][ch]) * wS1; sv += (sP[0][ch] - sv) * wS2; v += (sv - v) * sa;
       let rv = rP[1][ch] + (rP[2][ch] - rP[1][ch]) * wR1; rv += (rP[0][ch] - rv) * wR2; v += (rv - v) * tp;
       if (face > 0) v += ((rP[0][ch] + (rP[1][ch] - rP[0][ch]) * rfk) * fmul - v) * wF;
       if (slope > 0 || cl > 0) v += ((rP[1][ch] + (rP[2][ch] - rP[1][ch]) * (wall > 0 ? wstr : rfk)) * (wall > 0 ? .7 + .45 * wtop : wall < 0 ? .62 : .92) - v) * Math.min(.9, Math.max(slope, cl * (wall ? .95 : .7)));
-      if (wat && wat[i] > 0) { const wv = wc[1][ch] + (wc[0][ch] - wc[1][ch]) * deep[i], rip = 1 + (cg(nB, x * 3 % W, y * 3 % H) - .5) * .18; v += (wv * rip / Math.max(.6, k) - v) * wat[i] * .92; } // 물 색(명암은 반만 받는다)
+      if (wet) v *= wet; // 젖은 기슭: 물 둘레 땅이 어둡고 축축하다
+      if (wW > 0) { const wv0 = wc[1][ch] + (wc[0][ch] - wc[1][ch]) * dW, wv = wv0 * (1 - .38 * ab) + wc[0][ch] * .12 * ab;
+        let wq = wv * rip * (1 - bed) + sP[1][ch] * bed; wq += (foam[ch] - wq) * fo; v += (wq / Math.max(.6, k) - v) * wW * .94; } // 물 색(명암은 반만 받는다)
       D[i * 4 + ch] = v * k > 255 ? 255 : v * k; }
     D[i * 4 + 3] = 255; }
   const lo = document.createElement('canvas'); lo.width = W; lo.height = H; lo.getContext('2d').putImageData(img, 0, 0);
@@ -124,6 +152,39 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
     else { x.fillStyle = 'rgba(20,30,45,.3)'; x.beginPath(); x.ellipse(px + 2, py + 1.5, 4, 2, 0, 0, Math.PI * 2); x.fill(); // 얼음 조각·눈 더미
       x.fillStyle = c; x.beginPath(); x.moveTo(px - 3, py + 1); x.lineTo(px - 1, py - 3 - r() * 3); x.lineTo(px + 1, py - 1); x.lineTo(px + 3, py - 4 - r() * 2); x.lineTo(px + 4, py + 1); x.closePath(); x.fill();
       x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(px - 1, py - 2, 1, 1); } }
+  // 땅 장식 더하기(2026-12-06): 정글은 덤불·고사리·꽃·쓰러진 나무, 차원 미로는 빛나는 결정 무리. 통행과 무관(작게, 길을 가리지 않게)
+  if (themeId === 'jungle' || themeId === 'void') { const jg = themeId === 'jungle', open = (px, py) => { const q = at(px, py); return q.ro < .03 && !inWater(px, py) && q.sa < .3; };
+    for (let n = 0; n < G.w * G.h * (low ? .02 : .04); (++n & 31) || (yield)) { const px = r() * CW2, py = r() * CH2; if (!open(px, py)) continue;
+      const kind = r();
+      if (jg && kind < .5) { const m = 3 + (r() * 4 | 0), R0 = 5 + r() * 5; x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(px + 4, py + 4, R0 * 1.5, R0, 0, 0, Math.PI * 2); x.fill(); // 덤불
+        for (let j = 0; j < m; j++) { const a = r() * 6.28, d = r() * R0 * .8, bx = px + Math.cos(a) * d, by = py + Math.sin(a) * d * .7, rr0 = R0 * (.5 + r() * .4);
+          x.fillStyle = j % 2 ? '#2f5a26' : '#386a2c'; x.beginPath(); x.arc(bx, by, rr0, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(140,200,90,.35)'; x.beginPath(); x.arc(bx - rr0 * .3, by - rr0 * .35, rr0 * .5, 0, Math.PI * 2); x.fill(); }
+        if (r() < .3) for (let j = 0; j < 3; j++) { x.fillStyle = ['#ff6a8a', '#ffd04a', '#f2f2ff'][(r() * 3) | 0]; x.beginPath(); x.arc(px + (r() - .5) * R0 * 1.6, py + (r() - .5) * R0, 1.3, 0, Math.PI * 2); x.fill(); } }
+      else if (jg && kind < .85) { const m = 6 + (r() * 4 | 0), L0 = 8 + r() * 7; x.lineWidth = 1.6; // 고사리
+        for (let j = 0; j < m; j++) { const a = j / m * 6.28 + r() * .3, ex = px + Math.cos(a) * L0, ey = py + Math.sin(a) * L0 * .75; x.strokeStyle = j % 2 ? '#4f8f36' : '#67a748'; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a + .4) * L0 * .6, py + Math.sin(a + .4) * L0 * .45, ex, ey); x.stroke();
+          for (let k = 1; k < 4; k++) { const fx = px + (ex - px) * k / 4, fy = py + (ey - py) * k / 4; x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx + Math.cos(a + 1.2) * 3, fy + Math.sin(a + 1.2) * 3); x.stroke(); } } }
+      else if (jg) { const a = r() * 3.14, L0 = 14 + r() * 12; x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(-L0 / 2 + 2, -1, L0, 6); // 쓰러진 나무
+        x.fillStyle = '#5a4030'; x.fillRect(-L0 / 2, -3, L0, 5); x.fillStyle = '#7a5a40'; x.fillRect(-L0 / 2, -3, L0, 1.6); x.fillStyle = '#c8a878'; x.beginPath(); x.ellipse(L0 / 2, -.5, 1.4, 2.6, 0, 0, Math.PI * 2); x.fill(); x.fillStyle = '#4f8a34'; x.fillRect(-L0 * .2, -4, 3, 2); x.restore(); }
+      else { const m = 3 + (r() * 4 | 0); x.fillStyle = 'rgba(10,0,30,.35)'; x.beginPath(); x.ellipse(px + 3, py + 2, 9, 4, 0, 0, Math.PI * 2); x.fill(); // 결정 무리
+        for (let j = 0; j < m; j++) { const bx = px + (r() - .5) * 12, hh = 6 + r() * 12, ww = 2 + r() * 2, col = r() < .5 ? ['#7a5cc8', '#c8b0ff'] : ['#3f7ac8', '#a8e0ff'];
+          x.fillStyle = col[0]; x.beginPath(); x.moveTo(bx - ww, py + 1); x.lineTo(bx - ww * .3, py - hh); x.lineTo(bx + ww, py + 1); x.closePath(); x.fill();
+          x.fillStyle = col[1]; x.beginPath(); x.moveTo(bx - ww * .3, py - hh); x.lineTo(bx + ww * .2, py - hh * .3); x.lineTo(bx + ww, py + 1); x.closePath(); x.fill(); } } } }
+  // 물가 장식(2026-12-06): 기슭 갈대·수정 조각, 얕은 물 연잎·빛 알갱이·물속 돌. 통행과 무관
+  if (wat) { const wAt = (px, py) => { const i = Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0)); return [wat[i], deep[i], cov[i]]; };
+    const jung = dec.kind === 'grass';
+    for (let n = 0; n < G.w * G.h * (low ? .5 : 1); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, [w0, d0, ro] = wAt(px, py); if (ro > .05 || w0 < .06) continue;
+      if (w0 < .42) { // 기슭: 갈대 묶음 / 수정 조각
+        if (r() > .55) continue; const m = 3 + (r() * 5 | 0);
+        x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(px + 2, py + 1.5, 5, 2, 0, 0, Math.PI * 2); x.fill();
+        if (jung) { for (let j = 0; j < m; j++) { const a = -Math.PI / 2 + (r() - .5) * 1.1, l = 6 + r() * 9, bx = px + (r() - .5) * 5; x.strokeStyle = j % 3 ? '#4f8a34' : '#86b04e'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(bx, py); x.quadraticCurveTo(bx + Math.cos(a) * l * .4 + 1.5, py + Math.sin(a) * l * .5, bx + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+            if (j === 0 && r() < .5) { x.fillStyle = '#6a4a2a'; x.beginPath(); x.ellipse(bx + Math.cos(a) * l, py + Math.sin(a) * l, 1.2, 2.6, a + Math.PI / 2, 0, Math.PI * 2); x.fill(); } } } // 부들 이삭
+        else { for (let j = 0; j < Math.min(4, m); j++) { const bx = px + (r() - .5) * 7, hh = 4 + r() * 7; x.fillStyle = j % 2 ? '#8fd8ff' : '#b48cff'; x.beginPath(); x.moveTo(bx - 1.6, py + 1); x.lineTo(bx, py - hh); x.lineTo(bx + 1.6, py + 1); x.closePath(); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(bx - .4, py - hh + 1.5, .8, hh * .5); } } }
+      else if (d0 < .35) { // 얕은 물: 연잎·물속 돌 / 빛 알갱이
+        const q = r(); if (q < .45) continue;
+        if (q < .62) { const z = 1.5 + r() * 2.5; x.fillStyle = 'rgba(30,40,40,.22)'; x.beginPath(); x.ellipse(px, py, z * 1.3, z * .9, r() * 3, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(200,210,200,.18)'; x.beginPath(); x.ellipse(px - z * .3, py - z * .3, z * .6, z * .4, 0, 0, Math.PI * 2); x.fill(); }
+        else if (jung) { const z = 3 + r() * 3, a0 = r() * 6.28; x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.arc(px + 1, py + 1, z, 0, Math.PI * 2); x.fill(); x.fillStyle = r() < .5 ? '#4f8f3a' : '#63a246'; x.beginPath(); x.moveTo(px, py); x.arc(px, py, z, a0 + .4, a0 + Math.PI * 2 - .1); x.closePath(); x.fill();
+          if (r() < .25) { x.fillStyle = '#ffd0e6'; x.beginPath(); x.arc(px + z * .2, py - z * .2, 1.4, 0, Math.PI * 2); x.fill(); } }
+        else { x.fillStyle = 'rgba(200,170,255,.55)'; x.beginPath(); x.arc(px, py, 1 + r() * 1.2, 0, Math.PI * 2); x.fill(); } } } }
   x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = 1; // 암벽 윗면 균열
   for (let n = 0; n < G.w * G.h * .25; (++n & 127) || (yield)) { let px = r() * CW2, py = r() * CH2; if (at(px, py).tp < .9) continue; x.beginPath(); x.moveTo(px, py);
     for (let j = 0; j < 4; j++) { px += (r() - .5) * 14; py += (r() - .5) * 10; if (at(px, py).tp < .8) break; x.lineTo(px, py); } x.stroke(); }

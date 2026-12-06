@@ -39,7 +39,7 @@ RTS.commands.levelup = function (G, team, c) {
 };
 RTS.levelDone = function (G, b, lv) {
   const old = RTS.stat(G, b, 'hp'); b.lv = lv; b.hp = Math.min(RTS.stat(G, b, 'hp'), b.hp * RTS.stat(G, b, 'hp') / old);
-  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv >= 2).map(m => RTS.defs.entities[m.into].name);
+  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv === RTS.mergeLv(m)).map(m => RTS.defs.entities[m.into].name);
   RTS.say(G, b.team, `${RTS.defOf(b).name} 강화 ${lv}단계 완료` + (unlock.length ? ` · 합체 가능: ${unlock.join(', ')}` : ''), 'ok');
   RTS.emit(G, 'leveled', { e: b, lv });
 };
@@ -101,11 +101,12 @@ RTS.mergeTime = m => { const k = RTS.mergeTier(m); if (m.time) return Math.round
 // 합체 비용 = 재료 값 합 × mergeCost × 배율(합체 30%, 슈퍼 합체 40%). 시작할 때 내고, 취소되면 돌려받는다
 RTS.mergeCost = m => { const D = RTS.defs.entities, k = RTS.TIER.mergeCost * RTS.mergeTier(m), out = {}; for (const p of Object.keys(m.parts)) for (const [r, v] of Object.entries(D[p].cost || {})) out[r] = (out[r] || 0) + v * m.parts[p];
   for (const r of Object.keys(out)) { out[r] = Math.round(out[r] * k / 5) * 5; if (!out[r]) delete out[r]; } return out; };
+RTS.mergeLv = m => (m.lv === undefined ? 2 : m.lv); // 합체 건물에 필요한 강화 단계(기본 2, 물 유닛 잠수 합체는 1)
 RTS.mergeJob = (G, e) => e && e.merging && G.merges ? G.merges.find(j => j.id === e.merging) || null : null;
 // 이 유닛이 재료로 쓰이는 합체(같은 진영). 일꾼처럼 곁다리 재료인 유닛에서는 main=true인 것만 고르면 된다
 RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId]) : []; };
 RTS.mergeBlock = function (G, u, m) { const t = G.teams[u.team];
-  if (((t.lvl || {})[m.at] || 0) < 2) return `${RTS.defs.entities[m.at].name} 강화 2단계가 필요합니다`;
+  if (((t.lvl || {})[m.at] || 0) < RTS.mergeLv(m)) return `${RTS.defs.entities[m.at].name} 강화 ${RTS.mergeLv(m)}단계가 필요합니다`;
   if (u.merging) return '이미 합체 중입니다';
   return ''; };
 // 기준 유닛 u와, 가까운 순서로 고른 나머지 재료. miss: [[유닛 id, 부족 수]]
@@ -168,7 +169,7 @@ RTS.orders.merge = function (G, u, o) {
 RTS.fuse = function (G, j, parts, host) {
   const m = RTS.defs.merges[j.recipe], d = RTS.defs.entities[m.into]; let hp = 0;
   for (const e of parts) hp += e.hp;
-  const pos = d.air ? { x: host.x, y: host.y } : RTS.nearestFree(G, host.x, host.y), facing = host.facing;
+  const pos = d.air ? { x: host.x, y: host.y } : RTS.asMv(d, () => RTS.nearestFree(G, host.x, host.y)) || { x: host.x, y: host.y }, facing = host.facing; // 배는 물 위에
   for (const e of parts) RTS.kill(G, e, null, true);
   const u = RTS.spawn(G, m.into, j.team, pos.x, pos.y); u.hp = Math.min(RTS.stat(G, u, 'hp'), hp); u.facing = facing;
   RTS.emit(G, 'merged', { e: u, from: parts.map(e => e.id) });

@@ -206,16 +206,27 @@ RTS.defs.mapgens.free = function (spec, G) {
   for (const [x, y, r] of spec.sand || []) disc(x, y, r, 2);
   for (const [x, y, r] of spec.rocks || []) { disc(x, y, r, 1); for (let i = 0; i < 6; i++) { const a = rng() * 6.28; disc(x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8, r * .45, 1); } }
   for (const [a, b, c, d, t] of spec.walls || []) line(a, b, c, d, t, 1);
-  for (const [x, y, r] of spec.water || []) disc(x, y, r, 4); // 물(2026-12): 깊은 물 원 · 강(rivers: 선) · 얕은 물(shallow: 원, fords: 선)
-  for (const [a, b, c, d, t] of spec.rivers || []) line(a, b, c, d, t, 4);
-  for (const [x, y, r] of spec.shallow || []) disc(x, y, r, 5);
-  for (const [a, b, c, d, t] of spec.fords || []) line(a, b, c, d, t, 5);
-  for (const b of spec.bases) disc(b.x, b.y, b.clear === undefined ? 10 : b.clear, 0);
-  for (const [a, b, c, d, t] of spec.lanes || []) line(a, b, c, d, t, 0);
-  for (const [x, y, r] of spec.clear || []) disc(x, y, r, 0); // 미션 지점 둘레 비우기
-  if (spec.beach !== false) RTS.beachRim(w, h, tiles); // 깊은 물 둘레의 땅 한 칸은 얕은 물(물가)
-  for (let x = 0; x < w; x++) { set(x, 0, 1); set(x, h - 1, 1); }
-  for (let y = 0; y < h; y++) { set(0, y, 1); set(w - 1, y, 1); }
+  // 물(2026-12): 깊은 물 원 · 강(rivers: 선) · 얕은 물(shallow: 원, fords: 선). 물가가 반듯한 원·네모로 보이지 않게 노이즈로 흔든다(organic, 2026-12-06).
+  //   흔들면 좁은 여울이 끊길 수 있으므로, 흔들지 않은 판(ref)에서 이어져 있던 곳은 흔든 판에서도 이어지게 고친다(RTS.keepLinks).
+  const hasWater = spec.grid ? /[~,]/.test(spec.grid.join('')) : !!((spec.water || []).length || (spec.rivers || []).length || (spec.shallow || []).length || (spec.fords || []).length);
+  const organic = hasWater && spec.organic !== false, N = organic ? RTS.waterNoise(w, h, rng, spec.cell || 4) : null;
+  const pre = organic ? tiles.slice() : null;
+  const rest = (T, wob) => { const S = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) T[y * w + x] = v; };
+    const D = (cx, cy, r, v, amp) => { const a = wob ? amp : 0; for (let y = Math.floor(cy - r - a); y <= cy + r + a; y++) for (let x = Math.floor(cx - r - a); x <= cx + r + a; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue; const rr = r + (a ? a * N.n[y * w + x] : 0); if ((x - cx) ** 2 + (y - cy) ** 2 <= rr * rr) S(x, y, v); } };
+    const Ln = (a, b, c, d, t, v, amp) => { const n = Math.ceil(Math.hypot(c - a, d - b)) || 1; for (let i = 0; i <= n; i++) D(a + (c - a) * i / n, b + (d - b) * i / n, t, v, amp); };
+    if (wob && spec.grid) RTS.warpGrid(spec, T, pre, N);
+    for (const [x, y, r] of spec.water || []) D(x, y, r, 4, Math.min(2.6, r * .3));
+    for (const [a, b, c, d, t] of spec.rivers || []) Ln(a, b, c, d, t, 4, Math.min(1.6, t * .45));
+    for (const [x, y, r] of spec.shallow || []) D(x, y, r, 5, Math.min(2.2, r * .3));
+    for (const [a, b, c, d, t] of spec.fords || []) Ln(a, b, c, d, t, 5, Math.min(1.2, t * .4));
+    for (const [x, y, r] of spec.reefs || []) D(x, y, r, 1, Math.min(1, r * .4)); // 물속 암초(지나갈 수 없음)
+    for (const b of spec.bases) D(b.x, b.y, b.clear === undefined ? 10 : b.clear, 0, 0);
+    for (const [a, b, c, d, t] of spec.lanes || []) Ln(a, b, c, d, t, 0, 0);
+    for (const [x, y, r] of spec.clear || []) D(x, y, r, 0, 0); // 미션 지점 둘레 비우기
+    if (spec.beach !== false) RTS.beachRim(w, h, T); // 깊은 물 둘레의 땅 한 칸은 얕은 물(물가)
+    for (let x = 0; x < w; x++) { S(x, 0, 1); S(x, h - 1, 1); } for (let y = 0; y < h; y++) { S(0, y, 1); S(w - 1, y, 1); } };
+  if (organic) { const ref = pre.slice(); rest(ref, false); rest(tiles, true); RTS.keepLinks(w, h, ref, tiles); } else rest(tiles, false);
   const nodes = [], bases = [], sites = [], posts = [], cx = w / 2, cy = h / 2;
   for (const [x, y] of spec.posts || []) { disc(x, y, 3.5, 0); posts.push({ x, y }); }
   for (const [x, y] of spec.sites || []) { disc(x, y, 3.5, 0); sites.push({ x, y }); }
@@ -266,6 +277,48 @@ RTS.raiseHighs = function (spec, w, h, tiles, rng) {
   return E;
 };
 
+
+// ── 물가 노이즈(2026-12-06): 반듯한 원·4칸 네모 물가를 자연스럽게 흔든다. 시드 난수만 쓴다 ──
+// n: -1~1(원 반지름 흔들기), dx·dy: 칸 단위 좌표 비틀기(글자 그림 물가). 성긴 격자 두 겹을 부드럽게 보간
+RTS.waterNoise = function (w, h, rng, cell) { const N = w * h, n = new Float32Array(N), dx = new Float32Array(N), dy = new Float32Array(N);
+  const layer = (step) => { const gw = Math.ceil(w / step) + 2, gh = Math.ceil(h / step) + 2, g = new Float32Array(gw * gh); for (let i = 0; i < g.length; i++) g[i] = rng() * 2 - 1;
+    return (x, y) => { const fx = x / step, fy = y / step, xi = fx | 0, yi = fy | 0; let u = fx - xi, v = fy - yi; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const i = yi * gw + xi;
+      return g[i] * (1 - u) * (1 - v) + g[i + 1] * u * (1 - v) + g[i + gw] * (1 - u) * v + g[i + gw + 1] * u * v; }; };
+  const a1 = layer(9), a2 = layer(3.5), b1 = layer(8), b2 = layer(3), c1 = layer(8), c2 = layer(3), amp = cell * .62;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; n[i] = Math.max(-1, Math.min(1, a1(x, y) * .75 + a2(x, y) * .4));
+    dx[i] = (b1(x, y) * .8 + b2(x, y) * .35) * amp; dy[i] = (c1(x, y) * .8 + c2(x, y) * .35) * amp; }
+  return { n, dx, dy }; };
+// 글자 그림 물가 비틀기: 물('~', ',')이 닿은 경계만 비틀어 다시 찍는다. 암벽('#')과, 바위·모래로 이미 바뀐 칸은 건드리지 않는다
+RTS.warpGrid = function (spec, T, pre, N) { const c = spec.cell || 1, w = spec.w, h = spec.h, G = spec.grid, CH = RTS.GRID_CH;
+  const ch = (x, y) => { const gy = Math.floor(y / c), gx = Math.floor(x / c); const row = G[Math.max(0, Math.min(G.length - 1, gy))] || ''; return row[Math.max(0, Math.min(row.length - 1, gx))] || '.'; };
+  const val = k => (CH[k] === undefined ? 0 : CH[k]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, b = ch(x, y); if (b === '#' || T[i] !== pre[i] || T[i] !== val(b)) continue;
+    const q = ch(x + .5 + N.dx[i], y + .5 + N.dy[i]); if (q === '#' || q === b) continue; if (!/[~,]/.test(b) && !/[~,]/.test(q)) continue; T[i] = val(q); } };
+// 연결 지키기: ref(흔들기 전)에서 이어져 있던 땅(지상 유닛)·물길(배)이 T(흔든 뒤)에서 끊기면, 가장 짧은 길로 다시 잇는다.
+//   지상: 막은 깊은 물을 얕은 물로. 배: 막은 땅을 얕은 물로. 암벽은 건드리지 않는다
+RTS.keepLinks = function (w, h, ref, T) { const N = w * h, P = [[true, false, true, false, false, true], [false, false, false, false, true, true]];
+  for (const mode of [0, 1]) { const pass = P[mode];
+    const lab = (A) => { const L = new Int32Array(N).fill(-1); let k = 0; const q = new Int32Array(N);
+      for (let s = 0; s < N; s++) { if (L[s] >= 0 || !pass[A[s]]) continue; let hd = 0, tl = 0; q[tl++] = s; L[s] = k;
+        while (hd < tl) { const i = q[hd++], x = i % w, y = (i / w) | 0; for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue; const j = ny * w + nx; if (L[j] < 0 && pass[A[j]]) { L[j] = k; q[tl++] = j; } } } k++; }
+      return L; };
+    for (let guard = 0; guard < 40; guard++) { const LR = lab(ref), LT = lab(T), size = {}; for (let i = 0; i < N; i++) if (LR[i] >= 0) size[LR[i]] = (size[LR[i]] || 0) + 1;
+      let fixed = false;
+      for (const rc of Object.keys(size)) { if (size[rc] < 12) continue; const parts = {}; for (let i = 0; i < N; i++) if (LR[i] === +rc && LT[i] >= 0) parts[LT[i]] = (parts[LT[i]] || 0) + 1;
+        const ks = Object.keys(parts).filter(k => parts[k] >= 4).sort((a, b) => parts[b] - parts[a]); if (ks.length < 2) continue;
+        // 0-1 BFS: 가장 큰 조각에서 출발해 다른 조각에 닿을 때까지. 통행 칸은 비용 0, 막힌 칸(암벽 제외)은 1
+        const main = +ks[0], other = new Set(ks.slice(1).map(Number)), dist = new Int32Array(N).fill(1e9), prev = new Int32Array(N).fill(-1), dq = []; let head = 0;
+        for (let i = 0; i < N; i++) if (LT[i] === main) { dist[i] = 0; dq.push(i); }
+        let hit = -1; const buf = [];
+        while (head < dq.length || buf.length) { if (head >= dq.length) { dq.push(...buf); buf.length = 0; }
+          const i = dq[head++]; if (LT[i] >= 0 && other.has(LT[i])) { hit = i; break; } const x = i % w, y = (i / w) | 0;
+          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ex, ny = y + ey; if (nx < 1 || ny < 1 || nx >= w - 1 || ny >= h - 1) continue; const j = ny * w + nx, t = T[j]; if (t === 1 || t === 3) continue;
+            const c = pass[t] ? 0 : 1, nd = dist[i] + c; if (nd < dist[j]) { dist[j] = nd; prev[j] = i; (c ? buf : dq).push(j); } } }
+        if (hit < 0) continue;
+        for (let i = hit; i >= 0 && LT[i] !== main; i = prev[i]) if (!pass[T[i]]) { T[i] = 5; const x = i % w, y = (i / w) | 0; // 한 칸 길은 좁으니 옆 칸도 넓힌다
+          for (const [ex, ey] of [[1, 0], [0, 1]]) { const j = (y + ey) * w + x + ex; if (j < N && !pass[T[j]] && T[j] !== 1 && T[j] !== 3 && x + ex < w - 1 && y + ey < h - 1) T[j] = 5; } }
+        fixed = true; break; }
+      if (!fixed) break; } } };
 // 글자 그림 → 타일. '#' 암벽, '~' 깊은 물, ',' 얕은 물, 's' 모래, 그 밖(공백·'.' 등)은 땅. 그림이 맵보다 작으면 나머지는 땅
 RTS.GRID_CH = { '#': 1, '~': 4, ',': 5, s: 2, '^': 3 };
 RTS.gridTiles = function (spec, tiles) { const c = spec.cell || 1, w = spec.w, h = spec.h;

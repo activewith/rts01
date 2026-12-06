@@ -46,6 +46,17 @@ const docks = G.ents.filter(e => !e.dead && D[e.def].coast), boats = G.ents.filt
 console.log('AI 11분: 조선소', docks.map(e => e.def + '#' + e.team).join(' '), '배', boats.length);
 ok(docks.length >= 1, 'AI 조선소'); ok(boats.length >= 1, 'AI 배 생산');
 for (const b of boats) ok([4, 5].includes(T(G, b.x, b.y)), 'AI 배는 물 위 ' + b.def);
+// 7-1. 수송선·잠수 합체(2026-12-06): 조선소에서 잠항정은 만들 수 없고, 고속정 2 + 수송선 1을 합체(조선소 강화 1단계)
+ok(!D.p_dock.trains.includes('p_sub') && D.p_dock.trains.includes('p_transport'), '조선소: 고속정·수송선만 생산');
+ok(D.p_transport.transport === 6 && !D.p_transport.weapon && D.p_transport.armor >= 5 && Math.abs(D.p_transport.r / D.p_boat.r - 2) < .01, '수송선: 6자리·무기 없음·방어 높음·고속정 2배 크기');
+for (const [f, b, t, sb] of [['pioneers', 'p_boat', 'p_transport', 'p_sub'], ['ironclad', 'i_skiff', 'i_barge', 'i_eel'], ['swarm', 's_swimmer', 's_carrier', 's_lurker']]) {
+  const g = mkG('s2_delta', 3, [null, null], [f, 'swarm']), w = find(g, 4, { x: 60, y: 70 }), m = Object.values(RTS.defs.merges).find(x => x.into === sb);
+  ok(m && m.parts[b] === 2 && m.parts[t] === 1 && RTS.mergeLv(m) === 1, sb + ' 합체 조리법');
+  const us = [RTS.spawn(g, b, 0, w.x, w.y), RTS.spawn(g, b, 0, w.x + 1, w.y), RTS.spawn(g, t, 0, w.x, w.y + 1.5)]; g.teams[0].res.ore = 2000; g.teams[0].res.gas = 1000;
+  RTS.command(g, 0, { type: 'merge', unit: us[0].id, recipe: m.id }); run(g, 1); ok(!g.merges || !g.merges.length, sb + ' 조선소 강화 없으면 거부');
+  (g.teams[0].lvl = g.teams[0].lvl || {})[m.at] = 1; RTS.command(g, 0, { type: 'merge', unit: us[0].id, recipe: m.id }); run(g, 70);
+  const out = g.ents.find(e => e.def === sb && e.team === 0 && !e.dead); ok(out && us.every(e => e.dead) && [4, 5].includes(T(g, out.x, out.y)), sb + ' 합체 완료·물 위');
+  ok(out && !RTS.seen(g, 1, out), sb + ' 잠수'); }
 // 8. 결정성·저장 복원(배·잠수 포함)
 const mk2 = () => mkG('s2_isles', 9, ['normal', 'normal'], ['pioneers', 'ironclad']);
 const A = mk2(); run(A, 9 * 60); let B = mk2(); run(B, 4.5 * 60); B = RTS.deserialize(RTS.serialize(B)); run(B, 4.5 * 60);

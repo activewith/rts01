@@ -16,7 +16,7 @@ ok(Math.abs(D.p_hero.r / D.p_supcmd.r - 1.5) < .02, '주인공 크기 1.5배'); 
 
 // 2. 맵 연결성: 미로 시작 → 출구, 진영 전투 기지 0 → 적 기지(지상 경로)
 const reach = (G, a, b) => { const p = RTS.findPath(G, a.x, a.y, b), l = p[p.length - 1]; return l && Math.hypot(l[0] - b.x, l[1] - b.y) < 2.5; };
-for (const [id, s, e] of [['s2_1', [10, 10], [66, 42]], ['s2_2', [10, 10], [74, 46]], ['s2_3', [10, 10], [82, 50]], ['s2_4', [10, 12], [122, 30]], ['s2_5', [10, 80], [40, 60]]]) {
+for (const [id, s, e] of [['s2_1', [10, 10], [66, 42]], ['s2_2', [10, 10], [74, 46]], ['s2_3', [10, 10], [58, 25]], ['s2_3', [58, 25], [82, 6]], ['s2_4', [10, 12], [122, 30]], ['s2_5', [10, 80], [40, 60]]]) {
   const G = mk(id); for (const u of mine(G)) u.dead = true; RTS.census(G); ok(reach(G, { x: s[0], y: s[1] }, { x: e[0], y: e[1] }), id + ' 출구까지 걸어서 닿음'); }
 for (const id of ['s2_6', 's2_7', 's2_8', 's2_9']) { const G = mk(id), h = C.hq(G, 0); for (const t of G.teams.slice(1)) { const o = C.hq(G, t.id); if (o) ok(reach(G, { x: h.x, y: h.y + 3 }, { x: o.x, y: o.y + 3 }), id + ' 본진→적 본진 #' + t.id); } }
 
@@ -46,7 +46,17 @@ const c1 = RTS.campDef('s2_1').carryOut(G); ok(c1.s2squad.length === mine(G).len
 // 2장: 봉인석 → 출구
 G = mk('s2_2'); ok(G.camp.flags.seals.length === 4, '봉인석 4'); for (const id of G.camp.flags.seals) RTS.kill(G, G.byId[id]); run(G, 1); ok(G.camp.stage === 1, '봉인 해제');
 // 3장: 초계정 합류(물 위)
-G = mk('s2_3'); const bo = mine(G).filter(u => u.def === 'p_boat'); ok(bo.length === 2 && bo.every(b => [4, 5].includes(G.tiles[(b.y | 0) * G.w + (b.x | 0)])), '초계정 2척 물 위');
+G = mk('s2_3'); const bo = mine(G).filter(u => u.def === 'p_boat' || u.def === 'p_transport'); ok(bo.length === 3 && bo.every(b => [4, 5].includes(G.tiles[(b.y | 0) * G.w + (b.x | 0)])), '고속정 2척·수송선 1척 물 위');
+// 3장 맵: 시드가 달라도 등대 섬·출구가 걸어서 이어지고, 바로 출구로 가는 지름길(깊은 물을 건너지 않는 북쪽 길)은 없다
+for (const sd of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 17]) { const g = RTS.createGame(RTS.campGameOpts('s2_3', 'normal', sd, RTS.defaultSettings(), null, {})); for (const u of g.ents) if (D[u.def].kind === 'unit') u.dead = true; RTS.census(g);
+  ok(reach(g, { x: 10, y: 10 }, { x: 58, y: 25 }) && reach(g, { x: 58, y: 25 }, { x: 82, y: 6 }), '3장 시드 ' + sd + ' 등대·출구 연결');
+  const ice = g.tiles.filter(v => v === 4).length; ok(ice > 900, '3장 깊은 물 ' + ice); }
+// 3장 둑길: 남쪽 섬 병사는 수송선으로만(또는 운 좋게 이어진 시드) — 수송선이 태우고 내린다
+G = mk('s2_3'); { const tr = mine(G).find(u => u.def === 'p_transport'), rf = mine(G).filter(u => u.def === 'p_rifle').slice(0, 2), L = RTS.nearestFree(G, tr.x, tr.y, 20), W = RTS.asMv(D.p_transport, () => RTS.nearestFree(G, L.x, L.y, 20));
+  tr.x = tr.px = W.x; tr.y = tr.py = W.y; for (const r of rf) { r.x = r.px = L.x; r.y = r.py = L.y; r.order = null; } RTS.step(G);
+  RTS.commands.ability(G, 0, { ids: [tr.id], ability: 'loadnear' }); ok((tr.load || []).length >= 2, '수송선 태우기 ' + (tr.load || []).length);
+  for (let i = 0; i < 20; i++) RTS.step(G); ok(rf.every(r => r.inside === tr.id), '탄 병사는 수송선을 따라감'); ok(RTS.canBoard(G, heroOf(G), tr) || heroOf(G).inside, '대장 한별도 수송선에 탈 수 있음');
+  ok(RTS.unloadAll(G, tr, false) && rf.every(r => !r.inside && [0, 2, 5].includes(G.tiles[(r.y | 0) * G.w + (r.x | 0)])), '수송선 내리기 → 땅'); }
 // 4장: 5분 넘으면 실패
 G = mk('s2_4'); for (const u of mine(G)) if (!D[u.def].hero && !D[u.def].gather) u.dead = true; heroOf(G).buffs.push({ id: 'god', until: 1e9, mods: { hp: 100 } }); heroOf(G).hp = 1e6;
 for (const u of mine(G)) if (D[u.def].gather) { u.buffs.push({ id: 'god', until: 1e9, mods: { hp: 1000 } }); u.hp = 1e6; }

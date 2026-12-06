@@ -366,9 +366,9 @@ RTS.mod({ abilities: {
     need: (G, u) => u.burrowed ? '' : RTS.hideNeed(G, u),
     use(G, u) { if (u.burrowed) RTS.burrowOff(G, u); else RTS.burrowOn(G, u); u.path = null; u.needPath = false; RTS.issue(G, u, null); RTS.emit(G, 'burrow', { e: u, on: u.burrowed }); },
     ai(G, u) { const m = RTS.stat(G, u, 'hp'); if (!u.burrowed && u.hp < m * .35) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); else if (u.burrowed && u.hp > m * .9) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 'burrow' }); } },
-  loadnear: { short: '태우기', name: '주변 태우기', key: 'E', target: 'self', cooldown: 1, desc: '3칸 안의 내 지상 소형·중형 유닛을 자리만큼 태운다. 유닛을 고른 채 수송선을 우클릭(터치는 탭)해도 걸어와서 탄다',
-    use(G, u) { const cap = RTS.defOf(u).transport, list = []; RTS.query(G, u.x, u.y, 4, o => { if (!o.dead && Math.hypot(o.x - u.x, o.y - u.y) <= 3 && RTS.canBoard(G, o, u)) list.push(o); }); list.sort((a, b) => a.id - b.id);
-      let n = 0; for (const o of list) if ((u.load || []).length < cap && RTS.board(G, o, u)) n++; RTS.say(G, u.team, n ? `${n}기 탑승 (${(u.load || []).length}/${cap})` : '3칸 안에 탈 유닛이 없습니다', n ? 'ok' : 'warn'); } },
+  loadnear: { short: '태우기', name: '주변 태우기', key: 'E', target: 'self', cooldown: 1, desc: '둘레(3칸, 큰 배는 몸집만큼 더)의 내 지상 소형·중형 유닛을 자리만큼 태운다. 유닛을 고른 채 수송선을 우클릭(터치는 탭)해도 걸어와서 탄다',
+    use(G, u) { const cap = RTS.defOf(u).transport, list = [], R = 2 + Math.max(1, RTS.defOf(u).r || 1); /* 큰 수송선(배)은 몸집만큼 더 멀리 */ RTS.query(G, u.x, u.y, R + 1, o => { if (!o.dead && Math.hypot(o.x - u.x, o.y - u.y) <= R && RTS.canBoard(G, o, u)) list.push(o); }); list.sort((a, b) => a.id - b.id);
+      let n = 0; for (const o of list) if ((u.load || []).length < cap && RTS.board(G, o, u)) n++; RTS.say(G, u.team, n ? `${n}기 탑승 (${(u.load || []).length}/${cap})` : '가까이에 탈 유닛이 없습니다', n ? 'ok' : 'warn'); } },
   unload: { short: '내리기', name: '모두 내리기', key: 'R', target: 'self', cooldown: 1, desc: '탄 유닛을 모두 둘레의 땅에 내린다(3칸 안에 땅이 있어야 한다)',
     use(G, u) { if (!(u.load || []).length) return false; if (!RTS.unloadAll(G, u, false)) { RTS.say(G, u.team, '근처에 내릴 땅이 없습니다', 'warn'); return false; } } },
 } });

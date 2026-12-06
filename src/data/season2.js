@@ -13,30 +13,41 @@
       weapon: Object.assign({}, sup.weapon, { damage: Math.round(sup.weapon.damage * 2.2), range: sup.weapon.range + 1 }),
       desc: '개척단의 대장. 짧은 비행·스텔스·저격을 모두 쓰고 몸에서 빛이 난다. 쓰러지면 미션 실패' }),
     // ── 물 유닛(water.js): naval = 물에서만 다님, sonar = 잠수 유닛을 드러냄, dive = 늘 잠수(쏜 직후 2.5초만 드러남) ──
-    p_boat: { kind: 'unit', name: '초계정', abbr: '초', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .62, hp: 160, armor: 1, speed: 3.6, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 8, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 경비정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다' },
-    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', key: 'S', art: 'p_sub', naval: true, dive: true, r: .56, hp: 140, speed: 3.1, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['p_lab'],
-      weapon: { damage: 32, range: 5, cooldown: 2, air: false, speed: 9, art: 'shell' }, desc: '물속에 숨어 다니는 잠수정. 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
-    i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .6, hp: 150, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
-      weapon: { damage: 7, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다' },
-    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', key: 'S', art: 'i_eel', naval: true, dive: true, r: .55, hp: 150, armor: 1, speed: 3, sight: 8, supply: 2, cost: { ore: 125, gas: 75 }, time: 26, tags: ['mech'], requires: ['i_core'],
-      weapon: { damage: 28, range: 4.5, cooldown: 1.8, air: false, speed: 10, art: 'shell' }, desc: '물속을 헤엄치는 잠수 기계. 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
-    s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .58, hp: 140, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
-      weapon: { damage: 9, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지)' },
-    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', key: 'S', art: 's_lurker', naval: true, dive: true, r: .6, hp: 160, speed: 2.9, sight: 8, supply: 2, cost: { ore: 100, gas: 75 }, time: 24, tags: ['bio'], requires: ['s_den'],
-      weapon: { damage: 30, range: 4.5, cooldown: 1.9, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '물 밑에 숨어 기다리는 포자충. 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
+    // 2026-12-06: 고속정(예전 초계정)을 크게, 수송선 추가(공격 없음·방어 높음·크기 고속정의 2배), 잠수 유닛은 생산하지 않고 합체로만(고속정 2 + 수송선 1)
+    p_boat: { kind: 'unit', name: '고속정', abbr: '고', key: 'B', art: 'p_boat', naval: true, sonar: true, r: .85, hp: 180, armor: 1, speed: 3.7, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 9, range: 6, cooldown: .7, speed: 26, art: 'tracer' }, desc: '빠른 수상 고속정. 지상·공중·물 위를 쏘고 음파 탐지기로 시야 안의 잠수 유닛을 드러낸다. 2척 + 수송선 1척을 합체하면 잠항정' },
+    p_transport: { kind: 'unit', name: '수송선', abbr: '수', key: 'T', art: 'p_transport', naval: true, transport: 6, maxR: .9, r: 1.7, hp: 520, armor: 5, speed: 2.7, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
+      desc: '지상 소형·중형 유닛 6기를 태워 물을 건넌다(유닛을 고른 채 수송선을 우클릭·탭, 주변 태우기 E, 모두 내리기 R). 공격하지 못하지만 방어가 높다. 가라앉으면 탄 유닛이 다친다' },
+    p_sub: { kind: 'unit', name: '잠항정', abbr: '잠', art: 'p_sub', naval: true, dive: true, r: 1.05, hp: 420, armor: 2, speed: 3.2, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 40, range: 5.5, cooldown: 1.8, air: false, speed: 9, art: 'shell' }, desc: '고속정 2척 + 수송선 1척을 합체한 잠수정(조선소 강화 1단계). 물속에 숨어 다니며 어뢰로 배와 물가의 지상 목표를 친다. 쏘고 나면 2.5초 동안 드러난다' },
+    i_skiff: { kind: 'unit', name: '수상 드론정', abbr: '드', key: 'B', art: 'i_skiff', naval: true, sonar: true, r: .82, hp: 165, armor: 1, speed: 3.9, sight: 10, supply: 2, cost: { ore: 100, gas: 25 }, time: 20, tags: ['mech'],
+      weapon: { damage: 8, range: 6, cooldown: .6, speed: 30, art: 'tracer' }, desc: '물 위를 미끄러지는 쌍동 경비 드론. 음파 탐지기로 잠수 유닛을 드러낸다. 2척 + 수송 바지선 1척을 합체하면 장어봇' },
+    i_barge: { kind: 'unit', name: '수송 바지선', abbr: '바', key: 'T', art: 'i_barge', naval: true, transport: 6, maxR: .9, r: 1.64, hp: 560, armor: 5, speed: 2.6, sight: 9, supply: 2, cost: { ore: 125, gas: 25 }, time: 24, tags: ['mech'], abilities: ['loadnear', 'unload'],
+      desc: '철판 갑판의 수송 바지선. 지상 소형·중형 유닛 6기를 태운다(태우기 E, 내리기 R). 공격하지 못하지만 방어가 높다' },
+    i_eel: { kind: 'unit', name: '장어봇', abbr: '장', art: 'i_eel', naval: true, dive: true, r: 1, hp: 430, armor: 3, speed: 3.1, sight: 9, supply: 4, cost: { ore: 325, gas: 75 }, time: 26, tags: ['mech'], fused: true,
+      weapon: { damage: 36, range: 5, cooldown: 1.7, air: false, speed: 10, art: 'shell' }, desc: '수상 드론정 2척 + 수송 바지선 1척을 합체한 잠수 기계(부두 강화 1단계). 전기 작살로 배와 물가 목표를 친다. 쏘고 나면 드러난다' },
+    s_swimmer: { kind: 'unit', name: '헤엄충', abbr: '헤', key: 'B', art: 's_swimmer', naval: true, sonar: true, r: .8, hp: 150, speed: 3.8, sight: 9, supply: 1.5, cost: { ore: 75, gas: 25 }, time: 18, tags: ['bio'],
+      weapon: { damage: 10, range: 5, cooldown: .8, speed: 20, art: 'shell' }, desc: '물 위를 헤엄치는 포자충. 물결로 잠수 유닛을 느낀다(탐지). 2기 + 운반충 1기를 합체하면 심연충' },
+    s_carrier: { kind: 'unit', name: '운반충', abbr: '운', key: 'T', art: 's_carrier', naval: true, transport: 6, maxR: .9, r: 1.6, hp: 500, armor: 4, speed: 2.8, sight: 9, supply: 2, cost: { ore: 100, gas: 25 }, time: 22, tags: ['bio'], abilities: ['loadnear', 'unload'],
+      desc: '등껍질 속에 지상 소형·중형 유닛 6기를 품고 헤엄친다(태우기 E, 내리기 R). 공격하지 못하지만 껍질이 단단하다' },
+    s_lurker: { kind: 'unit', name: '심연충', abbr: '심', art: 's_lurker', naval: true, dive: true, r: 1.05, hp: 440, armor: 2, speed: 3, sight: 9, supply: 3.5, cost: { ore: 250, gas: 75 }, time: 24, tags: ['bio'], fused: true,
+      weapon: { damage: 38, range: 5, cooldown: 1.8, air: false, splash: .8, speed: 9, art: 'shell' }, desc: '헤엄충 2기 + 운반충 1기를 합체한 심연의 포자충(산란못 강화 1단계). 물 밑에 숨어 산성 덩어리로 배와 물가를 친다. 쏘고 나면 드러난다' },
     // 조선소: 물가(바닥판 둘레 3칸 안에 깊은 물 6칸 이상)에만 짓는다
-    p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_sub'], desc: '물가에 짓는다. 초계정·잠항정 생산' },
-    i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_eel'], desc: '물가에 터를 잡는다. 수상 드론정·장어봇 생산' },
-    s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_lurker'], desc: '물가에 변태한다. 헤엄충·심연충 생산' },
+    p_dock: { kind: 'building', name: '조선소', abbr: '조', key: 'N', art: 'p_dock', size: [3, 3], hp: 900, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['p_barracks'], coast: true, trains: ['p_boat', 'p_transport'], desc: '물가에 짓는다. 고속정·수송선 생산. 강화 1단계면 고속정 2 + 수송선 1 → 잠항정 합체' },
+    i_dock: { kind: 'building', name: '부두', abbr: '부', key: 'N', art: 'i_dock', size: [3, 3], hp: 850, armor: 1, sight: 8, cost: { ore: 150 }, time: 34, requires: ['i_forge'], coast: true, trains: ['i_skiff', 'i_barge'], desc: '물가에 터를 잡는다. 수상 드론정·수송 바지선 생산. 강화 1단계면 드론정 2 + 바지선 1 → 장어봇 합체' },
+    s_dock: { kind: 'building', name: '산란못', abbr: '산', key: 'N', art: 's_dock', size: [3, 3], hp: 800, sight: 8, cost: { ore: 125 }, time: 30, requires: ['s_pool'], coast: true, trains: ['s_swimmer', 's_carrier'], desc: '물가에 변태한다. 헤엄충·운반충 생산. 강화 1단계면 헤엄충 2 + 운반충 1 → 심연충 합체' },
     // 차원 미로의 봉인석: 부수면 길이 열린다(npc 팀 건물, 공격하지 않는다)
     n_seal: { kind: 'building', name: '봉인석', abbr: '봉', art: 'n_seal', size: [2, 2], hp: 1100, armor: 2, sight: 6, cost: { ore: 0 }, time: 1, desc: '차원 미로를 잠근 봉인. 모두 부수면 차원문이 열린다' },
+  }, merges: { // 잠수 유닛 합체: 물 유닛 3척이 모이면(합체 건물 강화 1단계, lv)
+    navalSub: { faction: 'pioneers', at: 'p_dock', lv: 1, parts: { p_boat: 2, p_transport: 1 }, into: 'p_sub' },
+    navalEel: { faction: 'ironclad', at: 'i_dock', lv: 1, parts: { i_skiff: 2, i_barge: 1 }, into: 'i_eel' },
+    navalLurk: { faction: 'swarm', at: 's_dock', lv: 1, parts: { s_swimmer: 2, s_carrier: 1 }, into: 's_lurker' },
   } });
   delete E.p_hero.key; delete E.p_hero.superOf;
   // 일꾼이 짓는 목록·진영 AI 생산 가중치(조선소가 있어야 고를 수 있다)·진영 원시 지구 적응
   E.p_worker.builds.push('p_dock'); E.i_worker.builds.push('i_dock'); E.s_drone.builds.push('s_dock');
   const F = RTS.defs.factions;
-  F.pioneers.ai.army.push({ u: 'p_boat', w: 1.4 }, { u: 'p_sub', w: 1 }); F.ironclad.ai.army.push({ u: 'i_skiff', w: 1.4 }, { u: 'i_eel', w: 1 }); F.swarm.ai.army.push({ u: 's_swimmer', w: 1.4 }, { u: 's_lurker', w: 1 });
+  F.pioneers.ai.army.push({ u: 'p_boat', w: 1.6 }, { u: 'p_transport', w: .5 }); F.ironclad.ai.army.push({ u: 'i_skiff', w: 1.6 }, { u: 'i_barge', w: .5 }); F.swarm.ai.army.push({ u: 's_swimmer', w: 1.6 }, { u: 's_carrier', w: .5 }); // 수송선은 AI가 합체 재료로 쓴다(잠수 유닛)
   // 원시 지구 적응(얕은 물): 개척단 방수 장비(생체 ×0.8), 포자군락은 물에 강하다(느려지지 않음), 철갑회는 기본(×0.6)
   F.pioneers.wade = .8; F.swarm.swim = true;
   RTS.CAMP_ARMY.pioneers.sea = ['p_boat', 'p_boat', 'p_sub']; RTS.CAMP_ARMY.ironclad.sea = ['i_skiff', 'i_skiff', 'i_eel']; RTS.CAMP_ARMY.swarm.sea = ['s_swimmer', 's_swimmer', 's_lurker'];
@@ -48,8 +59,11 @@
       grid: ['##################', '#....#.....#.....#', '#....#..#..#..#..#', '#..###..#.....#..#', '#.......####..#..#', '####.#....#...#..#', '#....#.#..#.###..#', '#.####.#..#...#..#', '#......#.....##..#', '#.######.#.......#', '#........#......E#', '##################'] },
     mz2: { name: '차원 미로 · 봉인의 회랑', gen: 'free', camp: true, w: 80, h: 56, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 봉인석 넷이 잠근 회랑',
       grid: ['####################', '#...#........#.....#', '#...#..####..#..#..#', '#......#..#.....#..#', '###.####..######...#', '#........#......#.##', '#.######.#.####.#..#', '#.#....#.#....#.#..#', '#.#.##.#.####.#.##.#', '#.#..#.......#.....#', '#.##.#########.###.#', '#....#...........#.#', '#....#.#########...#', '####################'] },
-    mz3: { name: '차원 미로 · 물의 차원', gen: 'free', camp: true, w: 88, h: 56, theme: 'void', cell: 4, bases: [], desc: '캠페인 · 물이 흐르는 차원. 얕은 여울로 건넌다',
-      grid: ['######################', '#...,,~~~~~~~~~..#...#', '#...,~~~~...~~~,,#...#', '#..,,~~~.....~~~,....#', '###,~~~...#...~~~,####', '#..,~~~..###..~~~,...#', '#..,~~~~.....~~~~,...#', '#...,~~~~~,~~~~~,....#', '##..,,~~~~,~~~~,,..###', '#.....,~~~,~~~,......#', '#..##.,~~~~~~~,..##..#', '#.....,,~~~~~,,......#', '#......,,,,,,,......E#', '######################'] },
+    // 3장(2026-12-06 새로 그림): 서쪽 기슭 → 둑길(얕은 물)로 호수를 건너 등대 섬 → 짧은 여울로 북동쪽 기슭의 출구. 남쪽 작은 섬은 수송선으로만 간다
+    mz3: { name: '차원 미로 · 물의 차원', gen: 'free', camp: true, w: 88, h: 56, theme: 'void', cell: 4, bases: [], desc: '캠페인 · 물이 흐르는 차원. 둑길과 여울로 건넌다',
+      grid: ['######################', '#......,~~~~~~~,,...E#', '#......,~~~~~~~~,....#', '#..##..,~~~~~~~~,,...#', '#.....,~~~~~~~~~~,...#', '#.....,~~~~~~...~~,..#', '#....,,,,,,,,......~,#',
+        '#....,~~~~~~...##..~,#', '#...,,~~~~~~~......~~#', '#...,~~~~~~~~~~~~~~~~#', '#..,,~~~~~~~~~~~~~~~~#', '#..,~~~~~~,,~~~~~~~~~#', '#...,,~~~,,..,~~~~~~~#', '######################'],
+      reefs: [[54, 14, 1.8], [64, 44, 2.2], [26, 46, 1.4], [76, 40, 1.6]], rocks: [[20, 30, 2.2], [9, 42, 1.8], [22, 47, 1.6], [76, 26, 1.4]], clear: [[82, 6, 3], [58, 25, 2.5], [10, 10, 4]] },
     mz4: { name: '차원 미로 · 무너지는 길', gen: 'free', camp: true, w: 128, h: 40, theme: 'void', cell: 4, bases: [], beach: false, desc: '캠페인 · 무너지는 긴 회랑',
       grid: ['################################', '#....#.....#......#.....#......#', '#....#..#..#..##..#..#..#..##..#', '#.......#.....#.......#.....#..#', '#..##...####..#..###..###...#..#', '#..#.......#.....#.......#.....#', '#..#..###..#..#..#..###..#..#..#', '#.....#.......#.....#.......#.E#', '#.....#.......#.....#.......#..#', '################################'] },
     // 원시 지구: 정글(jungle). 강·호수·바다가 있다
@@ -77,7 +91,7 @@
   // ════════════ 캠페인 도구 ════════════
   const P = G => G.camp.ps, me = 0, HERO = '대장 한별', AIDE = '기술병 미르', ALLY = '지휘관 벨카';
   const ELITE = { id: 'elite', until: 1e9, mods: { hp: 1.4, damage: 1.3, speed: 1.05 } }; // 특전사(능력치 최대): ★2 + 이 보정
-  const mk = (G, team, def, x, y, rank, elite) => { const d = E[def], p = RTS.asMv(d, () => RTS.nearestFree(G, x, y, 10)), u = RTS.spawn(G, def, team, p.x, p.y); if (rank) u.rank = rank; if (elite) u.buffs.push(Object.assign({}, ELITE, { mods: Object.assign({}, ELITE.mods) })); u.hp = RTS.stat(G, u, 'hp'); return u; };
+  const mk = (G, team, def, x, y, rank, elite) => { const d = E[def], p = RTS.asMv(d, () => RTS.nearestFree(G, x, y, d.naval ? 40 : 10)); if (!p) return null; const u = RTS.spawn(G, def, team, p.x, p.y); if (rank) u.rank = rank; if (elite) u.buffs.push(Object.assign({}, ELITE, { mods: Object.assign({}, ELITE.mods) })); u.hp = RTS.stat(G, u, 'hp'); return u; };
   // 여러 유닛을 (x, y) 둘레 원으로: list = [[def, 수], …]
   const ring = (G, team, list, x, y, rank, elite) => { const ids = []; let k = 0; for (const [def, n] of list) for (let i = 0; i < n; i++, k++) { const a = k * 2.399, r = 1.6 + Math.sqrt(k) * 1.1; ids.push(mk(G, team, def, x + Math.cos(a) * r, y + Math.sin(a) * r, rank, elite).id); } return ids; };
   const hero = (G, x, y) => { const u = mk(G, me, 'p_hero', x, y, 2, true); G.camp.flags.hero = u.id; return u; };
@@ -112,14 +126,15 @@
   const SQUAD0 = [['p_supcmd', 1], ['p_commando', 1], ['p_gren', 2], ['p_rifle', 3], ['p_medic', 1], ['p_worker', 2]];
   const squadFrom = (G, x, y, carry, extra) => { const list = carry && carry.s2squad && carry.s2squad.length ? carry.s2squad : SQUAD0.flatMap(([d, n]) => Array.from({ length: n }, () => ({ d, r: 2, el: 1 })));
     let k = 0; for (const s of list.concat(extra || [])) { if (!E[s.d] || E[s.d].hero) continue; const a = k * 2.399, r = 2 + Math.sqrt(k) * 1.1; k++; const u = mk(G, me, s.d, x + Math.cos(a) * r, y + Math.sin(a) * r, s.r || 0, s.el);
-      if (E[s.d].gather) u.order = null; }
+      if (!u && E[s.d].naval) (G.camp.flags.moored = G.camp.flags.moored || []).push(s); // 물이 없는 맵: 배는 다음 물 있는 장까지 기다린다
+      if (u && E[s.d].gather) u.order = null; }
     if (!G.ents.some(e => e.team === me && !e.dead && E[e.def].gather)) mk(G, me, 'p_worker', x + 1, y + 1, 2, 1); }; // 공병이 없으면 하나는 붙여 준다(미로 규칙)
   // 프롤로그 뒤 미로로 가는 부대: 살아남은 특전사 중 소수 정예만(종류별 상한, 최대 12)
   const PICK = [['p_worker', 2], ['p_supcmd', 2], ['p_commando', 2], ['p_medic', 1], ['p_gren', 2], ['p_rifle', 3]];
   const squadPick = G => { const el = G.ents.filter(e => e.team === me && !e.dead && (e.buffs || []).some(b => b.id === 'elite') && !E[e.def].hero), out = [];
     for (const [d, n] of PICK) el.filter(e => e.def === d).slice(0, n).forEach(e => out.push({ d, r: e.rank || 0, el: 1 }));
     if (!out.some(s => E[s.d].gather)) out.push({ d: 'p_worker', r: 2, el: 1 }); return { s2squad: out }; };
-  const squadOut = G => ({ s2squad: G.ents.filter(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !E[e.def].hero && !e.cloneOf).map(e => ({ d: e.def, r: e.rank || 0, el: (e.buffs || []).some(b => b.id === 'elite') ? 1 : 0 })) });
+  const squadOut = G => ({ s2squad: G.ents.filter(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !E[e.def].hero && !e.cloneOf).map(e => ({ d: e.def, r: e.rank || 0, el: (e.buffs || []).some(b => b.id === 'elite') ? 1 : 0 })).concat(G.camp.flags.moored || []) });
   const solo = (foe, extra) => [Object.assign({ role: 'me', faction: 'pioneers', base: null, noBase: true }, extra && extra.me), Object.assign({ role: 'foe', faction: foe, base: null, noBase: true, name: '차원의 그림자' }, extra && extra.foe), { role: 'npc', faction: (extra && extra.npc) || foe, name: '미로의 수호자' }];
 
   // ════════════ 프롤로그 ════════════
@@ -160,12 +175,15 @@
       events: [{ every: 75, from: 90, run: (G, n) => wave(G, undefined, { x: 40, y: 6 }, tierOf(n), 3 + n, null, n === 1 ? '철갑 그림자들이 몰려와요!' : '') }],
       win: mzSay('둘 지났다.', '공기가 축축해요… 물소리가 들려요.'), carryOut: squadOut }),
     mazeRule({ id: 's2_3', title: '3장 · 물의 차원', map: 'mz3', players: 1, tribe: false, workerRule: true, teams: solo('swarm'),
-      brief: ['물이 흐르는 차원. 지상 부대는 얕은 여울로만 건넌다. 떠 있던 초계정 2척이 합류한다.', '물속에 숨은 심연충은 초계정의 음파 탐지나 ★1 의무병만 드러낸다.', '가운데 섬의 등대를 지나 출구로. 한별과 공병 1기 이상을 지켜라.'],
-      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); mk(G, me, 'p_boat', 26, 14, 1, 1); mk(G, me, 'p_boat', 26, 18, 1, 1);
-        const n = C().npc(G); C().spawnAt(G, n, ['s_swimmer', 's_swimmer'], 46, 6); C().spawnAt(G, n, ['s_lurker'], 32, 30); C().spawnAt(G, n, ['s_lurker', 's_swimmer'], 60, 30); guards(G, 46, 22, 2, 3); guards(G, 74, 26, 2, 3); guards(G, 40, 46, 1, 3); },
-      stages: [{ say: mzSay('물이다… 배가 떠 있다!', '깊은 물은 못 건너요. 얕은 여울(밝은 물)로 가요. 물속에 뭔가 있어요!'), goals: [{ text: '가운데 섬의 등대에 닿기', key: 'isle', at: [46, 22, 5, '등대'], test: G => C().near(G, 46, 22, 5) }] },
-        { say: mzSay('출구가 보인다.', '남동쪽 끝이에요!'), goals: [exitGoal('exit', 82, 50, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
-      events: [{ every: 70, from: 80, run: (G, n) => { const t = C().foe(G), tgt = C().nearest(G, undefined, { x: 46, y: 6 }); if (!tgt) return; C().spawnAt(G, t, C().army('swarm', 'sea', C().n(G, 1 + Math.ceil(n / 2))), 46, 6, tgt); if (n === 1) RTS.campSay(G, AIDE, '물 위로 헤엄충이 와요! 초계정으로 막아요!'); } }],
+      brief: ['물이 흐르는 차원. 지상 부대는 깊은 물을 건너지 못한다. 호수를 가로지르는 둑길(얕은 물)로 등대 섬에 가야 한다.', '고속정 2척과 수송선 1척이 합류한다. 수송선은 지상 부대를 6기까지 태워 물을 건넌다(유닛을 고른 채 수송선을 누르기, 내리기 R). 물속 심연충은 고속정의 음파 탐지나 ★1 의무병만 드러낸다.', '등대 섬을 지나 북동쪽 기슭의 출구로. 한별과 공병 1기 이상을 지켜라.'],
+      setup(G, carry) { hero(G, 10, 10); squadFrom(G, 12, 12, carry); mk(G, me, 'p_boat', 32, 14, 1, 1); mk(G, me, 'p_boat', 32, 20, 1, 1); mk(G, me, 'p_transport', 28, 34, 1, 1);
+        mk(G, me, 'p_rifle', 46, 48, 1, 1); mk(G, me, 'p_rifle', 47, 49, 1, 1); // 남쪽 작은 섬에 고립된 소총병(수송선으로 구한다)
+        const n = C().npc(G); C().spawnAt(G, n, ['s_swimmer', 's_swimmer'], 40, 8); C().spawnAt(G, n, ['s_lurker'], 40, 18); C().spawnAt(G, n, ['s_lurker'], 44, 30); C().spawnAt(G, n, ['s_lurker', 's_swimmer'], 28, 42);
+        guards(G, 56, 30, 2, 3); guards(G, 72, 30, 1, 2); guards(G, 74, 10, 2, 3); guards(G, 80, 14, 1, 2); },
+      stages: [{ say: [[HERO, '물이다… 배가 떠 있다!'], [AIDE, '깊은 물은 못 건너요. 가운데 둑길(밝은 물)로 가거나 수송선에 타요. 물속에 뭔가 있어요!'], [AIDE, '남쪽 작은 섬에 우리 소총병 둘이 갇혀 있어요. 수송선으로 데려와요!']],
+          goals: [{ text: '등대 섬에 닿기', key: 'isle', at: [58, 25, 5, '등대'], test: G => C().near(G, 58, 25, 5) }] },
+        { say: mzSay('출구가 보인다.', '북동쪽 기슭이에요! 섬 동쪽 여울로 건너요.'), goals: [exitGoal('exit', 82, 6, 4, '출구 차원문에 도착 (한별 + 공병)')] }],
+      events: [{ every: 70, from: 80, run: (G, n) => { const t = C().foe(G), tgt = C().nearest(G, undefined, { x: 46, y: 6 }); if (!tgt) return; C().spawnAt(G, t, C().army('swarm', 'sea', C().n(G, 1 + Math.ceil(n / 2))), 46, 6, tgt); if (n === 1) RTS.campSay(G, AIDE, '물 위로 헤엄충이 와요! 고속정으로 막아요!'); } }],
       win: mzSay('셋 지났다.', '앞쪽 길이… 흔들려요. 무너지고 있어요!'), carryOut: squadOut }),
     mazeRule({ id: 's2_4', title: '4장 · 무너지는 길', map: 'mz4', players: 1, tribe: false, workerRule: true, teams: solo('ironclad', { npc: 'swarm' }),
       brief: ['미로가 뒤쪽부터 무너진다. 그림자 부대가 쉬지 않고 쫓아온다.', '5분 안에 동쪽 끝 출구에 닿아라. 시간이 지나면 길이 사라진다.', '한별과 공병 1기 이상을 지켜라.'],
