@@ -161,6 +161,58 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-learn .p-pin input{font:700 24px var(--num);letter-spacing:.3em;text-align:center;max-width:200px}
 .p-report{font-size:13px;line-height:1.6;margin:6px 0 10px;color:var(--dim)}.p-report b{color:var(--text)}.p-report table{border-collapse:collapse;width:100%;margin:6px 0}.p-report td{border-top:1px solid var(--line);padding:3px 6px;vertical-align:top}
 .k-start{background:linear-gradient(90deg,rgba(10,15,24,.9) 0,rgba(10,15,24,.72) 430px,rgba(10,15,24,.04) 620px)}
+/* 첫 화면(2026-12): 시작 화면 안의 홈. .home이면 홈, 아니면 자유 전투 패널 */
+.k-start.home .k-panel{display:none}.k-start:not(.home) .k-home{display:none}
+.k-start.home{background:linear-gradient(90deg,rgba(8,12,22,.9) 0,rgba(8,12,22,.82) 560px,rgba(8,12,22,.2) 900px),linear-gradient(0deg,rgba(6,8,14,.85),rgba(6,8,14,0) 40%)}
+.k-home{position:relative;flex:1;display:flex;min-height:100%;overflow:hidden}
+.k-home .h-wrap{position:relative;z-index:1;width:min(100%,620px);margin:auto 0;padding:28px max(28px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:14px}
+.h-kicker{font:700 11px var(--num);letter-spacing:.42em;color:#c9a35a;opacity:.85}
+.h-logo h1{margin:4px 0 0;display:flex;align-items:center;gap:14px;font:400 clamp(58px,11vw,104px)/1 var(--display);letter-spacing:.02em;background:linear-gradient(100deg,#fff4cf 0%,#ffcf5a 30%,#e09a2c 50%,#fff1c2 62%,#ffc94a 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(255,180,60,.28));animation:hShine 7s ease-in-out infinite}
+.h-logo p{margin:6px 0 0;font-size:17px;color:#d9c7a0;letter-spacing:.08em}
+@keyframes hShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.h-gem{flex:none;width:.56em;height:.56em;transform:rotate(45deg);background:linear-gradient(135deg,#fff6d0,#ffc247 45%,#b06a10);box-shadow:0 0 22px rgba(255,194,71,.7),inset 0 0 8px rgba(255,255,255,.6);border-radius:3px;animation:hGem 3.2s ease-in-out infinite}
+@keyframes hGem{0%,100%{box-shadow:0 0 14px rgba(255,194,71,.5),inset 0 0 8px rgba(255,255,255,.6)}50%{box-shadow:0 0 34px rgba(255,214,120,.95),inset 0 0 10px rgba(255,255,255,.9)}}
+.k-game .h-rank{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;background:linear-gradient(90deg,rgba(40,34,18,.9),rgba(24,30,44,.8));border:1px solid rgba(210,168,90,.55);border-radius:10px}
+.h-badge{flex:none;width:42px;height:42px;display:grid;place-items:center;font:700 20px var(--num);color:#1a1206;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc94a 55%,#b9781c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.h-rk{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.h-rk b{font-size:17px;color:#ffe6a8}.h-rk small{font-size:12.5px;color:var(--dim);line-height:1.4}
+.h-meter{display:block;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.h-meter i{display:block;height:100%;background:linear-gradient(90deg,#ffc94a,#7fe0a0);border-radius:3px}
+.h-growgo{flex:none;font-size:13px;color:#ffd968;white-space:nowrap}
+.h-seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.k-game .h-season{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;min-height:150px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s}
+.k-game .h-season:hover,.k-game .h-season:focus-visible{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.h-season.h-s1{background:linear-gradient(160deg,rgba(80,64,44,.95),rgba(36,30,26,.95) 55%,rgba(60,20,16,.95)),#1a1410;border-color:rgba(255,170,90,.5)}
+.h-season.h-s2{background:linear-gradient(160deg,rgba(30,92,58,.95),rgba(14,40,30,.95) 55%,rgba(10,50,70,.95)),#0d1f16;border-color:rgba(127,224,160,.55)}
+.h-season::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.35),transparent 70%)}
+.h-season.h-s2::after{background:radial-gradient(circle,rgba(130,240,170,.35),transparent 70%)}
+.h-sno{font:700 11px var(--num);letter-spacing:.36em;color:#ffd968}.h-s2 .h-sno{color:#9fe8a8}
+.h-season b{font:400 30px/1.1 var(--display);color:#fff3d6}.h-sb{font-size:13px;line-height:1.5;color:#e2d6c0;flex:1}.h-s2 .h-sb{color:#d0e8d8}
+.h-sgo{align-self:flex-end;font-weight:600;font-size:14px;color:#ffd968}.h-s2 .h-sgo{color:#9fe8a8}
+.h-row{display:flex;flex-wrap:wrap;gap:8px}.k-game .h-row button{padding:9px 14px;border-radius:8px;background:rgba(27,36,51,.88)}.k-game .h-row .h-hot{background:var(--brass);color:#16110a;border:0;font-weight:600}
+.h-note{margin:0;font-size:13px;color:var(--dim)}.h-note.warn{color:var(--warn)}
+.h-story summary{cursor:pointer;color:#c9a35a;font-size:13px}.h-story p{margin:6px 0;font-size:14px;line-height:1.65;color:#d8d0bf;max-width:58ch}
+.h-ver{margin:0;font:12px var(--num);color:#6d7d98}
+.h-motes{position:absolute;inset:0;pointer-events:none;z-index:0}.h-motes i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px 2px rgba(255,200,90,.6);opacity:0;animation:hMote 12s linear infinite}
+.h-motes i:nth-child(3n){background:#ea7be0;box-shadow:0 0 8px 2px rgba(234,123,224,.55)}.h-motes i:nth-child(4n){background:#9fe8a8;box-shadow:0 0 8px 2px rgba(127,224,160,.5)}
+@keyframes hMote{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.h-logo h1,.h-gem,.h-motes i{animation:none}.h-motes{display:none}}
+.k-home.low .h-logo h1{animation:none;filter:none}.k-home.low .h-gem{animation:none}
+@media (max-width:560px){.k-home .h-wrap{padding:18px 16px}.h-seasons{grid-template-columns:1fr}.k-game .h-season{min-height:118px}.h-growgo{display:none}}
+/* 로딩 학습 카드 */
+.k-lq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(94%,560px);max-height:92%;overflow:auto;box-sizing:border-box;padding:14px 16px 12px;background:rgba(10,15,26,.95);border:2px solid #57c7ff;border-radius:12px;box-shadow:0 0 0 100vmax rgba(4,8,16,.45),0 12px 40px rgba(0,0,0,.6)}
+.lq-head{display:flex;align-items:center;gap:10px}.lq-head b{color:#8fdcff;font-size:17px}.lq-head span{color:var(--dim);font-size:13px}.k-game .lq-x{margin-left:auto;padding:2px 9px;background:transparent}
+.lq-bar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:8px 0 2px}.lq-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#57c7ff,#9fe8a8);transition:width .3s}
+.lq-state{margin:0;font-size:12.5px;color:var(--dim)}.k-lq .l-q{font-size:19px;line-height:1.5;margin:10px 0 8px}.k-lq .l-passage{background:var(--panel2);border-left:3px solid #57c7ff;padding:8px 10px;line-height:1.7;font-size:16px}
+.lq-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lq-ch .k-opt b{font-size:17px}.k-lq .l-ok{border-color:#58e08a!important;background:rgba(88,224,138,.2)!important;opacity:1!important}.k-lq .l-no{border-color:#ee5545!important;background:rgba(238,85,69,.2)!important;opacity:1!important}
+.k-lq .l-res{font-size:15px;line-height:1.55;margin:8px 0 2px}.k-lq .l-res.ok{color:#7dffa8}.k-lq .l-res.no{color:#ffb3a8}.lq-wait{color:var(--dim);margin:4px 0 0}
+@media (max-width:560px){.lq-ch{grid-template-columns:1fr}}
+/* 마음의 빛 수련 */
+.k-start.k-grow{background:rgba(8,12,22,.93)}.k-grow .k-panel{width:min(100%,760px)}.k-grow h2 small{font-weight:400;letter-spacing:0;color:var(--dim)}
+.gr-rank{padding:8px 12px;border:1px solid rgba(210,168,90,.5);background:rgba(240,190,90,.08);border-radius:8px}.gr-rank b{color:#ffe6a8}
+.gr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.k-game .gr-m{text-align:left;display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:8px;border-left:4px solid var(--c);background:rgba(27,36,51,.86)}
+.gr-m b{font-size:15px}.gr-m span{font-size:12px;color:var(--dim);line-height:1.4}.k-game .gr-m.on{background:rgba(60,52,30,.95);box-shadow:inset 0 0 0 1px var(--c)}.k-game .gr-m.ok{opacity:.6}.gr-m.focus b::after{content:" ★";color:#ffd968}
+.gr-log ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--dim)}
+.gr-say{display:flex;gap:10px;align-items:baseline;padding:10px 12px;background:rgba(16,22,34,.95);border:1px solid var(--brass);border-radius:8px;animation:grIn .4s ease}@keyframes grIn{from{opacity:0;transform:translateY(-6px)}}.gr-say b{color:var(--brass);white-space:nowrap}
 .k-end{background:rgba(8,12,22,.74);justify-content:center;align-items:center}
 .k-game.demo{grid-template-rows:minmax(0,1fr)}
 .k-game.demo .k-top,.k-game.demo .k-bottom{display:none}
@@ -240,7 +292,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '8f52843';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '5584ed4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -3295,6 +3347,7 @@ RTS.SETTINGS = [
     { id: 'learnGuard', label: '찍기 방지', desc: '틀리면 대기: 틀린 뒤 정한 시간 동안 다음 문제를 못 받습니다. 연속 정답: 2문제를 연달아 맞혀야 통과합니다(틀리면 처음부터)', min: 0, max: 3, step: 1, def: 1, labels: ['끔', '틀리면 대기', '2문제 연속 정답', '둘 다'], client: true, parent: true },
     { id: 'learnWait', label: '틀렸을 때 대기 시간', desc: '찍기 방지가 「틀리면 대기」 또는 「둘 다」일 때', min: 3, max: 30, step: 1, def: 10, unit: '초', client: true, parent: true },
     { id: 'learnHint', label: '보기 줄이기 힌트', desc: '두 번 연속 틀리면 다음 문제에서 오답 보기 둘을 지워 줍니다', type: 'toggle', def: true, client: true, parent: true },
+    { id: 'loadQuiz', label: '로딩 시간 학습', desc: '게임 화면을 준비하는 동안(지형 그리기, 둘이 하기에서 상대 기기를 기다릴 때) 문제를 냅니다. 예상 시간이 짧으면 쉬운 수학 한 문제, 길면 지문 읽기·마음(인성) 문제까지. 혼자 하기에서는 문제 창이 떠 있는 동안 게임이 멈춥니다', type: 'toggle', def: true, client: true, parent: true },
   ] },
   { group: '화면과 소리', items: [
     { id: 'volume', label: '효과음 크기', min: 0, max: 200, step: 10, def: 100, unit: '%', client: true },
@@ -3374,7 +3427,7 @@ RTS.HANDICAPS = {
   // ════════════════════ 1인 · 개척단 ════════════════════
   const pioneers = [
     { id: 'p1', title: '1장 · 첫 착륙', map: 'cm_landing', faction: 'pioneers', tribe: false, teams: solo('pioneers', 'ironclad', 0, 1, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
-      brief: ['개척단 착륙선이 낯선 행성 「회색 대지」에 내렸다. 그런데 정찰대가 탄 작은 배는 목표에서 한참 떨어진 곳에 떨어졌다.', '착륙 신호기까지 걸어가서 본대를 불러야 한다.', '이 땅 깊은 곳에는 우주선 연료가 되는 광석이 잠들어 있다.'],
+      brief: ['개척단 착륙선이 낯선 행성 「회색 대지」에 내렸다. 그런데 정찰대가 탄 작은 배는 목표에서 한참 떨어진 곳에 떨어졌다.', '착륙 신호기까지 걸어가서 본대를 불러야 한다.', '이 땅 깊은 곳에는 우주선 연료가 되는 광석이 잠들어 있다.', '견습 지휘관, 대장 한별의 첫 명령이다. 배우고 바르게 행동할 때마다 모이는 「빛」이 너를 지켜 줄 것이다.'],
       setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_worker', 'p_worker'], 6, 6); G.camp.flags.g1 = C().spawnAt(G, C().npc(G), ['i_blade', 'i_blade'], 10, 20); }, // 첫 경비는 난이도와 무관하게 2기(여기서 지면 진행이 막힌다)
       stages: [
         { say: [['대장 한별', '으윽… 다들 괜찮나? 배가 엉뚱한 데 떨어졌군.'], ['기술병 미르', '대장님, 남쪽에 착륙 신호기가 보여요! 거기서 본대를 부를 수 있어요.'], ['대장 한별', '부대를 골라 신호기 쪽을 눌러라(마우스는 우클릭). 가는 길에 뭔가 있을지 모르니 조심하고.']],
@@ -3389,7 +3442,7 @@ RTS.HANDICAPS = {
       win: [['대장 한별', '정찰대를 물리쳤다. 하지만 철갑회는 다시 올 거야.'], ['기술병 미르', '대장님, 이 행성에 사람들이 산다는 기록이 있어요. 잿빛 부족이라고…'], ['대장 한별', '그들을 찾아보자. 도움을 받을 수 있을지도 몰라.']] },
 
     { id: 'p2', title: '2장 · 잿빛 부족', map: 'cm_valley', faction: 'pioneers', teams: solo('pioneers', 'ironclad', 0, 1, { foe: { aiState: AI_HOLD } }),
-      brief: ['회색 대지에는 오래전부터 「잿빛 부족」이 살고 있었다. 부족은 지혜로운 사람만 믿는다.', '먼저 북쪽에서 끊긴 정찰대의 신호를 찾고, 골짜기 가운데의 부족 회당을 찾아가자.', '철갑회는 그동안에도 작은 부대를 보내 기지를 괴롭힌다.'],
+      brief: ['회색 대지에는 오래전부터 「잿빛 부족」이 살고 있었다. 부족은 앎의 빛을 지닌 사람, 곧 지혜로운 사람만 믿는다. 문제를 풀어 지혜를 보여 주자.', '먼저 북쪽에서 끊긴 정찰대의 신호를 찾고, 골짜기 가운데의 부족 회당을 찾아가자.', '철갑회는 그동안에도 작은 부대를 보내 기지를 괴롭힌다.'],
       setup(G) { guards(G, 13, 22, 1, 3); },
       carryOut: G => ({ req: RTS.tribeReqOf && RTS.tribeReqOf(G, me) }),
       stages: [
@@ -3576,7 +3629,7 @@ RTS.HANDICAPS = {
   // 두 사람이 고른 진영 A·B가 손잡고, 남은 진영 C(잿빛 심장에 홀린 세력)와 싸운다
   const duoM = [
     { id: 'd1', title: '1장 · 합류', map: 'cm_landing', players: 2, tribe: false, teams: duo(0, 3, 1, { me: { noBase: true }, mate: { noBase: true }, foe: { aiState: AI_HOLD } }),
-      brief: ['서로 싸우던 두 세력이 처음으로 손을 잡는다.', '두 부대가 평원 한가운데에서 만나 기지를 세우고, 홀린 세력의 전초기지를 부숴라.'],
+      brief: ['서로 싸우던 두 세력이 처음으로 손을 잡는다. 잿빛 기운이 부풀린 다툼을 이기는 것은 서로 믿는 마음의 빛이다.', '두 부대가 평원 한가운데에서 만나 기지를 세우고, 홀린 세력의 전초기지를 부숴라.'],
       setup(G) { const ps = P(G); squad(G, 0, C().army(C().fac(G, 0), 1, 5).concat([RTS.defs.factions[C().fac(G, 0)].worker, RTS.defs.factions[C().fac(G, 0)].worker]), 6, 6);
         if (ps.includes(1)) squad(G, 1, C().army(C().fac(G, 1), 1, 5).concat([RTS.defs.factions[C().fac(G, 1)].worker, RTS.defs.factions[C().fac(G, 1)].worker]), 6, 58);
         guards(G, 24, 32, 1, 2); G.camp.flags.post = outpost(G, 56, 13, ['barracks', 'defense', 'defense'], 1, 3); },
@@ -3667,7 +3720,7 @@ RTS.HANDICAPS = {
       win: G => [['???', '…이제… 나를 보아라…'], [lead(G, 0), '심장이 깨어난다. 최종장이다.']] },
 
     { id: 'h3', title: '최종장 · 잿빛 심장', map: 'cm_core', music: 'boss', players: 2, levels: ['hard'], tribe: false, teams: duo(0, 1, 2, { foe: { aiState: { noTribe: true } } }),
-      brief: ['행성의 한가운데, 잿빛 심장이 깨어났다.', '심장을 지키는 결계 넷을 부수고 심장을 멈춰라. 심장은 쉬지 않고 괴물을 뿜어낸다.', '난이도: 어려움(고정)'],
+      brief: ['행성의 한가운데, 잿빛 심장이 깨어났다.', '심장을 지키는 결계 넷을 부수고 심장을 멈춰라. 심장은 쉬지 않고 괴물을 뿜어낸다.', '견습 지휘관이 모아 온 빛이 대장 한별의 몸을 감싸기 시작했다.', '난이도: 어려움(고정)'],
       setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
         G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
         guards(G, 60, 66, 2, 4); },
@@ -3857,7 +3910,7 @@ RTS.HANDICAPS = {
   // ════════════ 프롤로그 ════════════
   const pro = [mazeRule({ id: 's2_0', title: '프롤로그 · 잿빛 심장, 다시', map: 'cm_core', music: 'boss', players: 1, tribe: false, s2intro: true,
     teams: [{ role: 'me', faction: 'pioneers', base: 0, name: '개척단' }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회', allyAi: 'normal' }, { role: 'foe', faction: 'swarm', base: 2, name: '홀린 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm', name: '잿빛 심장' }],
-    brief: ['행성의 한가운데, 잿빛 심장이 다시 깨어났다. 이번엔 대장 한별이 직접 특전사부대를 이끈다.', '모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 심장을 멈춰라.', '대장 한별이 쓰러지면 실패한다.'],
+    brief: ['행성의 한가운데, 잿빛 심장이 다시 깨어났다. 이번엔 견습 지휘관이 모은 빛을 두른 대장 한별이 직접 특전사부대를 이끈다.', '모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 심장을 멈춰라.', '대장 한별이 쓰러지면 실패한다.'],
     setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
       G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
       guards(G, 60, 66, 2, 4);
@@ -3989,7 +4042,7 @@ RTS.HANDICAPS = {
     return s; };
   // 시즌2 오프닝 화면 글(app.js)
   RTS.S2 = { title: '광맥전선 2', sub: '원시 지구', first: 's2_1',
-    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '대장 한별과 특전사부대는 빛을 따라 문 너머로 뛰어들었다.', '끝없이 꼬인 차원 미로, 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '그리고 그곳에도, 이미 누군가 와 있었다.'] };
+    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다.', '끝없이 꼬인 차원 미로, 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
 })();
 
 // learn.js — 캠페인 학습 미션 문제 은행. 수학(자동 생성)·국어·통합교과(문항 목록). DOM 없음, 게임 계산과 무관.
@@ -4153,11 +4206,13 @@ RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0
 RTS.learnStepName = s => RTS.LEARN_STEP.names.find(x => s < x[0])[1];
 // 단계만큼 치우친 정수 뽑기: s>0이면 범위의 위쪽, s<0이면 아래쪽으로(최대 범위의 절반만큼)
 RTS.learnRi = (R, s) => (a, b) => { let u = R(); const k = Math.max(-1, Math.min(1, s || 0)) * .5; u = k >= 0 ? k + u * (1 - k) : u * (1 + k); return a + Math.min(b - a, Math.floor(u * (b - a + 1))); };
-RTS.learnQuestion = function (subject, level, rnd, step) {
+RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {}; // opt.noPassage: 지문 문항 빼기, opt.passage: 그 확률로 지문 문항 고르기(있으면)
   const R = rnd || Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), S = RTS.LEARN_STEP, st = Math.max(-1, Math.min(1, step || 0));
   let lv = Math.max(0, Math.min(3, level | 0)); // 한 수준 위·아래 문제 섞기
   if (st > S.up && lv < 3 && R() < (st - S.up) * S.mix) lv++; else if (st < -S.down && lv > 0 && R() < (-st - S.down) * S.mix) lv--;
-  const sub = subject === 'any' || !RTS.LEARN_SUBJECTS[subject] ? ['math', 'ko', 'life'][ri(0, 2)] : subject;
+  const mixW = [['math', .35], ['ko', .25], ['life', .2], ['mind', .2]].filter(x => RTS.LEARN_BANK[x[0]] || x[0] === 'math'); // 'mix' = 마음(인성) 문항까지 섞기(growth.js)
+  const pickMix = () => { let u = R() * mixW.reduce((a, x) => a + x[1], 0); for (const x of mixW) { if ((u -= x[1]) < 0) return x[0]; } return 'math'; };
+  const sub = subject === 'mix' ? pickMix() : subject === 'any' || !RTS.LEARN_SUBJECTS[subject] ? ['math', 'ko', 'life'][ri(0, 2)] : subject;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (sub === 'math') { const gens = RTS.LEARN_MATH[lv], [q, ans, why, o] = gens[ri(0, gens.length - 1)](RTS.learnRi(R, st)), fmt = (o && o.fmt) || String, ok = (o && o.ok) || (v => v >= 0);
     const wrong = new Set(); const near = [1, 2, 10, -1, -2, -10, 3, 5, -3, 20, -4, 4]; for (const d of shuffle(near.slice())) { const v = ans + d; if (ok(v) && v !== ans) wrong.add(v); if (wrong.size >= 3) break; }
@@ -4166,12 +4221,126 @@ RTS.learnQuestion = function (subject, level, rnd, step) {
   // 국어·통합교과: 수준에 맞는 문항. 없으면 가까운 수준
   const bank = RTS.LEARN_BANK[sub]; let pool = bank.filter(x => lv >= x.lv[0] && lv <= x.lv[1]); if (!pool.length) pool = bank;
   if (st && R() < Math.abs(st)) { const part = pool.filter(x => st > 0 ? x.lv[0] >= lv : x.lv[0] < lv); if (part.length) pool = part; } // 단계에 맞춰 새 문항 / 이어지는 문항
+  if (opt.noPassage) { const np = pool.filter(x => !x.passage); if (np.length) pool = np; } else if (opt.passage && R() < opt.passage) { const ps = bank.filter(x => x.passage && lv >= x.lv[0] && lv <= x.lv[1]); if (ps.length) pool = ps; }
   const it = pool[ri(0, pool.length - 1)], choices = shuffle([it.a, ...shuffle(it.w.slice()).slice(0, 3)]);
   return { subject: sub, name: RTS.LEARN_SUBJECTS[sub], q: it.q, passage: it.passage, choices, ans: choices.indexOf(it.a), why: it.why };
 };
 // 미션별 학습 관문 위치: 'before'(출발 전, 통과해야 목표가 보이고 출발할 수 있다) 또는 'after'(성공한 뒤, 통과해야 다음 미션이 열린다).
 // 미션 데이터의 learn이 있으면 그 값, 없으면 묶음 안 순서로 번갈아(1장 전, 2장 후, 3장 전…). 둘이 하기에서는 늘 'before'(대기실에서 두 사람 모두)
 RTS.learnGate = M => M.learn || (RTS.campIndex(M.id) % 2 === 0 ? 'before' : 'after');
+
+// growth.js — 성장 수련(2026-12). 게임 계산과 무관(DOM 없음).
+//   ① 세계관: 「빛」 = 앎의 빛(배움) + 마음의 빛(바른 행동). 견습 지휘관(플레이어)이 빛을 모아 계급이 오른다.
+//   ② 마음의 빛 수련: 게임 밖 실제 행동 미션(인성·예절·습관·생각). 부모님(본부 확인관)이 보호자 PIN으로 확인한다.
+//   ③ 마음 문항: 상황 판단 4지선다(학습 과목 'mind'). 로딩 학습·학습 관문의 'mix'에 섞인다.
+//   ④ 로딩 학습: 기다리는 시간(지형 굽기·상대 기기 준비 등)의 예상 길이에 맞춰 문제 종류·난이도를 고른다.
+// 지홍 성장프로젝트와 맞추는 곳: RTS.GROWTH.missions(행동 미션 목록), RTS.LEARN_BANK.mind(문항), RTS.GROWTH.focus(이번 주 집중 목표).
+//   성장프로젝트에서 받은 목록으로 이 파일만 바꾸면 게임 화면·기록이 따라 바뀐다.
+
+RTS.LEARN_SUBJECTS.mind = '마음';
+
+// ── 세계관(화면 문구). 전체 이야기는 프로젝트 문서 「광맥전선-이야기.md」 ──
+RTS.STORY = {
+  title: '광맥전선',
+  tag: '빛을 모으는 견습 지휘관의 이야기',
+  intro: [
+    '회색 대지 깊은 곳의 광석과 에테르는 행성이 오래 쌓아 온 기억이 굳은 것이다.',
+    '행성 한가운데 「잿빛 심장」은 오래 홀로 남아 잿빛이 되었고, 그 기운은 다툼과 욕심을 부풀려 세력들을 홀린다.',
+    '잿빛을 이기는 것은 「빛」뿐이다. 배우며 얻는 앎의 빛, 바르게 행동하며 얻는 마음의 빛.',
+    '너는 대장 한별의 견습 지휘관. 빛을 모아 한별과 함께 행성을 깨워라.',
+  ],
+  seasons: [
+    { id: 's1', no: 1, name: '잿빛 심장', blurb: '회색 대지에 내린 개척단, 깨어난 철갑회와 포자군락. 서로 싸우던 세력이 손을 잡고 잿빛 심장으로 내려간다.' },
+    { id: 's2', no: 2, name: '원시 지구', blurb: '심장이 남긴 차원문 너머, 아주 먼 옛날의 지구. 빛나는 대장 한별과 특전사부대가 「첫 빛」을 찾아 나선다.' },
+  ],
+  // 학습 장면 이름(화면에 쓰는 말)
+  gateBefore: '작전 암호 해독',      // 캠페인 출발 전 학습 관문
+  gateAfter: '전투 기록 정리',        // 캠페인 성공 뒤 학습 관문
+  loadName: '에테르 신호 해독',       // 로딩 학습
+  growName: '마음의 빛 수련',         // 게임 밖 행동 미션
+};
+
+// ── 계급: 모은 빛(앎 + 마음)으로 오른다 ──
+RTS.GROWTH = {
+  ranks: [[0, '견습 지휘관'], [20, '정찰 대원'], [60, '분대장'], [120, '소대장'], [220, '중대장'], [360, '지휘관'], [550, '빛의 지휘관']],
+  knowLight: 1,                       // 학습 문제 하나 맞힐 때(학습 관문·로딩 학습)
+  bonusPer: 40, bonusMax: 160,        // 오늘 확인받은 수련마다 혼자 하는 캠페인 미션 시작 광석(본부 보급)
+  cats: { heart: { name: '인성', color: '#ff9db8', lead: '대장 한별', why: '홀린 세력을 깨우는 힘은 남을 아끼는 마음이다.' },
+    manner: { name: '예절', color: '#9fd8ff', lead: '지휘관 벨카', why: '철갑회는 예절을 지키는 부대를 믿는다.' },
+    habit: { name: '습관', color: '#9cf0a8', lead: '기술병 미르', why: '좋은 습관은 날마다 쌓이는 보급이다.' },
+    mind: { name: '생각', color: '#ffd968', lead: '족장 바루', why: '잿빛 부족은 끝까지 생각하는 사람을 믿는다.' } },
+  // 이번 주 집중 목표(성장프로젝트에서 정한 것). 비어 있으면 표시하지 않는다. 예: ['heart_sorry', 'habit_teeth']
+  focus: [],
+  // 행동 미션: { id, cat, name(아이가 보는 이름), how(확인 기준, 부모님이 보는 말), light, line(이야기 대사) }
+  missions: [
+    { id: 'heart_help', cat: 'heart', name: '가족 한 명 도와주기', how: '부탁받기 전에 먼저 도왔는지', light: 3, line: '먼저 손을 내미는 대원이 진짜 대원이다.' },
+    { id: 'heart_sibling', cat: 'heart', name: '동생과 사이좋게 놀아 주기', how: '10분 이상, 다투지 않고', light: 3, line: '작은 대원을 지키는 건 큰 대원의 임무다.' },
+    { id: 'heart_sorry', cat: 'heart', name: '잘못했을 때 먼저 사과하기', how: '변명 없이 "미안해"라고 말했는지', light: 4, line: '사과는 잿빛을 걷어 내는 가장 센 빛이다.' },
+    { id: 'heart_thanks', cat: 'heart', name: '고맙다고 세 번 말하기', how: '하루 동안 세 번', light: 2, line: '고마움을 말하면 부대가 단단해진다.' },
+    { id: 'heart_share', cat: 'heart', name: '내 것을 나누기', how: '간식·장난감을 스스로 나눴는지', light: 3, line: '광석도 나누면 연합이 된다.' },
+    { id: 'heart_honest', cat: 'heart', name: '솔직하게 말하기', how: '실수를 숨기지 않고 말했는지', light: 4, line: '정직한 보고가 작전을 살린다.' },
+    { id: 'manner_hello', cat: 'manner', name: '먼저 인사하기', how: '어른·이웃에게 먼저 인사', light: 2, line: '좋은 아침입니다, 대원!' },
+    { id: 'manner_honor', cat: 'manner', name: '어른께 높임말 쓰기', how: '하루 동안 높임말로', light: 3, line: '높임말은 철갑회의 인사법과 같다.' },
+    { id: 'manner_table', cat: 'manner', name: '바른 자세로 밥 먹기', how: '돌아다니지 않고 끝까지 앉아서', light: 2, line: '식사도 작전이다. 자리를 지켜라.' },
+    { id: 'manner_wait', cat: 'manner', name: '차례 기다리기', how: '끼어들지 않고 차례를 지켰는지', light: 2, line: '줄을 지키는 부대는 무너지지 않는다.' },
+    { id: 'manner_listen', cat: 'manner', name: '말 끝까지 듣기', how: '남이 말할 때 끼어들지 않았는지', light: 2, line: '통신은 끝까지 들어야 해독된다.' },
+    { id: 'habit_teeth', cat: 'habit', name: '스스로 양치하기', how: '아침·저녁, 시키기 전에', light: 2, line: '장비 점검 끝! 이도 반짝!' },
+    { id: 'habit_tidy', cat: 'habit', name: '내 물건 제자리에 두기', how: '장난감·가방·옷 정리', light: 2, line: '정리된 기지는 공격에 강하다.' },
+    { id: 'habit_sleep', cat: 'habit', name: '정한 시간에 잠자리 들기', how: '약속한 시간에 눕기', light: 3, line: '충전이 끝나야 내일 출격한다.' },
+    { id: 'habit_book', cat: 'habit', name: '책 읽기', how: '스스로 15분 이상', light: 3, line: '책은 앎의 빛이 가장 많이 묻은 광맥이다.' },
+    { id: 'habit_move', cat: 'habit', name: '바깥 놀이·운동', how: '30분 이상 몸 움직이기', light: 2, line: '체력 훈련 완료!' },
+    { id: 'habit_veggie', cat: 'habit', name: '골고루 먹기', how: '채소를 남기지 않고', light: 2, line: '에테르처럼 골고루 채워야 힘이 난다.' },
+    { id: 'habit_homework', cat: 'habit', name: '오늘 공부 끝내기', how: '숙제·학습지를 스스로 끝냈는지', light: 3, line: '임무 보고서 제출 완료.' },
+    { id: 'mind_try', cat: 'mind', name: '어려워도 끝까지 해 보기', how: '포기하지 않고 끝냈는지', light: 3, line: '어려운 미로도 한 칸씩 가면 출구가 나온다.' },
+    { id: 'mind_calm', cat: 'mind', name: '화날 때 숨 세 번 쉬기', how: '소리 지르지 않고 진정했는지', light: 4, line: '화는 잿빛 심장이 좋아하는 먹이다.' },
+    { id: 'mind_lose', cat: 'mind', name: '져도 웃으며 축하하기', how: '게임·놀이에서 진 뒤', light: 3, line: '훌륭한 지휘관은 진 날 더 많이 배운다.' },
+    { id: 'mind_plan', cat: 'mind', name: '오늘 할 일 먼저 하고 놀기', how: '할 일을 끝낸 뒤 게임', light: 3, line: '작전 순서를 지키면 이긴다.' },
+  ],
+};
+RTS.growthRank = light => { const R = RTS.GROWTH.ranks; let i = 0; while (i + 1 < R.length && light >= R[i + 1][0]) i++; return { i, name: R[i][1], next: R[i + 1] ? R[i + 1][0] : null, base: R[i][0] }; };
+
+// ── 마음 문항(상황 판단). 형식은 다른 문항 은행과 같다 ──
+RTS.LEARN_BANK.mind = [
+  { lv: [0, 1], q: '친구가 넘어져서 울고 있어요. 어떻게 할까요?', a: '괜찮냐고 묻고 일으켜 준다', w: ['못 본 척 지나간다', '웃는다', '다른 친구에게 흉본다'], why: '다친 친구를 먼저 살피는 것이 배려예요.' },
+  { lv: [0, 1], q: '동생이 내 블록 탑을 무너뜨렸어요. 가장 좋은 행동은?', a: '화를 참고 같이 다시 쌓자고 한다', w: ['동생을 때린다', '소리를 지른다', '동생 장난감을 부순다'], why: '화가 나도 때리거나 부수지 않고 말로 풀어요.' },
+  { lv: [0, 1], q: '아침에 엘리베이터에서 이웃 할머니를 만났어요.', a: '"안녕하세요" 하고 먼저 인사한다', w: ['고개를 돌린다', '휴대폰만 본다', '모른 척한다'], why: '먼저 인사하면 서로 기분이 좋아져요.' },
+  { lv: [0, 1], q: '밥을 다 먹고 나서 할 말로 알맞은 것은?', a: '잘 먹었습니다', w: ['배고파요', '맛없어', '빨리 치워'], why: '차려 주신 분께 고마움을 전해요.' },
+  { lv: [0, 2], q: '실수로 엄마 컵을 깨뜨렸어요. 어떻게 할까요?', a: '바로 말씀드리고 사과한다', w: ['몰래 숨긴다', '동생이 했다고 한다', '모르는 척 방에 간다'], why: '실수는 누구나 해요. 솔직하게 말하는 것이 용기예요.' },
+  { lv: [0, 2], q: '놀이터 미끄럼틀에 친구들이 줄을 서 있어요.', a: '맨 뒤에 서서 차례를 기다린다', w: ['맨 앞에 끼어든다', '친구를 밀친다', '울면서 떼쓴다'], why: '차례를 지키면 모두 즐겁게 놀 수 있어요.' },
+  { lv: [0, 2], q: '게임에서 졌어요. 가장 멋진 말은?', a: '"축하해! 다음엔 나도 잘할게"', w: ['"너 반칙했지!"', '"다시는 안 해!"', '"재미없어"'], why: '진 것을 받아들이고 축하하는 사람이 진짜 멋진 사람이에요.' },
+  { lv: [0, 2], q: '자기 전에 꼭 해야 하는 일은?', a: '이를 닦는다', w: ['과자를 먹는다', '게임을 한다', '불을 켜 둔다'], why: '자기 전 양치는 이를 지키는 습관이에요.' },
+  { lv: [1, 2], q: '친구가 새 장난감을 자랑해요. 나는 없어서 속상할 때 좋은 말은?', a: '"멋지다! 나도 한번 봐도 돼?"', w: ['"그거 별로야"', '"내 게 더 좋아"', '"빌려주기 싫으면 말아"'], why: '부러운 마음은 괜찮아요. 친구 기분도 생각하며 말해요.' },
+  { lv: [1, 2], q: '어른께 물건을 드릴 때 바른 방법은?', a: '두 손으로 드린다', w: ['한 손으로 던진다', '바닥에 놓고 간다', '등 뒤로 건넨다'], why: '두 손으로 드리는 것이 예절이에요.' },
+  { lv: [1, 2], q: '숙제가 어려워서 하기 싫어요. 가장 좋은 방법은?', a: '쉬운 것부터 하나씩 해 본다', w: ['안 했다고 거짓말한다', '울면서 포기한다', '친구 것을 베낀다'], why: '조금씩 해 보면 어느새 끝나 있어요.' },
+  { lv: [1, 2], q: '화가 너무 날 때 먼저 하면 좋은 것은?', a: '숨을 크게 세 번 쉰다', w: ['물건을 던진다', '소리를 지른다', '문을 쾅 닫는다'], why: '숨을 고르면 마음이 차분해지고 말로 풀 수 있어요.' },
+  { lv: [1, 3], q: '반 친구가 혼자 밥을 먹고 있어요.', a: '"같이 먹을래?" 하고 묻는다', w: ['멀리 앉는다', '흉을 본다', '쳐다보며 웃는다'], why: '혼자 있는 친구에게 먼저 다가가는 것이 배려예요.' },
+  { lv: [1, 3], q: '공공장소(도서관)에서 지켜야 할 것은?', a: '작은 목소리로 말한다', w: ['뛰어다닌다', '큰 소리로 노래한다', '책을 던진다'], why: '모두가 함께 쓰는 곳에서는 다른 사람을 생각해요.' },
+  { lv: [1, 3], q: '친구와 약속 시간에 늦을 것 같아요.', a: '미리 연락해서 알린다', w: ['그냥 늦게 간다', '안 간다', '친구 탓을 한다'], why: '약속을 지키기 어려우면 미리 알려야 믿음이 생겨요.' },
+  { lv: [2, 3], q: '모둠 활동에서 내 의견과 친구 의견이 달라요.', a: '친구 말을 끝까지 듣고 내 생각을 말한다', w: ['내 말만 고집한다', '말을 안 한다', '친구를 무시한다'], why: '서로 들어야 더 좋은 생각이 나와요.' },
+  { lv: [2, 3], q: '길에서 지갑을 주웠어요.', a: '경찰서나 주인에게 돌려준다', w: ['내가 갖는다', '돈만 빼고 버린다', '친구에게 준다'], why: '남의 물건은 주인에게 돌려주는 것이 정직이에요.' },
+  { lv: [2, 3], q: '친구가 다른 친구 흉을 같이 보자고 해요.', a: '"그건 좋지 않은 것 같아" 하고 거절한다', w: ['같이 흉을 본다', '더 심하게 말한다', '그 친구에게 일러바친다'], why: '없는 사람 흉을 보지 않는 것도 용기예요.' },
+  { lv: [2, 3], q: '실수로 친구 발을 밟았어요.', a: '"미안해, 괜찮아?" 하고 사과한다', w: ['못 본 척한다', '"네가 거기 있었잖아"', '웃고 지나간다'], why: '일부러가 아니어도 사과해요.' },
+  { lv: [3, 3], q: '"실패는 성공의 어머니"라는 말과 가까운 생각은?', a: '틀린 문제에서 배우면 다음엔 맞힐 수 있다', w: ['틀리면 다시 하지 않는다', '실수는 숨겨야 한다', '처음부터 잘해야만 한다'], why: '실패에서 배운 것이 다음 성공의 밑거름이 돼요.' },
+  { lv: [3, 3], q: '게임 시간을 지키기 어려울 때 가장 좋은 방법은?', a: '시작 전에 끝낼 시간을 정하고 알람을 맞춘다', w: ['몰래 더 한다', '부모님이 부를 때까지 한다', '시간을 보지 않는다'], why: '스스로 정한 약속을 지키는 힘이 자기 조절이에요.' },
+];
+
+// ── 로딩 학습: 예상 대기 시간 → 문제 종류·난이도 ──
+//   none: 너무 짧아 문제를 내지 않음 / 번개: 수학 한 단계(쉽게) / 보통: 모든 과목, 지문 없음 / 긴: 지문 읽기 문항 우선, 조금 어렵게
+RTS.LOADQ = {
+  tiers: [
+    { max: 3500, id: 'none' },
+    { max: 11000, id: 'flash', name: '번개 해독', sub: 'math', step: -.7, noPassage: true },
+    { max: 26000, id: 'normal', name: '신호 해독', sub: 'mix', step: 0, noPassage: true },
+    { max: Infinity, id: 'long', name: '긴 신호 해독', sub: 'mix', step: .3, passage: .6 },
+  ],
+  // 처음 보는 맵의 지형 굽기 예상(ms): 넓이 6,400칸 기준. 기록이 쌓이면 이 기기의 실제 시간(최근 값 가중 평균)을 쓴다
+  base: { normal: 1500, low: 9000 },
+};
+RTS.loadTier = ms => RTS.LOADQ.tiers.find(t => ms <= t.max);
+// 학습 수준 lv, 남은 예상 시간 ms, 캠페인 단계 st(있으면 더함) → 문제
+RTS.loadQuestion = function (lv, ms, rnd, st) { const T = RTS.loadTier(ms); if (!T || T.id === 'none') return null;
+  const s = Math.max(-1, Math.min(1, T.step + (st || 0) * .5));
+  const Q = RTS.learnQuestion(T.sub, lv, rnd, s, { noPassage: T.noPassage, passage: T.passage }); Q.tier = T; return Q; };
 
 // 유닛 대답 대사(말풍선 글자이자 음성 원고).
 // - 개척단(사람): 유닛마다 고를 때(select)·이동할 때(move)·공격할 때(attack) 2줄씩. 녹음 파일이 있으면 파일, 없으면 기기 한국어 음성(TTS), 그것도 없으면 합성 말소리로 낸다.
@@ -6412,9 +6581,11 @@ const HTML = `
     <div class="k-card" id="k-card"></div>
   </footer>
   <div class="k-tip" id="k-tip" hidden></div><div class="k-tip k-htip" id="k-htip" hidden role="tooltip"></div><div class="k-pop" id="k-pop" hidden role="menu"></div>
-  <section class="k-overlay k-start" id="k-start">
+  <section class="k-overlay k-start home" id="k-start">
+    <div class="k-home" id="k-home"></div>
     <div class="k-panel">
-      <h1>광맥전선</h1>
+      <div class="k-go" style="margin:0"><button id="k-homeback">← 첫 화면</button></div>
+      <h1>자유 전투</h1>
       <p class="k-sub">광석과 에테르를 캐고, 채취회사에 투자해 자금을 불리세요. 상대의 건물을 전부 무너뜨리면 이깁니다.</p>
       <h2>진영</h2><div class="k-opts" id="k-fac"></div>
       <h2>상대 진영</h2><div class="k-opts k-four" id="k-foe"></div>
@@ -6442,6 +6613,7 @@ const HTML = `
   </section>
   <section class="k-overlay k-set" id="k-set" hidden aria-label="설정"></section>
   <section class="k-overlay k-start k-camp" id="k-camp" hidden aria-label="캠페인"><div class="k-panel" id="k-campp"></div></section>
+  <section class="k-overlay k-start k-grow" id="k-grow" hidden aria-label="마음의 빛 수련"><div class="k-panel" id="k-growp"></div></section>
   <section class="k-overlay k-rest" id="k-rest" hidden aria-label="쉬는 시간"><div class="k-panel" id="k-restp" role="dialog" aria-modal="true"></div></section>
   <div class="k-playbar" id="k-playbar" hidden aria-live="polite"></div>
   <section class="k-overlay k-learn" id="k-learn" hidden aria-label="학습 미션"><div class="k-panel" id="k-learnp" role="dialog" aria-modal="true"></div></section>
@@ -6486,7 +6658,7 @@ RTS.mount = function (root, opts = {}) {
 
   // ── 메뉴 ──────────────────────────────────────────────
   function opts3(el, items, key, pre) { el.innerHTML = ''; for (const it of items) { const b = document.createElement('button'); b.id = (pre || 'k-opt-') + it.id; b.className = 'k-opt' + (app.cfg[key] === it.id ? ' on' : ''); b.setAttribute('aria-pressed', app.cfg[key] === it.id); b.innerHTML = `<b>${it.name}</b>${it.blurb ? `<span>${it.blurb}</span>` : ''}`; b.onclick = () => { app.cfg[key] = it.id; store.set('cfg', JSON.stringify(app.cfg)); renderMenu(); if (key === 'map') demo(); }; el.appendChild(b); } }
-  function renderMenu() { gamesInfo(); const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); }
+  function renderMenu() { gamesInfo(); const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); renderHome(); }
 
   function bind(G) { app.G = G; app.outShown = false; app.selVoice = undefined; R.bubbles = []; RTS.teamPalette(G).forEach((c, i) => { RTS.TEAM[i] = c; }); R.attach(G); app.sel = []; app.mode = null; app.menu = 'main'; app.hudSig = ''; app.msgs = []; R.fogReady = false; $('k-msgs').innerHTML = ''; app.exOpen = false; app.exRows = null; $('k-ex').hidden = true; app.dipOpen = false; app.dipSig = ''; app.stakes = {}; $('k-dip').hidden = true; $('k-tribe').hidden = true; app.tribeSig = ''; app.tribeArm = null;
     RTS.on(G, 'notice', n => { if (n.team === app.team) notice(n.text, n.kind); });
@@ -6520,7 +6692,7 @@ RTS.mount = function (root, opts = {}) {
     cam.z = view.width < 700 ? .8 : 1; const hq = G.ents.find(e => e.team === app.team && RTS.defOf(e).dropoff); if (hq) { centerOn(hq.x, hq.y); app.sel = [hq.id]; }
     else { const my = G.ents.filter(e => e.team === app.team && !e.dead && RTS.defOf(e).kind === 'unit'); if (my.length) { centerOn(my.reduce((a, e) => a + e.x, 0) / my.length, my.reduce((a, e) => a + e.y, 0) / my.length); app.sel = my.map(e => e.id); } } // 본진 없이 시작하는 캠페인: 내 부대를 보고 모두 선택
     updateSpeed(); }
-  app.toMenu = () => { $('k-exitask').hidden = true; if (app.net) { if (app.net.match && (app.net.away || (app.G && app.G.over))) dropResume(); netClose(true); } else if (app.G && !app.demo && !app.G.over) store.set('save', RTS.serialize(app.G)); $('k-again').hidden = false; $('k-end').hidden = true; $('k-start').hidden = false; renderMenu(); demo(); };
+  app.toMenu = () => { $('k-exitask').hidden = true; if (app.net) { if (app.net.match && (app.net.away || (app.G && app.G.over))) dropResume(); netClose(true); } else if (app.G && !app.demo && !app.G.over) store.set('save', RTS.serialize(app.G)); $('k-again').hidden = false; $('k-end').hidden = true; $('k-start').hidden = false; app.startView = 'home'; renderMenu(); demo(); };
   app.saveState = () => (app.G && !app.demo ? RTS.serialize(app.G) : null);
   app.loadState = json => { const G = RTS.deserialize(json); if (G.camp && !RTS.campDef(G.camp.id)) { store.del('save'); $('k-resume').hidden = true; notice('예전 테스트용 캠페인 저장은 이어 할 수 없습니다', 'warn'); return; } app.demo = false; app.team = 0; showGame(G); };
   // 회사 지분 합계: mates=true면 동료, false면 상대 팀들
@@ -6961,7 +7133,7 @@ RTS.mount = function (root, opts = {}) {
     if (live && app.net) $('s-reset').disabled = true; $('s-reset').onclick = () => applySettings(RTS.defaultSettings(), false); $('s-close').onclick = toggleSettings;
     const un = el.querySelector('#s-unlock'); if (un) un.onclick = () => parentGate(() => { app.parentOK = true; renderSettings(); });
     const pb = el.querySelector('#s-pinbase'); if (pb) pb.onclick = () => { store.del('pin'); notice('앱 기본 PIN으로 돌아갔습니다', 'ok'); renderSettings(); };
-    const ps = el.querySelector('#s-psend'); if (ps) ps.onclick = () => psSend(); const pr = el.querySelector('#s-precv'); if (pr) pr.onclick = () => psRecvAsk();
+    const ps = el.querySelector('#s-psend'); if (ps) ps.onclick = () => psSend(); const gs = el.querySelector('#s-growshare'); if (gs) gs.onclick = () => growReport(); const pr = el.querySelector('#s-precv'); if (pr) pr.onclick = () => psRecvAsk();
     const pc = el.querySelector('#s-pin'); if (pc) pc.onclick = () => parentSetPin(() => { notice('보호자 PIN을 바꿨습니다', 'ok'); renderSettings(); });
     const lk = el.querySelector('#s-lock'); if (lk) lk.onclick = () => { app.parentOK = false; renderSettings(); };
     const cw = el.querySelector('#s-clearwrong'); if (cw) cw.onclick = () => { const p = campLoad(); p.learnWrong = []; campSave(p); renderSettings(); }; }
@@ -6973,7 +7145,7 @@ RTS.mount = function (root, opts = {}) {
   $('k-mute').onclick = () => { unlock(); muted = !muted; store.set('mute', muted ? '1' : '0'); updateSpeed(); applyMusic(); };
   $('k-menu').onclick = () => app.toMenu(); $('k-tomenu').onclick = () => { if (app.outShown && app.G && !app.G.over) { $('k-end').hidden = true; return; } if (app.net && app.G && app.G.camp && app.G.over) { netToLobby(); return; } app.toMenu(); }; /* 전멸 후 관전 계속 */ $('k-again').onclick = () => { unlock(); if (app.G && app.G.camp) campOpen(app.G.camp.id); else gameGate(() => app.start()); }; $('k-next').onclick = () => { unlock(); const id = app.G.camp.id, n = RTS.campNext(id); if (!n) return;
     if (app.learnAfter === id && RTS.campLearnPending(campLoad(), id)) { learnOpen({ title: RTS.campDef(id).title + ' · 다음 미션 열기', step: learnStepOf(id, campLoad().level), passText: '통과! 다음 미션으로', onPass: () => { campSave(RTS.campLearnDone(campLoad(), id)); app.learnAfter = null; campOpen(n.id); } }); return; }
-    campOpen(n.id); }; $('k-campopen').onclick = () => { unlock(); campOpen(); }; $('k-play').onclick = () => { unlock(); gameGate(() => { store.del('save'); app.start(); }); };
+    campOpen(n.id); }; $('k-campopen').onclick = () => { unlock(); app.campSeason = 's1'; campOpen(); }; $('k-homeback').onclick = () => app.home(); $('k-play').onclick = () => { unlock(); gameGate(() => { store.del('save'); app.start(); }); };
   $('k-netopen').onclick = () => { unlock(); gameGate(() => netOpen()); };
   $('k-rejoin').onclick = () => { unlock(); const r = loadResume(); if (r) netRejoin(r); else renderMenu(); };
   $('k-resume').onclick = () => { unlock(); const s = store.get('save'); if (s) app.loadState(s); };
@@ -7238,7 +7410,7 @@ RTS.mount = function (root, opts = {}) {
   const guardMode = () => (app.settings.learnGuard === undefined ? 1 : app.settings.learnGuard), waitSec = () => app.settings.learnWait || 10;
   function learnOpen(o) { const el = $('k-learnp'), L = { miss: 0, streak: 0 }, need = guardMode() & 2 ? 2 : 1; $('k-learn').hidden = false; unlock(); clearInterval(app.learnTick);
     const waitLeft = () => Math.max(0, Math.ceil(((+store.get('learnWaitUntil') || 0) - Date.now()) / 1000));
-    const next = () => { if (waitLeft() > 0) return; L.Q = RTS.learnQuestion('any', learnLv(), null, o.step || 0); L.done = false; L.cut = L.miss >= 2 && app.settings.learnHint !== false ? [0, 1, 2, 3].filter(i => i !== L.Q.ans).sort(() => Math.random() - .5).slice(0, 2) : []; draw(); };
+    const next = () => { if (waitLeft() > 0) return; L.Q = RTS.learnQuestion('mix', learnLv(), null, o.step || 0); L.done = false; L.cut = L.miss >= 2 && app.settings.learnHint !== false ? [0, 1, 2, 3].filter(i => i !== L.Q.ans).sort(() => Math.random() - .5).slice(0, 2) : []; draw(); };
     const draw = (pick) => { const Q = L.Q, ok = pick === Q.ans, wl = waitLeft(), passNow = ok && L.streak >= need;
       el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-sub">${esc(Q.name)} · ${esc(RTS.LEARN_LEVELS[learnLv()])} · 난이도 ${esc(RTS.learnStepName(o.step || 0))}${need > 1 ? ` · 연속 정답 ${L.streak}/${need}` : ''}${L.cut.length ? ' · 힌트: 보기 둘을 지웠어요' : ''}</p>
         ${Q.passage ? `<div class="l-passage">${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)}</p>
@@ -7246,10 +7418,8 @@ RTS.mount = function (root, opts = {}) {
         ${pick === undefined ? '' : ok ? `<p class="l-res ok">정답! ${esc(Q.why)}${passNow ? '' : ` 한 문제 더 맞히면 통과예요.`}</p>` : `<p class="l-res no">아쉬워요. 정답은 「${esc(Q.choices[Q.ans])}」. ${esc(Q.why)}${need > 1 ? ' 연속 정답이 처음부터 다시 시작돼요.' : ''}</p>`}
         <div class="k-go">${pick === undefined ? '' : passNow ? `<button class="k-primary" id="l-pass">${esc(o.passText || '통과!')}</button>` : `<button class="k-primary" id="l-next" ${wl ? 'disabled' : ''}>${wl ? `${wl}초 뒤 다른 문제` : ok ? '다음 문제' : '다른 문제'}</button>`}<button id="l-close">나중에</button></div>`;
       el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (L.done) return; const i = +b.dataset.i, good = i === Q.ans; L.done = true; L.miss = good ? 0 : L.miss + 1; L.streak = good ? L.streak + 1 : 0; app.sfx(good ? 'research' : 'warn');
-        const p = campLoad(), st = (p.learnStat = p.learnStat || {})[Q.subject] = p.learnStat[Q.subject] || { ok: 0, n: 0 }; st.n++; if (good) st.ok++;
-        if (!good) { (p.learnWrong = p.learnWrong || []).unshift({ at: Date.now(), sub: Q.subject, q: (Q.passage ? '[지문] ' : '') + Q.q, pick: Q.choices[i], ans: Q.choices[Q.ans] }); p.learnWrong.length = Math.min(p.learnWrong.length, 30);
-          if (guardMode() & 1) store.set('learnWaitUntil', String(Date.now() + waitSec() * 1000)); }
-        campSave(p); draw(i); if (!good && waitLeft()) { clearInterval(app.learnTick); app.learnTick = setInterval(() => { if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } const b2 = el.querySelector('#l-next'), w = waitLeft(); if (!b2) return; if (w) b2.textContent = `${w}초 뒤 다른 문제`; else { b2.disabled = false; b2.textContent = '다른 문제'; clearInterval(app.learnTick); } }, 250); } }; });
+        learnRecord(Q, i); if (!good && (guardMode() & 1)) store.set('learnWaitUntil', String(Date.now() + waitSec() * 1000));
+        draw(i); if (!good && waitLeft()) { clearInterval(app.learnTick); app.learnTick = setInterval(() => { if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } const b2 = el.querySelector('#l-next'), w = waitLeft(); if (!b2) return; if (w) b2.textContent = `${w}초 뒤 다른 문제`; else { b2.disabled = false; b2.textContent = '다른 문제'; clearInterval(app.learnTick); } }, 250); } }; });
       const pass = el.querySelector('#l-pass'); if (pass) pass.onclick = () => { $('k-learn').hidden = true; o.onPass(); };
       const nx = el.querySelector('#l-next'); if (nx) nx.onclick = next;
       el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; if (o.onClose) o.onClose(); }; };
@@ -7258,6 +7428,110 @@ RTS.mount = function (root, opts = {}) {
       el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; };
       app.learnTick = setInterval(() => { const w = waitLeft(), t = el.querySelector('#l-wait'); if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } if (w && t) t.textContent = `${w}초 남았어요`; else if (!w) { clearInterval(app.learnTick); next(); } }, 250); return; }
     next(); }
+  // ── 성장 수련(2026-12, src/data/growth.js) ── 빛 = 앎(학습 문제 정답) + 마음(게임 밖 행동 미션, 부모님 PIN 확인). 기록 'grow'(기기 옮기기에 포함)
+  const growLoad = () => { let g = {}; try { g = JSON.parse(store.get('grow') || '{}') || {}; } catch (e) {} return Object.assign({ light: 0, know: 0, heart: 0, log: [], days: {}, lq: { n: 0, ok: 0 } }, g); };
+  const growSave = g => { if (g.log.length > 200) g.log = g.log.slice(-200); const ks = Object.keys(g.days).sort(); while (ks.length > 60) delete g.days[ks.shift()]; store.set('grow', JSON.stringify(g)); };
+  function growAdd(g, n, kind) { const before = RTS.growthRank(g.light).i; g.light += n; g[kind] = (g[kind] || 0) + n; const r = RTS.growthRank(g.light); if (r.i > before) setTimeout(() => notice(`계급이 올랐습니다: ${r.name}!`, 'ok', 6000), 400); }
+  function growKnow(n) { const g = growLoad(); growAdd(g, n * RTS.GROWTH.knowLight, 'know'); growSave(g); }
+  const growToday = () => growLoad().days[dayKey(Date.now())] || [];
+  const growBonus = () => Math.min(RTS.GROWTH.bonusMax, RTS.GROWTH.bonusPer * growToday().length);
+  const myRankName = () => RTS.growthRank(growLoad().light).name;
+  // 학습 문제 기록: 과목별 맞힌 수(learnStat)·틀린 문제(learnWrong). 캠페인 학습 관문과 로딩 학습이 같이 쓴다
+  function learnRecord(Q, i, tag) { const good = i === Q.ans, p = campLoad(), st = (p.learnStat = p.learnStat || {})[Q.subject] = p.learnStat[Q.subject] || { ok: 0, n: 0 }; st.n++; if (good) st.ok++;
+    if (!good) { (p.learnWrong = p.learnWrong || []).unshift({ at: Date.now(), sub: Q.subject, q: (tag ? `[${tag}] ` : '') + (Q.passage ? '[지문] ' : '') + Q.q, pick: Q.choices[i], ans: Q.choices[Q.ans] }); p.learnWrong.length = Math.min(p.learnWrong.length, 30); }
+    campSave(p); if (good) growKnow(1); return good; }
+
+  // ── 로딩 학습(2026-12) ── 기다리는 동안(지형 굽기, 둘이 하기 상대 기기 준비·입력 기다림) 문제를 낸다.
+  //   예상 시간은 이 기기에서 같은 맵을 그린 시간(loadHist, 저장 그림을 쓴 경우는 빼고), 처음이면 맵 넓이로 어림. 예상 길이로 문제 종류·난이도를 고른다(RTS.LOADQ).
+  //   혼자 하기: 문제 창이 떠 있는 동안 게임 시간을 멈춘다(app.lqHold). 둘이 하기: 멈추지 않는다(창만 띄움).
+  const LQ = { G: null };
+  const lqOn = () => app.settings.loadQuiz !== false && !app.demo;
+  const lqHist = () => { try { return JSON.parse(store.get('loadHist') || '{}') || {}; } catch (e) { return {}; } };
+  const lqKey = G => G.mapId + '|' + (app.settings.lowSpec ? 1 : 0);
+  function lqEstimate(G) { const h = lqHist()[lqKey(G)]; if (h) return h; const B = RTS.LOADQ.base; return Math.round((app.settings.lowSpec ? B.low : B.normal) * G.w * G.h / 6400); }
+  function lqRecord(G, ms) { const H = lqHist(), k = lqKey(G); H[k] = H[k] ? Math.round(H[k] * .5 + ms * .5) : Math.round(ms); store.set('loadHist', JSON.stringify(H)); }
+  const lqPeerWait = () => { const N = app.net; return !!(N && N.match && (N.peerLoad || (N.waitMs || 0) > 2500) && !N.away); };
+  function lqFrame(G) { if (!R.terrainState) return; const ts = R.terrainState(), now = performance.now();
+    if (LQ.G !== G) { lqClose(true); Object.assign(LQ, { G, t0: now, est: lqEstimate(G), asked: false, rec: false, n: 0, ok: 0 }); }
+    if (!ts.busy && !LQ.rec) { LQ.rec = true; if (!(RTS.lastTerrain && RTS.lastTerrain.cached) && now - LQ.t0 > 400) lqRecord(G, now - LQ.t0); }
+    const peer = lqPeerWait(), loading = ts.busy || peer; LQ.loading = loading;
+    if (peer && !LQ.peerT) LQ.peerT = now; if (!peer) LQ.peerT = 0;
+    if (loading && !LQ.el && lqOn() && now - LQ.t0 > 1200 && !G.over) { const left = lqLeft(); if (RTS.loadTier(left).id !== 'none') lqOpen(); }
+    if (LQ.el) lqTick(); }
+  // 남은 예상 시간: 내 지형 굽기면 예상 - 지난 시간, 상대 기기 준비면 20초에서 지난 시간을 뺀다. 예상보다 오래 걸리면 최소 '번개' 길이
+  const lqLeft = () => { const now = performance.now(); if (R.terrainState().busy) return Math.max(LQ.est - (now - LQ.t0), 5000); if (lqPeerWait()) return Math.max(20000 - (now - (LQ.peerT || now)), 5000); return 0; };
+  function lqOpen() { const el = document.createElement('div'); el.className = 'k-lq'; el.id = 'k-lq'; $('k-stage').appendChild(el); LQ.el = el; LQ.done = false; if (!app.net) app.lqHold = true; unlock(); lqNext(); }
+  function lqClose(silent) { clearTimeout(LQ.nt); if (LQ.el) LQ.el.remove(); LQ.el = null; app.lqHold = false;
+    if (!silent && LQ.n) { const g = growLoad(); g.lq = g.lq || { n: 0, ok: 0 }; g.lq.n += LQ.n; g.lq.ok += LQ.ok; growSave(g); notice(`${RTS.STORY.loadName} ${LQ.ok}/${LQ.n}${LQ.ok ? ` · 앎의 빛 +${LQ.ok}` : ''}`, 'ok', 4000); LQ.n = LQ.ok = 0; } }
+  function lqNext() { const G = LQ.G, st = G && G.camp ? learnStepOf(G.camp.id, G.camp.level) : 0; LQ.Q = RTS.loadQuestion(learnLv(), lqLeft(), null, st) || RTS.loadQuestion(learnLv(), 6000, null, st); LQ.pick = undefined; lqDraw(); }
+  function lqTick() { const el = LQ.el; if (!el) return; const bar = el.querySelector('.lq-bar i'), hd = el.querySelector('.lq-state'), now = performance.now();
+    if (bar) bar.style.width = Math.min(100, (now - LQ.t0) / Math.max(1, LQ.est) * 100) + '%';
+    if (hd) hd.textContent = LQ.loading ? `화면 준비 중 · ${Math.round((now - LQ.t0) / 1000)}초` : '준비 끝! 출격할 수 있어요';
+    if (!LQ.loading && !LQ.done) { LQ.done = true; lqDraw(); if (LQ.pick !== undefined || !LQ.Q) lqClose(); else if (app.net) LQ.nt = setTimeout(() => { if (LQ.el && LQ.pick === undefined) lqClose(); }, 8000); } }
+  function lqDraw() { const el = LQ.el, Q = LQ.Q; if (!el || !Q) return; const p = LQ.pick, ok = p === Q.ans;
+    el.innerHTML = `<div class="lq-head"><b>📡 ${esc(RTS.STORY.loadName)}</b><span>${esc(Q.tier.name)} · ${esc(Q.name)}</span><button class="lq-x" title="닫기">✕</button></div>
+      <div class="lq-bar"><i></i></div><p class="lq-state"></p>
+      ${Q.passage ? `<div class="l-passage">${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)}</p>
+      <div class="lq-ch">${Q.choices.map((c, i) => `<button class="k-opt${p !== undefined && i === Q.ans ? ' l-ok' : ''}${p === i && !ok ? ' l-no' : ''}" data-i="${i}" ${p !== undefined ? 'disabled' : ''}><b>${esc(c)}</b></button>`).join('')}</div>
+      ${p === undefined ? (LQ.done ? '<div class="k-go"><button class="lq-skip">건너뛰고 출격</button></div>' : '') : `<p class="l-res ${ok ? 'ok' : 'no'}">${ok ? '해독 성공! ' : `정답은 「${esc(Q.choices[Q.ans])}」. `}${esc(Q.why)}</p>${LQ.done ? '<div class="k-go"><button class="k-primary lq-go">출격!</button></div>' : `<p class="k-small lq-wait">${LQ.ok}/${LQ.n} · 다음 신호를 받는 중…</p>`}`}`;
+    el.querySelector('.lq-x').onclick = () => lqClose(); const sk = el.querySelector('.lq-skip'); if (sk) sk.onclick = () => lqClose(); const go = el.querySelector('.lq-go'); if (go) go.onclick = () => lqClose();
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (LQ.pick !== undefined) return; const i = +b.dataset.i; LQ.pick = i; LQ.n++; const good = learnRecord(Q, i, '로딩'); if (good) LQ.ok++; app.sfx(good ? 'research' : 'warn'); lqDraw();
+      if (!LQ.done) LQ.nt = setTimeout(() => { if (!LQ.el) return; if (LQ.loading) lqNext(); else lqDraw(); }, good ? 2200 : 4500); });
+    lqTick(); }
+
+  // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
+  app.startView = 'home';
+  function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
+    const g = growLoad(), r = RTS.growthRank(g.light), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
+    const pct = r.next ? Math.round((g.light - r.base) / (r.next - r.base) * 100) : 100, low = app.settings.lowSpec ? ' low' : '';
+    const proxy = id => { const b = $(id); return b && !b.hidden; };
+    const seasonCard = s => `<button class="h-season h-${s.id}" data-season="${s.id}"><span class="h-sno">SEASON ${s.no}</span><b>${esc(s.name)}</b><span class="h-sb">${esc(s.blurb)}</span><span class="h-sgo">이야기 시작 ▸</span></button>`;
+    el.className = 'k-home' + low;
+    el.innerHTML = `<div class="h-motes" aria-hidden="true">${Array.from({ length: app.settings.lowSpec ? 0 : 16 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * 1.7) % 11}s;animation-duration:${9 + (i % 5) * 2}s"></i>`).join('')}</div>
+      <div class="h-wrap">
+        <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1><span class="h-gem" aria-hidden="true"></span>${esc(S.title)}</h1><p>${esc(S.tag)}</p></div>
+        <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
+        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}</div>
+        <div class="h-row">${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
+        ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
+        <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
+        <p class="h-ver">${esc($('k-ver').textContent)}</p></div>`;
+    el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
+    el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
+    el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
+    el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; }
+  app.home = () => { app.startView = 'home'; renderMenu(); };
+
+  // ── 마음의 빛 수련 화면 ── 아이가 한 일을 고르고 → 부모님(본부 확인관)이 보호자 PIN으로 확인 → 빛이 쌓인다
+  function growOpen() { $('k-start').hidden = true; $('k-grow').hidden = false; growRender(); }
+  function growRender(sel) { sel = sel || new Set(); const el = $('k-growp'), g = growLoad(), r = RTS.growthRank(g.light), G = RTS.GROWTH, S = RTS.STORY, done = new Set(growToday()), b = growBonus();
+    const card = m => { const c = G.cats[m.cat], ok = done.has(m.id), on = sel.has(m.id), focus = G.focus.includes(m.id);
+      return `<button class="gr-m${ok ? ' ok' : ''}${on ? ' on' : ''}${focus ? ' focus' : ''}" data-m="${m.id}" ${ok ? 'disabled' : ''} style="--c:${c.color}"><b>${ok ? '✓ ' : on ? '● ' : ''}${esc(m.name)}</b><span>${esc(m.how)} · 빛 +${m.light}${focus ? ' · 이번 주 목표' : ''}</span></button>`; };
+    const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    el.innerHTML = `<h1>${esc(S.growName)}</h1><p class="k-sub">잿빛을 이기는 빛은 게임 밖에서도 모인다. 오늘 한 일을 고르고 부모님(본부 확인관)께 확인받으세요.</p>
+      <div class="gr-rank"><b>${esc(r.name)}</b> · 빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급 「${esc(G.ranks[r.i + 1][1])}」까지 ${r.next - g.light}` : ''}</div>
+      <p class="k-sub k-small">오늘 확인받은 수련 ${done.size}개${b ? ` · 본부 보급: 혼자 하는 캠페인 미션을 광석 +${b}으로 시작` : ` · 수련 하나마다 혼자 하는 캠페인 미션 시작 광석 +${G.bonusPer}(최대 ${G.bonusMax})`}</p>
+      ${G.focus.length ? `<h2>이번 주 목표</h2><div class="gr-list">${G.missions.filter(m => G.focus.includes(m.id)).map(card).join('')}</div>` : ''}
+      ${Object.entries(G.cats).map(([k, c]) => `<h2 style="color:${c.color}">${esc(c.name)} <small>— ${esc(c.lead)}: "${esc(c.why)}"</small></h2><div class="gr-list">${G.missions.filter(m => m.cat === k && !G.focus.includes(m.id)).map(card).join('')}</div>`).join('')}
+      <div class="k-go"><button class="k-primary" id="gr-ok" ${sel.size ? '' : 'disabled'}>${sel.size ? `${sel.size}개 다 했어요 · 부모님 확인` : '한 일을 고르세요'}</button><button id="gr-back">첫 화면</button></div>
+      ${g.log.length ? `<details class="gr-log"><summary>최근 수련 기록</summary><ul>${g.log.slice(-15).reverse().map(x => `<li>${day(x.at)} · ${esc(x.name)} (+${x.light})</li>`).join('')}</ul></details>` : ''}`;
+    el.querySelectorAll('[data-m]').forEach(bt => bt.onclick = () => { const id = bt.dataset.m; if (sel.has(id)) sel.delete(id); else sel.add(id); app.sfx('click'); growRender(sel); });
+    el.querySelector('#gr-back').onclick = () => { $('k-grow').hidden = true; $('k-start').hidden = false; app.home(); };
+    el.querySelector('#gr-ok').onclick = () => { const L = G.missions.filter(m => sel.has(m.id)); if (!L.length) return;
+      parentGate(() => { const q = growLoad(), k = dayKey(Date.now()), arr = q.days[k] = q.days[k] || []; let n = 0;
+        for (const m of L) { if (arr.includes(m.id)) continue; arr.push(m.id); q.log.push({ at: Date.now(), id: m.id, name: m.name, cat: m.cat, light: m.light }); growAdd(q, m.light, 'heart'); n += m.light; }
+        growSave(q); app.sfx('research'); notice(`본부 확인 완료! 마음의 빛 +${n}`, 'ok', 5000); const m0 = L[0]; if (m0) setTimeout(() => storyFlash(G.cats[m0.cat].lead, m0.line), 300); growRender(); },
+      '수련 확인(부모님): ' + L.map(m => m.name).join(', ') + ' — 정말 했다면 보호자 PIN을 넣어 주세요.'); }; }
+  function storyFlash(who, text) { const el = $('k-growp'), d = document.createElement('div'); d.className = 'gr-say'; d.innerHTML = `<b>${esc(who)}</b><span>${esc(text)}</span>`; el.prepend(d); setTimeout(() => d.remove(), 5000); }
+  // 보호자 화면: 성장 기록 보내기(지홍 성장프로젝트에 붙여 넣는 글). 학습 정답률·틀린 문제·로딩 학습·수련 기록
+  function growReport() { const p = campLoad(), S = p.learnStat || {}, g = growLoad(), W = (p.learnWrong || []).slice(0, 15), now = Date.now(), r = RTS.growthRank(g.light);
+    const lines = [`[광맥전선 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
+      '과목별 정답(누적): ' + Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}(${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} -`).join(', '),
+      `로딩 학습(누적): ${g.lq ? `${g.lq.ok}/${g.lq.n}` : '-'}`, '최근 14일 수련(부모님 확인):'];
+    for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.GROWTH.missions.find(m => m.id === id) || { name: id }).name).join(', ')); }
+    lines.push('최근 틀린 문제:'); for (const w of W) lines.push(`  ${dayKey(w.at)} [${RTS.LEARN_SUBJECTS[w.sub] || w.sub}] ${w.q} → 고른 답 「${w.pick}」, 정답 「${w.ans}」`);
+    const text = lines.join('\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('성장 기록을 복사했습니다', 'ok'), () => notice('보내지 못했습니다', 'warn'));
+    if (navigator.share) return navigator.share({ title: '광맥전선 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
   // ── 보호자 PIN ── 학습 미션 설정 묶음(parent)을 잠근다. PIN은 해시로 이 브라우저에 저장. 잊었으면 어른용 곱셈 문제로 지우고 새로 정한다
   const pinHash = v => { let h = 2166136261; for (const c of 'kjh-rts01:' + v) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
   // 앱 기본 PIN(2026-11): 모든 기기·새 기기에 처음부터 걸린다(아이가 먼저 PIN을 정하는 일 방지). 값은 해시만 넣는다.
@@ -7280,7 +7554,7 @@ RTS.mount = function (root, opts = {}) {
   function parentBar() { if (!app.parentOK) return `<div class="s-presets"><button class="k-primary" id="s-unlock">보호자 PIN으로 잠금 풀기</button></div>`;
     const p = campLoad(), W = p.learnWrong || [], S = p.learnStat || {}, sub = Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n} (${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} 기록 없음`).join(' · ');
     const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">이 기기 PIN 바꾸기</button>${store.get('pin') ? '<button id="s-pinbase">기본 PIN으로 되돌리기</button>' : ''}<button id="s-psend" title="이 기기의 PIN과 보호자 설정(놀이 시간·게임 횟수·학습 미션)을 다른 기기에 복사합니다">다른 기기로 보호자 설정 보내기</button><button id="s-precv" title="다른 기기에서 보낸 PIN과 보호자 설정을 이 기기에 받습니다">보호자 설정 받기</button></div><p class="k-small">PIN: ${store.get('pin') ? '이 기기에서 바꾼 PIN' : '앱 기본 PIN(모든 기기 공통)'}</p><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>놀이 횟수</b> <span>${esc(gamesReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
+    return `<div class="s-presets"><button id="s-lock">다시 잠그기</button><button id="s-pin">이 기기 PIN 바꾸기</button>${store.get('pin') ? '<button id="s-pinbase">기본 PIN으로 되돌리기</button>' : ''}<button id="s-psend" title="이 기기의 PIN과 보호자 설정(놀이 시간·게임 횟수·학습 미션)을 다른 기기에 복사합니다">다른 기기로 보호자 설정 보내기</button><button id="s-precv" title="다른 기기에서 보낸 PIN과 보호자 설정을 이 기기에 받습니다">보호자 설정 받기</button><button id="s-growshare" title="학습 정답률·틀린 문제·마음의 빛 수련 기록을 글로 보냅니다(지홍 성장프로젝트에 붙여 넣기)">성장 기록 보내기</button></div><p class="k-small">PIN: ${store.get('pin') ? '이 기기에서 바꾼 PIN' : '앱 기본 PIN(모든 기기 공통)'}</p><div class="p-report"><b>놀이 기록</b> <span>${esc(playReport())}</span><br><b>놀이 횟수</b> <span>${esc(gamesReport())}</span><br><b>학습 기록</b> <span>${esc(sub)}</span>
       <details${W.length ? '' : ' hidden'}><summary>최근 틀린 문제 ${W.length}개</summary><table>${W.map(w => `<tr><td>${day(w.at)}</td><td>${esc(RTS.LEARN_SUBJECTS[w.sub] || '')}</td><td>${esc(w.q)}</td><td>고른 답 「${esc(w.pick)}」 · 정답 「${esc(w.ans)}」</td></tr>`).join('')}</table><button id="s-clearwrong">틀린 문제 기록 지우기</button></details></div>`; }
   const learnStatText = () => { const p = campLoad(), S = p.learnStat || {}; const t = Object.keys(RTS.LEARN_SUBJECTS).filter(k => S[k] && S[k].n).map(k => `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}`); return t.length ? '학습 미션 맞힌 수: ' + t.join(' · ') : ''; };
   function campOpen(brief) { $('k-start').hidden = true; $('k-end').hidden = true; $('k-camp').hidden = false; renderCamp(brief || null); }
@@ -7297,12 +7571,17 @@ RTS.mount = function (root, opts = {}) {
       el.querySelectorAll('#c-lv button').forEach(b => { b.onclick = () => { const q = campLoad(); q.level = b.dataset.v; campSave(q); renderCamp(brief); }; });
       el.querySelectorAll('#c-fac button').forEach(b => { b.onclick = () => { const q = campLoad(); q.fac = b.dataset.v; campSave(q); renderCamp(brief); }; });
       const go = el.querySelector('#c-go'); if (go) go.onclick = () => gameGate(() => campStart(brief)); el.querySelector('#c-back').onclick = () => renderCamp(null);
-      const lb = el.querySelector('#c-learn'); if (lb) lb.onclick = () => learnOpen({ title: M.title + ' · 출발 전', step: learnStepOf(brief, lv), passText: '통과! 목표 보기', onPass: () => { app.learnPass[brief] = true; renderCamp(brief); } });
-      const lb2 = el.querySelector('#c-learn2'); if (lb2) lb2.onclick = () => learnOpen({ title: M.title + ' · 다음 미션 열기', step: learnStepOf(brief, lv), passText: '통과! 다음 미션 열기', onPass: () => { campSave(RTS.campLearnDone(campLoad(), brief)); const n = RTS.campNext(brief); notice('다음 미션이 열렸습니다', 'ok'); renderCamp(n && RTS.campStatus(campLoad()).open(n.id) && RTS.campGroup(n.group).kind !== 'duo' ? n.id : null); } }); return; }
+      const lb = el.querySelector('#c-learn'); if (lb) lb.onclick = () => learnOpen({ title: M.title + ' · ' + RTS.STORY.gateBefore, step: learnStepOf(brief, lv), passText: '통과! 목표 보기', onPass: () => { app.learnPass[brief] = true; renderCamp(brief); } });
+      const lb2 = el.querySelector('#c-learn2'); if (lb2) lb2.onclick = () => learnOpen({ title: M.title + ' · ' + RTS.STORY.gateAfter, step: learnStepOf(brief, lv), passText: '통과! 다음 미션 열기', onPass: () => { campSave(RTS.campLearnDone(campLoad(), brief)); const n = RTS.campNext(brief); notice('다음 미션이 열렸습니다', 'ok'); renderCamp(n && RTS.campStatus(campLoad()).open(n.id) && RTS.campGroup(n.group).kind !== 'duo' ? n.id : null); } }); return; }
     const item = (M, ok) => { const r = p.done[M.id]; return `<button class="c-m${ok ? '' : ' lock'}" data-id="${M.id}" ${ok ? '' : 'disabled'}><b>${esc(M.title)}</b><span>${r && r.learn === false && learnOn() ? '<em class="c-pend">학습 미션 남음 · 눌러서 풀기</em> · ' : ''}${r ? `완료 · 최고 ${campFmt(r.best)} (${esc((RTS.CAMP_LEVELS[r.level] || {}).name || '')}${r.hard && r.level !== 'hard' ? ', 어려움도 깸' : ''})` : ok ? esc(M.brief[0]) : '앞 미션을 깨면 열립니다'}</span></button>`; };
     let h = `<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1><p class="k-sub">진영마다 5장. 한 진영을 끝까지 깨면 2인 캠페인 「연합 전선」이 열립니다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}, 설정에서 바꿈).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}`;
     let s2h = false;
+    const season = app.campSeason || 's1';
+    if (season === 's2') h = `<h1>${esc(RTS.S2.title)}</h1><p class="k-sub">시즌 2 · ${esc(RTS.S2.sub)}. 대장 한별과 특전사부대의 새 이야기(개척단). 미로와 진영 전투에서는 한별이 쓰러지면 실패합니다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}${st.s2 && st.s2.proDone ? '<div class="k-go" style="justify-content:flex-start"><button id="c-s2intro">시즌2 오프닝 다시 보기</button></div>' : ''}`;
+    else h = h.replace(`<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1>`, `<h1>시즌 1 · ${esc(RTS.CAMPAIGN.name)}</h1>`);
+    if (season === 's2') s2h = true;
     for (const g of RTS.CAMPAIGN.groups) {
+      if (season === 's2' ? !g.s2 : g.s2) continue;
       if (g.s2 && !s2h && st.visible(g)) { s2h = true; h += `<h1 class="c-s2" style="margin-top:28px;font-size:30px;line-height:1.25;background:linear-gradient(90deg,#ffe08a,#7fe0a0);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(RTS.S2.title)} · ${esc(RTS.S2.sub)}</h1><p class="k-sub">대장 한별과 특전사부대의 새 이야기(개척단). 1편 최종장을 깨서 열렸습니다. 미로와 진영 전투에서는 한별이 쓰러지면 실패합니다.</p>${st.s2 && st.s2.proDone ? '<div class="k-go" style="justify-content:flex-start"><button id="c-s2intro">시즌2 오프닝 다시 보기</button></div>' : ''}`; }
       if (g.kind === 'hidden' && st.hint && !st.hidOpen) { h += `<h2>？？？</h2><p class="k-sub c-hint">2인 캠페인 마지막 장 끝에서 누군가 속삭였다. "…아직 부족하다." — 가장 어려운 길로 끝까지 가 보자.</p>`; continue; }
       if (!st.visible(g)) continue;
@@ -7312,16 +7591,18 @@ RTS.mount = function (root, opts = {}) {
       h += `<div class="c-list">${g.missions.map(M => item(M, st.open(M.id))).join('')}</div>`; }
     h += `<details class="c-code"><summary>진행 코드 (다른 기기로 옮기기)</summary><p class="k-sub k-small">진행 상황은 이 브라우저에 저장됩니다. 다른 기기에서 이어 하려면 아래 코드를 복사해 그 기기에 붙여 넣으세요. 2인 미션은 함께 한 두 기기 모두에 기록됩니다.</p>
         <textarea class="k-in" id="c-code" rows="2" readonly>${esc(campCode(p))}</textarea><div class="k-netjoin"><input class="k-in" id="c-in" placeholder="받은 진행 코드 붙여 넣기" autocomplete="off"><button id="c-load">불러오기</button></div></details>
-      <div class="k-go"><button id="c-menu">메뉴로</button></div>`;
+      <div class="k-go"><button id="c-menu">첫 화면</button></div>`;
     el.innerHTML = h;
     el.querySelectorAll('.c-m').forEach(b => { b.onclick = () => renderCamp(b.dataset.id); });
     const s2b = el.querySelector('#c-s2intro'); if (s2b) s2b.onclick = () => showS2Intro(null);
     el.querySelector('#c-code').onfocus = e => e.target.select();
     el.querySelector('#c-load').onclick = () => { const q = campParse(el.querySelector('#c-in').value); if (!q) { notice('진행 코드가 올바르지 않습니다', 'warn'); return; } campSave(Object.assign(campLoad(), q)); notice('진행 상황을 불러왔습니다', 'ok'); renderCamp(null); };
-    el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; renderMenu(); }; }
+    el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
-    showGame(RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}))); }
+    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
+    const bonus = growBonus(); if (bonus && G.teams[0]) G.teams[0].res.ore += bonus; // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
+    showGame(G); if (bonus) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus}`, 'ok', 5000); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
   function campFinish(G, m, s) { const C = G.camp, M = RTS.campDef(C.id), win = !!(C.result && C.result.win), next = RTS.campNext(C.id), net = !!app.net;
     store.del('save'); let news = []; if (music) music.sting(win ? 'win' : 'lose');
@@ -7355,7 +7636,7 @@ RTS.mount = function (root, opts = {}) {
       <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" ${noStart ? 'hidden' : ''} style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
     document.body.appendChild(el); if (music) music.sting('stage');
     el.querySelector('#s2-close').onclick = () => { el.remove(); if (onClose) onClose(); };
-    el.querySelector('#s2-go').onclick = () => { el.remove(); if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }
+    el.querySelector('#s2-go').onclick = () => { el.remove(); app.campSeason = 's2'; if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }
   app.showS2Intro = showS2Intro;
   // 둘이 하기 캠페인이 끝난 뒤: 연결을 유지한 채 대기실로 돌아간다(방장이 다음 미션을 고른다)
   function netToLobby() { const N = app.net; if (!N) { app.toMenu(); return; } N.L = null; N.match = false; N.away = null; N.myLearn = N.peerLearn = N.sentLearn = null; /* 다음 미션은 학습 미션을 다시 푼다 */ dropResume(); awayHide(); N.stage = N.conn && N.conn.open ? 'lobby' : (N.role === 'host' ? 'host' : 'choose');
@@ -7431,7 +7712,7 @@ RTS.mount = function (root, opts = {}) {
     h += `<p class="k-small" style="text-align:center;margin-top:8px"><button id="n-log" class="k-link">연결 기록 보기</button></p>`;
     el.innerHTML = h;
     const on = (id, f) => { const x = el.querySelector('#' + id); if (x) x.onclick = f; };
-    on('n-log', showNetLog); on('n-back', () => { netClose(true); $('k-start').hidden = false; renderMenu(); });
+    on('n-log', showNetLog); on('n-back', () => { netClose(true); $('k-start').hidden = false; app.home(); });
     on('n-fresh', () => { dropResume(); netClose(true); netOpen(); });
     on('n-retry', () => { if (N.peer && N.peer.open) { N.miss = 0; clearTimeout(N.missT); netStatus('상대 기기를 찾는 중…'); tryRejoin(N); } else netRejoin({ code: N.code, team: N.team, role: N.role, other: N.other, peerName: N.peerName }); }); on('n-rejoin', () => { const r = loadResume(); if (r) netRejoin(r); });
     on('n-learn', () => { const id = campId; if (!id) return; const nc = app.net && (app.net.role === 'host' ? lobbyOf().camp : app.net.lobby && app.net.lobby.camp); learnOpen({ title: RTS.campDef(id).title + ' · 출발 전', step: learnStepOf(id, nc && nc.level), passText: '통과! 준비 완료', onPass: () => { if (!app.net) return; app.net.myLearn = id; netLearnSync(id); renderNet(); } }); });
@@ -7618,7 +7899,7 @@ RTS.mount = function (root, opts = {}) {
   //   받는 기기: 기록을 덮어쓰고(이 기기 전용 설정은 그대로), 하던 게임이 있으면 바로 이어 한다.
   //   옮기는 것: 하던 게임(save), 캠페인 진행·학습 기록(camp2), 놀이 시간 기록(play), 보호자 PIN(pin), 틀리면 대기(learnWaitUntil), 메뉴 선택(cfg), 이름, 게임 설정(이 기기 전용 항목 제외).
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
-  const MOVE_KEYS = ['save', 'camp2', 'play', 'pin', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
+  const MOVE_KEYS = ['save', 'camp2', 'grow', 'play', 'pin', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
   function moveClose() { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); }
   function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8)'; document.body.appendChild(el); }
@@ -7791,7 +8072,7 @@ RTS.mount = function (root, opts = {}) {
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }
         if (stuck) { N.waitMs = (N.waitMs || 0) + dt; if (N.waitMs > 3000 && !N.waitLog) { N.waitLog = 1; nlog('상대 입력을 3초 넘게 기다리는 중 · 마지막 수신 ' + nlogAgo(N.lastRx)); } } else { if (N.waitLog && N.waitMs > 3000) nlog('상대 입력 도착(' + (N.waitMs / 1000).toFixed(1) + '초 기다림)'); N.waitLog = 0; N.waitMs = 0; } $('k-wait').hidden = !(N.waitMs > 700) || !!N.away || !!N.resync; }
       else { acc = 0; $('k-wait').hidden = true; } }
-    else if (!app.paused && !G.over && (app.demo || !app.setOpen)) { acc += dt * (app.demo ? 1.5 : app.speed); const per = 1000 / RTS.HZ; let n = 0; while (acc >= per && n < 6) { RTS.step(G); acc -= per; n++; } if (n === 6) acc = 0; }
+    else if (!app.paused && !app.lqHold && !G.over && (app.demo || !app.setOpen)) { acc += dt * (app.demo ? 1.5 : app.speed); const per = 1000 / RTS.HZ; let n = 0; while (acc >= per && n < 6) { RTS.step(G); acc -= per; n++; } if (n === 6) acc = 0; }
     if (app.demo) { if (!reduce) { const fight = G.ents.find(e => e.firedAt > G.tick - 20 && RTS.defOf(e).kind === 'unit'); if (fight) { const tx = fight.x * TS - view.width / 2, ty = fight.y * TS - view.height / 2; cam.x += (tx - cam.x) * .006; cam.y += (ty - cam.y) * .006; clampCam(); } } }
     else { const m = app.mouse, sp = 14 / cam.z, e = 12; let dx = 0, dy = 0; if (keys.ArrowLeft) dx = -sp; if (keys.ArrowRight) dx = sp; if (keys.ArrowUp) dy = -sp; if (keys.ArrowDown) dy = sp;
       if (app.settings.edgeScroll && m.inside && !drag.on && matchMedia('(pointer:fine)').matches) { if (m.x < e) dx = -sp; else if (m.x > view.width - e) dx = sp; if (m.y < e) dy = -sp; else if (m.y > view.height - e) dy = sp; }
@@ -7801,7 +8082,7 @@ RTS.mount = function (root, opts = {}) {
         if (G.teams.length > 2 && !G.over && !app.outShown && G.teams[app.team] && (G.camp ? !G.ents.some(e => e.team === app.team && !e.dead) : G.teams[app.team].alive === 0)) { app.outShown = true; if (G.camp) notice('내 부대가 모두 쓰러졌습니다. 동료가 남아 있으면 미션은 계속됩니다', 'warn'); else finish(null, true); } } }
     if (app.frame % 15 === 0 && !app.demo) renderMini();
     if (music && app.frame % 12 === 0) { if (!app.demo && !G.over) { if (G.ents.some(e => e.team === app.team && e.firedAt > G.tick - 8)) app.heat = Math.max(app.heat || 0, .75); app.heat = (app.heat || 0) * .965; music.setIntensity(Math.max(app.heat, Math.min(.3, G.tick / 20 / 900))); } if (app.frame % 36 === 0) applyMusic(); }
-    const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
+    const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G && !LQ.el) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (!app.demo && app.frame % 6 === 0) lqFrame(G); if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
   // ── 진단 ── 태블릿처럼 개발자 도구가 없는 기기에서도 원인을 알 수 있게 기록한다.
   // ① 코드 오류: 화면 알림 + 저장(lastErr) ② 게임 중 탭이 강제로 다시 열림(메모리 부족 등): 게임 중이면 5초마다 표식(alive)을 남기고, 정상으로 끝나거나 직접 닫으면 지운다. 다음에 열 때 표식이 남아 있으면 시작 화면에 알린다
   const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };

@@ -66,6 +66,7 @@ RTS.SETTINGS = [
     { id: 'learnGuard', label: '찍기 방지', desc: '틀리면 대기: 틀린 뒤 정한 시간 동안 다음 문제를 못 받습니다. 연속 정답: 2문제를 연달아 맞혀야 통과합니다(틀리면 처음부터)', min: 0, max: 3, step: 1, def: 1, labels: ['끔', '틀리면 대기', '2문제 연속 정답', '둘 다'], client: true, parent: true },
     { id: 'learnWait', label: '틀렸을 때 대기 시간', desc: '찍기 방지가 「틀리면 대기」 또는 「둘 다」일 때', min: 3, max: 30, step: 1, def: 10, unit: '초', client: true, parent: true },
     { id: 'learnHint', label: '보기 줄이기 힌트', desc: '두 번 연속 틀리면 다음 문제에서 오답 보기 둘을 지워 줍니다', type: 'toggle', def: true, client: true, parent: true },
+    { id: 'loadQuiz', label: '로딩 시간 학습', desc: '게임 화면을 준비하는 동안(지형 그리기, 둘이 하기에서 상대 기기를 기다릴 때) 문제를 냅니다. 예상 시간이 짧으면 쉬운 수학 한 문제, 길면 지문 읽기·마음(인성) 문제까지. 혼자 하기에서는 문제 창이 떠 있는 동안 게임이 멈춥니다', type: 'toggle', def: true, client: true, parent: true },
   ] },
   { group: '화면과 소리', items: [
     { id: 'volume', label: '효과음 크기', min: 0, max: 200, step: 10, def: 100, unit: '%', client: true },

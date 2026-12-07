@@ -38,7 +38,7 @@
   // ════════════════════ 1인 · 개척단 ════════════════════
   const pioneers = [
     { id: 'p1', title: '1장 · 첫 착륙', map: 'cm_landing', faction: 'pioneers', tribe: false, teams: solo('pioneers', 'ironclad', 0, 1, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
-      brief: ['개척단 착륙선이 낯선 행성 「회색 대지」에 내렸다. 그런데 정찰대가 탄 작은 배는 목표에서 한참 떨어진 곳에 떨어졌다.', '착륙 신호기까지 걸어가서 본대를 불러야 한다.', '이 땅 깊은 곳에는 우주선 연료가 되는 광석이 잠들어 있다.'],
+      brief: ['개척단 착륙선이 낯선 행성 「회색 대지」에 내렸다. 그런데 정찰대가 탄 작은 배는 목표에서 한참 떨어진 곳에 떨어졌다.', '착륙 신호기까지 걸어가서 본대를 불러야 한다.', '이 땅 깊은 곳에는 우주선 연료가 되는 광석이 잠들어 있다.', '견습 지휘관, 대장 한별의 첫 명령이다. 배우고 바르게 행동할 때마다 모이는 「빛」이 너를 지켜 줄 것이다.'],
       setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_worker', 'p_worker'], 6, 6); G.camp.flags.g1 = C().spawnAt(G, C().npc(G), ['i_blade', 'i_blade'], 10, 20); }, // 첫 경비는 난이도와 무관하게 2기(여기서 지면 진행이 막힌다)
       stages: [
         { say: [['대장 한별', '으윽… 다들 괜찮나? 배가 엉뚱한 데 떨어졌군.'], ['기술병 미르', '대장님, 남쪽에 착륙 신호기가 보여요! 거기서 본대를 부를 수 있어요.'], ['대장 한별', '부대를 골라 신호기 쪽을 눌러라(마우스는 우클릭). 가는 길에 뭔가 있을지 모르니 조심하고.']],
@@ -53,7 +53,7 @@
       win: [['대장 한별', '정찰대를 물리쳤다. 하지만 철갑회는 다시 올 거야.'], ['기술병 미르', '대장님, 이 행성에 사람들이 산다는 기록이 있어요. 잿빛 부족이라고…'], ['대장 한별', '그들을 찾아보자. 도움을 받을 수 있을지도 몰라.']] },
 
     { id: 'p2', title: '2장 · 잿빛 부족', map: 'cm_valley', faction: 'pioneers', teams: solo('pioneers', 'ironclad', 0, 1, { foe: { aiState: AI_HOLD } }),
-      brief: ['회색 대지에는 오래전부터 「잿빛 부족」이 살고 있었다. 부족은 지혜로운 사람만 믿는다.', '먼저 북쪽에서 끊긴 정찰대의 신호를 찾고, 골짜기 가운데의 부족 회당을 찾아가자.', '철갑회는 그동안에도 작은 부대를 보내 기지를 괴롭힌다.'],
+      brief: ['회색 대지에는 오래전부터 「잿빛 부족」이 살고 있었다. 부족은 앎의 빛을 지닌 사람, 곧 지혜로운 사람만 믿는다. 문제를 풀어 지혜를 보여 주자.', '먼저 북쪽에서 끊긴 정찰대의 신호를 찾고, 골짜기 가운데의 부족 회당을 찾아가자.', '철갑회는 그동안에도 작은 부대를 보내 기지를 괴롭힌다.'],
       setup(G) { guards(G, 13, 22, 1, 3); },
       carryOut: G => ({ req: RTS.tribeReqOf && RTS.tribeReqOf(G, me) }),
       stages: [
@@ -240,7 +240,7 @@
   // 두 사람이 고른 진영 A·B가 손잡고, 남은 진영 C(잿빛 심장에 홀린 세력)와 싸운다
   const duoM = [
     { id: 'd1', title: '1장 · 합류', map: 'cm_landing', players: 2, tribe: false, teams: duo(0, 3, 1, { me: { noBase: true }, mate: { noBase: true }, foe: { aiState: AI_HOLD } }),
-      brief: ['서로 싸우던 두 세력이 처음으로 손을 잡는다.', '두 부대가 평원 한가운데에서 만나 기지를 세우고, 홀린 세력의 전초기지를 부숴라.'],
+      brief: ['서로 싸우던 두 세력이 처음으로 손을 잡는다. 잿빛 기운이 부풀린 다툼을 이기는 것은 서로 믿는 마음의 빛이다.', '두 부대가 평원 한가운데에서 만나 기지를 세우고, 홀린 세력의 전초기지를 부숴라.'],
       setup(G) { const ps = P(G); squad(G, 0, C().army(C().fac(G, 0), 1, 5).concat([RTS.defs.factions[C().fac(G, 0)].worker, RTS.defs.factions[C().fac(G, 0)].worker]), 6, 6);
         if (ps.includes(1)) squad(G, 1, C().army(C().fac(G, 1), 1, 5).concat([RTS.defs.factions[C().fac(G, 1)].worker, RTS.defs.factions[C().fac(G, 1)].worker]), 6, 58);
         guards(G, 24, 32, 1, 2); G.camp.flags.post = outpost(G, 56, 13, ['barracks', 'defense', 'defense'], 1, 3); },
@@ -331,7 +331,7 @@
       win: G => [['???', '…이제… 나를 보아라…'], [lead(G, 0), '심장이 깨어난다. 최종장이다.']] },
 
     { id: 'h3', title: '최종장 · 잿빛 심장', map: 'cm_core', music: 'boss', players: 2, levels: ['hard'], tribe: false, teams: duo(0, 1, 2, { foe: { aiState: { noTribe: true } } }),
-      brief: ['행성의 한가운데, 잿빛 심장이 깨어났다.', '심장을 지키는 결계 넷을 부수고 심장을 멈춰라. 심장은 쉬지 않고 괴물을 뿜어낸다.', '난이도: 어려움(고정)'],
+      brief: ['행성의 한가운데, 잿빛 심장이 깨어났다.', '심장을 지키는 결계 넷을 부수고 심장을 멈춰라. 심장은 쉬지 않고 괴물을 뿜어낸다.', '견습 지휘관이 모아 온 빛이 대장 한별의 몸을 감싸기 시작했다.', '난이도: 어려움(고정)'],
       setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
         G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
         guards(G, 60, 66, 2, 4); },

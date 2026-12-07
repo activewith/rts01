@@ -159,11 +159,13 @@ RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0
 RTS.learnStepName = s => RTS.LEARN_STEP.names.find(x => s < x[0])[1];
 // 단계만큼 치우친 정수 뽑기: s>0이면 범위의 위쪽, s<0이면 아래쪽으로(최대 범위의 절반만큼)
 RTS.learnRi = (R, s) => (a, b) => { let u = R(); const k = Math.max(-1, Math.min(1, s || 0)) * .5; u = k >= 0 ? k + u * (1 - k) : u * (1 + k); return a + Math.min(b - a, Math.floor(u * (b - a + 1))); };
-RTS.learnQuestion = function (subject, level, rnd, step) {
+RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {}; // opt.noPassage: 지문 문항 빼기, opt.passage: 그 확률로 지문 문항 고르기(있으면)
   const R = rnd || Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), S = RTS.LEARN_STEP, st = Math.max(-1, Math.min(1, step || 0));
   let lv = Math.max(0, Math.min(3, level | 0)); // 한 수준 위·아래 문제 섞기
   if (st > S.up && lv < 3 && R() < (st - S.up) * S.mix) lv++; else if (st < -S.down && lv > 0 && R() < (-st - S.down) * S.mix) lv--;
-  const sub = subject === 'any' || !RTS.LEARN_SUBJECTS[subject] ? ['math', 'ko', 'life'][ri(0, 2)] : subject;
+  const mixW = [['math', .35], ['ko', .25], ['life', .2], ['mind', .2]].filter(x => RTS.LEARN_BANK[x[0]] || x[0] === 'math'); // 'mix' = 마음(인성) 문항까지 섞기(growth.js)
+  const pickMix = () => { let u = R() * mixW.reduce((a, x) => a + x[1], 0); for (const x of mixW) { if ((u -= x[1]) < 0) return x[0]; } return 'math'; };
+  const sub = subject === 'mix' ? pickMix() : subject === 'any' || !RTS.LEARN_SUBJECTS[subject] ? ['math', 'ko', 'life'][ri(0, 2)] : subject;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   if (sub === 'math') { const gens = RTS.LEARN_MATH[lv], [q, ans, why, o] = gens[ri(0, gens.length - 1)](RTS.learnRi(R, st)), fmt = (o && o.fmt) || String, ok = (o && o.ok) || (v => v >= 0);
     const wrong = new Set(); const near = [1, 2, 10, -1, -2, -10, 3, 5, -3, 20, -4, 4]; for (const d of shuffle(near.slice())) { const v = ans + d; if (ok(v) && v !== ans) wrong.add(v); if (wrong.size >= 3) break; }
@@ -172,6 +174,7 @@ RTS.learnQuestion = function (subject, level, rnd, step) {
   // 국어·통합교과: 수준에 맞는 문항. 없으면 가까운 수준
   const bank = RTS.LEARN_BANK[sub]; let pool = bank.filter(x => lv >= x.lv[0] && lv <= x.lv[1]); if (!pool.length) pool = bank;
   if (st && R() < Math.abs(st)) { const part = pool.filter(x => st > 0 ? x.lv[0] >= lv : x.lv[0] < lv); if (part.length) pool = part; } // 단계에 맞춰 새 문항 / 이어지는 문항
+  if (opt.noPassage) { const np = pool.filter(x => !x.passage); if (np.length) pool = np; } else if (opt.passage && R() < opt.passage) { const ps = bank.filter(x => x.passage && lv >= x.lv[0] && lv <= x.lv[1]); if (ps.length) pool = ps; }
   const it = pool[ri(0, pool.length - 1)], choices = shuffle([it.a, ...shuffle(it.w.slice()).slice(0, 3)]);
   return { subject: sub, name: RTS.LEARN_SUBJECTS[sub], q: it.q, passage: it.passage, choices, ans: choices.indexOf(it.a), why: it.why };
 };
