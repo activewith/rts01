@@ -240,7 +240,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '3312b28';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'fe171c4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
@@ -886,7 +886,11 @@ RTS.commands.research = function (G, team, c) {
 };
 RTS.commands.cancel = function (G, team, c) {
   const t = G.teams[team], b = G.byId[c.building]; if (!b || b.team !== team) return;
-  if (!RTS.complete(b)) { pay(t, defOf(b).cost, -.75); RTS.kill(G, b, null, true); return; }
+  if (!RTS.complete(b)) { pay(t, defOf(b).cost, -.75); const w = b.morphFrom; RTS.kill(G, b, null, true);
+    if (w && D()[w.def]) { // 포자군락: 변태 중 취소하면 들어간 일꾼이 그 자리로 돌아온다(체력 비율·★·처치 수 유지)
+      const p = RTS.nearestFree(G, b.x, b.y), u = RTS.spawn(G, w.def, team, p.x, p.y); u.rank = w.rank; if (w.kills) u.kills = w.kills; u.hp = Math.max(1, RTS.stat(G, u, 'hp') * w.hp);
+      if (RTS.unpocket) RTS.unpocket(G, u); const n = RTS.nearestNode(G, u.x, u.y, 'ore', 16); if (n) RTS.issue(G, u, { type: 'gather', node: n.id }); RTS.emit(G, 'unmorph', { e: u, x: b.x, y: b.y }); }
+    return; }
   const p = b.prod.pop(); if (!p) return;
   pay(t, p.kind === 'unit' ? D()[p.id].cost : p.kind === 'level' ? RTS.levelCost(D()[p.id], p.lv) : RTS.defs.upgrades[p.id].cost, -1);
   if (p.kind === 'upgrade') delete t.research[p.id];
@@ -1071,7 +1075,7 @@ Object.assign(RTS.orders, {
     moveToEnt(G, u, s);
     if (RTS.edgeDist(u, s) < .7) { stopMove(u);
       const fac = RTS.defs.factions[G.teams[u.team].faction];
-      if (fac.morph) { s.active = true; RTS.emit(G, 'morph', { e: u, site: s }); RTS.kill(G, u, null, true); return; } // 포자군락: 일꾼이 건물로 변태(소모)
+      if (fac.morph) { s.active = true; s.morphFrom = { def: u.def, hp: u.hp / Math.max(1, RTS.stat(G, u, 'hp')), rank: u.rank || 0, kills: u.kills || 0 }; RTS.emit(G, 'morph', { e: u, site: s }); RTS.kill(G, u, null, true); return; } // 포자군락: 일꾼이 건물로 변태(소모)
       if (fac.selfBuild) { s.active = true; if (defOf(s).placeOn) { RTS.issue(G, u, { type: 'gather', node: s.id }); return; } nextOrder(G, u); if (!u.order) { const n = RTS.nearestNode(G, u.x, u.y, 'ore', 16); if (n) u.order = { type: 'gather', node: n.id }; } }
       else { s.builder = G.tick; u.building = G.tick; }
     } else if (arrived(u) && G.tick - (u.pathT || 0) > 12) u.destEnt = 0;
@@ -6549,7 +6553,7 @@ RTS.mount = function (root, opts = {}) {
     if (!L) return items;
     const d = RTS.defOf(L), f = t.faction, ids = list.filter(e => e.def === L.def).map(e => e.id), allIds = list.filter(e => RTS.defOf(e).kind === 'unit').map(e => e.id);
     const ent = (id, act) => { const u = RTS.defs.entities[id], tech = RTS.techOk(t, u); return { def: id, key: u.key, img: R.icon(id, app.team, f), name: u.name, desc: u.desc, cost: u.cost, sub: u.supply ? '보급 ' + u.supply * (u.count || 1) + (u.count > 1 ? ` · ${u.count}기` : '') : '', ok: tech, why: tech ? '' : '필요: ' + u.requires.map(r => RTS.defs.entities[r]?.name || RTS.defs.upgrades[r]?.name).join(', '), run: act }; };
-    if (!RTS.complete(L)) { items.push({ key: 'X', text: '취소', name: '건설 취소', desc: '비용의 75%를 돌려받습니다', ok: true, run: () => send({ type: 'cancel', building: L.id }) }); return items; }
+    if (!RTS.complete(L)) { items.push({ key: 'X', text: '취소', name: '건설 취소', desc: L.morphFrom ? '비용의 75%를 돌려받고 일꾼이 돌아옵니다' : '비용의 75%를 돌려받습니다', ok: true, run: () => send({ type: 'cancel', building: L.id }) }); return items; }
     if (app.menu === 'build' && d.builds) { for (const id of d.builds) items.push(ent(id, () => { app.mode = { type: 'place', def: id }; app.menu = 'main'; })); items.push({ key: 'Escape', label: 'Esc', text: '뒤로', name: '뒤로', ok: true, run: () => { app.menu = 'main'; } }); return items; }
     if (d.kind === 'unit') {
       const tgt = (order, text, key, name, desc) => ({ key, text, name, desc, ok: true, run: () => setMode({ type: 'target', order }) });

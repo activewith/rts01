@@ -134,7 +134,11 @@ RTS.commands.research = function (G, team, c) {
 };
 RTS.commands.cancel = function (G, team, c) {
   const t = G.teams[team], b = G.byId[c.building]; if (!b || b.team !== team) return;
-  if (!RTS.complete(b)) { pay(t, defOf(b).cost, -.75); RTS.kill(G, b, null, true); return; }
+  if (!RTS.complete(b)) { pay(t, defOf(b).cost, -.75); const w = b.morphFrom; RTS.kill(G, b, null, true);
+    if (w && D()[w.def]) { // 포자군락: 변태 중 취소하면 들어간 일꾼이 그 자리로 돌아온다(체력 비율·★·처치 수 유지)
+      const p = RTS.nearestFree(G, b.x, b.y), u = RTS.spawn(G, w.def, team, p.x, p.y); u.rank = w.rank; if (w.kills) u.kills = w.kills; u.hp = Math.max(1, RTS.stat(G, u, 'hp') * w.hp);
+      if (RTS.unpocket) RTS.unpocket(G, u); const n = RTS.nearestNode(G, u.x, u.y, 'ore', 16); if (n) RTS.issue(G, u, { type: 'gather', node: n.id }); RTS.emit(G, 'unmorph', { e: u, x: b.x, y: b.y }); }
+    return; }
   const p = b.prod.pop(); if (!p) return;
   pay(t, p.kind === 'unit' ? D()[p.id].cost : p.kind === 'level' ? RTS.levelCost(D()[p.id], p.lv) : RTS.defs.upgrades[p.id].cost, -1);
   if (p.kind === 'upgrade') delete t.research[p.id];
@@ -319,7 +323,7 @@ Object.assign(RTS.orders, {
     moveToEnt(G, u, s);
     if (RTS.edgeDist(u, s) < .7) { stopMove(u);
       const fac = RTS.defs.factions[G.teams[u.team].faction];
-      if (fac.morph) { s.active = true; RTS.emit(G, 'morph', { e: u, site: s }); RTS.kill(G, u, null, true); return; } // 포자군락: 일꾼이 건물로 변태(소모)
+      if (fac.morph) { s.active = true; s.morphFrom = { def: u.def, hp: u.hp / Math.max(1, RTS.stat(G, u, 'hp')), rank: u.rank || 0, kills: u.kills || 0 }; RTS.emit(G, 'morph', { e: u, site: s }); RTS.kill(G, u, null, true); return; } // 포자군락: 일꾼이 건물로 변태(소모)
       if (fac.selfBuild) { s.active = true; if (defOf(s).placeOn) { RTS.issue(G, u, { type: 'gather', node: s.id }); return; } nextOrder(G, u); if (!u.order) { const n = RTS.nearestNode(G, u.x, u.y, 'ore', 16); if (n) u.order = { type: 'gather', node: n.id }; } }
       else { s.builder = G.tick; u.building = G.tick; }
     } else if (arrived(u) && G.tick - (u.pathT || 0) > 12) u.destEnt = 0;

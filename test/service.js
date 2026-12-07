@@ -60,4 +60,23 @@ for (const [f, wid, bid] of [['pioneers', 'p_worker', 'p_depot'], ['ironclad', '
   ok(RTS.serialize(A) === RTS.serialize(B), '저장 후 이어하기 동일');
   ok(RTS.healerCount(A, 0) <= 4 && RTS.healerCount(A, 1) <= 4, `어려움 AI 치료 유닛 ${RTS.healerCount(A, 0)}, ${RTS.healerCount(A, 1)} (최대 4)`);
 }
+// 포자군락 변태 취소: 75% 환불 + 들어간 일꾼이 돌아온다(체력 비율·★ 유지), 저장 복원 후에도
+{ const m = () => { const G = mk('swarm', 'pioneers'), t = G.teams[0], h = hq(G, 0); t.res.ore = 1000; t.res.gas = 0;
+    const w = G.ents.find(e => e.team === 0 && RTS.defOf(e).gather); w.rank = 1; w.hp = RTS.stat(G, w, 'hp') * .5;
+    let spot = null; for (let r = 4; r < 14 && !spot; r++) for (let a = 0; a < 16 && !spot; a++) { const tx = Math.round(h.x + Math.cos(a / 16 * 6.28) * r), ty = Math.round(h.y + Math.sin(a / 16 * 6.28) * r); if (RTS.canPlace(G, 0, 's_pool', tx, ty)) spot = [tx, ty]; }
+    RTS.commands.place(G, 0, { def: 's_pool', ids: [w.id], tx: spot[0], ty: spot[1] }); return { G, t, w }; };
+  const { G, t, w } = m(); const workers = () => G.ents.filter(e => e.team === 0 && !e.dead && e.def === w.def).length, n0 = workers();
+  let site = null; for (let i = 0; i < 600 && !(site && site.active); i++) { RTS.step(G); site = G.ents.find(e => e.team === 0 && !e.dead && e.def === 's_pool'); }
+  ok(site && site.active && w.dead && workers() === n0 - 1, '변태 시작: 일꾼이 사라짐');
+  run(G, 40); let H = RTS.deserialize(RTS.serialize(G)); const ore0 = t.res.ore;
+  RTS.commands.cancel(G, 0, { building: site.id }); RTS.commands.cancel(H, 0, { building: H.byId[site.id].id });
+  const back = G.ents.filter(e => e.team === 0 && !e.dead && e.def === w.def && e.id !== w.id).sort((a, b) => b.id - a.id)[0];
+  ok(workers() === n0 && back && back.rank === 1 && Math.abs(back.hp / RTS.stat(G, back, 'hp') - .5) < .05, `취소하면 일꾼이 돌아옴(★${back && back.rank}, 체력 ${back && Math.round(back.hp / RTS.stat(G, back, 'hp') * 100)}%)`);
+  ok(Math.abs(t.res.ore - ore0 - 150 * .75) < .01 && site.dead, `환불 광석 ${t.res.ore - ore0}`);
+  ok(back && back.order && back.order.type === 'gather', '돌아온 일꾼은 채취하러 감');
+  run(G, 100); run(H, 100); ok(RTS.serialize(G) === RTS.serialize(H), '저장 복원 후 취소해도 같은 결과');
+  // 개척단은 예전처럼 일꾼이 남아 있고 새로 생기지 않는다
+  const P = mk('pioneers', 'swarm'), pt = P.teams[0]; pt.res.ore = 1000; const ph = hq(P, 0), pw = P.ents.find(e => e.team === 0 && RTS.defOf(e).gather), pn = () => P.ents.filter(e => e.team === 0 && !e.dead && RTS.defOf(e).gather).length, pn0 = pn();
+  const sup = RTS.spawn(P, RTS.defs.factions.pioneers.supply, 0, ph.x + 8, ph.y); RTS.commands.cancel(P, 0, { building: sup.id }); ok(pn() === pn0 && !pw.dead, '개척단 건설 취소: 일꾼 수 그대로');
+}
 console.log(bad ? `실패 ${bad}` : '치료·수리·철거 검사 통과'); process.exit(bad ? 1 : 0);
