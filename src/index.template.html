@@ -193,6 +193,10 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-game .k-primary:disabled{opacity:.4;cursor:not-allowed}
 .k-netchat{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:6px}.k-netchat .k-go{margin-top:0}
 .k-ver{margin:6px 0 0;font:12px var(--num);color:var(--dim)}
+.k-upd{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;max-width:calc(100% - 20px);padding:8px 10px 8px 14px;border:1px solid #ffd76a;border-radius:6px;background:rgba(30,26,8,.95);color:#ffe9a8;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.k-upd[hidden]{display:none}
+.k-upd button{padding:6px 12px;font-size:15px}
+.k-upd #k-updx{padding:6px 9px;background:none;border:0;color:#ffe9a8}
 .k-chatlog{position:absolute;left:max(10px,env(safe-area-inset-left,0px));bottom:10px;z-index:6;width:min(78%,360px);display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .k-chatlog p{margin:0;background:rgba(16,21,31,.86);padding:4px 10px;font-size:14px;line-height:1.4;border-left:3px solid var(--line);overflow-wrap:anywhere}
 .k-chatlog p b{margin-right:8px;font-weight:600}.k-chatlog p.me b{color:#7fd0ff}.k-chatlog p.peer b{color:#ffab8a}.k-chatlog p.peer{border-left-color:#ff8a5a}.k-chatlog p.me{border-left-color:#46c4ff}

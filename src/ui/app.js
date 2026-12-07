@@ -1316,6 +1316,28 @@ RTS.mount = function (root, opts = {}) {
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); }, true); window.addEventListener('keydown', anyTap, true);
   $('k-ver').textContent = '버전 ' + (RTS.BUILD || '개발');
 
+  // ── 새 버전 알림(2026-12) ──────────────────────────────
+  // 태블릿이 탭·홈 화면 앱을 오래 열어 두면 옛 버전에 머문다(서비스 워커는 없지만 페이지를 다시 읽지 않으면 그대로).
+  // 사이트의 index.html을 캐시 없이 받아 RTS.BUILD를 비교하고, 다르면 게임 밖(메뉴·캠페인 목록·대기실)에서 위쪽 띠로 알린다.
+  // 확인 때: 처음 연 뒤 3초, 화면이 다시 보일 때, 10분마다(1분 안 중복은 건너뜀). 누르면 ?v=새버전 주소로 다시 열어 캐시를 피한다.
+  const UPD = { every: 10 * 60e3, gap: 60e3, at: 0, ver: null };
+  const updOk = () => typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !!RTS.BUILD && typeof fetch === 'function';
+  const updBusy = () => !!(app.G && !app.demo && !app.G.over) || !!(app.net && app.net.match);
+  function updCheck() { if (!alive || !updOk() || Date.now() - UPD.at < UPD.gap) return; UPD.at = Date.now();
+    fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+      const m = /\.BUILD = '([0-9a-f]{7})'/.exec(t || ''); if (m && m[1] !== RTS.BUILD) { UPD.ver = m[1]; updShow(); } }).catch(() => {}); }
+  function updGo() { const q = (location.search || '').replace(/^\?/, '').split('&').filter(x => x && !/^(v|vchk)=/.test(x)); q.push('v=' + UPD.ver);
+    location.replace(location.pathname + '?' + q.join('&') + (location.hash || '')); }
+  function updShow() { let el = $('k-upd'); if (!UPD.ver) return;
+    if (!el) { el = document.createElement('div'); el.id = 'k-upd'; el.className = 'k-upd'; root.appendChild(el); }
+    el.innerHTML = `<span>새 버전이 있습니다 (지금 ${esc(RTS.BUILD)} → ${esc(UPD.ver)})</span><button id="k-updgo">지금 새로고침</button><button id="k-updx" aria-label="닫기">✕</button>`;
+    el.querySelector('#k-updgo').onclick = updGo; el.querySelector('#k-updx').onclick = () => { el.hidden = true; UPD.shut = UPD.ver; };
+    el.hidden = updBusy() || UPD.shut === UPD.ver; }
+  const updTimer = setInterval(() => { const el = $('k-upd'); if (el && UPD.ver) el.hidden = updBusy() || UPD.shut === UPD.ver; if (Date.now() - UPD.at >= UPD.every) updCheck(); }, 5000);
+  const updVis = () => { if (document.visibilityState === 'visible') updCheck(); };
+  document.addEventListener('visibilitychange', updVis);
+  setTimeout(updCheck, 3000);
+
   // ── 루프 ──────────────────────────────────────────────
   function layout() { const r = $('k-stage').getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)); if (view.width !== W || view.height !== H) { view.width = W; view.height = H; clampCam(); } }
   const ro = new ResizeObserver(layout); ro.observe($('k-stage'));
@@ -1432,6 +1454,6 @@ RTS.mount = function (root, opts = {}) {
   if (typeof location !== 'undefined' && /[?&]rec=voice\b/.test(location.search)) setTimeout(voiceRec, 300);
   if (!opts.autostart) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
   if (opts.autostart) app.start(opts.autostart);
-  app.destroy = () => { clearInterval(playTimer); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
+  app.destroy = () => { clearInterval(playTimer); clearInterval(updTimer); document.removeEventListener('visibilitychange', updVis); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
   return app;
 };
