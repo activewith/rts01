@@ -1117,11 +1117,19 @@ RTS.mount = function (root, opts = {}) {
     if (why === 'day') { const d = new Date(now); d.setHours(24, 0, 0, 0); play.restUntil = d.getTime(); } else play.restUntil = now + S.restMin * 60e3;
     play.why = why; play.used = 0; play.warned = 0; playEndAt = 0; playSave(); playBar(''); $('k-restp').innerHTML = '';
     const ex = document.exitFullscreen; if (document.fullscreenElement && ex) document.exitFullscreen().catch(() => {}); showRest(now); }
-  function endRest(extra) { play.restUntil = 0; play.why = ''; play.warned = 0; play.used = extra ? Math.max(0, app.settings.playMin * 60 - extra) : 0; play.active = Date.now(); playSave(); $('k-rest').hidden = true; $('k-restp').innerHTML = ''; }
+  function endRest(extra) { play.restUntil = 0; play.why = ''; play.warned = 0; play.used = extra ? Math.max(0, app.settings.playMin * 60 - extra) : 0; play.active = Date.now(); playSave(); $('k-rest').hidden = true; $('k-restp').innerHTML = ''; $('k-restp').dataset.mode = ''; }
+  // 쉬는 시간 뒤 부모님 확인(2026-12, 보호자 설정 restConfirm, 기본 켬): 놀이 시간이 끝나 쉰 경우(하루 최대 제외) 쉬는 시간이 다 지나도 바로 풀리지 않고
+  //   '부모님 확인' 화면에 머문다. 보호자 PIN을 넣어야 다시 논다. 상태는 play.restUntil이 남아 있는 것으로 저장되므로 새로고침·앱 다시 열기로 피할 수 없다
+  const restNeedOK = () => app.settings.restConfirm !== false && play.why !== 'day';
+  function showRestDone() { const el = $('k-restp'); $('k-rest').hidden = false; if (el.dataset.mode === 'done' && el.innerHTML) return; el.dataset.mode = 'done';
+    el.innerHTML = `<h1>쉬는 시간 끝!</h1><p class="k-sub">잘 쉬었어요. 다시 놀려면 <b>부모님께 확인</b>을 받아야 해요.</p><p class="k-sub k-small">부모님이 PIN을 넣으면 다시 ${app.settings.playMin}분 놀 수 있어요.</p>
+      <div class="k-go"><button id="r-ok" class="k-primary">부모님 확인하고 다시 놀기</button></div>`;
+    el.querySelector('#r-ok').onclick = () => parentGate(() => { endRest(0); notice('부모님이 확인했어요. 다시 놀 수 있어요', 'ok'); }, '쉬는 시간이 끝났어요. 다시 놀게 하려면 보호자 PIN을 넣으세요.'); }
   function showRest(now) { const el = $('k-restp'), S = app.settings, left = (play.restUntil - now) / 1000; $('k-rest').hidden = false;
+    if (el.dataset.mode !== 'rest') { el.innerHTML = ''; el.dataset.mode = 'rest'; }
     if (!el.innerHTML) { const day = play.why === 'day';
       el.innerHTML = `<h1>쉬는 시간</h1><p class="k-sub">${day ? `오늘 놀 수 있는 시간(${S.dayMax}분)을 다 썼어요. 내일 다시 만나요.` : `${S.playMin}분 놀았으니 ${S.restMin}분 쉬어요. 눈을 쉬게 하고 몸을 움직여 보세요.`}</p>
-        <div class="r-left" id="r-left"></div><p class="k-sub k-small">${day ? '내일 0시에 다시 열립니다.' : '쉬는 시간이 끝나면 다시 놀 수 있어요.'} 하던 게임은 저장되어 있어요(혼자 하기는 <b>이어하기</b>, 둘이 하기는 <b>대전 다시 접속</b>).</p>
+        <div class="r-left" id="r-left"></div><p class="k-sub k-small">${day ? '내일 0시에 다시 열립니다.' : restNeedOK() ? '쉬는 시간이 끝나면 부모님 확인을 받고 다시 놀 수 있어요.' : '쉬는 시간이 끝나면 다시 놀 수 있어요.'} 하던 게임은 저장되어 있어요(혼자 하기는 <b>이어하기</b>, 둘이 하기는 <b>대전 다시 접속</b>).</p>
         <div class="k-go"><button id="r-more">보호자: 10분 더 하기</button><button id="r-end">보호자: 쉬는 시간 끝내기</button></div>`;
       el.querySelector('#r-more').onclick = () => parentGate(() => { if (play.why === 'day') { const k = dayKey(Date.now()); play.dayExt[k] = (play.dayExt[k] || 0) + 600; } endRest(600); notice('보호자가 10분 연장했습니다', 'ok'); }, '10분 더 하려면 보호자 PIN을 넣으세요.');
       el.querySelector('#r-end').onclick = () => parentGate(() => { if (play.why === 'day') { const k = dayKey(Date.now()); play.dayExt[k] = (play.dayExt[k] || 0) + Math.max(0, (play.log[k] || 0) + 1800 - (S.dayMax * 60 + (play.dayExt[k] || 0))); } endRest(0); notice('보호자가 쉬는 시간을 끝냈습니다', 'ok'); }, '쉬는 시간을 끝내려면 보호자 PIN을 넣으세요.'); }
@@ -1139,7 +1147,7 @@ RTS.mount = function (root, opts = {}) {
   app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (live() ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { const S = app.settings, now = Date.now(), gap = playLast ? (now - playLast) / 1000 : 0, dt = gap <= 3 ? gap : 0; playLast = now; gamesTick(dt);
     if (!S.playLimit) { if (!$('k-rest').hidden) $('k-rest').hidden = true; playBar(''); return; }
-    if (play.restUntil) { if (now < play.restUntil) { showRest(now); return; } endRest(0); notice('쉬는 시간이 끝났어요. 다시 놀 수 있어요', 'ok'); return; }
+    if (play.restUntil) { if (now < play.restUntil) { showRest(now); return; } if (restNeedOK()) { showRestDone(); return; } endRest(0); notice('쉬는 시간이 끝났어요. 다시 놀 수 있어요', 'ok'); return; }
     if (!app.playCounting()) { if (play.warned || play.used > S.playMin * 60 - 300) playBar(play.used < S.playMin * 60 ? `놀이 시간 멈춤 · ${mmss(S.playMin * 60 - play.used)} 남음` : ''); return; } // 안 하는 동안은 멈춘다
     if (play.active && now - play.active >= S.restMin * 60e3) { play.used = sessUsedNow(); play.warned = 0; playSave(); } // 열린 놀이 회차가 있으면 그 회차에서 쓴 시간부터 이어 센다(30분 보장). 앱을 닫아 두었거나 화면을 꺼 둔 시간이 휴식 시간 이상이면 쉰 것으로 본다
     play.active = now; const k = dayKey(now); play.used += dt; play.log[k] = (play.log[k] || 0) + dt;
