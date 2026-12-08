@@ -229,6 +229,7 @@ RTS.defs.mapgens.free = function (spec, G) {
     if (spec.beach !== false) RTS.beachRim(w, h, T); // 깊은 물 둘레의 땅 한 칸은 얕은 물(물가)
     for (let x = 0; x < w; x++) { S(x, 0, 1); S(x, h - 1, 1); } for (let y = 0; y < h; y++) { S(0, y, 1); S(w - 1, y, 1); } };
   if (organic) { const ref = pre.slice(); rest(ref, false); rest(tiles, true); RTS.keepLinks(w, h, ref, tiles); } else rest(tiles, false);
+  const elev = spec.highs ? RTS.raiseHighs(spec, w, h, tiles, rng) : null; // 고지대(2026-12, 화산 맵): 대칭 생성기와 같은 규칙(가운데 대칭)
   const nodes = [], bases = [], sites = [], posts = [], cx = w / 2, cy = h / 2;
   for (const [x, y] of spec.posts || []) { disc(x, y, 3.5, 0); posts.push({ x, y }); }
   for (const [x, y] of spec.sites || []) { disc(x, y, 3.5, 0); sites.push({ x, y }); }
@@ -241,7 +242,7 @@ RTS.defs.mapgens.free = function (spec, G) {
     if (vents > 0) add('vent', Math.round(b.x + Math.cos(dir + 2.05) * 7.5 - 1), Math.round(b.y + Math.sin(dir + 2.05) * 7.5 - 1));
     if (vents > 1) add('vent', Math.round(b.x + Math.cos(dir - 2.05) * 7.5 - 1), Math.round(b.y + Math.sin(dir - 2.05) * 7.5 - 1));
   }
-  return { w, h, tiles, bases, nodes, sites, posts, tribe, tribeFixed: !!tribe };
+  return { w, h, tiles, bases, nodes, sites, posts, tribe, tribeFixed: !!tribe, elev };
 };
 // 고지대 만들기(대칭). highs: [x, y, 반경, 단계] 원(가장자리를 노이즈로 흔든다, 뒤에 온 것이 덮는다).
 // ramps: [아래쪽 x, y, 위쪽 x, y, 폭] 선분 둘레를 경사로로 만든다. 그 밖에서 단계가 바뀌는 경계의 높은 쪽 한 칸은 절벽(3)이 된다.

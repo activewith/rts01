@@ -253,9 +253,11 @@
       teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'foe', faction: 'swarm', base: 2, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
       brief: ['대륙 끝, 녹슨 철갑회와 원시 포자군락이 함께 버틴다.', '두 세력의 본진을 모두 무너뜨려라. 바다와 강, 여울을 모두 써야 한다.', '한별이 쓰러지면 실패. 이 싸움이 시즌2 도입부의 끝이다.'],
       stages: [{ say: [[HERO, '이 땅에서 싸움을 끝낸다. 그다음은 함께 사는 법을 찾는다.'], [AIDE, '북동쪽 철갑회, 남동쪽 포자군락이에요!']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기'), razeHq(2, '원시 포자군락 본진 모두 무너뜨리기')] }],
-      win: [[HERO, '…끝났다. 이제 이 행성, 아니 이 지구에서 무엇을 할지 정할 차례다.'], ['', '— 광맥전선2 · 원시 지구 도입부 끝 —']] }),
+      win: [[HERO, '…끝났다. 이제 이 행성, 아니 이 지구에서 무엇을 할지 정할 차례다.'], ['', '— 광맥전선2 · 원시 지구 도입부 끝 —'], ['', '— 다음 이야기 「1부 · 불의 산」이 열립니다 —']] }),
   ];
 
+  // 다음 이야기 묶음(s2arc1.js 등)이 같은 도구를 쓴다
+  RTS.S2K = { mk, ring, hero, heroOf, nearOf, workerNear, workers, exitGoal, mazeRule, razeIds, marksOf, razeHq, guards, tierOf, wave, squadFrom, squadOut, war, ESCORT, HERO, AIDE, ALLY, ELITE };
   RTS.CAMPAIGN.groups.push(
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
     { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
