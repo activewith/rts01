@@ -1,0 +1,13 @@
+# rts01-sync (온라인 프로필 저장 서버)
+
+Cloudflare Workers + D1. 게임은 `src/ui/sync.js`의 `RTS.SYNC_URL`로 이 Worker를 부른다.
+
+## 대시보드로 배포
+1. Cloudflare 대시보드 → **Storage & Databases → D1** → **Create** → 이름 `rts01-sync`.
+2. **Workers & Pages → Create → Worker** → 이름 `rts01-sync` → **Deploy**(기본 코드 그대로).
+3. 만든 Worker → **Edit code** → `rts01-sync.js` 전체를 붙여 넣고 **Deploy**.
+4. Worker → **Settings → Bindings → Add → D1 database** → 변수 이름 **`DB`**, 데이터베이스 `rts01-sync` → 저장.
+5. 브라우저로 `https://rts01-sync.<계정 하위 주소>.workers.dev/v1` 을 열어 `{"ok":true,"app":"rts01-sync","v":1}` 이 보이면 된다.
+6. 이 주소를 `src/ui/sync.js`의 `RTS.SYNC_URL`에 넣고 다시 빌드·배포한다.
+
+표는 첫 요청 때 Worker가 만든다. biddon Worker와 같은 계정을 써도 서로의 DB에 접근하지 않는다(바인딩한 DB만 보인다). 무료 한도는 계정 전체 기준이다.
