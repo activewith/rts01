@@ -68,7 +68,9 @@ const HTML = `
 RTS.mount = function (root, opts = {}) {
   root.innerHTML = HTML;
   const $ = id => root.querySelector('#' + id), view = $('k-view'), mini = $('k-mini'), TS = 32;
-  const store = { get(k) { try { return localStorage.getItem('kjh-rts:' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('kjh-rts:' + k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem('kjh-rts:' + k); } catch (e) {} } };
+  // 기록 저장소: 프로필마다 따로인 키(RTS.PROFILE_KEYS)는 지금 프로필 자리로 간다(src/ui/sync.js)
+  let LS0 = null; try { LS0 = localStorage; } catch (e) {} if (!LS0) LS0 = { getItem: () => null, setItem() {}, removeItem() {} };
+  const store = RTS.makeStore(LS0);
   // ── 연결 기록(2026-11-30) ── 둘이 하기에서 언제, 왜 끊겼는지 기기마다 남긴다(이 브라우저 'netLog', 최근 300줄). 연결 끊김 창·둘이 하기 화면의 '연결 기록'으로 본다
   const NLOG_MAX = 300; let nlogBuf = null;
   function nlog(m) { try { if (!nlogBuf) { try { nlogBuf = JSON.parse(store.get('netLog') || '[]'); } catch (e) { nlogBuf = []; } if (!Array.isArray(nlogBuf)) nlogBuf = []; }
@@ -101,7 +103,7 @@ RTS.mount = function (root, opts = {}) {
 
   // ── 메뉴 ──────────────────────────────────────────────
   function opts3(el, items, key, pre) { el.innerHTML = ''; for (const it of items) { const b = document.createElement('button'); b.id = (pre || 'k-opt-') + it.id; b.className = 'k-opt' + (app.cfg[key] === it.id ? ' on' : ''); b.setAttribute('aria-pressed', app.cfg[key] === it.id); b.innerHTML = `<b>${it.name}</b>${it.blurb ? `<span>${it.blurb}</span>` : ''}`; b.onclick = () => { app.cfg[key] = it.id; store.set('cfg', JSON.stringify(app.cfg)); renderMenu(); if (key === 'map') demo(); }; el.appendChild(b); } }
-  function renderMenu() { gamesInfo(); const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); renderHome(); }
+  function renderMenu() { gamesInfo(); const d = RTS.defs, rec = loadResume(); $('k-rejoin').hidden = !rec; if (rec) $('k-rejoin').textContent = `대전 다시 접속 (방 ${rec.code})`; opts3($('k-fac'), Object.values(d.factions), 'faction'); opts3($('k-foe'), [{ id: 'random', name: '무작위', blurb: '남은 두 진영 중' }, ...Object.values(d.factions).map(f => ({ id: f.id, name: f.name, blurb: f.id === app.cfg.faction ? '같은 진영 · 색으로 구분' : '' }))], 'foe', 'k-foe-'); opts3($('k-map'), Object.values(d.maps).filter(m => !m.camp).map(m => ({ id: m.id, name: m.name, blurb: m.desc })), 'map'); opts3($('k-dif'), Object.values(d.difficulties), 'difficulty'); $('k-resume').hidden = !store.get('save'); renderHome(); if (app.sync) app.sync.push(); }
 
   function bind(G) { app.G = G; app.outShown = false; app.selVoice = undefined; R.bubbles = []; RTS.teamPalette(G).forEach((c, i) => { RTS.TEAM[i] = c; }); R.attach(G); app.sel = []; app.mode = null; app.menu = 'main'; app.hudSig = ''; app.msgs = []; R.fogReady = false; $('k-msgs').innerHTML = ''; app.exOpen = false; app.exRows = null; $('k-ex').hidden = true; app.dipOpen = false; app.dipSig = ''; app.stakes = {}; $('k-dip').hidden = true; $('k-tribe').hidden = true; app.tribeSig = ''; app.tribeArm = null;
     RTS.on(G, 'notice', n => { if (n.team === app.team) notice(n.text, n.kind); });
@@ -937,14 +939,60 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1><span class="h-gem" aria-hidden="true"></span>${esc(S.title)}</h1><p>${esc(S.tag)}</p></div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}</div>
-        <div class="h-row">${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
+        <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         <p class="h-ver">${esc($('k-ver').textContent)}</p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
-    el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; }
+    el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); }; }
+  // ── 프로필·온라인 저장(2026-12, src/ui/sync.js) ── 첫 화면 '👤' 버튼. 프로필마다 캠페인·빛·하던 게임·이름이 따로. 보호자 PIN·놀이 시간·횟수는 기기 단위
+  const profAcctTag = () => { const m = store.meta(); return m && m.acct ? (m.acct.sess ? ' ☁' : ' ⚠') : ''; };
+  const ERRS = { pin: '아이디 또는 PIN이 맞지 않습니다', id: '아이디는 영문 소문자·숫자·한글·_- 2~16자로 넣으세요', net: '서버에 닿지 않습니다. 인터넷 연결을 확인하세요', nourl: '서버 주소가 아직 설정되지 않았습니다', big: '기록이 너무 큽니다', exists: '이미 있는 아이디입니다', server: '서버 오류', nodb: '서버에 DB가 연결되지 않았습니다' };
+  const syncErr = r => r.err === 'locked' ? `PIN을 여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'pin' && r.left != null ? `PIN이 맞지 않습니다 (남은 기회 ${r.left}번)` : (ERRS[r.err] || ('오류 ' + (r.err || r.http)));
+  const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.round(m / 60) + '시간 전' : Math.round(m / 1440) + '일 전'; };
+  app.sync = RTS.Sync(store, {
+    busy: () => liveGame() || !!app.net,
+    applied: () => { try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} app.learnPass = {}; if (!liveGame()) renderMenu(); notice('온라인에 저장된 최신 기록으로 맞췄습니다', 'ok'); if (Q('k-move') && Q('pf-box')) profOpen(); },
+    lost: dev => { notice(`다른 기기${dev ? '(' + dev + ')' : ''}에서 같은 계정으로 접속해 이 기기는 온라인 연결이 끊겼습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); if (Q('k-move') && Q('pf-box')) profOpen(); },
+    status: t => { const e = Q('pf-st'); if (e) e.textContent = t; } });
+  function profSwitch(id) { if (liveGame() || app.net) { notice('게임 중에는 프로필을 바꿀 수 없습니다', 'warn'); return; } const old = store.cur(); if (id === old) return;
+    if (app.sync.dirty()) app.sync.push(true); store.use(id); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }; } catch (e) {} app.learnPass = {};
+    renderMenu(); notice(`프로필: ${store.get('name') || '이름 없음'}`, 'ok'); app.sync.pull(true); }
+  function profOpen(msg) { const L = store.list(), cur = store.cur(), m = store.meta(), a = m.acct, on = app.sync.on();
+    const row = p => `<button class="k-opt${p.id === cur ? ' on' : ''}" data-pf="${p.id}" style="text-align:left"><b>${p.id === cur ? '● ' : ''}${esc(p.name || '이름 없음')}</b>${p.acct ? `<span> ${p.acct.sess ? '☁ ' + esc(p.acct.id) : '⚠ ' + esc(p.acct.id) + ' 연결 끊김'}</span>` : ''}</button>`;
+    let online;
+    if (!on) online = `<p class="k-small">온라인 저장은 서버 주소를 설정하면 켜집니다. 그 전에는 이 기기 안에서만 프로필이 나뉩니다.</p>`;
+    else if (a && a.sess) online = `<p>☁ <b>${esc(a.id)}</b> 계정에 연결됨${a.at ? ' · 마지막 저장 ' + ago(a.at) : ''} · <span id="pf-st">${app.sync.dirty() ? '올릴 기록 있음' : '최신'}</span></p><div class="k-go"><button id="pf-now">지금 맞추기</button><button id="pf-out">연결 끊기</button></div>`;
+    else online = `${a ? `<p class="l-res no">다른 기기${a.lostTo ? '(' + esc(a.lostTo) + ')' : ''}에서 <b>${esc(a.id)}</b> 계정으로 접속해 이 기기는 연결이 끊겼습니다. 다시 연결하면 그 기기는 끊깁니다.</p>` : '<p class="k-small">아이디와 PIN(숫자 4~6자리)으로 이 프로필을 온라인에 저장합니다. 다른 기기에서 같은 아이디로 연결하면 기록을 이어받고, 먼저 연결한 기기는 끊깁니다. 없는 아이디면 새로 만듭니다.</p>'}
+      <div class="k-netjoin"><input class="k-in" id="pf-id" maxlength="16" autocomplete="off" autocapitalize="off" placeholder="아이디" value="${esc(a ? a.id : '')}"><input class="k-in" id="pf-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="k-primary" id="pf-in">연결</button></div>`;
+    moveBox(`<div id="pf-box"><b>프로필</b><p class="k-small">프로필마다 캠페인 진행·빛·학습 기록·하던 게임이 따로 저장됩니다. 보호자 PIN·놀이 시간·하루 횟수는 이 기기 전체에 걸립니다.</p>
+      <div class="k-opts" style="flex-direction:column">${L.map(row).join('')}</div>
+      <div class="k-go"><button id="pf-add">새 프로필</button><button id="pf-ren">이름 바꾸기</button>${L.length > 1 ? '<button id="pf-del">이 프로필 지우기</button>' : ''}</div>
+      <h3 style="margin:12px 0 4px">온라인 저장</h3>${online}<p class="l-res no" id="pf-msg">${esc(msg || '')}</p></div>`);
+    const say = t => { const e = Q('pf-msg'); if (e) e.textContent = t; };
+    document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { profSwitch(b.dataset.pf); profOpen(); });
+    Q('pf-add').onclick = () => { const n = (prompt('새 프로필 이름 (최대 12자)') || '').trim(); if (!n) return; const id = store.add(n); profSwitch(id); profOpen(); };
+    Q('pf-ren').onclick = () => { const n = prompt('프로필 이름 (최대 12자)', store.get('name') || ''); if (n == null) return; store.set('name', n.trim().slice(0, 12)); renderMenu(); profOpen(); };
+    const del = Q('pf-del'); if (del) del.onclick = () => { if (liveGame() || app.net) return; const nm = store.get('name') || '이름 없음'; moveClose();
+      parentGate(() => { if (!confirm(`「${nm}」 프로필의 이 기기 기록(캠페인·빛·하던 게임)을 지웁니다. 온라인에 저장된 기록은 남습니다. 지울까요?`)) { profOpen(); return; }
+        store.remove(store.cur()); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} renderMenu(); profOpen('지웠습니다'); }, '프로필을 지우려면 보호자 PIN을 넣으세요.'); };
+    const now = Q('pf-now'); if (now) now.onclick = async () => { say(''); const r = await app.sync.pull(true); if (r.err && r.err !== 'other') say(syncErr(r)); else if (Q('pf-box')) profOpen(); };
+    const out = Q('pf-out'); if (out) out.onclick = async () => { if (!confirm('이 프로필의 온라인 연결을 끊습니다. 이 기기 기록은 남고, 온라인 기록도 서버에 남습니다.')) return; await app.sync.logout(); renderMenu(); profOpen(); };
+    const go = Q('pf-in'); if (go) go.onclick = async () => { const id = Q('pf-id').value.trim().toLowerCase(), pin = Q('pf-pin').value.trim();
+      if (!/^[a-z0-9가-힣_-]{2,16}$/.test(id)) { say(ERRS.id); return; } if (!/^\d{4,6}$/.test(pin)) { say('PIN은 숫자 4~6자리입니다'); return; }
+      go.disabled = true; say('확인 중…'); const r = await app.sync.login(id, pin); go.disabled = false;
+      if (r.status === 'new') { if (!confirm(`「${id}」 계정을 새로 만들고 이 프로필(${store.get('name') || '이름 없음'}) 기록을 올립니다.`)) { say(''); return; }
+        const c = await app.sync.link(id, pin, r); if (c.status !== 'ok') { say(syncErr(c)); return; } renderMenu(); profOpen('계정을 만들고 기록을 올렸습니다'); return; }
+      if (r.status !== 'ok') { say(syncErr(r)); return; }
+      const sv = app.sync.summary(r.data), lc = app.sync.summary(JSON.stringify({ ls: store.pack() })), desc = x => `${x.name || '이름 없음'} · 빛 ${x.light} · 깬 미션 ${x.done}${x.save ? ' · 하던 게임 있음' : ''}`;
+      moveBox(`<div id="pf-box"><b>어느 기록을 쓸까요?</b><p>온라인 「${esc(id)}」: ${esc(desc(sv))}${sv.at ? ' · ' + ago(sv.at) + ' 저장' : ''}</p><p>이 기기 지금 프로필: ${esc(desc(lc))}</p>
+        <div class="k-go"><button class="k-primary" id="pf-srv">온라인 기록 받기</button><button id="pf-loc">이 기기 기록으로 바꾸기</button></div><p class="k-small">고르지 않은 쪽 기록은 지워집니다.</p><p class="l-res no" id="pf-msg"></p></div>`);
+      Q('pf-srv').onclick = async () => { const c = await app.sync.link(id, pin, r, true); if (c.status !== 'ok') { say(syncErr(c)); return; } renderMenu(); profOpen('온라인 기록을 받았습니다'); const sv2 = store.get('save'); if (sv2 && !liveGame()) $('k-resume').hidden = false; };
+      Q('pf-loc').onclick = async () => { if (!confirm('온라인 기록을 이 기기 기록으로 덮어씁니다.')) return; const c = await app.sync.link(id, pin, r, false); if (c.status !== 'ok') { say(syncErr(c)); return; } renderMenu(); profOpen('이 기기 기록을 올렸습니다'); }; }; }
+  document.addEventListener('visibilitychange', () => { if (!app.sync) return; if (document.visibilityState === 'visible') app.sync.pull(); else app.sync.push(); });
+  setTimeout(() => app.sync && app.sync.pull(true), 1500);
   app.home = () => { app.startView = 'home'; renderMenu(); };
 
   // ── 마음의 빛 수련 화면 ── 아이가 한 일을 고르고 → 부모님(본부 확인관)이 보호자 PIN으로 확인 → 빛이 쌓인다
@@ -1347,13 +1395,13 @@ RTS.mount = function (root, opts = {}) {
   const MOVE_KEYS = ['save', 'camp2', 'grow', 'play', 'pin', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
   function moveClose() { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); }
-  function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8)'; document.body.appendChild(el); }
+  function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8);background:rgba(10,16,26,.97);max-height:92vh;overflow:auto'; document.body.appendChild(el); }
     el.innerHTML = html + '<div class="k-go" style="margin-top:10px"><button id="mv-close">닫기</button></div>'; Q('mv-close').onclick = moveClose; return el; }
   function movePayload() { const ls = {}; for (const k of MOVE_KEYS) { const v = store.get(k); if (v != null) ls[k] = v; }
     const set = {}; for (const it of (RTS.SETTINGS || []).flatMap(g => g.items)) if (!it.client && app.settings[it.id] !== undefined) set[it.id] = app.settings[it.id]; return JSON.stringify({ v: 1, build: RTS.BUILD, ls, set }); }
   function moveApply(P) { for (const k of MOVE_KEYS) if (P.ls[k] != null) store.set(k, P.ls[k]); else if (k === 'save') store.del('save');
     Object.assign(app.settings, P.set || {}); app.saveSettings(); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} play = playLoad(); playLast = 0; }
-  function moveOpen() { if (app.net) return; moveBox(`<b>기기 옮기기</b><p>하던 게임, 캠페인 진행·학습 기록, 놀이 시간을 다른 기기로 옮깁니다. 두 기기 모두 켜 두고 같은 버전(${esc(RTS.BUILD)})이어야 합니다.</p>
+  function moveOpen() { if (app.net) return; moveBox(`<b>기기 옮기기</b><p>지금 프로필(${esc(store.get('name') || '이름 없음')})의 하던 게임, 캠페인 진행·학습 기록과 이 기기의 놀이 시간을 다른 기기로 옮깁니다. 받는 기기는 그 기기의 지금 프로필이 바뀝니다. 두 기기 모두 켜 두고 같은 버전(${esc(RTS.BUILD)})이어야 합니다.</p>
       <div class="k-go"><button class="k-primary" id="mv-send">이 기기에서 보내기</button><button id="mv-recv">다른 기기에서 가져오기</button></div><p class="k-small">게임 중이었다면 먼저 '메뉴'로 나와 저장한 뒤 보내세요.</p>`);
     Q('mv-send').onclick = moveSend; Q('mv-recv').onclick = moveRecvAsk; }
   async function moveSend() { moveBox('<b>연결 준비 중…</b>'); let Peer; try { Peer = await peerLib(); } catch (e) { moveBox('<b>연결 서버에 닿지 않습니다</b><p>인터넷 연결을 확인하세요.</p>'); return; }

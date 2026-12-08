@@ -1,0 +1,94 @@
+// 광맥전선(rts01) 온라인 프로필 저장 Worker — Cloudflare Workers + D1
+// 배포: Cloudflare 대시보드 → Workers & Pages → 만들기 → 이 파일 전체를 붙여 넣기 → 설정 → 바인딩에 D1 데이터베이스를 이름 DB로 연결.
+// 표는 첫 요청 때 스스로 만든다(CREATE TABLE IF NOT EXISTS). 게임 쪽 주소는 src/ui/sync.js의 RTS.SYNC_URL.
+//
+// 계정 = 아이디 + 4~6자리 PIN. 기록은 프로필 한 개의 묶음(JSON 글) 하나.
+// 중복 접속 금지: 로그인할 때마다 새 세션 표를 주고, 저장·받기는 마지막 세션만 받는다(다른 기기는 'other'로 끊긴다).
+// PIN 5번 틀리면 그 아이디는 10분 잠근다. 기록 한 개 최대 1.5MB.
+
+const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
+const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000;
+const ID_RE = /^[a-z0-9가-힣_-]{2,16}$/, PIN_RE = /^\d{4,6}$/;
+
+let ready = null;
+function init(db) {
+  if (!ready) ready = db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pin TEXT NOT NULL, sess TEXT, dev TEXT, rev INTEGER NOT NULL DEFAULT 0, data TEXT, at INTEGER, fail INTEGER NOT NULL DEFAULT 0, lock INTEGER NOT NULL DEFAULT 0, made INTEGER)`)
+  ]).catch(e => { ready = null; throw e; });
+  return ready;
+}
+
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const pinHash = async (id, pin) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kjh-rts01|' + id + '|' + pin)));
+const token = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+
+function cors(req) {
+  const o = req.headers.get('Origin') || '';
+  const ok = ORIGINS.some(a => o === a || (a.startsWith('http://') && o.startsWith(a + ':')));
+  return { 'Access-Control-Allow-Origin': ok ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+}
+const out = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(req) } });
+
+async function checkPin(db, row, pin, now) {
+  if (row.lock > now) return { err: 'locked', wait: Math.ceil((row.lock - now) / 1000) };
+  if (row.pin !== await pinHash(row.id, pin)) {
+    const fail = row.fail + 1, lock = fail >= MAX_FAIL ? now + LOCK_MS : 0;
+    await db.prepare('UPDATE acct SET fail = ?, lock = ? WHERE id = ?').bind(lock ? 0 : fail, lock, row.id).run();
+    return { err: lock ? 'locked' : 'pin', left: lock ? 0 : MAX_FAIL - fail, wait: lock ? LOCK_MS / 1000 : 0 };
+  }
+  return null;
+}
+
+export async function handle(req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+  const path = new URL(req.url).pathname.replace(/\/+$/, '');
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 1 });
+  if (req.method !== 'POST') return out(req, 405, { err: 'method' });
+  const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
+  await init(db);
+  let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
+  const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
+  if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });
+  const row = await db.prepare('SELECT * FROM acct WHERE id = ?').bind(id).first();
+  const dev = String(b.dev || '').slice(0, 40);
+
+  if (path === '/v1/login') { // 있으면 PIN 확인 후 새 세션 + 기록, 없으면 new
+    if (!PIN_RE.test(String(b.pin || ''))) return out(req, 400, { err: 'pin' });
+    if (!row) return out(req, 200, { status: 'new' });
+    const bad = await checkPin(db, row, String(b.pin), now); if (bad) return out(req, 403, bad);
+    const sess = token();
+    await db.prepare('UPDATE acct SET sess = ?, dev = ?, fail = 0, lock = 0 WHERE id = ?').bind(sess, dev, id).run();
+    return out(req, 200, { status: 'ok', sess, rev: row.rev, data: row.data, at: row.at, prevDev: row.dev });
+  }
+  if (path === '/v1/create') { // 새 계정 + 첫 기록
+    if (!PIN_RE.test(String(b.pin || ''))) return out(req, 400, { err: 'pin' });
+    if (row) return out(req, 409, { err: 'exists' });
+    const data = typeof b.data === 'string' ? b.data : ''; if (data.length > MAX_DATA) return out(req, 413, { err: 'big' });
+    const sess = token();
+    const r = await db.prepare('INSERT OR IGNORE INTO acct (id, pin, sess, dev, rev, data, at, made) VALUES (?, ?, ?, ?, 1, ?, ?, ?)').bind(id, await pinHash(id, String(b.pin)), sess, dev, data, now, now).run();
+    if (!r.meta || !r.meta.changes) return out(req, 409, { err: 'exists' });
+    return out(req, 200, { status: 'ok', sess, rev: 1, at: now });
+  }
+  if (!row) return out(req, 404, { err: 'noacct' });
+  const sess = String(b.sess || '');
+  if (!sess || sess !== row.sess) return out(req, 409, { err: 'other', dev: row.dev });
+
+  if (path === '/v1/pull') return out(req, 200, { status: 'ok', rev: row.rev, data: row.data, at: row.at });
+  if (path === '/v1/push') { // base = 이 기기가 마지막으로 맞춘 판(rev). 다르면 stale + 서버 기록
+    const data = typeof b.data === 'string' ? b.data : null; if (data == null) return out(req, 400, { err: 'data' });
+    if (data.length > MAX_DATA) return out(req, 413, { err: 'big' });
+    const r = await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess = ? AND rev = ?').bind(data, now, dev || row.dev, id, sess, +b.base || 0).run();
+    if (!r.meta || !r.meta.changes) { const cur = await db.prepare('SELECT sess, rev, data, at, dev FROM acct WHERE id = ?').bind(id).first();
+      if (!cur || cur.sess !== sess) return out(req, 409, { err: 'other', dev: cur && cur.dev });
+      return out(req, 409, { err: 'stale', rev: cur.rev, data: cur.data, at: cur.at }); }
+    return out(req, 200, { status: 'ok', rev: (+b.base || 0) + 1, at: now });
+  }
+  if (path === '/v1/logout') { await db.prepare('UPDATE acct SET sess = NULL WHERE id = ? AND sess = ?').bind(id, sess).run(); return out(req, 200, { status: 'ok' }); }
+  if (path === '/v1/pin') { // PIN 바꾸기: 지금 세션 + 새 PIN
+    if (!PIN_RE.test(String(b.newPin || ''))) return out(req, 400, { err: 'pin' });
+    await db.prepare('UPDATE acct SET pin = ? WHERE id = ? AND sess = ?').bind(await pinHash(id, String(b.newPin)), id, sess).run(); return out(req, 200, { status: 'ok' });
+  }
+  return out(req, 404, { err: 'path' });
+}
+
+export default { async fetch(req, env) { try { return await handle(req, env); } catch (e) { return out(req, 500, { err: 'server', msg: String(e && e.message || e).slice(0, 200) }); } } };
