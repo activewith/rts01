@@ -877,7 +877,8 @@ RTS.mount = function (root, opts = {}) {
   function growAdd(g, n, kind) { const before = RTS.growthRank(g.light).i; g.light += n; g[kind] = (g[kind] || 0) + n; const r = RTS.growthRank(g.light); if (r.i > before) setTimeout(() => notice(`계급이 올랐습니다: ${r.name}!`, 'ok', 6000), 400); }
   function growKnow(n) { const g = growLoad(); growAdd(g, n * RTS.GROWTH.knowLight, 'know'); growSave(g); }
   const growToday = () => growLoad().days[dayKey(Date.now())] || [];
-  const growBonus = () => Math.min(RTS.GROWTH.bonusMax, RTS.GROWTH.bonusPer * growToday().length);
+  const growBonus = () => { const B = RTS.GROWTH.bonus, light = growToday().reduce((a, id) => a + ((RTS.GROWTH.missions.find(m => m.id === id) || {}).light || 0), 0);
+    return { light, ore: Math.min(B.maxOre, B.ore * light), gas: Math.min(B.maxGas, B.gas * light) }; };
   const myRankName = () => RTS.growthRank(growLoad().light).name;
   // 학습 문제 기록: 과목별 맞힌 수(learnStat)·틀린 문제(learnWrong). 캠페인 학습 관문과 로딩 학습이 같이 쓴다
   function learnRecord(Q, i, tag) { const good = i === Q.ans, p = campLoad(), st = (p.learnStat = p.learnStat || {})[Q.subject] = p.learnStat[Q.subject] || { ok: 0, n: 0 }; st.n++; if (good) st.ok++;
@@ -953,7 +954,7 @@ RTS.mount = function (root, opts = {}) {
     const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
     el.innerHTML = `<h1>${esc(S.growName)}</h1><p class="k-sub">잿빛을 이기는 빛은 게임 밖에서도 모인다. 오늘 한 일을 고르고 부모님(본부 확인관)께 확인받으세요.</p>
       <div class="gr-rank"><b>${esc(r.name)}</b> · 빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급 「${esc(G.ranks[r.i + 1][1])}」까지 ${r.next - g.light}` : ''}</div>
-      <p class="k-sub k-small">오늘 확인받은 수련 ${done.size}개${b ? ` · 본부 보급: 혼자 하는 캠페인 미션을 광석 +${b}으로 시작` : ` · 수련 하나마다 혼자 하는 캠페인 미션 시작 광석 +${G.bonusPer}(최대 ${G.bonusMax})`}</p>
+      <p class="k-sub k-small">오늘 확인받은 수련 ${done.size}개${b.ore ? ` · 본부 보급: 혼자 하는 캠페인 미션을 광석 +${b.ore} · 에테르 +${b.gas}으로 시작` : ` · 확인받은 빛 1마다 혼자 하는 캠페인 미션 시작 광석 +${G.bonus.ore} · 에테르 +${G.bonus.gas}(최대 ${G.bonus.maxOre} · ${G.bonus.maxGas})`}</p>
       ${G.focus.length ? `<h2>이번 주 목표</h2><div class="gr-list">${G.missions.filter(m => G.focus.includes(m.id)).map(card).join('')}</div>` : ''}
       ${Object.entries(G.cats).map(([k, c]) => `<h2 style="color:${c.color}">${esc(c.name)} <small>— ${esc(c.lead)}: "${esc(c.why)}"</small></h2><div class="gr-list">${G.missions.filter(m => m.cat === k && !G.focus.includes(m.id)).map(card).join('')}</div>`).join('')}
       <div class="k-go"><button class="k-primary" id="gr-ok" ${sel.size ? '' : 'disabled'}>${sel.size ? `${sel.size}개 다 했어요 · 부모님 확인` : '한 일을 고르세요'}</button><button id="gr-back">첫 화면</button></div>
@@ -1044,8 +1045,8 @@ RTS.mount = function (root, opts = {}) {
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
     const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
-    const bonus = growBonus(); if (bonus && G.teams[0]) G.teams[0].res.ore += bonus; // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
-    showGame(G); if (bonus) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus}`, 'ok', 5000); }
+    const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
+    showGame(G); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
   function campFinish(G, m, s) { const C = G.camp, M = RTS.campDef(C.id), win = !!(C.result && C.result.win), next = RTS.campNext(C.id), net = !!app.net;
     store.del('save'); let news = []; if (music) music.sting(win ? 'win' : 'lose');
