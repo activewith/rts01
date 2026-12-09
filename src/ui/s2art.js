@@ -170,6 +170,23 @@
     live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .09); B.glow(c, w / 2, d * .62 - 80, 20 + k * 8, '#b8b8c8', .45 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 70, 70, '#9090a8', .4 + .2 * k);
       for (let i = 0; i < 5; i++) { const a = s.t * .03 + i * 1.26, x = w / 2 + Math.cos(a) * 18, y = d * .62 - 30 - ((s.t * .5 + i * 13) % 60); c.fillStyle = 'rgba(60,60,72,.5)'; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); } } };
 
+  // 2부·3부(2026-12, s2arc23.js): 잿빛 바다심장(맥동하는 덩어리 + 잿빛 산호 가시), 잿빛 군주(거대한 잿빛 왕관 결정), 첫 빛 제단(돌 단 + 하얀 빛기둥)
+  A.n_seaheart = { H: 84, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(20,40,48,.45)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .5, d * .38, 0, 0, TAU); c.fill();
+      for (const [dx, h] of [[-.34, 30], [.36, 34], [-.2, 44], [.22, 40], [0, 26]]) B.cone(c, w / 2 + dx * w, d * .66, 4, 4, h, '#5f747a');
+      B.dome(c, w / 2, d * .6, w * .3, 4, '#4a5a62'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .16); B.glow(c, w / 2, d * .6 - 22, 18 + k * 10, '#9fd8e0', .35 + .3 * k); (s.glow || (() => {}))(w / 2, d * .6 - 20, 80, '#7fb8c8', .35 + .25 * k);
+      for (let i = 0; i < 4; i++) { const a = s.t * .04 + i * 1.57, x = w / 2 + Math.cos(a) * w * .22, y = d * .6 - 10 + Math.sin(a) * 5 - ((s.t * .3 + i * 7) % 30); c.fillStyle = 'rgba(160,200,210,.45)'; c.beginPath(); c.arc(x, y, 2, 0, TAU); c.fill(); } } };
+  A.n_lord = { H: 120, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(24,24,30,.5)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .52, d * .38, 0, 0, TAU); c.fill();
+      B.hexPrism(c, w / 2, d * .62, w * .26, 0, 14, '#2e2e38'); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; B.cone(c, w / 2 + Math.cos(a) * w * .26, d * .6 + Math.sin(a) * d * .2, 5, 5, 46 + (i % 3) * 12, '#6c6e7a'); }
+      B.cone(c, w / 2, d * .62, 12, 12, 112, '#a4a6b2'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .07); B.glow(c, w / 2, d * .62 - 100, 26 + k * 12, '#c8c8d8', .45 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 80, 110, '#8a8aa8', .45 + .2 * k);
+      for (let i = 0; i < 6; i++) { const a = s.t * .025 + i * 1.05, x = w / 2 + Math.cos(a) * w * .34, y = d * .62 - 20 - ((s.t * .45 + i * 15) % 80); c.fillStyle = 'rgba(50,50,62,.55)'; c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill(); } } };
+  A.n_altar = { H: 70, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(w / 2, d * .64, w * .5, d * .36, 0, 0, TAU); c.fill();
+      B.box(c, w * .1, d * .2, w * .8, d * .7, 0, 8, '#9c9480'); B.box(c, w * .24, d * .32, w * .52, d * .46, 8, 8, '#b8b09a'); B.hexPrism(c, w / 2, d * .56, 6, 16, 10, P.main); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .1); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, d * .56 - 90, 0, d * .56 - 26);
+      g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(1, `rgba(255,244,200,${.35 + .25 * k})`); c.fillStyle = g; c.fillRect(w / 2 - 5, d * .56 - 90, 10, 64); c.restore();
+      B.glow(c, w / 2, d * .56 - 30, 14 + k * 6, '#fff1b8', .55 + .3 * k); (s.glow || (() => {}))(w / 2, d * .56 - 30, 70, '#ffe9a0', .5 + .3 * k); } };
+
   // 등대(2026-12-06, 3장 표식): 돌 받침 + 흰·빨강 줄무늬 탑 + 돌아가는 불빛. 화면 장식(통행 무관)
   function lighthouse(c, X, Y, t, light) { const H = 70;
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(X + 16, Y + 6, 26, 9, 0, 0, TAU); c.fill(); // 그림자

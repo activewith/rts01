@@ -50,7 +50,8 @@ const campSay = (G, lines) => { if (typeof lines === 'function') lines = lines(G
 RTS.campSay = (G, who, text) => RTS.emit(G, 'story', { who, text });
 function campEnter(G, i) { const M = RTS.campDef(G.camp.id), S = M.stages[i]; G.camp.stage = i; G.camp.t0 = G.tick; if (!S) return;
   if (S.enter) S.enter(G); campSay(G, S.say); RTS.emit(G, 'campStage', { stage: i }); }
-const goalProg = (G, g) => g.key ? (g.acc ? [Math.floor(G.camp.flags[g.key] || 0), g.need] : [G.camp.flags[g.key] ? 1 : 0, 1]) : g.prog(G);
+const needOf = (G, g) => (typeof g.need === 'function' ? g.need(G) : g.need); // need가 함수면 게임 상태로 정한다(최종장 빛 기둥: 견습 지휘관 계급)
+const goalProg = (G, g) => g.key ? (g.acc ? [Math.floor(G.camp.flags[g.key] || 0), needOf(G, g)] : [G.camp.flags[g.key] ? 1 : 0, 1]) : g.prog(G);
 RTS.campStageSec = G => (G.tick - (G.camp.t0 || 0)) / RTS.HZ;
 // 지금 단계 목표의 진행도 [{text, cur, need, done}]
 RTS.campGoals = function (G) { const M = G.camp && RTS.campDef(G.camp.id), S = M && M.stages[Math.max(0, G.camp.stage)]; if (!S) return [];
@@ -76,7 +77,7 @@ RTS.addSystem({ id: 'campaign', run(G) {
   RTS.census(G); if (C.ps.every(i => !G.ents.some(e => e.team === i && !e.dead && !RTS.defs.entities[e.def].site))) { campEnd(G, false, C.ps.length > 1 ? '두 사람의 부대가 모두 쓰러졌습니다' : '부대가 모두 쓰러졌습니다'); return; }
   const S = M.stages[C.stage]; if (!S) return;
   for (const g of S.goals) if (g.key) { // 유지되는 목표는 여기(시뮬레이션 안)에서만 갱신한다. 화면은 읽기만 한다
-    if (g.acc) { if ((C.flags[g.key] || 0) < g.need && g.acc(G)) C.flags[g.key] = Math.min(g.need, (C.flags[g.key] || 0) + .5); }
+    if (g.acc) { const nd = needOf(G, g); if ((C.flags[g.key] || 0) < nd && g.acc(G)) C.flags[g.key] = Math.min(nd, (C.flags[g.key] || 0) + .5); }
     else if (!C.flags[g.key] && g.test(G)) { C.flags[g.key] = 1; if (g.done) g.done(G); } }
   const why = S.fail && S.fail(G); if (why) { campEnd(G, false, why); return; }
   if (S.goals.every(g => { const [cur, need] = goalProg(G, g); return cur >= need; })) { if (C.stage + 1 >= M.stages.length) campEnd(G, true); else campEnter(G, C.stage + 1); }

@@ -47,4 +47,10 @@
     c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .6 + .4 * k; for (const L of [[-9, -2, -3, -6, 3, -3], [-6, 5, 0, 2, 7, 6], [2, -8, 6, -2, 11, 1]]) ln(c, L, '#ff7a2a', 1.6); c.globalAlpha = .5 * k; dot(c, 0, 0, 5, '#ffb04a'); c.restore();
     ell(c, 10, 0, 4, 3.6, '#3a2e2a'); dot(c, 12, -1.5, 1, '#ffd36a'); dot(c, 12, 1.5, 1, '#ffd36a'); ln(c, [-8, 0, 4, 0], p.main, 1);
     if (s.firing) { c.save(); c.globalCompositeOperation = 'lighter'; dot(c, 15, 0, 3, '#ffcf6a'); c.restore(); } };
+  // 심해 괴수(2026-12, 2부): 둥근 몸통과 꿈틀대는 촉수 여덟, 잿빛에 홀린 눈
+  U.w_kraken = function (c, p, s) { const t = s.t || 0; c.save(); c.scale(2.2, 2.2);
+    for (let i = 0; i < 8; i++) { const a = Math.PI + (i - 3.5) * .32, L = 18 + (i % 2) * 4, pts = []; for (let j = 0; j <= 5; j++) { const q = j / 5, wv = Math.sin(t * .2 + i + q * 4) * 3 * q; pts.push(Math.cos(a) * L * q - Math.sin(a) * wv - 2, Math.sin(a) * L * q + Math.cos(a) * wv); }
+      ln(c, pts, OUT, 4.2); ln(c, pts, i % 2 ? '#7a5f8a' : '#6a527a', 2.6); }
+    ell(c, 2, 0, 11, 9.5, grad(c, -8, -9, 12, 9, '#9a7aa8', '#3e2c4c'), OUT, 1.3); for (let i = 0; i < 4; i++) dot(c, -3 + i * 3, (i % 2 ? 4 : -4), 1.4, 'rgba(240,220,255,.35)');
+    ln(c, [-6, 0, 10, 0], p.main, 1); const k = .6 + .4 * Math.sin(t * .15); c.save(); c.globalAlpha = k; dot(c, 9, -3.4, 1.8, '#c8c8d8'); dot(c, 9, 3.4, 1.8, '#c8c8d8'); c.restore(); c.restore(); };
 })();
