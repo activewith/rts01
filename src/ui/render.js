@@ -14,7 +14,7 @@ RTS.TEAM[RTS.TRIBE] = { main: '#7bd65a', dark: '#2f5e22', light: '#d9f7c6' }; //
 RTS.THEMES = {
   dusk:  { ground: ['#34505a', '#2f4954', '#395762'], sand: ['#6d6a58', '#625f4f', '#77735f'], rock: ['#1b2536', '#253349', '#3f5470'] },
   ochre: { ground: ['#6f5238', '#664a32', '#785a3e'], sand: ['#a07c4e', '#957145', '#aa8656'], rock: ['#33222a', '#46303a', '#6f4d52'] },
-  frost: { ground: ['#5d7383', '#566b7a', '#64798a'], sand: ['#a9bccb', '#9eb2c2', '#b4c6d4'], rock: ['#1f2a3b', '#2b3a50', '#4a6280'] },
+  frost: { ground: ['#5d7383', '#566b7a', '#64798a'], sand: ['#a9bccb', '#9eb2c2', '#b4c6d4'], rock: ['#1f2a3b', '#2b3a50', '#4a6280'], water: ['#22465e', '#4d7891'], foam: '#f4fbff' }, // 물은 광맥전선2 철갑회 얼음 고원(2026-12)
   moss:  { ground: ['#3c5a3a', '#365335', '#426140'], sand: ['#4f6e70', '#486668', '#577678'], rock: ['#1e2620', '#2b362c', '#4a5a47'] },
   // 광맥전선2(2026-12): 차원 미로(void), 원시 지구 정글(jungle). water = [깊은 물, 얕은 물]
   void:  { ground: ['#3a3152', '#332b4a', '#41375c'], sand: ['#4b5f78', '#43576f', '#536a85'], rock: ['#1a1428', '#2a2040', '#5a4590'], water: ['#1c2a5c', '#3a5a8a'], foam: '#c8b8ff' },
@@ -587,7 +587,7 @@ RTS.Renderer = function (canvas, app) {
       const hid = (RTS.stealthed && RTS.stealthed(G, e)) || e.burrowed, a0 = c.globalAlpha; if (hid) { if (e.burrowed) { c.fillStyle = 'rgba(70,46,30,.75)'; c.beginPath(); c.ellipse(x, y + 2, d.r * TS * 1.1, d.r * TS * .6, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(120,86,60,.7)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + Math.cos(i * 1.7 + e.id) * d.r * TS * .7, y + 2 + Math.sin(i * 1.7 + e.id) * d.r * TS * .35, 2, 0, TAU); c.fill(); } }
         c.globalAlpha = a0 * (e.team === me ? (e.burrowed ? .3 : .45) : .55); } else if (e.expire) c.globalAlpha = a0 * .72; // 분신은 조금 투명
       if (e.leaping) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + lift * .3, y + 3, d.r * TS * (1 - lp * .3 * (1 - lp) * 2), d.r * TS * .5, 0, 0, TAU); c.fill(); }
-      if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light); // 주인공 빛
+      if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light, d.glow); // 주인공 빛
       if ((d.naval || (d.hover && G.water && [4, 5].includes(RTS.tile(G, e.x | 0, e.y | 0)))) && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결(호버크래프트는 물 위에서)
       if ((e.shieldUntil || 0) > G.tick && RTS.drawShield) RTS.drawShield(c, x, y, RTS.HOVER.shieldR * TS, t, e.shieldUntil - G.tick); // 호버크래프트 방어막
       const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;

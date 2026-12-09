@@ -60,10 +60,7 @@ ok(mk('s2a_2', 'hard').ents.filter(e => D[e.def].wild).length > mk('s2a_2', 'eas
   const p0 = G.camp.flags.heat3 || 0; go(56, 56); C.spawnAt(G, C.npc(G), ['w_alpha'], 57, 59); run(G, 2); ok((G.camp.flags.heat3 || 0) - p0 < 1, '괴수가 가까우면 쌓이지 않음');
   for (let i = 0; i < 45 && !G.over; i++) { stopWild(); run(G, 1); } ok(G.over && G.camp.result.win, '꼭대기 → 성공'); }
 
-// 8. 해금: 도입부 마지막 장(s2_9)을 깨야 1부
-let st = RTS.campStatus({ done: { h3: {}, s2_0: {}, s2_5: {} } }); ok(!st.groupOpen(A) && !st.open('s2a_1') && st.visible(A), 's2_9 전에는 잠김');
-st = RTS.campStatus({ done: { h3: {}, s2_0: {}, s2_5: {}, s2_9: {} } }); ok(st.open('s2a_1') && !st.open('s2a_2'), 's2_9 → 1부 1장');
-st = RTS.campStatus({ done: { s2_9: {} } }); ok(!st.visible(A) && !st.open('s2a_1'), '1편 최종장 없이는 숨김');
+// 8. 해금은 test/s2fac.js(2인 5장 → 1부)
 
 // 9. 결정성·저장 복원
 { const a = mk('s2a_3', 'normal', undefined, 7), b = mk('s2a_3', 'normal', undefined, 7); run(a, 40); run(b, 40); ok(RTS.stateHash(a) === RTS.stateHash(b), '같은 시드 같은 결과');

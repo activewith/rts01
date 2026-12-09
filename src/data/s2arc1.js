@@ -159,11 +159,6 @@
   ];
   RTS.CAMPAIGN.groups.push({ id: 's2arc1', kind: 's2arc1', s2: true, name: '1부 · 불의 산 (5장)', missions: arc });
 
-  // 해금: 도입부 마지막 장(s2_9 대륙의 끝)을 깨면 1부가 열린다
-  const st1 = RTS.campStatus;
-  RTS.campStatus = function (p) { const s = st1(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false), g0 = s.groupOpen;
-    s.s2.arc1 = !!(s.s2 && s.s2.open && done('s2_9'));
-    s.groupOpen = g => g.kind === 's2arc1' ? s.s2.arc1 : g0(g);
-    return s; };
+  // 해금: 2인 「원시 지구 연합 전선」 5장(s2d_5)을 깨면 1부가 열린다(예전 기록 s2_9도 인정). 규칙은 s2fac.js의 RTS.campStatus
   RTS.S2_ARC1 = { packs: PACKS, arcSquad, sinkTick };
 })();

@@ -227,41 +227,19 @@
           say: mzSay('여기에 기지를 세운다.', '사령부부터요. 그다음 병영 하나, 보급고 둘!'),
           goals: [{ text: '사령부 완공', prog: G => [Math.min(1, C().countRole(G, 'hq')), 1] }, { text: '병영 완공', prog: G => [Math.min(1, C().countRole(G, 'barracks')), 1] }, { text: '보급고 둘 완공', prog: G => [Math.min(2, C().countRole(G, 'supply')), 2] }] }],
       events: [{ stage: 1, every: 70, from: 90, run: (G, n) => wave(G, undefined, { x: 92, y: 24 }, 1, 2 + n, null, n === 1 ? '포자충이 정찰하러 와요!' : '') }],
-      win: [[HERO, '여기서부터 다시 시작이다.'], [AIDE, '대장님… 저기 강 건너에, 다른 깃발도 보여요.'], ['', '— 차원 미로를 빠져나왔습니다 · 원시 지구 진영 전투가 열립니다 —']], carryOut: squadOut }),
+      win: [[HERO, '여기서부터 다시 시작이다.'], [AIDE, '대장님… 저기 강 건너에, 다른 깃발도 보여요.'], ['', '— 1인 · 개척단 「차원 미로」 끝 · 2인 「원시 지구 연합 전선」이 열립니다 —']], carryOut: squadOut }),
   ];
 
   // ════════════ 원시 지구 진영 전투 4장 ════════════
   const ESCORT = [['p_commando', 1], ['p_rifle', 4], ['p_medic', 1]]; // 진영 전투에서 한별과 함께 시작하는 호위(특전사)
   const war = (o) => mazeRule(Object.assign({ players: 1, tribe: false }, o, { setup(G, carry) { G.primal = true; const h = C().hq(G, me); if (h) { hero(G, h.x + 5, h.y - 5); ring(G, me, ESCORT, h.x + 7, h.y - 6, 2, true); } if (o.setup) o.setup(G, carry); } }));
-  const warM = [
-    war({ id: 's2_6', title: '전투 1 · 강 하구', map: 's2_delta', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
-      brief: ['세 갈래 강이 바다로 흘러드는 하구. 포자군락이 북동쪽에 둥지를 틀었다.', '여울로 강을 건너거나 조선소를 지어 물길로 가라. 포자군락 생체는 물에서 느려지지 않는다.', '포자군락 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
-      stages: [{ say: [[HERO, '첫 싸움이다. 강을 우리 편으로 만든다.'], [AIDE, '물가에 조선소(공병 N)를 지으면 배를 만들 수 있어요.']], goals: [razeHq(1, '원시 포자군락 본진 모두 무너뜨리기')] }],
-      win: [[HERO, '하구를 되찾았다.'], [AIDE, '남쪽 바다 건너 섬에서 연기가 올라요. 철갑회 깃발이에요!']] }),
-    war({ id: 's2_7', title: '전투 2 · 화산 군도', map: 's2_isles', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'npc', faction: 'ironclad' }],
-      brief: ['바다 위 섬들. 걸어서 건널 수 있는 건 가운데 모래톱 한 곳뿐이다.', '조선소로 바다를 장악하고, 강습기나 배로 섬을 넘어라. 잠수 장어봇을 조심하라(초계정·★1 의무병이 드러낸다).', '녹슨 철갑회 본진을 모두 무너뜨려라. 한별이 쓰러지면 실패.'],
-      stages: [{ say: [[ALLY + '(녹슨 자)', '…이 행성도 우리 것이다…'], [HERO, '여기까지 따라왔나. 바다에서 끝낸다.']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기')] }],
-      win: [[HERO, '바다는 우리 것이다.'], [AIDE, '늪지대 쪽에서 이상한 물결이 일어요. 물 밑에 뭔가 많아요.']] }),
-    war({ id: 's2_8', title: '전투 3 · 맹그로브 늪', map: 's2_mangrove', teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'swarm', base: 1, name: '늪의 포자군락', aiState: { noTribe: true }, boost: { easy: 1, normal: 1.1, hard: 1.2 } }, { role: 'npc', faction: 'swarm' }],
-      brief: ['얕은 웅덩이와 깊은 석호가 뒤섞인 늪. 석호마다 심연충이 숨어 있다.', '늪 곳곳의 산란못 셋을 부수고 본진을 무너뜨려라.', '한별이 쓰러지면 실패.'],
-      setup(G) { const n = C().npc(G); G.camp.flags.ponds = [[34, 52], [70, 36], [52, 70]].map(([x, y]) => { const e = C().building(G, n, 's_dock', x, y, 1); guards(G, x, y + 3, 2, 3); return e && e.id; }).filter(Boolean);
-        C().spawnAt(G, n, ['s_lurker', 's_lurker'], 34, 60); C().spawnAt(G, n, ['s_lurker', 's_lurker'], 70, 44); },
-      stages: [{ say: [[AIDE, '산란못이 셋이에요. 물속 심연충은 초계정이 있어야 보여요.'], [HERO, '눈을 먼저 키운다. 조선소부터!']], marks: marksOf('ponds', '산란못'), goals: [razeIds('ponds', '늪의 산란못 셋 부수기', '산란못')] },
-        { say: [[HERO, '이제 본진이다.']], goals: [razeHq(1, '늪의 포자군락 본진 모두 무너뜨리기')] }],
-      win: [[HERO, '늪이 조용해졌다.'], [AIDE, '대륙 끝에서 두 세력이 손을 잡았대요. 마지막 싸움이에요.']] }),
-    war({ id: 's2_9', title: '전투 4 · 대륙의 끝', map: 's2_rift', music: 'boss',
-      teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'foe', faction: 'ironclad', base: 1, name: '녹슨 철갑회', aiState: { noTribe: true } }, { role: 'foe', faction: 'swarm', base: 2, name: '원시 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm' }],
-      brief: ['대륙 끝, 녹슨 철갑회와 원시 포자군락이 함께 버틴다.', '두 세력의 본진을 모두 무너뜨려라. 바다와 강, 여울을 모두 써야 한다.', '한별이 쓰러지면 실패. 이 싸움이 시즌2 도입부의 끝이다.'],
-      stages: [{ say: [[HERO, '이 땅에서 싸움을 끝낸다. 그다음은 함께 사는 법을 찾는다.'], [AIDE, '북동쪽 철갑회, 남동쪽 포자군락이에요!']], goals: [razeHq(1, '녹슨 철갑회 본진 모두 무너뜨리기'), razeHq(2, '원시 포자군락 본진 모두 무너뜨리기')] }],
-      win: [[HERO, '…끝났다. 이제 이 행성, 아니 이 지구에서 무엇을 할지 정할 차례다.'], ['', '— 광맥전선2 · 원시 지구 도입부 끝 —'], ['', '— 다음 이야기 「1부 · 불의 산」이 열립니다 —']] }),
-  ];
+  // (2026-12) 예전 '원시 지구 진영 전투 4장'(s2_6~s2_9)은 2인 「원시 지구 연합 전선」(s2fac.js)으로 옮겼다. 맵(s2_delta·s2_isles·s2_mangrove·s2_rift)은 그대로 쓴다.
 
   // 다음 이야기 묶음(s2arc1.js 등)이 같은 도구를 쓴다
   RTS.S2K = { mk, ring, hero, heroOf, nearOf, workerNear, workers, exitGoal, mazeRule, razeIds, marksOf, razeHq, guards, tierOf, wave, squadFrom, squadOut, war, ESCORT, HERO, AIDE, ALLY, ELITE };
   RTS.CAMPAIGN.groups.push(
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
-    { id: 's2maze', kind: 's2maze', s2: true, name: '차원 미로 (5장)', missions: maze },
-    { id: 's2war', kind: 's2war', s2: true, name: '원시 지구 진영 전투 (4장)', missions: warM });
+    { id: 's2maze', kind: 's2maze', s2: true, faction: 'pioneers', name: '1인 · 개척단 · 차원 미로 (5장)', missions: maze });
   // ════════════ 1편 최종장 → 2편으로 가는 이야기 ════════════
   // 최종장(h3)에서 심장을 멈추면 바로 끝나지 않는다: 홀림이 풀려 남은 세력은 싸움을 멈추고(같은 편), 심장의 무덤에서 차원문이 열리는 장면 → 대사
   // → 사람 부대가 차원문으로 걸어 들어가는 장면 → 성공. 결과 창 전에 시즌2 첫 화면(app.js showS2Intro)이 나오고, 그때부터 목록에 광맥전선2가 보인다.
@@ -298,5 +276,5 @@
     return s; };
   // 시즌2 오프닝 화면 글(app.js)
   RTS.S2 = { title: '광맥전선 2', sub: '원시 지구', first: 's2_1',
-    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다.', '끝없이 꼬인 차원 미로, 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
+    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다. 철갑회와 포자군락도 뒤따랐다.', '끝없이 꼬인 차원 미로는 세 진영을 서로 다른 곳으로 흩어 놓았다. 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
 })();
