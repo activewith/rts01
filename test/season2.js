@@ -7,7 +7,7 @@ const mine = (G, t = 0) => G.ents.filter(e => e.team === t && !e.dead && D[e.def
 const heroOf = G => G.byId[G.camp.flags.hero];
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const S2 = RTS.CAMPAIGN.groups.filter(g => g.s2);
-ok(S2.map(g => g.kind + g.missions.length).join() === 's2pro1,s2maze5,s2war4', '구성 ' + S2.map(g => g.kind + g.missions.length));
+ok(S2.map(g => g.kind + g.missions.length).join() === 's2pro1,s2maze5', '구성 ' + S2.map(g => g.kind + g.missions.length)); // 세 진영·2인은 test/s2fac.js
 
 // 1. 모든 미션이 모든 난이도로 만들어지고 20초 돌아간다. 주인공은 ★2·특전사 보정·1.5배
 for (const g of S2) for (const M of g.missions) for (const lv of RTS.campLevels(M)) { const G = mk(M.id, lv); run(G, 20); const h = heroOf(G);
@@ -18,7 +18,6 @@ ok(Math.abs(D.p_hero.r / D.p_supcmd.r - 1.5) < .02, '주인공 크기 1.5배'); 
 const reach = (G, a, b) => { const p = RTS.findPath(G, a.x, a.y, b), l = p[p.length - 1]; return l && Math.hypot(l[0] - b.x, l[1] - b.y) < 2.5; };
 for (const [id, s, e] of [['s2_1', [10, 10], [66, 42]], ['s2_2', [10, 10], [74, 46]], ['s2_3', [10, 10], [58, 25]], ['s2_3', [58, 25], [82, 6]], ['s2_4', [10, 12], [122, 30]], ['s2_5', [10, 80], [40, 60]]]) {
   const G = mk(id); for (const u of mine(G)) u.dead = true; RTS.census(G); ok(reach(G, { x: s[0], y: s[1] }, { x: e[0], y: e[1] }), id + ' 출구까지 걸어서 닿음'); }
-for (const id of ['s2_6', 's2_7', 's2_8', 's2_9']) { const G = mk(id), h = C.hq(G, 0); for (const t of G.teams.slice(1)) { const o = C.hq(G, t.id); if (o) ok(reach(G, { x: h.x, y: h.y + 3 }, { x: o.x, y: o.y + 3 }), id + ' 본진→적 본진 #' + t.id); } }
 
 // 3. 프롤로그: 특전사부대(★2·보정) + 주인공, 모든 진영 기지·전 유닛 비율, 결계·심장 → 차원문 → 도착
 let G = mk('s2_0'); const el = mine(G).filter(u => (u.buffs || []).some(b => b.id === 'elite'));
@@ -65,11 +64,6 @@ run(G, 302); ok(G.over && /무너/.test(G.camp.result.why), '4장 시간 초과 
 G = mk('s2_5'); ok(G.primal, '원시 지구 표시'); const h5 = heroOf(G), w5 = mine(G).find(u => D[u.def].gather); for (const u of [h5, w5]) { u.x = u.px = 40; u.y = u.py = 60; u.order = null; } run(G, 1); ok(G.camp.stage === 1 && G.teams[0].res.ore >= 700, '빈터 → 보급 캡슐');
 C.building(G, 0, 'p_hq', 40, 52); C.building(G, 0, 'p_barracks', 48, 60); C.building(G, 0, 'p_depot', 32, 60); C.building(G, 0, 'p_depot', 32, 64); run(G, 1); ok(G.over && G.camp.result.win, '기지 세우면 성공');
 
-// 5. 진영 전투: 본진 무너뜨리기(대륙의 끝은 두 세력 모두)
-G = mk('s2_9'); for (const e of G.ents) if (e.team === 1 && D[e.def].dropoff) RTS.kill(G, e); run(G, 1); ok(!G.over, '한 세력만으로는 끝나지 않음');
-for (const e of G.ents) if (e.team === 2 && D[e.def].dropoff) RTS.kill(G, e); run(G, 1); ok(G.over && G.camp.result.win, '두 세력 본진 → 성공');
-G = mk('s2_8'); ok(G.camp.flags.ponds.length === 3, '산란못 3'); RTS.kill(G, heroOf(G)); run(G, 1); ok(G.over && /한별/.test(G.camp.result.why), '진영 전투도 주인공 쓰러지면 실패');
-
 // 5-1. 1편 최종장: 심장을 멈추면 → 홀림이 풀림 → 차원문이 열리는 장면 → 사람 부대가 걸어 들어감 → 성공(시즌2 첫 화면 표시용 s2intro)
 G = mk('h3', 'hard'); ok(RTS.campDef('h3').s2intro, '최종장 → 시즌2 첫 화면');
 for (const id of G.camp.flags.wards) RTS.kill(G, G.byId[id]); run(G, 2); RTS.kill(G, G.byId[G.camp.flags.heart[0]]); run(G, 2);
@@ -81,11 +75,10 @@ ok(mine(G).filter(u => u.inside).length >= G.camp.flags.inN - 1 && G.camp.flags.
 
 // 6. 해금
 let st = RTS.campStatus({ done: {} }); const g = id => RTS.campGroup(id);
-ok(!st.open('s2_0') && !st.visible(g('s2pro')) && !st.visible(g('s2maze')) && !st.visible(g('s2war')), '1편 최종장 전에는 광맥전선2가 보이지 않음');
+ok(!st.open('s2_0') && !st.visible(g('s2pro')) && !st.visible(g('s2maze')), '1편 최종장 전에는 광맥전선2가 보이지 않음');
 st = RTS.campStatus({ done: { s2_0: {}, s2_1: {} } }); ok(!st.open('s2_2') && !st.visible(g('s2maze')), '최종장 없이 기록만 있어도 숨김');
 st = RTS.campStatus({ done: { h3: { best: 1 } } }); ok(st.open('s2_0') && !st.open('s2_1') && !st.open('s2_6') && st.visible(g('s2maze')), '최종장 → 프롤로그만 열림(미로 묶음은 잠긴 채 보임)');
 st = RTS.campStatus({ done: { h3: {}, s2_0: { best: 1 } } }); ok(st.open('s2_1') && !st.open('s2_2'), '프롤로그 → 미로 1장');
-st = RTS.campStatus({ done: { h3: {}, s2_0: {}, s2_1: {}, s2_2: {}, s2_3: {}, s2_4: {}, s2_5: {} } }); ok(st.open('s2_6') && !st.open('s2_7'), '미로 끝 → 진영 전투');
 ok(RTS.campStatus({ done: {} }).open('p1'), '전편 캠페인은 그대로');
 
 // 7. 결정성·저장 복원(물 미로)

@@ -10,12 +10,27 @@
     ell(c, -1, -7.5, 3.2, 2.2, GOLD, OUT, .8); ell(c, -1, 7.5, 3.2, 2.2, GOLD, OUT, .8); // 금빛 어깨
     const k = .6 + .4 * Math.sin((s.t || 0) * .2); c.globalAlpha = .55 + .35 * k; dot(c, 1, 0, 2.2, '#fffbe0'); c.globalAlpha = 1; dot(c, 1, 0, 1.1, '#ffe27a'); // 가슴 빛
     c.restore(); };
-  // 주인공 빛(render.js가 매 프레임 유닛 아래·위에 부른다): 발밑 금빛 고리와 빛 번짐
-  RTS.heroGlow = function (c, x, y, r, t, light) { const k = .5 + .5 * Math.sin(t * .1);
-    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, r * .3, x, y, r * 2.2); g.addColorStop(0, `rgba(255,226,140,${.28 + .12 * k})`); g.addColorStop(1, 'rgba(255,200,90,0)');
+  // ── 지휘관 벨카(2026-12, 철갑회 지도자): 그림자 기사 그림 1.5배 + 은빛 망토·청록 연산핵 빛 ──
+  U.hero_i = function (c, p, s) { c.save(); c.scale(1.5, 1.5);
+    poly(c, [-6, -7, -15, -10, -18, 0, -15, 10, -6, 7], grad(c, -18, -10, -6, 10, '#eef8ff', '#6f8ea8'), OUT, .9); // 은빛 망토
+    U.super_duelist(c, p, s);
+    ell(c, -1, -7.5, 3, 2, '#bfe9ff', OUT, .8); ell(c, -1, 7.5, 3, 2, '#bfe9ff', OUT, .8);
+    const k = .6 + .4 * Math.sin((s.t || 0) * .2); c.globalAlpha = .55 + .35 * k; dot(c, 1, 0, 2.2, '#e8fbff'); c.globalAlpha = 1; dot(c, 1, 0, 1.1, '#7fe4ff');
+    c.restore(); };
+  // ── 여왕 세라(2026-12, 포자군락 지도자): 땅굴 독충왕 그림 1.4배 + 보랏빛 날개막·왕관 빛 ──
+  U.hero_s = function (c, p, s) { c.save(); c.scale(1.4, 1.4); const f = Math.sin((s.t || 0) * .18) * 1.2;
+    poly(c, [-2, -6, -12, -15 - f, -16, -6, -8, -2], 'rgba(214,150,255,.55)', OUT, .7); poly(c, [-2, 6, -12, 15 + f, -16, 6, -8, 2], 'rgba(214,150,255,.55)', OUT, .7); // 날개막
+    U.super_venom(c, p, s);
+    for (let i = -1; i <= 1; i++) dot(c, 7, i * 2.6, 1, '#ffd6ff');
+    const k = .6 + .4 * Math.sin((s.t || 0) * .2); c.globalAlpha = .55 + .35 * k; dot(c, 2, 0, 2.2, '#f6e6ff'); c.globalAlpha = 1; dot(c, 2, 0, 1.1, '#d48cff');
+    c.restore(); };
+  // 주인공 빛(render.js가 매 프레임 유닛 아래·위에 부른다): 발밑 고리와 빛 번짐. col = 유닛의 glow 색(없으면 금빛)
+  const hex = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+  RTS.heroGlow = function (c, x, y, r, t, light, col) { const k = .5 + .5 * Math.sin(t * .1), C0 = col || '#ffe28c';
+    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, r * .3, x, y, r * 2.2); g.addColorStop(0, hex(C0, .28 + .12 * k)); g.addColorStop(1, hex(C0, 0));
     c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * 2.2, r * 1.7, 0, 0, TAU); c.fill(); c.restore();
-    c.strokeStyle = `rgba(255,230,150,${.45 + .3 * k})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y + 2, r * 1.15, r * .8, 0, 0, TAU); c.stroke();
-    if (light) light(x, y, r * 6, [1, .86, .5], .55 + .2 * k); };
+    c.strokeStyle = hex(C0, .45 + .3 * k); c.lineWidth = 1.6; c.beginPath(); c.ellipse(x, y + 2, r * 1.15, r * .8, 0, 0, TAU); c.stroke();
+    if (light) { const n = parseInt(C0.slice(1), 16); light(x, y, r * 6, [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255], .55 + .2 * k); } };
 
   // ── 물 유닛(위에서 본 모습, 물 위에 떠서 조금 흔들린다) ──
   const bob = s => Math.sin((s.t || 0) * .15) * .4;
@@ -144,6 +159,16 @@
       B.hexPrism(c, w / 2, d * .62, 10, 0, 8, '#3a2a58'); B.cone(c, w / 2, d * .62, 7, 8, 40, '#8a5cd8'); },
     live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .15); B.glow(c, w / 2, d * .62 - 30, 16 + k * 6, '#c08cff', .5 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 30, 60, '#b07cff', .6 + .3 * k);
       for (let i = 0; i < 3; i++) { const a = s.t * .05 + i * 2.09, x = w / 2 + Math.cos(a) * 14, y = d * .62 - 24 + Math.sin(a) * 6; c.fillStyle = '#e6d2ff'; c.fillRect(x - 1, y - 1, 2, 2); } } };
+
+  // 잿빛 조각(2026-12): 차원문을 따라 넘어온 잿빛 결정 무리. 회색 결정 + 어두운 연기 같은 빛
+  A.n_shard = { H: 50, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(40,40,48,.4)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .48, d * .34, 0, 0, TAU); c.fill();
+      B.cone(c, w * .32, d * .66, 5, 5, 22, '#5d6068'); B.cone(c, w * .7, d * .6, 5, 5, 26, '#6a6d76'); B.cone(c, w / 2, d * .62, 7, 7, 40, '#8a8d96'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .11); B.glow(c, w / 2, d * .62 - 28, 14 + k * 5, '#a8aab8', .35 + .25 * k);
+      for (let i = 0; i < 3; i++) { const a = s.t * .04 + i * 2.09, x = w / 2 + Math.cos(a) * 12, y = d * .62 - 18 - ((s.t * .4 + i * 9) % 26); c.fillStyle = 'rgba(70,70,80,.55)'; c.beginPath(); c.arc(x, y, 2.2, 0, TAU); c.fill(); } } };
+  A.n_spire = { H: 96, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(30,30,38,.45)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .5, d * .36, 0, 0, TAU); c.fill();
+      B.hexPrism(c, w / 2, d * .62, 14, 0, 10, '#3a3a44'); for (const [dx, h] of [[-.28, 40], [.3, 46], [-.12, 58], [.14, 52]]) B.cone(c, w / 2 + dx * w, d * .6, 5, 5, h, '#6c6e78'); B.cone(c, w / 2, d * .62, 9, 9, 88, '#9a9ca6'); },
+    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .09); B.glow(c, w / 2, d * .62 - 80, 20 + k * 8, '#b8b8c8', .45 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 70, 70, '#9090a8', .4 + .2 * k);
+      for (let i = 0; i < 5; i++) { const a = s.t * .03 + i * 1.26, x = w / 2 + Math.cos(a) * 18, y = d * .62 - 30 - ((s.t * .5 + i * 13) % 60); c.fillStyle = 'rgba(60,60,72,.5)'; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); } } };
 
   // 등대(2026-12-06, 3장 표식): 돌 받침 + 흰·빨강 줄무늬 탑 + 돌아가는 불빛. 화면 장식(통행 무관)
   function lighthouse(c, X, Y, t, light) { const H = 70;
