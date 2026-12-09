@@ -8,7 +8,7 @@ RTS.COOP_COLOR = [RTS.TEAM[0], RTS.TEAM[3], RTS.TEAM[1]];
 // 같은 진영이 둘 이상이면 뒤 팀은 아직 안 쓴 색으로 바꾼다(노랑 → 청록 → 연두). 팀 번호 순서라 두 기기에서 같다. 캠페인은 미션이 정한 대로 둔다
 RTS.ALT_COLOR = [{ main: '#ffd23f', dark: '#7a5c08', light: '#fff3c2' }, { main: '#3ce0c8', dark: '#10645a', light: '#c9fff6' }, RTS.TEAM[2]];
 RTS.teamPalette = function (G) { const used = new Set(), all = [...RTS.ALT_COLOR, ...Object.values(RTS.FACTION_COLOR)];
-  return G.teams.map((t, i) => { let c = G.coop && !G.camp ? RTS.COOP_COLOR[i] : RTS.FACTION_COLOR[t.faction];
+  return G.teams.map((t, i) => { let c = t.color || (G.coop && !G.camp ? RTS.COOP_COLOR[i] : RTS.FACTION_COLOR[t.faction]); // t.color: 미션이 정한 팀 색(3부 그림자 개척단·잿빛 군단)
     if (!G.camp && (!c || used.has(c))) c = all.find(x => !used.has(x)) || c; used.add(c); return c; }); };
 RTS.TEAM[RTS.TRIBE] = { main: '#7bd65a', dark: '#2f5e22', light: '#d9f7c6' }; // 잿빛 부족
 RTS.THEMES = {
