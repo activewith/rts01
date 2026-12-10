@@ -846,7 +846,14 @@ RTS.mount = function (root, opts = {}) {
   const campLv = (M, lv) => { const L = RTS.campLevels(M); return L.includes(lv) ? lv : L[Math.min(1, L.length - 1)]; };
   const goalBrief = g => g.brief || (typeof g.text === 'function' ? '목표 달성' : g.text);
   // ── 학습 미션(src/data/learn.js) ── 맞히면 통과. 틀리면 설명을 보고 새 문제. 두 번 연속 틀리면 보기 둘을 지워 준다. 기록은 진행 기록의 learnStat
-  const learnOn = () => app.settings.learn !== false, learnLv = () => (app.settings.learnLevel === undefined ? 1 : app.settings.learnLevel);
+  // ── 개발자 모드(2026-12): 첫 화면 '개발자 모드' → 암호. 이 기기에서 모든 캠페인 미션·시즌·특별 작전 장이 열리고 학습 관문을 건너뛴다 ──
+  const DEV_HASH = 2723530448, devHashOf = code => { let h = 2166136261; for (const ch of 'kjh-dev:' + code) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  const devOn = () => store.get('devMode') === '1'; app.devOn = devOn;
+  if (!RTS._devWrapped) { RTS._devWrapped = true; const st9 = RTS.campStatus; RTS.campStatus = function (p) { const s = st9(p); if (!(RTS._devOn && RTS._devOn())) return s;
+      s.groupOpen = () => true; s.open = id => !!RTS.campDef(id); s.visible = () => true; s.duoOpen = s.hidOpen = s.deepOpen = true; s.hint = false;
+      s.s2 = s.s2 || {}; for (const k of Object.keys(s.s2)) if (typeof s.s2[k] === 'boolean') s.s2[k] = true; Object.assign(s.s2, { open: true, proDone: true, mazeDone: true, arc1: true, arc2: true, arc3: true, end: true }); return s; }; }
+  RTS._devOn = devOn;
+  const learnOn = () => app.settings.learn !== false && !devOn(), learnLv = () => (app.settings.learnLevel === undefined ? 1 : app.settings.learnLevel);
   app.learnPass = {};
   // 학습 난이도 단계: 캠페인 진행·미션 난이도에 따라(RTS.learnStep). 표시: 「1~2학년 · 조금 어렵게」
   const learnStepOf = (id, lv) => { const M = RTS.campDef(id); return M ? RTS.learnStep(M, campLv(M, lv)) : 0; }, learnTag = (id, lv) => `${RTS.LEARN_LEVELS[learnLv()]} · ${RTS.learnStepName(learnStepOf(id, lv))}`;
@@ -928,10 +935,10 @@ RTS.mount = function (root, opts = {}) {
   app.startView = 'home';
   // ── 특별 작전 「빛의 훈장」(2026-12, src/engine/special.js·src/ui/special.js) ── 시즌 2를 다 깨면 첫 화면에 카드가 생긴다. 주소에 ?special=1을 붙여 열면 미리 볼 수 있다(이 기기에 기억)
   try { if (/[?&]special=1/.test(location.search)) store.set('spOpen', '1'); } catch (e) {}
-  const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1'));
+  const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1' || devOn()));
   function spOpen() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
       get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), learn: o => learnOpen(o), learnOn: () => learnOn(),
-      sfx: k => { if (snd) snd.sfx(k); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, onClose: () => renderMenu() });
+      sfx: k => { if (snd) snd.sfx(k); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu() });
     app.sp.open(); applyMusic(); }
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
@@ -947,12 +954,19 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
-        <p class="h-ver">${esc($('k-ver').textContent)}</p></div>`;
+        ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
+        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button></p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
-    el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); }; }
+    el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
+    el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); }; }
+  function devAsk() { const box = document.createElement('div'); box.className = 'k-dev'; box.innerHTML = `<div class="k-devbox"><h3>🛠 개발자 모드</h3><p>시험용으로 모든 캠페인 미션·시즌·특별 작전 장을 열고, 학습 문제를 건너뜁니다. 이 기기에만 적용됩니다.</p>
+      <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="암호"><p class="k-deverr" hidden>암호가 맞지 않습니다</p><div class="k-go"><button class="k-primary" data-d="ok">켜기</button><button data-d="no">취소</button></div></div>`;
+    $('k-start').appendChild(box); const inp = box.querySelector('input'); inp.focus();
+    const ok = () => { if (devHashOf(inp.value.trim()) === DEV_HASH) { store.set('devMode', '1'); box.remove(); notice('개발자 모드를 켰습니다. 모든 미션이 열렸습니다', 'ok'); renderMenu(); } else { box.querySelector('.k-deverr').hidden = false; inp.value = ''; inp.focus(); } };
+    box.querySelector('[data-d="ok"]').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); }; box.querySelector('[data-d="no"]').onclick = () => box.remove(); }
   // ── 프로필·온라인 저장(2026-12, src/ui/sync.js) ── 첫 화면 '👤' 버튼. 프로필마다 캠페인·빛·하던 게임·이름이 따로. 보호자 설정·놀이 시간·횟수는 기기 단위
   const profAcctTag = () => { const m = store.meta(); return m && m.acct ? (m.acct.sess ? ' ☁' : ' ⚠') : ''; };
   const ERRS = { pin: '아이디 또는 PIN이 맞지 않습니다', id: '아이디는 영문 소문자·숫자·한글·_- 2~16자로 넣으세요', net: '서버에 닿지 않습니다. 인터넷 연결을 확인하세요', nourl: '서버 주소가 아직 설정되지 않았습니다', big: '기록이 너무 큽니다', exists: '이미 있는 아이디입니다', server: '서버 오류', nodb: '서버에 DB가 연결되지 않았습니다' };
@@ -1578,7 +1592,7 @@ RTS.mount = function (root, opts = {}) {
     const sh = el.querySelector('#s-perfshare'); if (sh) sh.onclick = () => { const mi = el.querySelector('#s-perfmemo'); perfShare(mi ? mi.value.trim() : ''); };
     const cl = el.querySelector('#s-perfclear'); if (cl) cl.onclick = () => { store.del('perf'); store.del('perfSeen'); renderSettings(); }; }
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); const G = app.G; if (!G) return;
+  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }

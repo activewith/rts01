@@ -97,7 +97,7 @@
   // o: { fac, ch(0~2), sec(0~2), cid, up, rank, badge, level, seed, carry({ore,kills,spawned,cages,deaths}) }
   SP.create = function (o) { const C = SP.chapter(o.fac, o.ch), sec = C.secs[o.sec], st = SP.stats(o.cid, o.up, o), L = SP.LEVELS[o.level || 'normal'];
     const S = { o, C, sec, st, L, mode: sec.mode === 'boss' ? sec.arena : sec.mode, boss: sec.mode === 'boss', t: 0, seed: (o.seed >>> 0) || 1, cam: { x: 0 }, dist: 0, state: 'say', sayI: 0,
-      p: { x: 60, y: GY - 22, w: 12, h: 22, vx: 0, vy: 0, hp: st.hp, face: 1, ground: true, inv: 1, fire: 0, spT: st.spCd * .5, jumps: 0, hover: 0, safeX: 60, aegis: st.aegis },
+      p: { x: 60, y: GY - 28, w: 12, h: 28, vx: 0, vy: 0, hp: st.hp, face: 1, ground: true, inv: 1, fire: 0, spT: st.spCd * .5, jumps: 0, hover: 0, safeX: 60, aegis: st.aegis },
       pb: [], eb: [], foes: [], items: [], fx: [], warn: [], ev: [], spawnI: 0, waveI: 0, nextId: 1,
       score: Object.assign({ ore: 0, kills: 0, spawned: 0, cages: 0, deaths: 0, hits: 0 }, o.carry || {}) };
     if (S.mode === 'vert') { S.p.x = W / 2; S.p.y = H - 40; S.p.w = 14; S.p.h = 16; }
@@ -128,7 +128,7 @@
     if (p.fire <= 0) { p.fire = st.int; const dirs = st.spread === 3 ? [-.18, 0, .18] : [0];
       let a; if (S.mode === 'vert') a = -Math.PI / 2; else if (inp.y < -.5) { const up = Math.abs(inp.x) > .3 ? -Math.PI / 4 : -Math.PI / 2; a = up === -Math.PI / 2 ? up : (p.face > 0 ? up : Math.PI - up); }
       else { a = p.face > 0 ? 0 : Math.PI; const t = SP.autoAim(S); if (t) a = t; } // 자동 조준: 앞쪽 60° 안의 가장 가까운 적(우리 포함)
-      const ox = p.x + p.w / 2 + (S.mode === 'side' ? p.face * 8 : 0), oy = p.y + (S.mode === 'side' ? 9 : 0);
+      const ox = p.x + p.w / 2 + (S.mode === 'side' ? p.face * 10 : 0), oy = p.y + (S.mode === 'side' ? 11 : 0);
       for (const d of dirs) S.pb.push({ x: ox, y: oy, vx: Math.cos(a + d) * st.spd, vy: Math.sin(a + d) * st.spd, dmg: st.dmg, t: 0, pierce: st.pierce && S.mode === 'vert' ? 3 : 0, hitIds: [] });
       ev(S, 'shot'); }
     if (inp.sp && p.spT <= 0) special(S);
@@ -162,8 +162,8 @@
     else if (S.mode === 'side' && p.x >= S.len - 50) { S.state = 'won'; ev(S, 'secDone'); }
     else if (S.mode === 'vert' && S.dist >= S.sec.len && !S.foes.some(e => !e.dead)) { S.state = 'won'; ev(S, 'secDone'); } };
 
-  SP.autoAim = function (S) { const p = S.p, ox = p.x + p.w / 2, oy = p.y + 9; let best = null, bd = 330;
-    for (const e of S.foes) { if (e.dead) continue; const dx = e.x + e.w / 2 - ox, dy = e.y + e.h / 2 - oy, d = Math.hypot(dx, dy); if (d > bd || dx * p.face <= 0) continue; if (Math.abs(Math.atan2(dy, Math.abs(dx))) > 1.05) continue; bd = d; best = Math.atan2(dy, dx); }
+  SP.autoAim = function (S) { const p = S.p, ox = p.x + p.w / 2, oy = p.y + 11; let best = null, bd = 330;
+    for (const e of S.foes) { if (e.dead) continue; const dx = e.x + e.w / 2 - ox, dy = e.y + e.h / 2 - oy, d = Math.hypot(dx, dy); if (d > bd || dx * p.face <= 0) continue; if (Math.abs(Math.atan2(dy, Math.abs(dx))) > (dy > 0 ? 1.3 : 1.05)) continue; bd = d; best = Math.atan2(dy, dx); }
     return best; };
   function damage(S, n) { const p = S.p; if (p.inv > 0) return; if (p.aegis) { p.aegis = false; p.inv = 1; ev(S, 'aegis'); fx(S, 'ring', p.x + 6, p.y + 10, { life: .5 }); return; }
     p.hp -= n; p.inv = 1.6; S.score.hits++; ev(S, 'hurt'); fx(S, 'hurt', p.x + 6, p.y + 10); }
@@ -174,7 +174,7 @@
     if (!F.boss && rnd(S) < .06) S.items.push({ k: 'heal', x: cx, y: cy, fall: S.mode === 'side' }); }
   function special(S) { const p = S.p, st = S.st; p.spT = st.spCd; ev(S, 'special', { kind: st.sp });
     if (st.sp === 'snipe') { // 앞쪽(종스크롤은 위쪽) 한 줄을 꿰뚫는다
-      const cx = p.x + p.w / 2, cy = p.y + 9; for (const e of S.foes) { if (e.dead) continue; const inLine = S.mode === 'vert' ? (Math.abs(e.x + e.w / 2 - cx) < e.w / 2 + 8 && e.y < p.y) : (Math.abs(e.y + e.h / 2 - cy) < e.h / 2 + 8 && (e.x + e.w / 2 - cx) * p.face > 0); if (inLine) hurt(S, e, st.spDmg); }
+      const cx = p.x + p.w / 2, cy = p.y + 11; for (const e of S.foes) { if (e.dead) continue; const inLine = S.mode === 'vert' ? (Math.abs(e.x + e.w / 2 - cx) < e.w / 2 + 8 && e.y < p.y) : (Math.abs(e.y + e.h / 2 - cy) < e.h / 2 + 8 && (e.x + e.w / 2 - cx) * p.face > 0); if (inLine) hurt(S, e, st.spDmg); }
       fx(S, 'beam', cx, cy, { dir: S.mode === 'vert' ? 'up' : (p.face > 0 ? 'right' : 'left'), life: .35 }); }
     else { const cx = p.x + p.w / 2, cy = p.y + p.h / 2; for (const e of S.foes) if (!e.dead && Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) < st.spR + e.w / 2) hurt(S, e, st.spDmg);
       for (const b of S.eb) if (Math.hypot(b.x - cx, b.y - cy) < st.spR * 1.2) b.dead = true; fx(S, 'nova', cx, cy, { r: st.spR, life: .45 }); } }
@@ -182,6 +182,7 @@
   // ── 횡스크롤: 달리기·점프(짧은 비행/2단)·구덩이·발판 ──
   function stepSide(S, inp, dt) { const p = S.p, st = S.st, prevB = p.y + p.h;
     p.vx = (inp.x || 0) * st.speed; if (inp.x > .2) p.face = 1; else if (inp.x < -.2) p.face = -1;
+    else { let nd = 260, nf = 0; for (const e of S.foes) { if (e.dead || SP.FOES[e.type].cage) continue; const d = Math.abs(e.x + e.w / 2 - p.x - p.w / 2); if (d < nd && d > 6) { nd = d; nf = Math.sign(e.x + e.w / 2 - p.x - p.w / 2); } } if (nf) p.face = nf; } // 가만히 있으면 가까운 적 쪽을 본다
     if (inp.jumpHit) { if (p.ground) { p.vy = -st.jump; p.ground = false; p.jumps = 1; p.hover = st.hover; ev(S, 'jump'); } else if (st.air === 'double' && p.jumps < 2) { p.vy = -st.jump * .9; p.jumps = 2; ev(S, 'jump'); fx(S, 'puff', p.x + 6, p.y + p.h); } }
     p.vy += GRAV * dt; if (st.air === 'hover' && inp.jump && !p.ground && p.vy > 0 && p.hover > 0) { p.vy = Math.min(p.vy, 30); p.hover -= dt; if (Math.floor(S.t * 20) % 3 === 0) fx(S, 'jet', p.x + 6, p.y + p.h); }
     // 가로: 높은 땅 턱에 막힘
@@ -276,7 +277,7 @@
     if (S.mode === 'side') { inp.x = 1;
       const cage = S.foes.find(e => !e.dead && e.type === 'cage' && Math.abs(e.x - p.x) < 140);
       if (cage) { if (cage.x < p.x - 10) inp.x = -.6; else if (cage.x - p.x < 90) inp.x = 0; }
-      const blocking = S.locked && S.foes.find(e => !e.dead && !SP.FOES[e.type].cage && e.x + e.w > S.cam.x - 10); if (blocking && blocking.x < p.x) inp.x = -.5;
+      const blocking = S.locked && S.foes.find(e => !e.dead && !SP.FOES[e.type].cage && e.x + e.w > S.cam.x - 10); if (blocking && blocking.x < p.x) inp.x = -.5; if (blocking && Math.abs(blocking.x - p.x) < 40 && blocking.y > p.y + 30) inp.x = 1;
       const ahead = p.x + p.w + 16, gHere = groundAt(S, p.x + 6), gA = groundAt(S, ahead);
       if (p.ground && (gA == null || (gHere != null && gA < gHere - 6))) inp.jumpHit = true;
       if (p.ground && S.eb.some(b => !b.g && Math.abs(b.y - (p.y + 12)) < 14 && (b.x - (p.x + 6)) * Math.sign(b.vx) < 0 && Math.abs(b.x - (p.x + 6)) < 55)) inp.jumpHit = true;
