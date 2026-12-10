@@ -91,7 +91,7 @@ RTS.mount = function (root, opts = {}) {
     if (ac && !snd && RTS.Sound) snd = RTS.Sound(ac, () => ({ sfx: muted ? 0 : app.settings.volume / 100, speech: muted ? 0 : (app.settings.speech === undefined ? 100 : app.settings.speech) / 100, low: !!app.settings.lowSpec })); if (snd && !app.clipsAsked) { app.clipsAsked = true; snd.preload(Object.values(RTS.VOICE_FILES).map(f => RTS.VOICE_BASE + f)); } };
   // 배경음악: 메뉴·대기실은 잔잔한 곡, 게임 중에는 전투 곡. 음성 채팅으로 상대 목소리가 들어오는 동안은 음악을 줄인다
   // 상대 음성·캐릭터 대사 중에는 음악을 줄인다
-  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
+  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.sp && app.sp.shown() ? app.sp.track() : app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
   // 곡 고르기: 캠페인은 미션의 music, 없으면 지금 단계 목표 종류(지점 이동 → 탐험, 버티기·지키기 → 방어), 그 밖에는 내 진영 곡
   function musicTrack(G) { const me = G.teams[app.team], fac = me && RTS.MUSIC_SONGS[me.faction] ? me.faction : 'game'; if (!G.camp) return fac; const M = RTS.campDef(G.camp.id); if (!M) return fac; if (M.music) return M.music;
     const S = M.stages[Math.max(0, G.camp.stage)]; if (!S) return fac; const goals = S.goals.filter(g => { const [c, n] = g.key ? [G.camp.flags[g.key] || 0, g.acc ? (typeof g.need === 'function' ? g.need(G) : g.need) : 1] : g.prog(G); return c < n; });
@@ -566,7 +566,7 @@ RTS.mount = function (root, opts = {}) {
   const offKey = e => { keys[e.key] = false; };
   window.addEventListener('keydown', onKey); window.addEventListener('keyup', offKey);
   // ── 설정 메뉴: RTS.SETTINGS를 읽어 자동 생성한다. 게임 중에는 일시정지되고 바로 적용된다 ──
-  const liveGame = () => app.G && !app.demo && !app.G.over;
+  const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
   const fmtSet = (s, v) => s.type === 'toggle' ? (v ? '켬' : '끔') : s.labels ? s.labels[v - s.min] : s.zero && v === 0 ? s.zero : v + (s.unit || '');
   function setValue(s, v) { app.settings[s.id] = v; store.set('settings', JSON.stringify(app.settings)); if (s.id === 'music') applyMusic(); if (s.id === 'voiceVol') $('k-voiceout').volume = v / 100; if (liveGame() && !app.net && !s.client && !s.startOnly) RTS.cfg(app.G)[s.id] = v; }
   function renderSettings() { const el = $('k-set'), live = liveGame(), src = id => live && !RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === id).client ? (RTS.cfg(app.G)[id] ?? app.settings[id]) : app.settings[id];
@@ -926,6 +926,13 @@ RTS.mount = function (root, opts = {}) {
 
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
   app.startView = 'home';
+  // ── 특별 작전 「빛의 훈장」(2026-12, src/engine/special.js·src/ui/special.js) ── 시즌 2를 다 깨면 첫 화면에 카드가 생긴다. 주소에 ?special=1을 붙여 열면 미리 볼 수 있다(이 기기에 기억)
+  try { if (/[?&]special=1/.test(location.search)) store.set('spOpen', '1'); } catch (e) {}
+  const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1'));
+  function spOpen() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
+      get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), learn: o => learnOpen(o), learnOn: () => learnOn(),
+      sfx: k => { if (snd) snd.sfx(k); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, onClose: () => renderMenu() });
+    app.sp.open(); applyMusic(); }
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     const pct = r.next ? Math.round((g.light - r.base) / (r.next - r.base) * 100) : 100, low = app.settings.lowSpec ? ' low' : '';
@@ -936,7 +943,7 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1><span class="h-gem" aria-hidden="true"></span>${esc(S.title)}</h1><p>${esc(S.tag)}</p></div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
-        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}</div>
+        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 훈장」</b><span class="h-sb">시즌 2와 3 사이. 대장 한별이나 견습 지휘관이 되어 직접 싸우는 액션 슈팅. 훈장을 모아 능력을 강화한다</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}</div>
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
@@ -944,6 +951,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
+    const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); }; }
   // ── 프로필·온라인 저장(2026-12, src/ui/sync.js) ── 첫 화면 '👤' 버튼. 프로필마다 캠페인·빛·하던 게임·이름이 따로. 보호자 설정·놀이 시간·횟수는 기기 단위
   const profAcctTag = () => { const m = store.meta(); return m && m.acct ? (m.acct.sess ? ' ☁' : ' ⚠') : ''; };
@@ -1119,7 +1127,7 @@ RTS.mount = function (root, opts = {}) {
       if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
       if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
       if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
-      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`); }
+      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 훈장」이 열렸습니다!'); }
     const pendNow = later && RTS.campLearnPending(campLoad(), C.id), st = RTS.campStatus(campLoad()), canNext = win && next && (st.open(next.id) || pendNow) && RTS.campGroup(next.group).kind !== 'duo' && !net;
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';
@@ -1285,6 +1293,7 @@ RTS.mount = function (root, opts = {}) {
     return `${st} · 최근 ${days.length ? days.map(k => `${+k.slice(5, 7)}/${+k.slice(8)} ${Math.round(play.log[k] / 60)}분`).join(', ') : '기록 없음'}`; }
   function startRest(why) { const S = app.settings, now = Date.now(); if (app.net) nlog('놀이 시간 끝 → 쉬는 시간 시작(' + why + ')');
     if (app.G && !app.demo) app.toMenu(); // 혼자 하기는 저장, 둘이 하기는 다시 접속할 수 있게 나간다
+    if (app.sp) app.sp.stop(); // 특별 작전: 하던 장은 저장하지 않고 닫는다
     if (app.setOpen) toggleSettings();
     if (why === 'day') { const d = new Date(now); d.setHours(24, 0, 0, 0); play.restUntil = d.getTime(); } else play.restUntil = now + S.restMin * 60e3;
     play.why = why; play.used = 0; play.warned = 0; playEndAt = 0; playSave(); playBar(''); $('k-restp').innerHTML = '';
@@ -1402,7 +1411,7 @@ RTS.mount = function (root, opts = {}) {
   //   받는 기기: 기록을 덮어쓰고(이 기기 전용 설정은 그대로), 하던 게임이 있으면 바로 이어 한다.
   //   옮기는 것: 하던 게임(save), 캠페인 진행·학습 기록(camp2), 놀이 시간 기록(play), 틀리면 대기(learnWaitUntil), 메뉴 선택(cfg), 이름, 게임 설정(이 기기 전용 항목 제외).
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
-  const MOVE_KEYS = ['save', 'camp2', 'grow', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
+  const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
   function moveClose() { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); }
   function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8);background:rgba(10,16,26,.97);max-height:92vh;overflow:auto'; document.body.appendChild(el); }

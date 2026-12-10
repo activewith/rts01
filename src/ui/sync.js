@@ -10,7 +10,7 @@
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
   RTS.SYNC_URL = 'https://rts01-sync.aw-82b.workers.dev'; // Cloudflare Worker(worker/rts01-sync.js). 비우면 온라인 저장이 꺼진다
-  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
+  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
   const PK = new Set(RTS.PROFILE_KEYS), PRE = 'kjh-rts:';
 
   RTS.makeStore = function (ls) {
