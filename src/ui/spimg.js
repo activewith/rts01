@@ -1,5 +1,5 @@
 // 특별 작전 그림 파일(art/sp/*.webp). node build.js가 있는 파일만 RTS.SP_ART_FILES에 넣는다(목소리 파일과 같은 방식).
-// 파일이 없거나 아직 안 받았으면 get()이 null을 돌려주고, 그리는 쪽은 코드 그림(spart.js)으로 대신한다.
+// 파일이 없거나 아직 안 받았으면 get()이 null을 돌려주고, 그리는 쪽은 코드 그림으로 대신한다.
 // RTS.SP_ART_FILES = { 이름: { f: '큰 판', s: '작은 판(저사양)', w, h, face: [x, y, 크기](0~1 비율, 대사 얼굴 자르기) } }
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
