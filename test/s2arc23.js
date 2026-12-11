@@ -40,6 +40,9 @@ for (const [id, pts] of Object.entries(BASE)) for (const seed of [1, 5, 9]) { co
   for (const i of G.camp.flags.jelly) { const s = G.byId[i]; const p = RTS.asMv(D.p_boat, () => RTS.findPath(G, w.x, w.y, { x: s.x + 4, y: s.y })), l = p[p.length - 1]; ok(l && Math.hypot(l[0] - s.x, l[1] - s.y) < 6, '배로 해파리 곁 ' + [s.x, s.y] + ' → ' + (l && l.map(Math.round))); } }
 { const G = mk('s2b_4'); for (const id of G.camp.flags.deep) ok(G.byId[id], '4장 잿빛 조각'); ok(G.ents.some(e => e.def === 'w_kraken' && !e.dead && G.tiles[Math.floor(e.y) * G.w + Math.floor(e.x)] === 4), '심해 괴수는 깊은 물에'); ok(mine(G).filter(u => D[u.def].naval).length >= 5, '4장 함대'); }
 
+// 2-1. 닿을 수 없는 목표(물 건너 섬): 길 찾기를 틱마다 되풀이하지 않는다(sim.js pathFor0의 3초 대기)
+{ const G = mk('s2b_3'); run(G, 1); const j = G.byId[G.camp.flags.jelly[0]], u = RTS.spawn(G, 'p_rifle', 0, 40, 70); RTS.issue(G, u, { type: 'move', x: j.x, y: j.y }); const fp = RTS.findPath; let calls = 0; RTS.findPath = function (G2, x, y, goal) { if (Math.abs(x - u.x) < .01 && Math.abs(y - u.y) < .01 && Math.hypot(goal.x - j.x, goal.y - j.y) < 4) calls++; return fp.apply(this, arguments); };
+  for (let i = 0; i < 10 * RTS.HZ; i++) { RTS.step(G); if (!u.order) RTS.issue(G, u, { type: 'move', x: j.x, y: j.y }); } RTS.findPath = fp; ok(calls < 60, '닿을 수 없는 섬으로 10초: 길 찾기 ' + calls + '번'); }
 // 3. 지도자 규칙: 벨카·세라가 쓰러지면 실패
 { const G = mk('s2b_3'); run(G, 2); RTS.kill(G, L(G, 'sera')); run(G, 2); ok(G.over && !G.camp.result.win && /세라/.test(G.camp.result.why), '세라 쓰러짐 → 실패'); }
 { const G = mk('s2b_1'); run(G, 2); RTS.kill(G, L(G, 'belka')); run(G, 2); ok(G.over && !G.camp.result.win && /벨카/.test(G.camp.result.why), '벨카 쓰러짐 → 실패'); }

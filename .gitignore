@@ -1,2 +1,4 @@
 node_modules/
 *.png
+!tools/gemini_mark.png
+__pycache__/

@@ -13,7 +13,7 @@
   const spire = E.n_spire, seal = E.n_seal;
   RTS.mod({ entities: {
     // 심해 괴수: 깊은 물에서만 다니는 거대한 촉수 짐승(짐승 팀, 생산 불가)
-    w_kraken: { kind: 'unit', name: '심해 괴수', abbr: '심', art: 'w_kraken', naval: true, wild: true, r: 1.4, hp: 1500, armor: 3, speed: 2.8, sight: 9, supply: 0, cost: { ore: 0 }, time: 1, tags: ['bio'],
+    w_kraken: { kind: 'unit', name: '심해 괴수', abbr: '심', art: 'w_kraken', naval: true, wild: true, r: 1.4, hp: 1100, armor: 3, speed: 2.8, sight: 9, supply: 0, cost: { ore: 0 }, time: 1, tags: ['bio'],
       weapon: { damage: 40, range: 2.4, cooldown: 1.4, splash: 1, air: false }, desc: '바다 깊은 곳 잿빛에 홀린 거대한 촉수 괴수. 배와 물가를 휘감아 부순다' },
     n_seaheart: Object.assign({}, spire, { name: '잿빛 바다심장', abbr: '심', art: 'n_seaheart', size: [4, 4], hp: 6000, armor: 4, desc: '바다 깊은 곳에서 자란 거대한 잿빛 덩어리. 바다를 아프게 하고 괴수를 홀린다' }),
     n_lord: Object.assign({}, spire, { name: LORD, abbr: '군', art: 'n_lord', size: [5, 5], hp: 9000, armor: 5, sight: 10, desc: '잿빛 조각이 모두 모여 첫 빛을 덮은 것. 잿빛 심장이 남긴 마지막 꿈' }),
@@ -39,7 +39,7 @@
       clear: [[10, 40, 7], [34, 24, 5], [40, 58, 5], [66, 40, 6], [92, 22, 5], [94, 60, 5], [118, 40, 6]] },
     b2_heart: { name: '원시 지구 · 바다의 심장', gen: 'free', camp: true, w: 120, h: 104, theme: 'jungle', desc: '캠페인 · 바다 한가운데 섬에서 거대한 잿빛이 맥동한다',
       bases: [{ x: 16, y: 90 }, { x: 16, y: 14 }, { x: 104, y: 90 }, { x: 104, y: 14, ore: 5, vents: 1 }, { x: 14, y: 52, ore: 5, vents: 1 }],
-      water: [[60, 52, 30]], fords: [[28, 52, 54, 52, 2.6]], clear: [[60, 52, 7], [46, 38, 3.5], [74, 38, 3.5], [60, 72, 3.5]], rocks: [[40, 96, 2.5], [80, 8, 2.5], [100, 52, 3]] },
+      water: [[60, 52, 30]], fords: [[28, 52, 54, 52, 2.6], [57, 47, 47, 39, 2.2], [63, 47, 73, 39, 2.2], [60, 58, 60, 70, 2.2]], clear: [[60, 52, 7], [46, 38, 3.5], [74, 38, 3.5], [60, 72, 3.5]], rocks: [[40, 96, 2.5], [80, 8, 2.5], [100, 52, 3]] },
     // ── 3부 「첫 빛」 ──
     c3_council: { name: '원시 지구 · 맹세의 돌', gen: 'free', camp: true, w: 112, h: 96, theme: 'jungle', desc: '캠페인 · 오래된 돌이 선 빈터. 세 진영이 처음으로 한자리에 모인다',
       bases: [{ x: 18, y: 78 }, { x: 18, y: 18 }, { x: 94, y: 80 }, { x: 94, y: 16 }, { x: 56, y: 88, ore: 5, vents: 1 }],
@@ -84,7 +84,8 @@
   // 짐승(1부)·심해 괴수·바다 무리
   const beasts = (G, kind, x, y, tgt) => { const L = RTS.S2_ARC1.packs[kind], n = C().n(G, L.length), list = []; for (let i = 0; i < n; i++) list.push(L[i % L.length]); return C().spawnAt(G, C().npc(G), list, x, y, tgt); };
   const target = (G, from) => heroOf(G) || C().nearest(G, undefined, from);
-  const kraken = (G, x, y, n) => { const t = target(G, { x, y }); return C().spawnAt(G, C().npc(G), Array(n || 1).fill('w_kraken'), x, y, t && { x: t.x, y: t.y }); };
+  // 심해 괴수는 한꺼번에 최대 2마리(어려움 3)까지만: 쌓이면 물가 기지가 감당하지 못한다(자동 플레이 2부 5장: 28분에 28마리)
+  const kraken = (G, x, y, n) => { const alive = G.ents.filter(e => e.def === 'w_kraken' && !e.dead).length; if (alive >= (G.camp.level === 'hard' ? 3 : 2)) return []; const t = target(G, { x, y }); return C().spawnAt(G, C().npc(G), Array(n || 1).fill('w_kraken'), x, y, t && { x: t.x, y: t.y }); };
   const sea = (G, team, x, y, n) => { const t = C().nearest(G, undefined, { x, y }); if (t) C().spawnAt(G, team, C().army(C().fac(G, team), 'sea', C().n(G, n)), x, y, { x: t.x, y: t.y }); };
   const raid = (G, team, from, tier, n, say, who) => { const t = C().nearest(G, undefined, from); if (!t || team < 0) return; C().spawnAt(G, team, C().army(C().fac(G, team), tier, C().n(G, n)), from.x, from.y, { x: t.x, y: t.y }); if (say) RTS.campSay(G, who || AIDE, say); };
   const tierOf = K.tierOf;
@@ -141,27 +142,27 @@
       teams: [{ role: 'me', faction: 'pioneers', base: null, noBase: true }, { role: 'foe', faction: 'swarm', base: null, noBase: true, name: SWARM_W }, { role: 'npc', faction: 'swarm', name: '심해의 무리' }],
       brief: ['끝없는 바다. 작은 섬들을 잇는 여울만 걸어서 건널 수 있다. 바다 밑에서는 잿빛에 홀린 심해 괴수가 깨어났다.', '함대(잠항정·고속정·수송선)로 바다를 지키며, 섬 셋에 박힌 잿빛 조각을 부숴라. 그다음 동쪽 끝 섬, 깊은 바다의 문턱에 닿아라.', '한별·벨카·세라와 공병 1기 이상을 지켜라.'],
       setup(G, carry) { G.primal = true; hero(G, 8, 40); leader(G, 'belka', 10, 36); leader(G, 'sera', 10, 44); squadFrom(G, 12, 40, carry); supply(G);
-        for (const [d, x, y] of [['p_sub', 20, 32], ['p_sub', 20, 48], ['p_boat', 18, 28], ['p_boat', 18, 52], ['p_transport', 22, 40], ['i_eel', 24, 30]]) mk(G, me, d, x, y, 1);
+        for (const [d, x, y] of [['p_sub', 20, 32], ['p_sub', 20, 48], ['p_boat', 18, 28], ['p_boat', 18, 52], ['p_transport', 22, 40], ['i_eel', 24, 30]]) mk(G, me, d, x, y, 1); for (let i = 0; i < 2; i++) mk(G, me, 'p_worker', 6, 38 + i * 2, 0); // 여울에서 심해 괴수에게 공병을 잃기 쉬워 둘 더
         shards(G, 'deep', [[40, 58], [92, 22], [94, 60]], 'n_shard', ['s_claw', 's_spitter', 's_claw']); const n = C().npc(G);
         for (const [x, y] of [[52, 18], [52, 66], [80, 40], [106, 20]]) C().spawnAt(G, n, ['s_lurker', 's_swimmer'], x, y); C().spawnAt(G, n, ['w_kraken'], 80, 70); },
       stages: [
         { say: [[SERA, '이 바다 밑에 커다란 잿빛이 있다. 섬마다 박힌 조각이 그 뿌리다.'], [BELKA, '함대는 물을, 우리는 여울을 맡는다.'], [AIDE, '심해 괴수는 물에서만 다녀요! 여울 한가운데선 조심해요!']], marks: marksOf('deep', '잿빛 조각'), goals: [razeIds('deep', '섬 셋의 잿빛 조각 부수기', '잿빛 조각')] },
         { say: [[SERA, '뿌리가 끊겼다. 깊은 곳의 잿빛이 화가 났다.'], [HERO, '동쪽 끝 섬으로!']], goals: [exitGoal('exit', 118, 40, 5, '동쪽 끝 섬(깊은 바다의 문턱)에 도착 (한별 + 공병)', '바다의 문턱')] }],
-      events: [{ every: 50, from: 40, run: (G, n) => { const [x, y] = pickR(G, [[52, 8], [52, 72], [80, 8], [80, 72], [110, 70]]); if (n % 3 === 0) kraken(G, x, y); else { const t = target(G, { x, y }); if (t) C().spawnAt(G, C().npc(G), C().army('swarm', 'sea', C().n(G, 2 + Math.floor(n / 2))), x, y, { x: t.x, y: t.y }); }
+      events: [{ every: 50, from: 40, run: (G, n) => { const [x, y] = pickR(G, [[52, 8], [52, 72], [80, 8], [80, 72], [110, 70]]); if (n % 3 === 2) kraken(G, x, y); else { const t = target(G, { x, y }); if (t) C().spawnAt(G, C().npc(G), C().army('swarm', 'sea', C().n(G, 2 + Math.floor(n / 2))), x, y, { x: t.x, y: t.y }); }
         if (n === 3) RTS.campSay(G, AIDE, '바다가 출렁여요! 심해 괴수예요!'); } }, { stage: 1, at: 3, run: G => { kraken(G, 106, 70); kraken(G, 106, 10); } }],
       win: [[SERA, '여기서부터가 진짜 깊은 바다다.'], [WILDQ, '…먼 곳의 여왕이여… 너희가 왔구나…'], [SERA, '원시 여왕의 목소리다. 바다의 심장 가까이에서 우리를 기다린다.']], carryOut: squadOut }),
 
     W({ id: 's2b_5', title: '5장 · 바다의 심장', map: 'b2_heart', music: 'boss',
-      teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회' }, { role: 'foe', faction: 'swarm', base: 2, name: SWARM_W, aiState: { noTribe: true }, boost: { easy: 1, normal: 1.05, hard: 1.15 } }, { role: 'npc', faction: 'swarm', name: '잿빛 바다심장' }],
-      brief: ['바다 한가운데 섬에서 「잿빛 바다심장」이 맥동한다. 바다를 아프게 하고 원시 포자군락과 심해 괴수를 홀리는 뿌리다.', '심장을 지키는 잿빛 산호 셋을 부수고 바다심장을 무너뜨려라. 서쪽 여울로 섬까지 걸어갈 수 있다.', '마지막으로 세라가 심장이 있던 자리에서 노래해 바다를 씻어 내야 한다. 한별·벨카·세라가 쓰러지면 실패.'],
+      teams: [{ role: 'me', faction: 'pioneers', base: 0 }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회' }, { role: 'foe', faction: 'swarm', base: 2, name: SWARM_W, aiState: { hold: true, noTribe: true }, boost: { easy: 1, normal: 1.05, hard: 1.15 } }, { role: 'npc', faction: 'swarm', name: '잿빛 바다심장' }],
+      brief: ['바다 한가운데 섬에서 「잿빛 바다심장」이 맥동한다. 바다를 아프게 하고 원시 포자군락과 심해 괴수를 홀리는 뿌리다.', '심장을 지키는 잿빛 산호 셋을 부수고 바다심장을 무너뜨려라. 서쪽 여울로 심장의 섬까지, 섬에서 산호 섬마다 여울로 걸어갈 수 있다.', '마지막으로 세라가 심장이 있던 자리에서 노래해 바다를 씻어 내야 한다. 한별·벨카·세라가 쓰러지면 실패.'],
       setup(G) { res(G, me, 400, 200); leadersAt(G, ['belka', 'sera']); const n = C().npc(G);
         shards(G, 'coral', [[46, 38], [74, 38], [60, 72]], 'n_shard', ['s_lurker']); G.camp.flags.heart = [C().building(G, n, 'n_seaheart', 60, 52).id]; C().spawnAt(G, n, C().army('swarm', 3, C().n(G, 5)), 58, 56); },
       stages: [
         { say: [[WILDQ, '…저 심장이… 우리 아이들을… 아프게 한다…'], [SERA, '원시 여왕이여, 조금만 버텨라.'], [BELKA, '산호 셋이 심장을 지킨다. 산호부터.']], marks: marksOf('coral', '잿빛 산호'), goals: [razeIds('coral', '잿빛 산호 셋 부수기', '잿빛 산호')] },
-        { say: [['잿빛 바다심장', '…깊은… 어둠… 혼자… 차갑다…'], [HERO, '심장이 드러났다. 모두 함께!']], marks: marksOf('heart', '잿빛 바다심장'), goals: [razeIds('heart', '잿빛 바다심장 무너뜨리기', '바다심장')] },
+        { enter: G => C().unhold(G), say: [['잿빛 바다심장', '…깊은… 어둠… 혼자… 차갑다…'], [HERO, '심장이 드러났다. 모두 함께!'], [AIDE, '홀린 포자군락이 심장을 지키러 몰려와요!']], marks: marksOf('heart', '잿빛 바다심장'), goals: [razeIds('heart', '잿빛 바다심장 무너뜨리기', '바다심장')] },
         { say: [[ULIM, '심장이 무너졌어요! 그런데 바다는 아직 잿빛이에요.'], [SERA, '이제 내 차례다. 모두, 내가 노래하는 동안 지켜 다오.']], goals: [sing('song', 'sera', 60, 52, 20, '세라가 심장이 있던 자리에서 노래하기 (20초, 둘레에 적이 없을 때)', '바다의 노래')] }],
-      events: [{ every: 60, from: 50, run: (G, n) => { kraken(G, n % 2 ? 40 : 80, 52, 1); if (n === 1) RTS.campSay(G, AIDE, '심해 괴수가 바다심장을 지키러 와요!'); } },
-        { every: 75, from: 120, run: (G, n) => raid(G, C().foe(G), { x: 100, y: 84 }, tierOf(n), 2) }, { stage: 2, every: 15, from: 4, run: (G, n) => { if (n <= 3) kraken(G, n % 2 ? 44 : 76, n % 2 ? 66 : 38, 1); } }],
+      events: [{ every: 90, from: 60, run: (G, n) => { kraken(G, n % 2 ? 40 : 80, 52, 1); if (n === 1) RTS.campSay(G, AIDE, '심해 괴수가 바다심장을 지키러 와요!'); } },
+        { stage: 1, every: 75, from: 40, run: (G, n) => raid(G, C().foe(G), { x: 100, y: 84 }, tierOf(n), 2) }, { stage: 2, every: 15, from: 4, run: (G, n) => { if (n <= 3) kraken(G, n % 2 ? 44 : 76, n % 2 ? 66 : 38, 1); } }],
       win: [['', '— 노래가 바다로 번져 나간다. 잿빛이 녹아내리고, 물빛이 푸르게 돌아온다 —'], [WILDQ, '…아이들이… 웃는다…'], [WILDQ, '먼 곳의 여왕이여, 빛나는 자여, 쇠의 지휘관이여. 원시 포자군락은 오늘을 잊지 않으리라.'], [SERA, '이제 우리는 한 바다의 아이들이다.'],
         [WILDQ, '…너희가 찾는 「첫 빛」은 대륙 한가운데, 가장 오래된 나무 아래 잠들어 있다. 하지만 잿빛 조각들도 그곳으로 모여들고 있다…'], ['', '— 광맥전선2 2부 「바다의 노래」 끝 · 포자군락과 화합했다 —']] }),
   ];

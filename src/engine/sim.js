@@ -400,7 +400,13 @@ function pathFor0(G, u) {
   if (t && defOf(t).size) { const r = RTS.rectOf(t); goal = { x0: Math.round(r.x0) - 1, y0: Math.round(r.y0) - 1, x1: Math.round(r.x0) + r.w, y1: Math.round(r.y0) + r.h }; }
   else { const f = RTS.nearestFree(G, u.dest.x, u.dest.y); u.dest = f; goal = f; }
   if (!goal.x0 && goal.x0 !== 0 && RTS.lineClear(G, u.x, u.y, goal.x, goal.y)) { u.path = [[goal.x, goal.y]]; u.pathI = 0; return; }
+  // 닿을 수 없는 목표(물 건너 섬의 건물 등)는 맵 전체를 훑는 탐색이라 비싸다. 같은 목표를 3초 안에 다시 찾으면 탐색하지 않고 제자리에 둔다(2026-12, 2부 5장에서 틱당 20ms+)
+  const key = (t ? 'e' + t.id : Math.round(goal.x) + ',' + Math.round(goal.y)) + ':' + RTS.MV, gx = goal.x0 !== undefined ? (goal.x0 + goal.x1) / 2 : goal.x, gy = goal.y0 !== undefined ? (goal.y0 + goal.y1) / 2 : goal.y;
+  if (u.unreach && u.unreach[0] === key && G.tick < u.unreach[1]) { // 3초 동안은 지난번에 닿을 수 있던 가장 가까운 곳으로만(가까운 목표라 탐색이 싸다)
+    if (Math.hypot(u.x - u.unreach[2], u.y - u.unreach[3]) < 1.5) { u.path = null; return; } u.path = RTS.findPath(G, u.x, u.y, { x: u.unreach[2], y: u.unreach[3] }); u.pathI = 0; if (!u.path.length) u.path = null; return; }
   u.path = RTS.findPath(G, u.x, u.y, goal); u.pathI = 0;
+  const end = u.path[u.path.length - 1], far = goal.x0 !== undefined ? (end ? Math.max(goal.x0 - end[0], end[0] - goal.x1, goal.y0 - end[1], end[1] - goal.y1, 0) : 9) : (end ? Math.hypot(end[0] - gx, end[1] - gy) : 9);
+  if (far > 3) { const ex = end ? end[0] : u.x, ey = end ? end[1] : u.y; u.unreach = [key, G.tick + 3 * RTS.HZ, ex, ey]; } else if (u.unreach) u.unreach = null;
   if (!u.path.length) u.path = null;
 }
 function moveUnits(G) {
