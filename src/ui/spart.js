@@ -208,8 +208,8 @@
         c.strokeStyle = '#2a2236'; c.lineWidth = 2.2; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); } c.strokeStyle = '#a88ad8'; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); }
         shape(c, lin(c, 0, y - 2, 0, y + 2, ['#a88ad8', '#5a3a8a']), [x - 2, y - 2, x + w + 2, y - 2, x + w + 2, y + 2, x - 2, y + 2], true, .8); shape(c, '#5a3a8a', [x - 2, y + h - 2, x + w + 2, y + h - 2, x + w + 2, y + h + 1, x - 2, y + h + 1], true, .8);
         eyeGlow(c, cx, y, 1.6, T); if (Math.floor(T * 1.5) % 2) { c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText('살려줘요!', cx, y - 6); c.fillStyle = '#ffe07a'; c.fillText('살려줘요!', cx, y - 6); } break; }
-      case 'driller': case 'train': case 'guardian': if (!A.bossImg(c, e, S, T)) A[e.type](c, e, S, T, px); break; }
-    if (hit) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.fillStyle = rad(c, cx, cy, Math.max(w, h) * .6, ['rgba(255,255,255,1)', 'rgba(255,255,255,0)']); c.beginPath(); c.arc(cx, cy, Math.max(w, h) * .6, 0, TAU); c.fill(); c.restore(); } };
+      case 'driller': case 'train': case 'guardian': if (!(e.img = A.bossImg(c, e, S, T))) A[e.type](c, e, S, T, px); break; }
+    if (hit && !e.img) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.fillStyle = rad(c, cx, cy, Math.max(w, h) * .6, ['rgba(255,255,255,1)', 'rgba(255,255,255,0)']); c.beginPath(); c.arc(cx, cy, Math.max(w, h) * .6, 0, TAU); c.fill(); c.restore(); } };
 
   // ════════════ 보스 ════════════
   // 그림 파일(art/sp/boss_*.webp, 왼쪽을 보는 옆모습)이 있으면 그것으로 그린다. 없으면 false → 코드 그림
@@ -222,7 +222,7 @@
       const rage = e.hp < e.hpMax * .5, au = A.glow(storePx || 2, rage ? 'rgba(255,110,150,1)' : 'rgba(200,140,255,1)', 70); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .4 + .1 * Math.sin(T * 3); c.drawImage(au.cv, x + w / 2 - dh * .6, y + h / 2 - dh * .6, dh * 1.2, dh * 1.2); c.restore(); }
     const cap = w * (e.type === 'train' ? 1.4 : 2); if (dw > cap) { const k = cap / dw; dx += (dw - cap) / 2; dy += dh * (1 - k) * (e.type === 'guardian' ? .5 : 1); dw = cap; dh *= k; } // 그림이 너무 넓으면 줄인다(바닥·가운데는 그대로)
     const draw = () => { if (flip) { c.save(); c.translate(dx + dw, dy); c.scale(-1, 1); c.drawImage(im, 0, 0, dw, dh); c.restore(); } else c.drawImage(im, dx, dy, dw, dh); };
-    draw(); if (e.hit > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .45; draw(); c.restore(); }
+    draw(); if (e.hit > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(.18, e.hit * 2); draw(); c.restore(); } // 맞으면 살짝 번쩍(계속 맞아도 하얗게 바래지 않게)
     if (e.type === 'driller' && e.st === 'wind') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3 + .2 * Math.sin(T * 20); draw(); c.restore(); c.fillStyle = 'rgba(255,90,90,.18)'; c.fillRect(dx, dy, dw, dh); }
     return true; };
   // 대사·화면 정보의 얼굴: 그림 파일(영웅 전신에서 얼굴 자리를 잘라 냄, 미르는 얼굴 그림)이 있으면 상자(bx,by,bw,bh)에 채워 그린다

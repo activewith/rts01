@@ -7,6 +7,7 @@
 하는 일
 - 캐릭터·보스(hero_, face_, boss_): 투명 배경이 아니면 가장자리에서 이어진 단색 배경(초록 키 색·흰색 등)을 지운다.
   몸 안쪽의 같은 색(흰 갑옷 등)은 가장자리와 이어지지 않으므로 남는다. 그다음 그림 둘레를 잘라 낸다.
+- 배경은 Gemini의 오른쪽 아래 별 표시가 있으면 지운다(tools/gemini_mark.png).
 - 가로 배경(bg_mine, bg_train, bg_fortress): 16:9로 가운데를 자른다. 세로 배경(bg_shaft, bg_canyon, bg_sky): 2:3으로 자른다.
 - 영웅 그림은 얼굴 자리(대사 상자·화면 정보에 쓰는 동그란 얼굴)를 어림해 meta.json에 적는다. 어긋나면 meta.json의 face [x, y, 크기](0~1)를 손으로 고친다.
 """
@@ -61,6 +62,42 @@ def remove_bg(im, tol=38):
     return Image.fromarray(out)
 
 
+MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gemini_mark.png')
+
+
+def unmark(im):
+    """Gemini 그림의 오른쪽 아래 별 표시(반투명 흰색, 오른쪽·아래 끝에서 120px 안쪽이 가운데)를 섞기를 거꾸로 풀어 지운다.
+    표시 모양은 tools/gemini_mark.png(100x100 투명도). 그 자리가 거의 그대로면(표시 없음) 손대지 않는다."""
+    if not os.path.exists(MARK): return im
+    al = np.array(Image.open(MARK)).astype(np.float32) / 255
+    a = np.array(im.convert('RGB')).astype(np.float32); H, W = a.shape[:2]
+    y0, x0 = H - 170, W - 170
+    if y0 < 0 or x0 < 0: return im
+    r = a[y0:y0 + 100, x0:x0 + 100]
+    # 표시가 있는지: 표시 자리가 둘레보다 밝아야 한다
+    inner, ring = al > 0.15, (al == 0)
+    if r[inner].mean() - r[ring].mean() < 6: return im
+    A = al[..., None]
+    a[y0:y0 + 100, x0:x0 + 100] = ((r - A * 255) / (1 - A)).clip(0, 255)
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def unmark_rgba(im):
+    """투명 배경 그림의 별 표시: 빈 자리에 표시만 있으면 지우고(투명), 그림과 겹치면 색을 거꾸로 풀어 준다."""
+    if not os.path.exists(MARK) or im.mode != 'RGBA': return im
+    al = np.array(Image.open(MARK)).astype(np.float32) / 255
+    a = np.array(im).astype(np.float32); H, W = a.shape[:2]
+    y0, x0 = H - 170, W - 170
+    if y0 < 0 or x0 < 0: return im
+    r = a[y0:y0 + 100, x0:x0 + 100]; A = al[..., None]
+    only = (al > 0) & (r[..., 3] <= al * 255 + 12)       # 표시만 있는 자리
+    solid = (al > 0) & (r[..., 3] >= 250)                # 그림 위에 표시가 덮인 자리
+    r[only, 3] = 0
+    r[..., :3] = np.where(solid[..., None], ((r[..., :3] - A * 255) / (1 - A)).clip(0, 255), r[..., :3])
+    a[y0:y0 + 100, x0:x0 + 100] = r
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def trim(im, pad=0.02):
     a = np.array(im)[..., 3]
     ys, xs = np.where(a > 16)
@@ -106,9 +143,9 @@ def main():
         if not name: print(f'건너뜀: {f} (파일 이름에 이름표가 없습니다. --name으로 주세요)'); continue
         if name not in NAMES: sys.exit(f'모르는 이름: {name}')
         k = kind(name); im = Image.open(f); im.load()
-        if k == 'side': im = crop_ratio(im.convert('RGB'), 16, 9)
-        elif k == 'vert': im = crop_ratio(im.convert('RGB'), 2, 3)
-        else: im = trim(remove_bg(im))
+        if k == 'side': im = crop_ratio(unmark(im), 16, 9)
+        elif k == 'vert': im = crop_ratio(unmark(im), 2, 3)
+        else: im = trim(remove_bg(unmark_rgba(im.convert('RGBA'))))
         big, small = SIZE[k]
         a, b = fit(im, big), fit(im, small)
         a.save(os.path.join(o.out, name + '.webp'), 'WEBP', quality=o.quality, method=4)
