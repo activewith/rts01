@@ -314,8 +314,9 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'ae83fe5';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '6174133';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
+globalThis.RTS.SP_ART_FILES = {};
 // ─────────────────────────────────────────────────────────────
 // core.js — 네임스페이스, 데이터 레지스트리, 모드 API, 난수, 게임 생성
 // 규칙: engine/ 폴더는 DOM을 쓰지 않는다. Node에서도 그대로 돌아간다.
@@ -5666,6 +5667,30 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
   for (let i = 0; i < G.w * G.h; i++) { const t = G.tiles[i], c = t === 1 ? rk : t === 2 ? sd : t === 3 ? cf : t === 4 ? wq[0] : t === 5 ? wq[1] : g, e = G.elev ? 1 + G.elev[i] * .025 : 1; D[i * 4] = c[0] * e; D[i * 4 + 1] = c[1] * e; D[i * 4 + 2] = c[2] * e; D[i * 4 + 3] = 255; }
   x.putImageData(img, 0, 0); cv.over = []; cv.quick = true; return cv; };
 
+// 특별 작전 그림 파일(art/sp/*.webp). node build.js가 있는 파일만 RTS.SP_ART_FILES에 넣는다(목소리 파일과 같은 방식).
+// 파일이 없거나 아직 안 받았으면 get()이 null을 돌려주고, 그리는 쪽은 코드 그림(spart.js)으로 대신한다.
+// RTS.SP_ART_FILES = { 이름: { f: '큰 판', s: '작은 판(저사양)', w, h, face: [x, y, 크기](0~1 비율, 대사 얼굴 자르기) } }
+(function () {
+  const RTS = globalThis.RTS = globalThis.RTS || {};
+  RTS.SP_ART_FILES = RTS.SP_ART_FILES || {};
+  const imgs = new Map(); let lowNow = false;
+  const base = () => RTS.ART_BASE || RTS.VOICE_BASE || '';
+  function want(name, low) { const m = RTS.SP_ART_FILES[name]; if (!m || typeof Image === 'undefined') return null;
+    const src = base() + ((low && m.s) || m.f), k = name; let e = imgs.get(k);
+    if (e && e.src === src) return e;
+    const im = new Image(); im.decoding = 'async'; e = { src, im, ok: false, bad: false }; im.onload = () => { e.ok = im.naturalWidth > 0; }; im.onerror = () => { e.bad = true; }; im.src = src; imgs.set(k, e); return e; }
+  RTS.SP_IMG = {
+    // 메뉴를 열 때 모두 미리 받는다(작은 판/큰 판은 저사양 설정을 따른다)
+    preload(low) { lowNow = !!low; for (const n of Object.keys(RTS.SP_ART_FILES)) want(n, lowNow); },
+    has: name => !!RTS.SP_ART_FILES[name],
+    // 다 받은 그림만 돌려준다. 아직이면 받기를 시작하고 null
+    get(name) { if (!RTS.SP_ART_FILES[name]) return null; const e = imgs.get(name) || want(name, lowNow); return e && e.ok ? e.im : null; },
+    meta: name => RTS.SP_ART_FILES[name] || null,
+    // 받은 수 / 전체(로딩 표시용)
+    progress() { const all = Object.keys(RTS.SP_ART_FILES); let done = 0; for (const n of all) { const e = imgs.get(n); if (e && (e.ok || e.bad)) done++; } return { done, all: all.length }; },
+    clear() { imgs.clear(); } };
+})();
+
 // spart.js — 특별 작전 그림(2026-12 개편). 외부 그림 파일 없이 코드로 그린다.
 // 주인공: 관절(엉덩이·무릎·어깨·팔꿈치)이 있는 전신. 몸(다리·몸통·머리·망토/목도리)은 동작 단계마다 한 번 그려 저장(RTS.SPART.body)하고,
 // 팔과 총은 조준 방향에 따라 매 프레임 그린다(RTS.SPART.arms). 단위: 키 48(발 = 0, 머리 위 = -48), 오른쪽을 본다.
@@ -5825,6 +5850,8 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
     const bg = c.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, h * .7); bg.addColorStop(0, id === 'hanbyeol' ? 'rgba(255,210,100,.45)' : 'rgba(120,220,255,.4)'); bg.addColorStop(1, 'rgba(10,16,30,0)'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(w / 2, h * .92, w * .26, h * .03, 0, 0, TAU); c.fill();
     for (let i = 0; i < 14; i++) { const a = i * 2.4 + t * .4, r = (i * 37 % 100) / 100, x = w / 2 + Math.cos(a) * w * .38 * r, y = h * .9 - ((t * 20 + i * 31) % (h * .85)); c.fillStyle = id === 'hanbyeol' ? 'rgba(255,224,140,.55)' : 'rgba(160,240,255,.55)'; c.beginPath(); c.arc(x, y, 1.2 + (i % 3) * .5, 0, TAU); c.fill(); }
+    const im = (!mode || mode === 'idle') && RTS.SP_IMG && RTS.SP_IMG.get('hero_' + id); // 서 있는 모습은 일러스트 그림(있으면), 달리기·사격·비행은 움직이는 코드 그림
+    if (im) { const ih = h * .9, iw = ih * im.naturalWidth / im.naturalHeight, br = 1 + .008 * Math.sin(t * 1.8); const s2 = Math.min(1, w * .96 / iw); c.translate(w / 2, h * .94); c.scale(s2, s2 * br); c.drawImage(im, -iw / 2, -ih, iw, ih); c.restore(); return; }
     const k = h / 66; c.translate(w / 2 - 3 * k, h * .92); c.scale(k, k);
     const pose = mode === 'run' ? { run: (t * 1.3) % 1, t } : mode === 'jump' ? { air: 'hover', t } : { t }; const sh = A.drawBody(c, id, pose);
     const aim = mode === 'aim' ? -.5 : 0, fl = mode === 'aim' && (t * 6 % 1) < .3 ? 1 - (t * 6 % 1) / .3 : 0; A.arms(c, id, sh, aim, fl * .6, fl); c.restore(); };
@@ -5874,10 +5901,27 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
         c.strokeStyle = '#2a2236'; c.lineWidth = 2.2; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); } c.strokeStyle = '#a88ad8'; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); }
         shape(c, lin(c, 0, y - 2, 0, y + 2, ['#a88ad8', '#5a3a8a']), [x - 2, y - 2, x + w + 2, y - 2, x + w + 2, y + 2, x - 2, y + 2], true, .8); shape(c, '#5a3a8a', [x - 2, y + h - 2, x + w + 2, y + h - 2, x + w + 2, y + h + 1, x - 2, y + h + 1], true, .8);
         eyeGlow(c, cx, y, 1.6, T); if (Math.floor(T * 1.5) % 2) { c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText('살려줘요!', cx, y - 6); c.fillStyle = '#ffe07a'; c.fillText('살려줘요!', cx, y - 6); } break; }
-      case 'driller': A.driller(c, e, S, T, px); break; case 'train': A.train(c, e, S, T, px); break; case 'guardian': A.guardian(c, e, S, T, px); break; }
+      case 'driller': case 'train': case 'guardian': if (!A.bossImg(c, e, S, T)) A[e.type](c, e, S, T, px); break; }
     if (hit) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.fillStyle = rad(c, cx, cy, Math.max(w, h) * .6, ['rgba(255,255,255,1)', 'rgba(255,255,255,0)']); c.beginPath(); c.arc(cx, cy, Math.max(w, h) * .6, 0, TAU); c.fill(); c.restore(); } };
 
   // ════════════ 보스 ════════════
+  // 그림 파일(art/sp/boss_*.webp, 왼쪽을 보는 옆모습)이 있으면 그것으로 그린다. 없으면 false → 코드 그림
+  const IMG = () => RTS.SP_IMG;
+  A.bossImg = function (c, e, S, T) { const im = IMG() && IMG().get('boss_' + e.type); if (!im) return false;
+    const iw = im.naturalWidth, ih = im.naturalHeight, x = e.x, y = e.y, w = e.w, h = e.h; let dw, dh, dx, dy, flip = false;
+    if (e.type === 'driller') { dh = h * 1.4; dw = dh * iw / ih; flip = (e.st === 'charge' || e.st === 'wind' ? (e.dir || -1) : (S.p.x < x + w / 2 ? -1 : 1)) > 0; dx = x + w / 2 - dw / 2; dy = y + h + 2 - dh + (e.st === 'charge' ? Math.sin(T * 40) * .8 : 0); }
+    else if (e.type === 'train') { dw = w * 1.3; dh = dw * ih / iw; dx = x - w * .12; dy = y + h - dh + Math.sin(T * 18) * .5; }
+    else { dh = h * 1.75; dw = dh * iw / ih; dx = x + w / 2 - dw / 2; dy = y + h / 2 - dh / 2 + Math.sin(T * 1.5) * 2;
+      const rage = e.hp < e.hpMax * .5, au = A.glow(storePx || 2, rage ? 'rgba(255,110,150,1)' : 'rgba(200,140,255,1)', 70); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .4 + .1 * Math.sin(T * 3); c.drawImage(au.cv, x + w / 2 - dh * .6, y + h / 2 - dh * .6, dh * 1.2, dh * 1.2); c.restore(); }
+    const cap = w * (e.type === 'train' ? 1.4 : 2); if (dw > cap) { const k = cap / dw; dx += (dw - cap) / 2; dy += dh * (1 - k) * (e.type === 'guardian' ? .5 : 1); dw = cap; dh *= k; } // 그림이 너무 넓으면 줄인다(바닥·가운데는 그대로)
+    const draw = () => { if (flip) { c.save(); c.translate(dx + dw, dy); c.scale(-1, 1); c.drawImage(im, 0, 0, dw, dh); c.restore(); } else c.drawImage(im, dx, dy, dw, dh); };
+    draw(); if (e.hit > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .45; draw(); c.restore(); }
+    if (e.type === 'driller' && e.st === 'wind') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3 + .2 * Math.sin(T * 20); draw(); c.restore(); c.fillStyle = 'rgba(255,90,90,.18)'; c.fillRect(dx, dy, dw, dh); }
+    return true; };
+  // 대사·화면 정보의 얼굴: 그림 파일(영웅 전신에서 얼굴 자리를 잘라 냄, 미르는 얼굴 그림)이 있으면 상자(bx,by,bw,bh)에 채워 그린다
+  const FACE = { hanbyeol: 'hero_hanbyeol', cadet: 'hero_cadet', mir: 'face_mir' };
+  A.faceImg = function (c, who, bx, by, bw, bh) { const n = FACE[who], im = n && IMG() && IMG().get(n); if (!im) return false; const m = IMG().meta(n) || {}, f = m.face || [.5, .2, .3];
+    const iw = im.naturalWidth, ih = im.naturalHeight, sz = f[2] * ih, k = Math.max(bw, bh) / sz, sw = bw / k, sh = bh / k; c.drawImage(im, f[0] * iw - sw / 2, f[1] * ih - sh / 2, sw, sh, bx, by, bw, bh); return true; };
   A.driller = function (c, e, S, T, px) { const x = e.x, y = e.y, w = e.w, h = e.h, d = e.st === 'charge' || e.st === 'wind' ? (e.dir || -1) : (S.p.x < x + w / 2 ? -1 : 1);
     const s = A.sprite('drillerBody', 96, 70, px, 48, 62, c2 => { // 궤도 + 몸통 + 운전석(오른쪽을 본 모습)
       shape(c2, lin(c2, 0, -14, 0, 0, ['#3a3c46', '#16171c']), [-38, -14, 34, -14, 40, -7, 34, 0, -38, 0, -42, -7]); for (let i = 0; i < 7; i++) blob(c2, lin(c2, 0, -11, 0, -3, ['#6a6d7a', '#2a2c34']), -32 + i * 10.6, -7, 4.6, 4.6);
@@ -6099,9 +6143,18 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
       if (S.flash > 0) { c.fillStyle = `rgba(255,255,240,${S.flash})`; c.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - .04); }
       hud(c, S, T); if (touchUI && S.state === 'play') controls(c, S); if (S.state === 'say') sayBox(c, S, T); }
     // 배경: 미리 그린 띠를 겹겹이(가로 = 시차, 세로 = 위에서 아래로 흐름)
+    // 그림 파일 배경(art/sp/bg_*.webp): 가로 = 화면 높이에 맞춰 좌우를 뒤집어 번갈아 이어 붙임(시차), 세로 = 화면 폭에 맞춰 위아래로 뒤집어 이어 붙여 흐름
+    const BGIMG = { mine: 'bg_mine', train: 'bg_train', fortress: 'bg_fortress', shaft: 'bg_shaft', canyon: 'bg_canyon', sky: 'bg_sky' };
+    function bgImg(c, S, camX, vert) { const im = RTS.SP_IMG && RTS.SP_IMG.get(vert ? ({ mine: 'bg_shaft', train: 'bg_canyon' }[S.sec.theme] || BGIMG[S.sec.theme]) : BGIMG[S.sec.theme]); if (!im) return false;
+      const iw = im.naturalWidth, ih = im.naturalHeight;
+      if (vert) { const dw = W, dh = W * ih / iw, y0 = ((S.dist || S.t * 40) * .5) % (dh * 2) - dh * 2;
+        for (let k = 0; k < 6; k++) { const y = y0 + k * dh; if (y > H || y + dh < 0) continue; if (k % 2) { c.save(); c.translate(0, y + dh); c.scale(1, -1); c.drawImage(im, 0, -.75, dw, dh + 1.5); c.restore(); } else c.drawImage(im, 0, y - .75, dw, dh + 1.5); } }
+      else { const dh = H, dw = H * iw / ih, off = ((camX * .3) % (dw * 2) + dw * 2) % (dw * 2);
+        for (let k = 0; k < 4; k++) { const x = -off + k * dw; if (x > W || x + dw < 0) continue; if (k % 2) { c.save(); c.translate(x + dw, 0); c.scale(-1, 1); c.drawImage(im, -.75, 0, dw + 1.5, dh); c.restore(); } else c.drawImage(im, x - .75, 0, dw + 1.5, dh); } }
+      return true; }
     function bg(c, S, camX, T) { const th = S.sec.theme, n = ART.LAYERS_N[th] || 2, vert = S.mode === 'vert';
       const back = th === 'mine' ? '#120d0a' : th === 'fortress' ? '#0e0c16' : '#000'; c.fillStyle = back; c.fillRect(0, 0, W, H);
-      const low = api.low(); for (let i = 0; i < n; i++) { if (!vert && i === 2) continue; if (low && i === 0 && n > 1) continue; const L = ART.layer(th, i, low ? scale * .6 : scale); // 저사양: 먼 층 생략, 띠 해상도 낮춤
+      const low = api.low(), pic = bgImg(c, S, camX, vert); for (let i = 0; i < n && !pic; i++) { if (!vert && i === 2) continue; if (low && i === 0 && n > 1) continue; const L = ART.layer(th, i, low ? scale * .6 : scale); // 저사양: 먼 층 생략, 띠 해상도 낮춤
         if (vert) { if (th === 'sky' && i === 0) { c.drawImage(L.cv, -240, 0, 960, 270); continue; } // 하늘 바탕은 고정
           const sp = [.15, .55, 1.1][i], y0 = ((S.dist || S.t * 40) * sp) % 540 - 540; // 위아래로 뒤집은 띠를 번갈아 이어 붙인다(이음매가 안 보인다)
           for (let k = 0; k < 4; k++) { const y = y0 + k * 270; if (y > H || y + 270 < 0) continue; if (k % 2) { c.save(); c.translate(0, y + 270); c.scale(1, -1); c.drawImage(L.cv, -240, -.75, 960, 271.5); c.restore(); } else c.drawImage(L.cv, -240, y - .75, 960, 271.5); } } // 띠끼리 살짝 겹쳐 틈(가는 선)을 없앤다
@@ -6180,7 +6233,7 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
     function hud(c, S, T) { c.setTransform(scale, 0, 0, scale, ox, oy); const p = S.p, id = S.o.cid;
       // 왼쪽 위: 얼굴·체력·광석·구조·특수기
       const pg = c.createLinearGradient(0, 4, 0, 40); pg.addColorStop(0, 'rgba(20,30,50,.85)'); pg.addColorStop(1, 'rgba(8,12,22,.85)'); c.fillStyle = pg; c.beginPath(); c.moveTo(4, 4); c.lineTo(160, 4); c.lineTo(152, 40); c.lineTo(4, 40); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,217,104,.6)'; c.lineWidth = 1; c.stroke();
-      c.save(); c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.fillStyle = id === 'hanbyeol' ? '#3a2a10' : '#10283a'; c.fill(); c.clip(); c.translate(20, 32); c.scale(1.45, 1.45); ART.head(c, id, 0, -9, T); c.restore(); c.strokeStyle = '#ffd968'; c.lineWidth = 1.4; c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.stroke();
+      c.save(); c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.fillStyle = id === 'hanbyeol' ? '#3a2a10' : '#10283a'; c.fill(); c.clip(); if (!ART.faceImg(c, id, 8, 8, 28, 28)) { c.translate(20, 32); c.scale(1.45, 1.45); ART.head(c, id, 0, -9, T); } c.restore(); c.strokeStyle = '#ffd968'; c.lineWidth = 1.4; c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.stroke();
       for (let i = 0; i < S.st.hp; i++) heart(c, 44 + i * 11, 15, i < p.hp, T);
       if (p.aegis) { c.fillStyle = '#9fe6ff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'left'; c.fillText('🛡', 44 + S.st.hp * 11, 19); }
       c.font = 'bold 10px sans-serif'; c.textAlign = 'left'; c.fillStyle = '#ffc04a'; c.fillText('◆ ' + S.score.ore, 40, 34); c.fillStyle = '#cfe6ff'; c.fillText(`구조 ${S.score.cages}/3`, 86, 34);
@@ -6210,7 +6263,8 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, W, H);
       const g = c.createLinearGradient(0, H - 78, 0, H - 10); g.addColorStop(0, 'rgba(18,26,44,.95)'); g.addColorStop(1, 'rgba(8,12,22,.95)'); c.fillStyle = g; c.beginPath(); c.moveTo(24, H - 78); c.lineTo(W - 24, H - 78); c.lineTo(W - 16, H - 70); c.lineTo(W - 16, H - 10); c.lineTo(16, H - 10); c.lineTo(16, H - 70); c.closePath(); c.fill(); c.strokeStyle = foeTalk ? '#c890ff' : '#ffd968'; c.lineWidth = 1.2; c.stroke();
       c.save(); c.beginPath(); c.rect(22, H - 74, 58, 60); c.fillStyle = foeTalk ? '#1c1030' : '#10203a'; c.fill(); c.clip();
-      if (who) { c.translate(51, H - 12); c.scale(2.3, 2.3); ART.head(c, who, 0, -14, T); if (l[0] === '기술병 미르') { c.fillStyle = 'rgba(255,170,60,.35)'; c.fillRect(-12, -26, 24, 24); } }
+      if (who && ART.faceImg(c, l[0] === '기술병 미르' ? 'mir' : who, 22, H - 74, 58, 60)) { /* 그림 파일 얼굴 */ }
+      else if (who) { c.translate(51, H - 12); c.scale(2.3, 2.3); ART.head(c, who, 0, -14, T); if (l[0] === '기술병 미르') { c.fillStyle = 'rgba(255,170,60,.35)'; c.fillRect(-12, -26, 24, 24); } }
       else { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(200,140,255,.6)'; c.beginPath(); c.arc(51, H - 44, 16 + Math.sin(T * 4) * 2, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(51, H - 44, 5, 0, TAU); c.fill(); }
       c.restore(); c.strokeStyle = foeTalk ? '#c890ff' : '#ffd968'; c.strokeRect(22, H - 74, 58, 60);
       c.textAlign = 'left'; c.fillStyle = foeTalk ? '#e0b8ff' : '#ffd968'; c.font = 'bold 11px sans-serif'; c.fillText(l[0], 90, H - 58); c.fillStyle = '#fff'; c.font = '12px sans-serif'; wrap(c, l[1], 90, H - 40, W - 120, 15);
@@ -6219,7 +6273,7 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
     // 메뉴 전신 초상(움직임)
     let porRaf = 0; const pors = [];
     function portraitLoop() { cancelAnimationFrame(porRaf); const tick = now => { const T = now / 1000; for (const q of pors) { if (!q.cv.isConnected) continue; const c = q.cv.getContext('2d'); ART.portrait(c, q.id, q.cv.width, q.cv.height, T + q.ph, q.mode()); } if (pors.some(q => q.cv.isConnected)) porRaf = requestAnimationFrame(tick); }; porRaf = requestAnimationFrame(tick); }
-    return { open: () => menu(), close, live: () => !!(ui.G && ['play', 'say', 'pause', 'done'].includes(ui.G.state)), track: () => (ui.G ? (ui.G.boss ? 'boss' : 'adventure') : 'pioneers'), shown: () => !root.hidden, stop: () => { if (!root.hidden) close(); },
+    return { open: () => { if (RTS.SP_IMG) RTS.SP_IMG.preload(api.low()); menu(); }, close, live: () => !!(ui.G && ['play', 'say', 'pause', 'done'].includes(ui.G.state)), track: () => (ui.G ? (ui.G.boss ? 'boss' : 'adventure') : 'pioneers'), shown: () => !root.hidden, stop: () => { if (!root.hidden) close(); },
       dbg: { ui, sec: (ch, sec) => { if (!ui.run) startChapter(ch); ui.run.ch = ch; ui.run.sec = sec; newSection(); } } }; // dbg: 화면 확인용
   };
 })();

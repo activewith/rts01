@@ -142,9 +142,18 @@
       if (S.flash > 0) { c.fillStyle = `rgba(255,255,240,${S.flash})`; c.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - .04); }
       hud(c, S, T); if (touchUI && S.state === 'play') controls(c, S); if (S.state === 'say') sayBox(c, S, T); }
     // 배경: 미리 그린 띠를 겹겹이(가로 = 시차, 세로 = 위에서 아래로 흐름)
+    // 그림 파일 배경(art/sp/bg_*.webp): 가로 = 화면 높이에 맞춰 좌우를 뒤집어 번갈아 이어 붙임(시차), 세로 = 화면 폭에 맞춰 위아래로 뒤집어 이어 붙여 흐름
+    const BGIMG = { mine: 'bg_mine', train: 'bg_train', fortress: 'bg_fortress', shaft: 'bg_shaft', canyon: 'bg_canyon', sky: 'bg_sky' };
+    function bgImg(c, S, camX, vert) { const im = RTS.SP_IMG && RTS.SP_IMG.get(vert ? ({ mine: 'bg_shaft', train: 'bg_canyon' }[S.sec.theme] || BGIMG[S.sec.theme]) : BGIMG[S.sec.theme]); if (!im) return false;
+      const iw = im.naturalWidth, ih = im.naturalHeight;
+      if (vert) { const dw = W, dh = W * ih / iw, y0 = ((S.dist || S.t * 40) * .5) % (dh * 2) - dh * 2;
+        for (let k = 0; k < 6; k++) { const y = y0 + k * dh; if (y > H || y + dh < 0) continue; if (k % 2) { c.save(); c.translate(0, y + dh); c.scale(1, -1); c.drawImage(im, 0, -.75, dw, dh + 1.5); c.restore(); } else c.drawImage(im, 0, y - .75, dw, dh + 1.5); } }
+      else { const dh = H, dw = H * iw / ih, off = ((camX * .3) % (dw * 2) + dw * 2) % (dw * 2);
+        for (let k = 0; k < 4; k++) { const x = -off + k * dw; if (x > W || x + dw < 0) continue; if (k % 2) { c.save(); c.translate(x + dw, 0); c.scale(-1, 1); c.drawImage(im, -.75, 0, dw + 1.5, dh); c.restore(); } else c.drawImage(im, x - .75, 0, dw + 1.5, dh); } }
+      return true; }
     function bg(c, S, camX, T) { const th = S.sec.theme, n = ART.LAYERS_N[th] || 2, vert = S.mode === 'vert';
       const back = th === 'mine' ? '#120d0a' : th === 'fortress' ? '#0e0c16' : '#000'; c.fillStyle = back; c.fillRect(0, 0, W, H);
-      const low = api.low(); for (let i = 0; i < n; i++) { if (!vert && i === 2) continue; if (low && i === 0 && n > 1) continue; const L = ART.layer(th, i, low ? scale * .6 : scale); // 저사양: 먼 층 생략, 띠 해상도 낮춤
+      const low = api.low(), pic = bgImg(c, S, camX, vert); for (let i = 0; i < n && !pic; i++) { if (!vert && i === 2) continue; if (low && i === 0 && n > 1) continue; const L = ART.layer(th, i, low ? scale * .6 : scale); // 저사양: 먼 층 생략, 띠 해상도 낮춤
         if (vert) { if (th === 'sky' && i === 0) { c.drawImage(L.cv, -240, 0, 960, 270); continue; } // 하늘 바탕은 고정
           const sp = [.15, .55, 1.1][i], y0 = ((S.dist || S.t * 40) * sp) % 540 - 540; // 위아래로 뒤집은 띠를 번갈아 이어 붙인다(이음매가 안 보인다)
           for (let k = 0; k < 4; k++) { const y = y0 + k * 270; if (y > H || y + 270 < 0) continue; if (k % 2) { c.save(); c.translate(0, y + 270); c.scale(1, -1); c.drawImage(L.cv, -240, -.75, 960, 271.5); c.restore(); } else c.drawImage(L.cv, -240, y - .75, 960, 271.5); } } // 띠끼리 살짝 겹쳐 틈(가는 선)을 없앤다
@@ -223,7 +232,7 @@
     function hud(c, S, T) { c.setTransform(scale, 0, 0, scale, ox, oy); const p = S.p, id = S.o.cid;
       // 왼쪽 위: 얼굴·체력·광석·구조·특수기
       const pg = c.createLinearGradient(0, 4, 0, 40); pg.addColorStop(0, 'rgba(20,30,50,.85)'); pg.addColorStop(1, 'rgba(8,12,22,.85)'); c.fillStyle = pg; c.beginPath(); c.moveTo(4, 4); c.lineTo(160, 4); c.lineTo(152, 40); c.lineTo(4, 40); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,217,104,.6)'; c.lineWidth = 1; c.stroke();
-      c.save(); c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.fillStyle = id === 'hanbyeol' ? '#3a2a10' : '#10283a'; c.fill(); c.clip(); c.translate(20, 32); c.scale(1.45, 1.45); ART.head(c, id, 0, -9, T); c.restore(); c.strokeStyle = '#ffd968'; c.lineWidth = 1.4; c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.stroke();
+      c.save(); c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.fillStyle = id === 'hanbyeol' ? '#3a2a10' : '#10283a'; c.fill(); c.clip(); if (!ART.faceImg(c, id, 8, 8, 28, 28)) { c.translate(20, 32); c.scale(1.45, 1.45); ART.head(c, id, 0, -9, T); } c.restore(); c.strokeStyle = '#ffd968'; c.lineWidth = 1.4; c.beginPath(); c.arc(22, 22, 14, 0, TAU); c.stroke();
       for (let i = 0; i < S.st.hp; i++) heart(c, 44 + i * 11, 15, i < p.hp, T);
       if (p.aegis) { c.fillStyle = '#9fe6ff'; c.font = 'bold 9px sans-serif'; c.textAlign = 'left'; c.fillText('🛡', 44 + S.st.hp * 11, 19); }
       c.font = 'bold 10px sans-serif'; c.textAlign = 'left'; c.fillStyle = '#ffc04a'; c.fillText('◆ ' + S.score.ore, 40, 34); c.fillStyle = '#cfe6ff'; c.fillText(`구조 ${S.score.cages}/3`, 86, 34);
@@ -253,7 +262,8 @@
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, W, H);
       const g = c.createLinearGradient(0, H - 78, 0, H - 10); g.addColorStop(0, 'rgba(18,26,44,.95)'); g.addColorStop(1, 'rgba(8,12,22,.95)'); c.fillStyle = g; c.beginPath(); c.moveTo(24, H - 78); c.lineTo(W - 24, H - 78); c.lineTo(W - 16, H - 70); c.lineTo(W - 16, H - 10); c.lineTo(16, H - 10); c.lineTo(16, H - 70); c.closePath(); c.fill(); c.strokeStyle = foeTalk ? '#c890ff' : '#ffd968'; c.lineWidth = 1.2; c.stroke();
       c.save(); c.beginPath(); c.rect(22, H - 74, 58, 60); c.fillStyle = foeTalk ? '#1c1030' : '#10203a'; c.fill(); c.clip();
-      if (who) { c.translate(51, H - 12); c.scale(2.3, 2.3); ART.head(c, who, 0, -14, T); if (l[0] === '기술병 미르') { c.fillStyle = 'rgba(255,170,60,.35)'; c.fillRect(-12, -26, 24, 24); } }
+      if (who && ART.faceImg(c, l[0] === '기술병 미르' ? 'mir' : who, 22, H - 74, 58, 60)) { /* 그림 파일 얼굴 */ }
+      else if (who) { c.translate(51, H - 12); c.scale(2.3, 2.3); ART.head(c, who, 0, -14, T); if (l[0] === '기술병 미르') { c.fillStyle = 'rgba(255,170,60,.35)'; c.fillRect(-12, -26, 24, 24); } }
       else { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(200,140,255,.6)'; c.beginPath(); c.arc(51, H - 44, 16 + Math.sin(T * 4) * 2, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(51, H - 44, 5, 0, TAU); c.fill(); }
       c.restore(); c.strokeStyle = foeTalk ? '#c890ff' : '#ffd968'; c.strokeRect(22, H - 74, 58, 60);
       c.textAlign = 'left'; c.fillStyle = foeTalk ? '#e0b8ff' : '#ffd968'; c.font = 'bold 11px sans-serif'; c.fillText(l[0], 90, H - 58); c.fillStyle = '#fff'; c.font = '12px sans-serif'; wrap(c, l[1], 90, H - 40, W - 120, 15);
@@ -262,7 +272,7 @@
     // 메뉴 전신 초상(움직임)
     let porRaf = 0; const pors = [];
     function portraitLoop() { cancelAnimationFrame(porRaf); const tick = now => { const T = now / 1000; for (const q of pors) { if (!q.cv.isConnected) continue; const c = q.cv.getContext('2d'); ART.portrait(c, q.id, q.cv.width, q.cv.height, T + q.ph, q.mode()); } if (pors.some(q => q.cv.isConnected)) porRaf = requestAnimationFrame(tick); }; porRaf = requestAnimationFrame(tick); }
-    return { open: () => menu(), close, live: () => !!(ui.G && ['play', 'say', 'pause', 'done'].includes(ui.G.state)), track: () => (ui.G ? (ui.G.boss ? 'boss' : 'adventure') : 'pioneers'), shown: () => !root.hidden, stop: () => { if (!root.hidden) close(); },
+    return { open: () => { if (RTS.SP_IMG) RTS.SP_IMG.preload(api.low()); menu(); }, close, live: () => !!(ui.G && ['play', 'say', 'pause', 'done'].includes(ui.G.state)), track: () => (ui.G ? (ui.G.boss ? 'boss' : 'adventure') : 'pioneers'), shown: () => !root.hidden, stop: () => { if (!root.hidden) close(); },
       dbg: { ui, sec: (ch, sec) => { if (!ui.run) startChapter(ch); ui.run.ch = ch; ui.run.sec = sec; newSection(); } } }; // dbg: 화면 확인용
   };
 })();

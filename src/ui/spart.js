@@ -157,6 +157,8 @@
     const bg = c.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, h * .7); bg.addColorStop(0, id === 'hanbyeol' ? 'rgba(255,210,100,.45)' : 'rgba(120,220,255,.4)'); bg.addColorStop(1, 'rgba(10,16,30,0)'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(w / 2, h * .92, w * .26, h * .03, 0, 0, TAU); c.fill();
     for (let i = 0; i < 14; i++) { const a = i * 2.4 + t * .4, r = (i * 37 % 100) / 100, x = w / 2 + Math.cos(a) * w * .38 * r, y = h * .9 - ((t * 20 + i * 31) % (h * .85)); c.fillStyle = id === 'hanbyeol' ? 'rgba(255,224,140,.55)' : 'rgba(160,240,255,.55)'; c.beginPath(); c.arc(x, y, 1.2 + (i % 3) * .5, 0, TAU); c.fill(); }
+    const im = (!mode || mode === 'idle') && RTS.SP_IMG && RTS.SP_IMG.get('hero_' + id); // 서 있는 모습은 일러스트 그림(있으면), 달리기·사격·비행은 움직이는 코드 그림
+    if (im) { const ih = h * .9, iw = ih * im.naturalWidth / im.naturalHeight, br = 1 + .008 * Math.sin(t * 1.8); const s2 = Math.min(1, w * .96 / iw); c.translate(w / 2, h * .94); c.scale(s2, s2 * br); c.drawImage(im, -iw / 2, -ih, iw, ih); c.restore(); return; }
     const k = h / 66; c.translate(w / 2 - 3 * k, h * .92); c.scale(k, k);
     const pose = mode === 'run' ? { run: (t * 1.3) % 1, t } : mode === 'jump' ? { air: 'hover', t } : { t }; const sh = A.drawBody(c, id, pose);
     const aim = mode === 'aim' ? -.5 : 0, fl = mode === 'aim' && (t * 6 % 1) < .3 ? 1 - (t * 6 % 1) / .3 : 0; A.arms(c, id, sh, aim, fl * .6, fl); c.restore(); };
@@ -206,10 +208,27 @@
         c.strokeStyle = '#2a2236'; c.lineWidth = 2.2; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); } c.strokeStyle = '#a88ad8'; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(x + i * w / 4, y); c.lineTo(x + i * w / 4, y + h); c.stroke(); }
         shape(c, lin(c, 0, y - 2, 0, y + 2, ['#a88ad8', '#5a3a8a']), [x - 2, y - 2, x + w + 2, y - 2, x + w + 2, y + 2, x - 2, y + 2], true, .8); shape(c, '#5a3a8a', [x - 2, y + h - 2, x + w + 2, y + h - 2, x + w + 2, y + h + 1, x - 2, y + h + 1], true, .8);
         eyeGlow(c, cx, y, 1.6, T); if (Math.floor(T * 1.5) % 2) { c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText('살려줘요!', cx, y - 6); c.fillStyle = '#ffe07a'; c.fillText('살려줘요!', cx, y - 6); } break; }
-      case 'driller': A.driller(c, e, S, T, px); break; case 'train': A.train(c, e, S, T, px); break; case 'guardian': A.guardian(c, e, S, T, px); break; }
+      case 'driller': case 'train': case 'guardian': if (!A.bossImg(c, e, S, T)) A[e.type](c, e, S, T, px); break; }
     if (hit) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .28; c.fillStyle = rad(c, cx, cy, Math.max(w, h) * .6, ['rgba(255,255,255,1)', 'rgba(255,255,255,0)']); c.beginPath(); c.arc(cx, cy, Math.max(w, h) * .6, 0, TAU); c.fill(); c.restore(); } };
 
   // ════════════ 보스 ════════════
+  // 그림 파일(art/sp/boss_*.webp, 왼쪽을 보는 옆모습)이 있으면 그것으로 그린다. 없으면 false → 코드 그림
+  const IMG = () => RTS.SP_IMG;
+  A.bossImg = function (c, e, S, T) { const im = IMG() && IMG().get('boss_' + e.type); if (!im) return false;
+    const iw = im.naturalWidth, ih = im.naturalHeight, x = e.x, y = e.y, w = e.w, h = e.h; let dw, dh, dx, dy, flip = false;
+    if (e.type === 'driller') { dh = h * 1.4; dw = dh * iw / ih; flip = (e.st === 'charge' || e.st === 'wind' ? (e.dir || -1) : (S.p.x < x + w / 2 ? -1 : 1)) > 0; dx = x + w / 2 - dw / 2; dy = y + h + 2 - dh + (e.st === 'charge' ? Math.sin(T * 40) * .8 : 0); }
+    else if (e.type === 'train') { dw = w * 1.3; dh = dw * ih / iw; dx = x - w * .12; dy = y + h - dh + Math.sin(T * 18) * .5; }
+    else { dh = h * 1.75; dw = dh * iw / ih; dx = x + w / 2 - dw / 2; dy = y + h / 2 - dh / 2 + Math.sin(T * 1.5) * 2;
+      const rage = e.hp < e.hpMax * .5, au = A.glow(storePx || 2, rage ? 'rgba(255,110,150,1)' : 'rgba(200,140,255,1)', 70); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .4 + .1 * Math.sin(T * 3); c.drawImage(au.cv, x + w / 2 - dh * .6, y + h / 2 - dh * .6, dh * 1.2, dh * 1.2); c.restore(); }
+    const cap = w * (e.type === 'train' ? 1.4 : 2); if (dw > cap) { const k = cap / dw; dx += (dw - cap) / 2; dy += dh * (1 - k) * (e.type === 'guardian' ? .5 : 1); dw = cap; dh *= k; } // 그림이 너무 넓으면 줄인다(바닥·가운데는 그대로)
+    const draw = () => { if (flip) { c.save(); c.translate(dx + dw, dy); c.scale(-1, 1); c.drawImage(im, 0, 0, dw, dh); c.restore(); } else c.drawImage(im, dx, dy, dw, dh); };
+    draw(); if (e.hit > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .45; draw(); c.restore(); }
+    if (e.type === 'driller' && e.st === 'wind') { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3 + .2 * Math.sin(T * 20); draw(); c.restore(); c.fillStyle = 'rgba(255,90,90,.18)'; c.fillRect(dx, dy, dw, dh); }
+    return true; };
+  // 대사·화면 정보의 얼굴: 그림 파일(영웅 전신에서 얼굴 자리를 잘라 냄, 미르는 얼굴 그림)이 있으면 상자(bx,by,bw,bh)에 채워 그린다
+  const FACE = { hanbyeol: 'hero_hanbyeol', cadet: 'hero_cadet', mir: 'face_mir' };
+  A.faceImg = function (c, who, bx, by, bw, bh) { const n = FACE[who], im = n && IMG() && IMG().get(n); if (!im) return false; const m = IMG().meta(n) || {}, f = m.face || [.5, .2, .3];
+    const iw = im.naturalWidth, ih = im.naturalHeight, sz = f[2] * ih, k = Math.max(bw, bh) / sz, sw = bw / k, sh = bh / k; c.drawImage(im, f[0] * iw - sw / 2, f[1] * ih - sh / 2, sw, sh, bx, by, bw, bh); return true; };
   A.driller = function (c, e, S, T, px) { const x = e.x, y = e.y, w = e.w, h = e.h, d = e.st === 'charge' || e.st === 'wind' ? (e.dir || -1) : (S.p.x < x + w / 2 ? -1 : 1);
     const s = A.sprite('drillerBody', 96, 70, px, 48, 62, c2 => { // 궤도 + 몸통 + 운전석(오른쪽을 본 모습)
       shape(c2, lin(c2, 0, -14, 0, 0, ['#3a3c46', '#16171c']), [-38, -14, 34, -14, 40, -7, 34, 0, -38, 0, -42, -7]); for (let i = 0; i < 7; i++) blob(c2, lin(c2, 0, -11, 0, -3, ['#6a6d7a', '#2a2c34']), -32 + i * 10.6, -7, 4.6, 4.6);
