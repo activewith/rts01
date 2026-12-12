@@ -159,8 +159,8 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 /* 첫 화면(2026-12): 시작 화면 안의 홈. .home이면 홈, 아니면 자유 전투 패널 */
 .k-start.home .k-panel{display:none}.k-start:not(.home) .k-home{display:none}
 .k-start.home{background:linear-gradient(90deg,rgba(8,12,22,.9) 0,rgba(8,12,22,.82) 560px,rgba(8,12,22,.2) 900px),linear-gradient(0deg,rgba(6,8,14,.85),rgba(6,8,14,0) 40%)}
-.k-home{position:relative;flex:1;display:flex;min-height:100%;overflow:hidden}
-.k-home .h-wrap{position:relative;z-index:1;width:min(100%,620px);margin:auto 0;padding:28px max(28px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:14px}
+.k-home{position:relative;flex:1;display:flex;min-height:100%;overflow:hidden;align-self:flex-start}
+.k-home .h-wrap{position:relative;z-index:1;width:min(100%,620px);margin:auto 0;padding:28px max(28px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .h-kicker{font:700 11px var(--num);letter-spacing:.42em;color:#c9a35a;opacity:.85}
 .h-logo h1{margin:4px 0 0;display:flex;align-items:center;gap:14px;font:400 clamp(58px,11vw,104px)/1 var(--display);letter-spacing:.02em;background:linear-gradient(100deg,#fff4cf 0%,#ffcf5a 30%,#e09a2c 50%,#fff1c2 62%,#ffc94a 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(255,180,60,.28));animation:hShine 7s ease-in-out infinite}
 .h-logo p{margin:6px 0 0;font-size:17px;color:#d9c7a0;letter-spacing:.08em}
@@ -217,7 +217,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 @keyframes hMote{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.h-logo h1,.h-gem,.h-motes i{animation:none}.h-motes{display:none}}
 .k-home.low .h-logo h1{animation:none;filter:none}.k-home.low .h-gem{animation:none}
-@media (max-width:560px){.k-home .h-wrap{padding:18px 16px}.h-seasons{grid-template-columns:1fr}.k-game .h-season{min-height:118px}.h-growgo{display:none}}
+@media (max-width:560px){.k-home .h-wrap{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}.h-seasons{grid-template-columns:1fr}.k-game .h-season{min-height:118px}.h-growgo{display:none}}
 /* 로딩 학습 카드 */
 .k-lq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(94%,560px);max-height:92%;overflow:auto;box-sizing:border-box;padding:14px 16px 12px;background:rgba(10,15,26,.95);border:2px solid #57c7ff;border-radius:12px;box-shadow:0 0 0 100vmax rgba(4,8,16,.45),0 12px 40px rgba(0,0,0,.6)}
 .lq-head{display:flex;align-items:center;gap:10px}.lq-head b{color:#8fdcff;font-size:17px}.lq-head span{color:var(--dim);font-size:13px}.k-game .lq-x{margin-left:auto;padding:2px 9px;background:transparent}
