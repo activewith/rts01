@@ -209,7 +209,7 @@
   function boom(S, x, y, R, dmg) { for (const f of S.foes) if (!f.dead && hyp(f.x - x, f.y - y) < R + f.r) hurtFoe(S, f, dmg, f.x - x, f.y - y); S.fx.push({ k: 'boom', x, y, R, t: 0, life: .45 }); ev(S, 'boom'); }
   function comps(S, dt) { const h = S.hero, n = S.comps.length; S.comps.forEach((c, i) => { let tx, ty;
       if (c.k === 'gunship') { const a = S.t * 1.4 + i; tx = h.x + Math.cos(a) * 80; ty = h.y + Math.sin(a) * 50 - 10; }
-      else { const m = S.comps.filter(q => q.k !== 'gunship'), j = m.indexOf(c), row = j % 2, col = (j - row) / 2; tx = h.x - h.face * (34 + col * 30) + (row ? 8 : -8); ty = h.y + (row ? 22 : -14); } // 주인공 뒤로 두 줄
+      else { const m = S.comps.filter(q => q.k !== 'gunship'), j = m.indexOf(c), row = j % 2, col = (j - row) / 2; tx = h.x - h.face * (40 + col * 38) + (row ? 10 : -10); ty = h.y + (row ? 24 : -18); } // 주인공 뒤로 두 줄
       const sp = c.k === 'tank' ? 4 : 7; c.vx = (tx - c.x) * Math.min(1, dt * sp) / dt; c.x += (tx - c.x) * Math.min(1, dt * sp); c.y += (ty - c.y) * Math.min(1, dt * sp);
       if (c.k !== 'gunship') { collide(S, c, c.k === 'tank' ? 13 : 8); if (hyp(c.x - h.x, c.y - h.y) > 170) { const p = freeSpot(S, h.x - h.face * 20, h.y + 16, 10); c.x = p.x; c.y = p.y; } }
       if (Math.abs(c.vx) > 8) c.face = c.vx > 0 ? 1 : -1; c.walk = (c.walk || 0) + Math.min(1, hyp(tx - c.x, ty - c.y) / 20) * dt * 10; c.cd -= dt; c.fireT = Math.max(0, (c.fireT || 0) - dt);

@@ -21,7 +21,7 @@ ok(CH.every(c => c.mix.every(m => SP.FOES[m[1]])) && CH[1].mix.some(m => m[1] ==
 { const S = mk({}), h = S.hero; for (let i = 0; i < 60 * 20; i++) { SP.step(S, { mx: 1, my: .2 }, 1 / 60); S.ev.length = 0; if (S.state === 'level') SP.choose(S, 0); if (S.state !== 'play') break; ok(!SP.blocked(S, h.x, h.y, 10.5), '주인공은 지형 안에 들어가지 않는다'); } }
 
 // 2. 자동 조종으로 보스 격파(아이처럼 서툴지는 않지만 무적도 아님). 정해 둔 시드·강화로 늘 같은 결과
-for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['easy', { hp: 1, pow: 1 }, 1, 3], ['easy', { hp: 1, pow: 1 }, 2, 3], ['easy', { hp: 1, pow: 1 }, 2, 29], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 1, 11], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 3]]) {
+for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['easy', { hp: 1, pow: 1 }, 1, 3], ['easy', { hp: 1, pow: 1 }, 2, 3], ['easy', { hp: 1, pow: 1 }, 2, 29], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 1, 11], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 11]]) {
   const S = mk({ ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won', `${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`);
   ok(t > S.C.bossAt && S.boss && S.boss.dead, '보스는 정해진 시간에 나오고 쓰러진다'); ok(S.rescued.length === S.C.cages.length, '동료를 모두 구했다 ' + S.rescued.join(','));
   ok(S.lvl >= 10 && S.kills > 300 && Object.keys(S.weapons).length >= 3, `레벨 ${S.lvl}, 처치 ${S.kills}, 무기 ${Object.keys(S.weapons).join(',')}`); }

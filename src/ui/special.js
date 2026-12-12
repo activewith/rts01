@@ -317,16 +317,16 @@
       c.strokeStyle = 'rgba(230,240,255,.8)'; c.lineWidth = 1.4; const a = T * 40; c.beginPath(); c.moveTo(-Math.cos(a) * 20, -9.5); c.lineTo(Math.cos(a) * 20, -9.5); c.stroke();
       glow(c, -14, 3, 4, '#7ad0ff', .6); c.restore(); }
     function drawComp(c, o, T) { const im = IMG('comp_' + o.k);
-      if (im) { const fly = o.k === 'gunship', h = o.k === 'tank' ? 36 : fly ? 30 : 44, w = h * im.naturalWidth / im.naturalHeight, bob = fly ? -34 + Math.sin(T * 3) * 3 : -Math.abs(Math.sin(o.walk || 0)) * 2;
+      if (im) { const fly = o.k === 'gunship', h = o.k === 'tank' ? 44 : fly ? 40 : 52, w = h * im.naturalWidth / im.naturalHeight, bob = fly ? -34 + Math.sin(T * 3) * 3 : -Math.abs(Math.sin(o.walk || 0)) * 2;
         c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(o.x, o.y + 1, w * .35, 4, 0, 0, TAU); c.fill(); c.save(); c.translate(o.x, o.y + bob); c.scale(o.face || 1, 1); c.rotate(Math.sin(o.walk || 0) * .04); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }
       if (o.k === 'tank') drawTank(c, o, T); else if (o.k === 'gunship') drawGunship(c, o, T); else drawSoldier(c, o, T); }
 
     // ── 주인공: 달리며 쏘는 그림(여러 칸이면 다리가 번갈아), 없으면 서기 그림을 기울이고 튀게 ──
-    function drawHero(c, S, T) { const h = S.hero, moving = hyp(h.vx, h.vy) > 5, HH = 56;
+    function drawHero(c, S, T) { const h = S.hero, moving = hyp(h.vx, h.vy) > 5, HH = 64;
       glow(c, h.x, h.y + 1, 22, '#7ad0ff', .12); c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(h.x, h.y + 2, 13, 4, 0, 0, TAU); c.fill();
       if (h.inv > 0 && Math.floor(T * 18) % 2) return;
       const run = IMG('hero_cadet_run'), one = IMG('hero_cadet_runshot'), stand = IMG('hero_cadet'); let im = stand, sx = 0, sw = stand ? stand.naturalWidth : 0, m = META('hero_cadet');
-      if (moving && run) { const fr = META('hero_cadet_run').frames || 4; sw = run.naturalWidth / fr; sx = Math.floor((h.walk / Math.PI) % fr) * sw; im = run; m = META('hero_cadet_run'); }
+      if (moving && run) { const fr = META('hero_cadet_run').frames || 4; sw = run.naturalWidth / fr; sx = Math.floor(h.walk * .72) % fr * sw; /* 초당 약 8칸 */ im = run; m = META('hero_cadet_run'); }
       else if (moving && one) { im = one; sw = one.naturalWidth; m = META('hero_cadet_runshot'); }
       const animated = im === run && run, bob = moving && !animated ? -Math.abs(Math.sin(h.walk)) * 2.5 : 0, tilt = moving && !animated ? Math.sin(h.walk) * .06 + .05 : 0;
       c.save(); c.translate(h.x, h.y + 3 + bob); c.rotate(tilt * h.face); c.scale(h.face, moving ? 1 : 1 + .012 * Math.sin(T * 2.4));
