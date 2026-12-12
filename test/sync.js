@@ -20,6 +20,26 @@ const memLS = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.g
   const pk = S2.pack(); assert.deepEqual(Object.keys(pk).sort(), ['camp2', 'name']); S2.unpack({ name: 'X', grow: '{}' }); assert.equal(S2.get('camp2'), null); assert.equal(S2.get('grow'), '{}');
   console.log('프로필 OK'); }
 
+// ── 이름 규칙·기기 이름·이 기기 백업 ──
+{ assert(RTS.profNameOk('아빠') && RTS.profNameOk('Jihong7') && RTS.profNameOk('김지홍'), '한글·영문·숫자'); assert(!RTS.profNameOk('') && !RTS.profNameOk('아빠_1') && !RTS.profNameOk('지 홍') && !RTS.profNameOk('가나다라마바사아자'), '빈칸·_·9자 이상 거절');
+  assert.equal(RTS.devShort('SM-S918N', ''), 'S23울트라'); assert.equal(RTS.devShort('SM-X516B', ''), '탭S9FE'); assert.equal(RTS.devShort('', 'Mozilla (Linux; Android 11; SM-T225N)'), '탭A7라이트');
+  assert.equal(RTS.devShort('K', 'Mozilla (Linux; Android 10; K)'), '안드로이드', '모델을 숨긴 크롬'); assert.equal(RTS.devShort('', 'Mozilla (Windows NT 10.0)'), 'PC'); assert.equal(RTS.devShort('SM-A546N', ''), 'A546N', '모르는 모델은 코드');
+  const t = new Date(2026, 11, 12, 13, 52, 13).getTime(); assert.equal(RTS.backupName('아빠', 'S23울트라', t), '아빠_S23울트라_2612121352', '프로필명_기기명_yymmddhhmm');
+  const ls = memLS(), S = RTS.makeStore(ls); assert.equal(S.backup('move', 'PC'), null, '빈 프로필은 백업 안 함');
+  S.set('name', '아빠'); S.set('camp2', '{"v":1}'); S.set('save', 'BIG');
+  const b1 = S.backup('move', 'PC', 1000); assert(b1 && b1.ls.camp2 === '{"v":1}' && !b1.ls.save, '하던 게임은 빼고 백업');
+  S.set('camp2', '{"v":2}'); S.backup('server', 'PC', 2000); S.set('camp2', '{"v":3}'); S.backup('move', 'PC', 3000); S.set('camp2', '{"v":4}'); S.backup('move', 'PC', 4000);
+  assert.deepEqual(S.backups().map(b => b.at), [4000, 3000, 2000], '최대 3개, 새것부터');
+  assert.equal(S.dailyBackup('PC', 4000 + 3600e3), null, '하루 안 지났으면 자동 백업 안 함');
+  S.dailyBackup('PC', 4000 + 25 * 3600e3); S.dailyBackup('PC', 4000 + 50 * 3600e3); assert.equal(S.backups().filter(b => b.why === 'daily').length, 1, '하루 자동 백업은 한 칸만');
+  S.set('camp2', '{"v":9}'); assert(S.restore(3000, 'PC', 9e9)); assert.equal(S.get('camp2'), '{"v":3}'); assert.equal(S.get('save'), null, '되살리면 하던 게임은 지움');
+  assert.equal(S.backups()[0].why, 'restore'); assert.equal(S.backups()[0].ls.camp2, '{"v":9}', '되살리기 전 기록도 백업');
+  const id = S.add('지홍'); assert.equal(S.backups(id).length, 0, '백업은 프로필마다 따로');
+  // 저장 공간이 모자라면 오래된 백업부터 버린다
+  const ls2 = memLS(), real = ls2.setItem; ls2.setItem = (k, v) => { if (k.startsWith('kjh-rts:bak.') && String(v).length > 120) throw new Error('quota'); real(k, v); };
+  const S3 = RTS.makeStore(ls2); S3.set('camp2', '{"a":1}'); S3.backup('move', 'PC', 1); S3.backup('move', 'PC', 2); assert.equal(S3.backups().length, 1, '넘치면 하나만');
+  console.log('백업 OK'); }
+
 // ── Worker + 가짜 D1 ──
 (async () => {
   const { DatabaseSync } = require('node:sqlite'); const sq = new DatabaseSync(':memory:');
@@ -54,6 +74,19 @@ const memLS = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.g
   const C = dev(); r = await C.T.login('jihong', '1234'); await C.T.link('jihong', '1234', r, true); C.S.set('grow', '{"light":20}'); await C.T.push();
   // 잠금: 5번 틀리면 잠김
   for (let i = 0; i < 4; i++) await A.T.login('jihong', '9999'); r = await A.T.login('jihong', '9999'); assert.equal(r.err, 'locked'); r = await A.T.login('jihong', '1234'); assert.equal(r.err, 'locked', '맞는 PIN도 잠금 중엔 거절');
+  // 온라인 백업: 다른 기기가 올리면 바뀌기 전 서버 기록을 남긴다(최대 3개), 되살리기
+  { const D = dev(), E = dev(); D.S.set('name', '아빠'); D.S.set('camp2', '{"d":1}'); let q = await D.T.login('dad01', '5678'); await D.T.link('dad01', '5678', q);
+    D.S.set('camp2', '{"d":2}'); await D.T.push(); let bl = await D.T.backups(); assert.equal(bl.list.length, 1, '첫 올리기(마지막 백업 없음) → 백업'); assert.equal(bl.list[0].name, '아빠');
+    D.S.set('camp2', '{"d":3}'); await D.T.push(); assert.equal((await D.T.backups()).list.length, 1, '같은 기기가 6시간 안에 또 올리면 백업 안 함');
+    q = await E.T.login('dad01', '5678'); E.S.set('name', '다른'); E.S.set('camp2', '{"e":1}'); await E.T.link('dad01', '5678', q, false);
+    bl = await E.T.backups(); assert.equal(bl.list.length, 2, '이 기기 기록으로 바꾸기 → 바뀌기 전 서버 기록 백업'); assert.equal(bl.list[0].name, '아빠');
+    for (let i = 0; i < 4; i++) { E.S.set('camp2', '{"e":' + (i + 2) + '}'); await E.T.push(true, true); } assert.equal((await E.T.backups()).list.length, 3, '최대 3개');
+    const pick = (await E.T.backups()).list[2]; const lb = E.S.backups().length; const rr = await E.T.restore(pick.at); assert.equal(rr.status, 'ok');
+    assert.notEqual(E.S.get('camp2'), '{"e":5}', '온라인 백업으로 되돌림'); assert(E.S.backups().length === lb + 1 || E.S.backups().length === 3, '되살리기 전 이 기기 기록도 백업');
+    assert.equal((await E.T.restore(1)).err, 'nobak');
+    // 아직 안 올린 기록이 있는데 서버 기록을 받으면 이 기기 백업
+    const n0 = E.S.backups().length; q = await D.T.login('dad01', '5678'); await D.T.link('dad01', '5678', q, true); D.S.set('camp2', '{"x":1}'); await D.T.push();
+    E.S.set('camp2', '{"unsent":1}'); E.S.raw.set('syncDirty.' + E.S.cur(), '1'); q = await E.T.login('dad01', '5678'); await E.T.link('dad01', '5678', q, true); assert.equal(E.S.backups()[0].ls.camp2, '{"unsent":1}', '덮이기 전 기록 백업'); }
   // 형식·CORS
   r = await A.T.login('A B', '1234'); assert.equal(r.err, 'id');
   const pre = await W.default.fetch(new Request('https://sync.test/v1/login', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } }), env); assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://rts01.activewith.net');

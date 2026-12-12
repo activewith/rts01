@@ -12,6 +12,23 @@
   RTS.SYNC_URL = 'https://rts01-sync.aw-82b.workers.dev'; // Cloudflare Worker(worker/rts01-sync.js). 비우면 온라인 저장이 꺼진다
   RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
   const PK = new Set(RTS.PROFILE_KEYS), PRE = 'kjh-rts:';
+  // ── 프로필 이름 규칙(2026-12): 1~8자, 한글·영문·숫자만. '_'는 백업 이름의 구분자라 쓰지 않는다 ──
+  RTS.PROFILE_NAME_RE = /^[가-힣A-Za-z0-9]{1,8}$/;
+  RTS.profNameOk = n => RTS.PROFILE_NAME_RE.test(String(n || ''));
+  // ── 기기 이름(백업 이름용, 짧게) ── 크롬은 모델 코드(SM-S918N 등)만 알려 준다. 집에서 쓰는 기기는 이름으로 바꾼다
+  RTS.DEVICE_NAMES = [[/^SM-S918/, 'S23울트라'], [/^SM-S91[16]/, 'S23'], [/^SM-X51[0-8]/, '탭S9FE'], [/^SM-T22[0-7]/, '탭A7라이트'], [/^SM-X2[01]/, '탭A8'], [/^SM-F9[0-9]/, '폴드'], [/^SM-F7[0-9]/, '플립']];
+  RTS.devShort = function (model, ua) { model = String(model || '').trim(); ua = String(ua || '');
+    if (!model) { const m = ua.match(/SM-[A-Z0-9]+/); if (m) model = m[0]; }
+    for (const [re, n] of RTS.DEVICE_NAMES) if (re.test(model)) return n;
+    if (model && model !== 'K') return model.replace(/^SM-/, '').replace(/[^A-Za-z0-9가-힣]/g, '').slice(0, 8) || '기기';
+    return /Android/.test(ua) ? '안드로이드' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows|Macintosh|Linux x86|CrOS/.test(ua) ? 'PC' : '기기'; };
+  // 백업 이름: 프로필명_기기명_yymmddhhmm(이 기기 시각)
+  const p2 = n => String(n).padStart(2, '0');
+  RTS.stamp = t => { const d = new Date(t); return p2(d.getFullYear() % 100) + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()); };
+  RTS.backupName = (name, dev, t) => `${String(name || '이름없음').replace(/[^가-힣A-Za-z0-9]/g, '').slice(0, 8) || '이름없음'}_${dev || '기기'}_${RTS.stamp(t)}`;
+  RTS.BACKUP_MAX = 3; RTS.BACKUP_DAY = 24 * 3600e3;
+  // 백업에 넣는 기록: 프로필 기록에서 '하던 게임'(save, 수십만 자)은 뺀다. 저장 공간이 모자라지 않게
+  const BK = RTS.PROFILE_KEYS.filter(k => k !== 'save');
 
   RTS.makeStore = function (ls) {
     const raw = { get(k) { try { return ls.getItem(PRE + k); } catch (e) { return null; } }, set(k, v) { try { ls.setItem(PRE + k, v); } catch (e) {} }, del(k) { try { ls.removeItem(PRE + k); } catch (e) {} } };
@@ -39,7 +56,21 @@
         if (cur === id) cur = list[0].id; raw.set('profile', cur); S.saveList(); return true; },
       // 한 프로필의 기록 묶음(올리기·기기 옮기기용)
       pack(id) { id = id || cur; const ls2 = {}; for (const k of PK) { const v = raw.get(key(id, k)); if (v != null) ls2[k] = v; } return ls2; },
-      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else raw.del(key(id, k)); } }
+      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else raw.del(key(id, k)); } },
+      // ── 이 기기 안 백업(프로필마다 최대 3개, kjh-rts:bak.<프로필 id>) ──
+      // why: 'move'(기기 옮기기로 받기 전) · 'server'(온라인 기록으로 덮기 전) · 'restore'(되살리기 전) · 'daily'(하루 한 번, 'daily'는 늘 한 칸만)
+      backups(id) { let L = null; try { L = JSON.parse(raw.get('bak.' + (id || cur)) || 'null'); } catch (e) {} return Array.isArray(L) ? L : []; },
+      backup(why, dev, now, id) { id = id || cur; now = now || Date.now(); const ls2 = {}; for (const k of BK) { const v = raw.get(key(id, k)); if (v != null) ls2[k] = v; }
+        if (!ls2.camp2 && !ls2.grow && !ls2.special) return null; // 빈 프로필은 남기지 않는다
+        const e = { name: RTS.backupName(ls2.name, dev, now), at: now, why, ls: ls2 };
+        let L = S.backups(id); if (why === 'daily') L = L.filter(b => b.why !== 'daily');
+        L.unshift(e); L = L.slice(0, RTS.BACKUP_MAX);
+        while (L.length) { try { ls.setItem(PRE + 'bak.' + id, JSON.stringify(L)); return e; } catch (er) { L.pop(); } } // 공간이 모자라면 오래된 것부터 버린다
+        return null; },
+      // 하루 한 번 자동 백업(마지막 백업이 하루 넘었을 때)
+      dailyBackup(dev, now) { now = now || Date.now(); const L = S.backups(); if (L.length && now - L[0].at < RTS.BACKUP_DAY) return null; return S.backup('daily', dev, now); },
+      // 되살리기: 지금 기록을 먼저 백업하고, 고른 백업으로 바꾼다('하던 게임'은 지운다)
+      restore(at, dev, now) { const b = S.backups().find(x => x.at === at); if (!b) return false; S.backup('restore', dev, now); const ls2 = Object.assign({}, b.ls); delete ls2.save; S.unpack(ls2); return true; }
     };
     return S;
   };
@@ -48,7 +79,11 @@
   RTS.Sync = function (store, hooks = {}) {
     const url = () => (RTS.SYNC_URL || '').replace(/\/+$/, '');
     let dev = store.raw.get('devId'); if (!dev) { dev = 'd' + Math.random().toString(36).slice(2, 10); store.raw.set('devId', dev); }
-    const devName = () => { const ua = (globalThis.navigator && navigator.userAgent) || ''; const m = ua.match(/SM-[A-Z0-9]+/); return (m ? m[0] : /Android/.test(ua) ? '안드로이드' : /Windows|Macintosh|Linux x86/.test(ua) ? 'PC' : /iPhone|iPad/.test(ua) ? 'iOS' : '기기') + ' ' + dev.slice(1, 5); };
+    // 기기 모델: 크롬은 userAgentData로 모델 코드를 준다(한 번 받아 기억). 없으면 userAgent에서 찾는다
+    const ua = () => (globalThis.navigator && navigator.userAgent) || '';
+    try { const uad = globalThis.navigator && navigator.userAgentData; if (uad && uad.getHighEntropyValues && !store.raw.get('devModel')) uad.getHighEntropyValues(['model']).then(v => { if (v && v.model) store.raw.set('devModel', v.model); }).catch(() => {}); } catch (e) {}
+    const devShort = () => RTS.devShort(store.raw.get('devModel'), ua());
+    const devName = () => devShort() + ' ' + dev.slice(1, 5);
     let timer = 0, pushing = null, applying = false, lastPull = 0;
     const acct = () => { const m = store.meta(); return m && m.acct && m.acct.sess ? m.acct : null; };
     async function call(path, body) {
@@ -59,10 +94,18 @@
       } catch (e) { return { err: 'net', http: 0 }; } finally { if (to) clearTimeout(to); }
     }
     const packStr = () => JSON.stringify({ v: 1, build: RTS.BUILD, at: Date.now(), ls: store.pack() });
-    function applyStr(s) { let P = null; try { P = JSON.parse(s || 'null'); } catch (e) {} if (!P || !P.ls) return false; applying = true; try { store.unpack(P.ls); } finally { applying = false; } return true; }
+    // 서버 기록으로 덮어쓰기. keep이면 먼저 이 기기 기록을 백업한다(아직 안 올린 기록이 있거나, 다른 기록을 받을 때)
+    function applyStr(s, keep) { let P = null; try { P = JSON.parse(s || 'null'); } catch (e) {} if (!P || !P.ls) return false;
+      if (keep) { const now2 = Object.assign({}, store.pack()), inc = Object.assign({}, P.ls); delete now2.save; delete inc.save; if (JSON.stringify(now2) !== JSON.stringify(inc)) store.backup('server', devShort()); }
+      applying = true; try { store.unpack(P.ls); } finally { applying = false; } return true; }
     function lose(a, dev2) { const m = store.meta(); store.setMeta(m.id, { acct: { id: a.id, sess: null, rev: a.rev, lostTo: dev2 || '' } }); hooks.lost && hooks.lost(dev2); }
     const T = {
-      dev, devName,
+      dev, devName, devShort,
+      // 온라인 백업(서버가 계정마다 최대 3개): 목록 { list: [{ at, dev, rev, name, light, done }] }, 되살리기 → 서버 판이 새로 오르고 그 기록으로 맞춘다
+      async backups() { const a = acct(); if (!a || !url()) return { err: 'off' }; const r = await call('/v1/backups', { id: a.id, sess: a.sess }); if (r.err === 'other') lose(a, r.dev); return r; },
+      async restore(at) { const a = acct(); if (!a || !url()) return { err: 'off' }; const r = await call('/v1/restore', { id: a.id, sess: a.sess, at });
+        if (r.err === 'other') { lose(a, r.dev); return r; } if (r.status !== 'ok') return r;
+        applyStr(r.data, true); const pid = store.cur(); store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.applied && hooks.applied(); return r; },
       on: () => !!url(),
       acct,
       summary(s) { let P = null; try { P = JSON.parse(s || 'null'); } catch (e) {} const ls = (P && P.ls) || {}; let g = {}, c = {}; try { g = JSON.parse(ls.grow || '{}') || {}; } catch (e) {} try { c = JSON.parse(ls.camp2 || '{}') || {}; } catch (e) {}
@@ -74,21 +117,21 @@
         const m = store.meta();
         if (res.status === 'new') { const r = await call('/v1/create', { id, pin, data: packStr() }); if (r.status !== 'ok') return r; store.setMeta(m.id, { acct: { id, sess: r.sess, rev: r.rev } }); store.raw.del('syncDirty.' + m.id); return r; }
         store.setMeta(m.id, { acct: { id, sess: res.sess, rev: res.rev } });
-        if (useServer && res.data) { applyStr(res.data); store.raw.del('syncDirty.' + m.id); hooks.applied && hooks.applied(); return { status: 'ok' }; }
-        store.raw.set('syncDirty.' + m.id, '1'); return T.push(true);
+        if (useServer && res.data) { applyStr(res.data, true); store.raw.del('syncDirty.' + m.id); hooks.applied && hooks.applied(); return { status: 'ok' }; }
+        store.raw.set('syncDirty.' + m.id, '1'); return T.push(true, true); // 서버 기록을 이 기기 기록으로 바꾼다: 서버가 바꾸기 전 기록을 백업
       },
       async logout() { const a = acct(), m = store.meta(); if (a) await call('/v1/logout', { id: a.id, sess: a.sess }); store.setMeta(m.id, { acct: undefined }); store.raw.del('syncDirty.' + m.id); },
       dirty: () => store.raw.get('syncDirty.' + store.cur()) === '1',
       touch() { if (applying || !acct()) return; store.raw.set('syncDirty.' + store.cur(), '1'); T.schedule(); },
       schedule(ms = 4000) { clearTimeout(timer); timer = setTimeout(() => T.push(), ms); },
-      async push(force) {
+      async push(force, bak) {
         const a = acct(); if (!a || !url()) return { err: 'off' }; if (!force && (!T.dirty() || (hooks.busy && hooks.busy()))) return { status: 'skip' };
         if (pushing) return pushing; const pid = store.cur();
-        pushing = (async () => { hooks.status && hooks.status('올리는 중'); const r = await call('/v1/push', { id: a.id, sess: a.sess, base: a.rev, data: packStr() });
+        pushing = (async () => { hooks.status && hooks.status('올리는 중'); const r = await call('/v1/push', Object.assign({ id: a.id, sess: a.sess, base: a.rev, data: packStr() }, bak ? { bak: 1 } : {}));
           if (store.cur() !== pid) return r; // 그 사이 프로필이 바뀜
           if (r.status === 'ok') { store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.status && hooks.status('저장됨'); }
           else if (r.err === 'other') lose(a, r.dev);
-          else if (r.err === 'stale') { applyStr(r.data); store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.applied && hooks.applied(); hooks.status && hooks.status('서버 기록으로 맞춤'); }
+          else if (r.err === 'stale') { applyStr(r.data, true); store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.applied && hooks.applied(); hooks.status && hooks.status('서버 기록으로 맞춤'); }
           else hooks.status && hooks.status(r.err === 'net' ? '인터넷 연결 안 됨' : '올리기 실패');
           return r; })();
         try { return await pushing; } finally { pushing = null; } },
@@ -97,7 +140,7 @@
         lastPull = Date.now(); const pid = store.cur(), r = await call('/v1/pull', { id: a.id, sess: a.sess }); if (store.cur() !== pid) return r;
         if (r.err === 'other') { lose(a, r.dev); return r; }
         if (r.status !== 'ok') return r;
-        if (r.rev > a.rev) { if (hooks.busy && hooks.busy()) return { status: 'skip' }; applyStr(r.data); store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.applied && hooks.applied(); }
+        if (r.rev > a.rev) { if (hooks.busy && hooks.busy()) return { status: 'skip' }; applyStr(r.data, T.dirty()); store.setMeta(pid, { acct: Object.assign({}, a, { rev: r.rev, at: r.at }) }); store.raw.del('syncDirty.' + pid); hooks.applied && hooks.applied(); }
         else if (T.dirty()) await T.push();
         return r; },
       async changePin(newPin) { const a = acct(); if (!a) return { err: 'off' }; return call('/v1/pin', { id: a.id, sess: a.sess, newPin }); }

@@ -5,15 +5,18 @@
 // 계정 = 아이디 + 4~6자리 PIN. 기록은 프로필 한 개의 묶음(JSON 글) 하나.
 // 중복 접속 금지: 로그인할 때마다 새 세션 표를 주고, 저장·받기는 마지막 세션만 받는다(다른 기기는 'other'로 끊긴다).
 // PIN 5번 틀리면 그 아이디는 10분 잠근다. 기록 한 개 최대 1.5MB.
+// 백업(2026-12): 계정마다 바꾸기 전 기록을 최대 3개(표 bak). 올릴 때 ① 마지막으로 올린 기기와 다른 기기가 올리면 ② 마지막 백업이 6시간 넘었으면
+//   ③ 게임이 '이 기기 기록으로 바꾸기'(bak:1)로 올리면, 바뀌기 전 서버 기록을 백업한다. /v1/backups 목록, /v1/restore 되살리기(지금 기록도 먼저 백업).
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
-const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000;
+const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000, BAK_MAX = 3, BAK_GAP = 6 * 3600 * 1000;
 const ID_RE = /^[a-z0-9가-힣_-]{2,16}$/, PIN_RE = /^\d{4,6}$/;
 
 let ready = null;
 function init(db) {
   if (!ready) ready = db.batch([
-    db.prepare(`CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pin TEXT NOT NULL, sess TEXT, dev TEXT, rev INTEGER NOT NULL DEFAULT 0, data TEXT, at INTEGER, fail INTEGER NOT NULL DEFAULT 0, lock INTEGER NOT NULL DEFAULT 0, made INTEGER)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pin TEXT NOT NULL, sess TEXT, dev TEXT, rev INTEGER NOT NULL DEFAULT 0, data TEXT, at INTEGER, fail INTEGER NOT NULL DEFAULT 0, lock INTEGER NOT NULL DEFAULT 0, made INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS bak (id TEXT NOT NULL, at INTEGER NOT NULL, rev INTEGER, dev TEXT, data TEXT, PRIMARY KEY (id, at))`)
   ]).catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -29,6 +32,14 @@ function cors(req) {
 }
 const out = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(req) } });
 
+// 지금 서버 기록(row)을 백업에 넣고 BAK_MAX개만 남긴다
+async function keep(db, row, now) { if (!row.data) return;
+  await db.prepare('INSERT OR REPLACE INTO bak (id, at, rev, dev, data) VALUES (?, ?, ?, ?, ?)').bind(row.id, row.at || now, row.rev, row.dev || '', row.data).run();
+  await db.prepare('DELETE FROM bak WHERE id = ? AND at NOT IN (SELECT at FROM bak WHERE id = ? ORDER BY at DESC LIMIT ?)').bind(row.id, row.id, BAK_MAX).run(); }
+// 백업 목록에 보일 요약(기록 전체는 보내지 않음)
+function brief(data) { let P = null; try { P = JSON.parse(data || 'null'); } catch (e) {} const ls = (P && P.ls) || {}; let g = {}, c = {}; try { g = JSON.parse(ls.grow || '{}') || {}; } catch (e) {} try { c = JSON.parse(ls.camp2 || '{}') || {}; } catch (e) {}
+  return { name: String(ls.name || ''), light: g.light || 0, done: Object.keys(c.done || {}).length }; }
+
 async function checkPin(db, row, pin, now) {
   if (row.lock > now) return { err: 'locked', wait: Math.ceil((row.lock - now) / 1000) };
   if (row.pin !== await pinHash(row.id, pin)) {
@@ -42,7 +53,7 @@ async function checkPin(db, row, pin, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 1 });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 2 });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
@@ -77,12 +88,21 @@ export async function handle(req, env) {
   if (path === '/v1/push') { // base = 이 기기가 마지막으로 맞춘 판(rev). 다르면 stale + 서버 기록
     const data = typeof b.data === 'string' ? b.data : null; if (data == null) return out(req, 400, { err: 'data' });
     if (data.length > MAX_DATA) return out(req, 413, { err: 'big' });
+    if ((+b.base || 0) === row.rev && row.data) { const last = await db.prepare('SELECT MAX(at) AS at FROM bak WHERE id = ?').bind(id).first();
+      if (b.bak || (row.dev && dev && row.dev !== dev) || !last || !last.at || now - last.at > BAK_GAP) await keep(db, row, now); }
     const r = await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess = ? AND rev = ?').bind(data, now, dev || row.dev, id, sess, +b.base || 0).run();
     if (!r.meta || !r.meta.changes) { const cur = await db.prepare('SELECT sess, rev, data, at, dev FROM acct WHERE id = ?').bind(id).first();
       if (!cur || cur.sess !== sess) return out(req, 409, { err: 'other', dev: cur && cur.dev });
       return out(req, 409, { err: 'stale', rev: cur.rev, data: cur.data, at: cur.at }); }
     return out(req, 200, { status: 'ok', rev: (+b.base || 0) + 1, at: now });
   }
+  if (path === '/v1/backups') { const L = await db.prepare('SELECT at, rev, dev, data FROM bak WHERE id = ? ORDER BY at DESC').bind(id).all();
+    return out(req, 200, { status: 'ok', list: (L.results || []).map(x => Object.assign({ at: x.at, rev: x.rev, dev: x.dev }, brief(x.data))) }); }
+  if (path === '/v1/restore') { // 고른 백업을 새 판으로 올린다. 지금 기록은 먼저 백업
+    const bk = await db.prepare('SELECT * FROM bak WHERE id = ? AND at = ?').bind(id, +b.at || 0).first(); if (!bk) return out(req, 404, { err: 'nobak' });
+    await keep(db, row, now);
+    await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess = ?').bind(bk.data, now, dev || row.dev, id, sess).run();
+    return out(req, 200, { status: 'ok', rev: row.rev + 1, at: now, data: bk.data }); }
   if (path === '/v1/logout') { await db.prepare('UPDATE acct SET sess = NULL WHERE id = ? AND sess = ?').bind(id, sess).run(); return out(req, 200, { status: 'ok' }); }
   if (path === '/v1/pin') { // PIN 바꾸기: 지금 세션 + 새 PIN
     if (!PIN_RE.test(String(b.newPin || ''))) return out(req, 400, { err: 'pin' });

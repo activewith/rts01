@@ -11,3 +11,8 @@ Cloudflare Workers + D1. 게임은 `src/ui/sync.js`의 `RTS.SYNC_URL`로 이 Wor
 6. 이 주소를 `src/ui/sync.js`의 `RTS.SYNC_URL`에 넣고 다시 빌드·배포한다.
 
 표는 첫 요청 때 Worker가 만든다. biddon Worker와 같은 계정을 써도 서로의 DB에 접근하지 않는다(바인딩한 DB만 보인다). 무료 한도는 계정 전체 기준이다.
+
+## 다시 배포(코드가 바뀌었을 때, 예: 2026-12 백업 기능)
+1. Cloudflare 대시보드 → **Workers & Pages** → `rts01-sync` → **Edit code**.
+2. 저장소의 `worker/rts01-sync.js` 전체로 바꿔 붙여 넣고 **Deploy**. D1 바인딩(`DB`)은 그대로 둔다.
+3. 브라우저로 `…workers.dev/v1`을 열어 `"v":2`가 보이면 새 코드다. 백업 표(`bak`)는 첫 요청 때 스스로 만든다. 기존 기록은 그대로다.

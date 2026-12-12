@@ -979,7 +979,7 @@ RTS.mount = function (root, opts = {}) {
     status: t => { const e = Q('pf-st'); if (e) e.textContent = t; } });
   function profSwitch(id) { if (liveGame() || app.net) { notice('게임 중에는 프로필을 바꿀 수 없습니다', 'warn'); return; } const old = store.cur(); if (id === old) return;
     if (app.sync.dirty()) app.sync.push(true); store.use(id); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }; } catch (e) {} app.learnPass = {};
-    renderMenu(); notice(`프로필: ${store.get('name') || '이름 없음'}`, 'ok'); app.sync.pull(true); }
+    renderMenu(); notice(`프로필: ${store.get('name') || '이름 없음'}`, 'ok'); app.sync.pull(true); try { store.dailyBackup(app.sync.devShort()); } catch (e) {} }
   function profOpen(msg) { const L = store.list(), cur = store.cur(), m = store.meta(), a = m.acct, on = app.sync.on();
     const row = p => `<button class="k-opt${p.id === cur ? ' on' : ''}" data-pf="${p.id}" style="text-align:left"><b>${p.id === cur ? '● ' : ''}${esc(p.name || '이름 없음')}</b>${p.acct ? `<span> ${p.acct.sess ? '☁ ' + esc(p.acct.id) : '⚠ ' + esc(p.acct.id) + ' 연결 끊김'}</span>` : ''}</button>`;
     let online;
@@ -989,12 +989,29 @@ RTS.mount = function (root, opts = {}) {
       <div class="k-netjoin"><input class="k-in" id="pf-id" maxlength="16" autocomplete="off" autocapitalize="off" placeholder="아이디" value="${esc(a ? a.id : '')}"><input class="k-in" id="pf-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="k-primary" id="pf-in">연결</button></div>`;
     moveBox(`<div id="pf-box"><b>프로필</b><p class="k-small">프로필마다 캠페인 진행·빛·학습 기록·하던 게임이 따로 저장됩니다. 보호자 설정·놀이 시간·하루 횟수는 이 기기 전체에 걸립니다.</p>
       <div class="k-opts" style="flex-direction:column">${L.map(row).join('')}</div>
-      <div class="k-go"><button id="pf-add">새 프로필</button><button id="pf-ren">이름 바꾸기</button>${L.length > 1 ? '<button id="pf-del">이 프로필 지우기</button>' : ''}</div>
+      <div class="k-go"><button id="pf-add">새 프로필</button><button id="pf-ren">이름 바꾸기</button><button id="pf-bk">백업 (${store.backups().length})</button>${L.length > 1 ? '<button id="pf-del">이 프로필 지우기</button>' : ''}</div>
+      ${L.some(p => !RTS.profNameOk(p.name)) ? '<p class="k-small">⚠ 프로필 이름은 한글·영문·숫자 1~8자로 바꿔 주세요(백업 이름에 쓰입니다).</p>' : ''}
       <h3 style="margin:12px 0 4px">온라인 저장</h3>${online}<p class="l-res no" id="pf-msg">${esc(msg || '')}</p></div>`);
     const say = t => { const e = Q('pf-msg'); if (e) e.textContent = t; };
     document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { profSwitch(b.dataset.pf); profOpen(); });
-    Q('pf-add').onclick = () => { const n = (prompt('새 프로필 이름 (최대 12자)') || '').trim(); if (!n) return; const id = store.add(n); profSwitch(id); profOpen(); };
-    Q('pf-ren').onclick = () => { const n = prompt('프로필 이름 (최대 12자)', store.get('name') || ''); if (n == null) return; store.set('name', n.trim().slice(0, 12)); renderMenu(); profOpen(); };
+    const NAME_RULE = '한글·영문·숫자 1~8자(띄어쓰기·기호 없이)', nameTaken = (n, except) => store.list().some(p => p.id !== except && p.name === n);
+    Q('pf-add').onclick = () => { const n = (prompt('새 프로필 이름: ' + NAME_RULE) || '').trim(); if (!n) return; if (!RTS.profNameOk(n)) { say('이름은 ' + NAME_RULE + '로 지어 주세요'); return; } if (nameTaken(n)) { say('이미 있는 이름입니다'); return; } const id = store.add(n); profSwitch(id); profOpen(); };
+    Q('pf-ren').onclick = () => { const n = prompt('프로필 이름: ' + NAME_RULE, store.get('name') || ''); if (n == null) return; const t = n.trim(); if (!RTS.profNameOk(t)) { say('이름은 ' + NAME_RULE + '로 지어 주세요'); return; } if (nameTaken(t, store.cur())) { say('이미 있는 이름입니다'); return; } store.set('name', t); renderMenu(); profOpen(); };
+    // 백업: 이 기기(프로필마다 최대 3개) + 온라인(연결된 계정, 최대 3개). 되살리기는 보호자 확인
+    const bkWhy = { move: '기기 옮기기 전', server: '온라인 기록 받기 전', restore: '되살리기 전', daily: '하루 자동' };
+    const bkBox = Q('pf-bk'); if (bkBox) bkBox.onclick = async () => { const L = store.backups(), cn = a && a.sess;
+      moveBox(`<div id="pf-box"><b>백업</b><p class="k-small">기록이 덮어써지기 전(기기 옮기기·온라인 기록 받기·되살리기)과 하루 한 번 자동으로 남깁니다. 프로필마다 최대 3개. 하던 게임은 백업하지 않습니다.</p>
+        <h3 style="margin:8px 0 4px">이 기기</h3>${L.length ? L.map((b, i) => { const x = app.sync.summary(JSON.stringify({ ls: b.ls })); return `<div class="k-go" style="justify-content:space-between;align-items:center"><span><b>${esc(b.name)}</b><br><span class="k-small">${esc(bkWhy[b.why] || b.why)} · ${ago(b.at)} · 빛 ${x.light} · 깬 미션 ${x.done}</span></span><button data-lbk="${b.at}">되살리기</button></div>`; }).join('') : '<p class="k-small">아직 없습니다.</p>'}
+        ${cn ? '<h3 style="margin:12px 0 4px">온라인(' + esc(a.id) + ')</h3><div id="pf-obk"><p class="k-small">불러오는 중…</p></div>' : ''}<p class="l-res no" id="pf-msg"></p><div class="k-go"><button id="pf-back">← 프로필</button></div></div>`);
+      Q('pf-back').onclick = () => profOpen();
+      const ask = (txt, go) => { moveClose(); parentGate(() => { if (!confirm(txt)) { profOpen(); return; } go(); }, '백업을 되살리려면 보호자 확인 문제를 푸세요.'); };
+      document.querySelectorAll('[data-lbk]').forEach(b => b.onclick = () => { if (liveGame() || app.net) return; const at = +b.dataset.lbk, bk = L.find(x => x.at === at);
+        ask(`지금 프로필 기록을 「${bk.name}」 백업으로 되돌립니다. 지금 기록은 먼저 백업되고, 하던 게임은 지워집니다.`, () => { store.restore(at, app.sync.devShort()); app.sync.touch(); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} app.learnPass = {}; renderMenu(); profOpen('백업을 되살렸습니다'); }); });
+      if (cn) { const r = await app.sync.backups(), el = Q('pf-obk'); if (!el) return;
+        if (r.status !== 'ok') { el.innerHTML = `<p class="k-small">${esc(syncErr(r))}</p>`; return; }
+        el.innerHTML = r.list.length ? r.list.map(x => `<div class="k-go" style="justify-content:space-between;align-items:center"><span><b>${esc(RTS.backupName(x.name, String(x.dev || '').split(' ')[0], x.at))}</b><br><span class="k-small">${ago(x.at)} · 빛 ${x.light} · 깬 미션 ${x.done}</span></span><button data-obk="${x.at}">되살리기</button></div>`).join('') : '<p class="k-small">아직 없습니다. 다른 기기에서 올리거나, 6시간마다 올릴 때 서버가 바꾸기 전 기록을 남깁니다.</p>';
+        el.querySelectorAll('[data-obk]').forEach(b => b.onclick = () => { if (liveGame() || app.net) return; const at = +b.dataset.obk;
+          ask('온라인 기록을 이 백업으로 되돌립니다. 지금 온라인 기록과 이 기기 기록은 먼저 백업되고, 하던 게임은 백업 시점 것으로 바뀝니다.', async () => { const c = await app.sync.restore(at); renderMenu(); profOpen(c.status === 'ok' ? '온라인 백업을 되살렸습니다' : syncErr(c)); }); }); } };
     const del = Q('pf-del'); if (del) del.onclick = () => { if (liveGame() || app.net) return; const nm = store.get('name') || '이름 없음'; moveClose();
       parentGate(() => { if (!confirm(`「${nm}」 프로필의 이 기기 기록(캠페인·빛·하던 게임)을 지웁니다. 온라인에 저장된 기록은 남습니다. 지울까요?`)) { profOpen(); return; }
         store.remove(store.cur()); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} renderMenu(); profOpen('지웠습니다'); }, '프로필을 지우려면 보호자 확인 문제를 푸세요.'); };
@@ -1008,11 +1025,12 @@ RTS.mount = function (root, opts = {}) {
       if (r.status !== 'ok') { say(syncErr(r)); return; }
       const sv = app.sync.summary(r.data), lc = app.sync.summary(JSON.stringify({ ls: store.pack() })), desc = x => `${x.name || '이름 없음'} · 빛 ${x.light} · 깬 미션 ${x.done}${x.save ? ' · 하던 게임 있음' : ''}`;
       moveBox(`<div id="pf-box"><b>어느 기록을 쓸까요?</b><p>온라인 「${esc(id)}」: ${esc(desc(sv))}${sv.at ? ' · ' + ago(sv.at) + ' 저장' : ''}</p><p>이 기기 지금 프로필: ${esc(desc(lc))}</p>
-        <div class="k-go"><button class="k-primary" id="pf-srv">온라인 기록 받기</button><button id="pf-loc">이 기기 기록으로 바꾸기</button></div><p class="k-small">고르지 않은 쪽 기록은 지워집니다.</p><p class="l-res no" id="pf-msg"></p></div>`);
+        <div class="k-go"><button class="k-primary" id="pf-srv">온라인 기록 받기</button><button id="pf-loc">이 기기 기록으로 바꾸기</button></div><p class="k-small">고르지 않은 쪽 기록은 백업에 남습니다(이 기기 기록은 이 기기 백업, 온라인 기록은 온라인 백업).</p><p class="l-res no" id="pf-msg"></p></div>`);
       Q('pf-srv').onclick = async () => { const c = await app.sync.link(id, pin, r, true); if (c.status !== 'ok') { say(syncErr(c)); return; } renderMenu(); profOpen('온라인 기록을 받았습니다'); const sv2 = store.get('save'); if (sv2 && !liveGame()) $('k-resume').hidden = false; };
       Q('pf-loc').onclick = async () => { if (!confirm('온라인 기록을 이 기기 기록으로 덮어씁니다.')) return; const c = await app.sync.link(id, pin, r, false); if (c.status !== 'ok') { say(syncErr(c)); return; } renderMenu(); profOpen('이 기기 기록을 올렸습니다'); }; }; }
   document.addEventListener('visibilitychange', () => { if (!app.sync) return; if (document.visibilityState === 'visible') app.sync.pull(); else app.sync.push(); });
   setTimeout(() => app.sync && app.sync.pull(true), 1500);
+  setTimeout(() => { try { store.dailyBackup(app.sync.devShort()); } catch (e) {} }, 3000); // 하루 한 번 자동 백업(이 기기, 지금 프로필)
   app.home = () => { app.startView = 'home'; renderMenu(); };
 
   // ── 마음의 빛 수련 화면 ── 아이가 한 일을 고르고 → 부모님(본부 확인관)이 보호자 확인 문제로 확인 → 빛이 쌓인다
@@ -1459,9 +1477,13 @@ RTS.mount = function (root, opts = {}) {
         if (m.t === 'mvNo') { moveBox(`<b>버전이 다릅니다</b><p>보내는 기기 ${esc(m.build)}, 이 기기 ${esc(RTS.BUILD)}. 두 기기를 모두 새로고침한 뒤 다시 하세요.</p>`); return; }
         if (m.t !== 'mvPart') return; parts[m.i] = m.s; if (parts.filter(x => x != null).length < m.n) return;
         let P; try { P = JSON.parse(parts.join('')); } catch (e) { moveBox('<b>받은 기록이 깨졌습니다</b><p>다시 해 보세요.</p>'); return; }
-        moveApply(P); conn.send({ t: 'mvOk' }); const save = store.get('save');
-        moveBox(`<b>가져왔습니다</b><p>${save ? '하던 게임을 이어 합니다.' : '캠페인 진행·학습 기록·놀이 시간을 가져왔습니다.'}</p>`); renderMenu();
-        if (save) setTimeout(() => { moveClose(); unlock(); app.loadState(save); }, 900); }); }); }
+        // 받기 전에 무엇이 무엇으로 바뀌는지 보여 주고 확인받는다. 바뀌기 전 기록은 이 기기에 자동 백업(프로필 창 → 백업에서 되살림)
+        const desc = x => `「${x.name || '이름 없음'}」 · 빛 ${x.light} · 깬 미션 ${x.done}${x.save ? ' · 하던 게임 있음' : ''}`, inc = app.sync.summary(JSON.stringify({ ls: P.ls })), here = app.sync.summary(JSON.stringify({ ls: store.pack() }));
+        moveBox(`<b>이 기기 기록이 바뀝니다</b><p>이 기기 지금 프로필 ${esc(desc(here))}<br>→ 받은 기록 ${esc(desc(inc))}</p><p class="k-small">바뀌기 전 기록은 이 기기에 자동으로 백업됩니다(프로필 창 → 백업에서 되살릴 수 있음, 하던 게임은 백업하지 않음). 이 기기의 다른 프로필은 그대로입니다.</p>
+          <div class="k-go"><button class="k-primary" id="mv-yes">가져오기</button></div>`);
+        Q('mv-yes').onclick = () => { store.backup('move', app.sync.devShort()); moveApply(P); conn.send({ t: 'mvOk' }); const save = store.get('save');
+          moveBox(`<b>가져왔습니다</b><p>${save ? '하던 게임을 이어 합니다.' : '캠페인 진행·학습 기록·놀이 시간을 가져왔습니다.'}</p><p class="k-small">바뀌기 전 기록은 프로필 창 → 백업에 있습니다.</p>`); renderMenu();
+          if (save) setTimeout(() => { moveClose(); unlock(); app.loadState(save); }, 900); }; }); }); }
   $('k-moveopen').onclick = moveOpen;
   // ── 보호자 설정 보내기(2026-11) ── 기기 옮기기와 같은 직접 연결로 보호자 묶음 설정만 복사한다(하던 게임·캠페인 기록은 건드리지 않음).
   //   두 기기 모두 보호자 잠금을 푼 설정 화면에서만 할 수 있다. (2026-12 PIN 폐지 — 보호자 확인은 계산 문제)
