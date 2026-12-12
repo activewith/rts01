@@ -8,7 +8,7 @@ const build = require('crypto').createHash('sha1').update(src).digest('hex').sli
 const AUDIO = /^(p_[a-z]+-(select|move|attack)-\d+)\.(mp3|m4a|ogg|wav)$/;
 const voice = {}; if (fs.existsSync('voice')) for (const f of fs.readdirSync('voice').sort()) { const m = f.match(AUDIO); if (m) voice[m[1]] = 'voice/' + f; }
 // 특별 작전 그림: art/sp/<이름>.webp(큰 판)와 <이름>-s.webp(저사양 작은 판). 크기·얼굴 위치는 art/sp/meta.json(tools/spart_import.py가 만든다)
-const ART = /^([a-z]+_[a-z]+)(-s)?\.webp$/, spArt = {};
+const ART = /^([a-z]+(?:_[a-z]+)+)(-s)?\.webp$/, spArt = {};
 if (fs.existsSync('art/sp')) { let meta = {}; try { meta = JSON.parse(fs.readFileSync('art/sp/meta.json', 'utf8')); } catch (e) {}
   for (const f of fs.readdirSync('art/sp').sort()) { const m = f.match(ART); if (!m) continue; const e = spArt[m[1]] = spArt[m[1]] || Object.assign({}, meta[m[1]] || {}); e[m[2] ? 's' : 'f'] = 'art/sp/' + f; }
   for (const k of Object.keys(spArt)) if (!spArt[k].f) { spArt[k].f = spArt[k].s; } }

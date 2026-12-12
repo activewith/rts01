@@ -5,7 +5,7 @@
   python3 tools/spart_import.py --name boss_train 아무이름.png    # 이름을 직접 줄 때(파일 하나)
 
 하는 일
-- 캐릭터·보스(hero_, face_, boss_): 투명 배경이 아니면 가장자리에서 이어진 단색 배경(초록 키 색·흰색 등)을 지운다.
+- 캐릭터·보스·동료(hero_, face_, boss_, comp_): 투명 배경이 아니면 가장자리에서 이어진 단색 배경(초록 키 색·흰색 등)을 지운다.
   몸 안쪽의 같은 색(흰 갑옷 등)은 가장자리와 이어지지 않으므로 남는다. 그다음 그림 둘레를 잘라 낸다.
 - 배경은 Gemini의 오른쪽 아래 별 표시가 있으면 지운다(tools/gemini_mark.png).
 - 가로 배경(bg_mine, bg_train, bg_fortress): 16:9로 가운데를 자른다. 세로 배경(bg_shaft, bg_canyon, bg_sky): 2:3으로 자른다.
@@ -15,16 +15,18 @@ import argparse, json, os, re, sys
 import numpy as np
 from PIL import Image
 
-NAMES = ['hero_hanbyeol', 'hero_cadet', 'face_mir', 'bg_mine', 'bg_train', 'bg_fortress', 'bg_shaft', 'bg_canyon', 'bg_sky', 'boss_driller', 'boss_train', 'boss_guardian']
+NAMES = ['hero_cadet_runshot', 'hero_cadet_run', 'hero_hanbyeol', 'hero_cadet', 'face_mir', 'comp_rifle', 'comp_gren', 'comp_medic', 'comp_tank', 'comp_gunship', 'bg_mine', 'bg_train', 'bg_fortress', 'bg_shaft', 'bg_canyon', 'bg_sky', 'boss_driller', 'boss_train', 'boss_guardian']
 SIDE_BG = {'bg_mine', 'bg_train', 'bg_fortress'}
 VERT_BG = {'bg_shaft', 'bg_canyon', 'bg_sky'}
 # 큰 판의 긴 변 / 작은 판의 긴 변(픽셀)
-SIZE = {'hero': (1200, 560), 'face': (512, 192), 'boss': (900, 420), 'side': (1280, 640), 'vert': (1080, 540)}
+SIZE = {'hero': (1200, 560), 'face': (512, 192), 'boss': (900, 420), 'side': (1280, 640), 'vert': (1080, 540), 'comp': (600, 240), 'strip': (2400, 1120)}
+STRIP = {'hero_cadet_run'}  # 여러 칸(달리기 순서) 그림: 칸을 찾아 같은 너비·같은 바닥선으로 다시 붙인다
 
 
 def kind(name):
     if name in SIDE_BG: return 'side'
     if name in VERT_BG: return 'vert'
+    if name in STRIP: return 'strip'
     return name.split('_')[0]
 
 
@@ -117,6 +119,32 @@ def fit(im, long_side):
     return im if k >= 1 else im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
 
 
+def split_strip(im, want=4):
+    """투명 배경 여러 칸 그림 → (칸 수, 같은 크기 칸을 가로로 붙인 그림). 칸 사이 빈 세로줄로 나누고, 칸마다 가로 가운데·바닥을 맞춘다.
+    칸이 want개로 안 나뉘면 전체 너비를 want등분한다."""
+    a = np.array(im)[..., 3] > 24
+    col = a.any(axis=0); segs = []; x = 0; W = len(col)
+    while x < W:
+        if col[x]:
+            s0 = x
+            while x < W and col[x]: x += 1
+            segs.append([s0, x])
+        else: x += 1
+    segs = [s for s in segs if s[1] - s[0] > W * 0.03]           # 작은 부스러기 무시
+    while len(segs) > want:                                       # 가장 가까운 두 조각 합치기(총구 불꽃 등)
+        gaps = [segs[i + 1][0] - segs[i][1] for i in range(len(segs) - 1)]; i = int(np.argmin(gaps)); segs[i] = [segs[i][0], segs[i + 1][1]]; del segs[i + 1]
+    if len(segs) != want: segs = [[round(W * i / want), round(W * (i + 1) / want)] for i in range(want)]
+    rows = np.where(a.any(axis=1))[0]; top, bot = rows.min(), rows.max() + 1
+    crops = []
+    for s0, s1 in segs:
+        c = im.crop((s0, top, s1, bot)); ca = np.array(c)[..., 3] > 24; cs = np.where(ca.any(axis=0))[0]
+        crops.append(c.crop((cs.min(), 0, cs.max() + 1, c.size[1])) if len(cs) else c)
+    fw = max(c.size[0] for c in crops); fh = bot - top
+    out = Image.new('RGBA', (fw * len(crops), fh), (0, 0, 0, 0))
+    for i, c in enumerate(crops): out.paste(c, (i * fw + (fw - c.size[0]) // 2, fh - c.size[1]), c)
+    return len(crops), out
+
+
 def face_box(im):
     """영웅 전신에서 머리 자리를 어림: 맨 위 13% 줄에 있는 그림의 가운데, 크기는 키의 19%."""
     a = np.array(im)[..., 3] > 40
@@ -146,12 +174,15 @@ def main():
         if k == 'side': im = crop_ratio(unmark(im), 16, 9)
         elif k == 'vert': im = crop_ratio(unmark(im), 2, 3)
         else: im = trim(remove_bg(unmark_rgba(im.convert('RGBA'))))
+        frames = None
+        if k == 'strip': frames, im = split_strip(im)
         big, small = SIZE[k]
         a, b = fit(im, big), fit(im, small)
         a.save(os.path.join(o.out, name + '.webp'), 'WEBP', quality=o.quality, method=4)
         b.save(os.path.join(o.out, name + '-s.webp'), 'WEBP', quality=o.quality - 6, method=4)
         m = meta.get(name, {}); m.update({'w': a.size[0], 'h': a.size[1]})
         if k == 'hero' and 'face' not in m: m['face'] = face_box(a)
+        if frames: m['frames'] = frames
         if k == 'face': m['face'] = [0.5, 0.42, 0.62]
         meta[name] = m
         kb = lambda p: round(os.path.getsize(os.path.join(o.out, p)) / 1024)
