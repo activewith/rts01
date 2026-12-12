@@ -45,5 +45,11 @@ a = P.advise(P.merge([allSlow]), SET); const tu = a.find(x => x.id === 'units');
 // 보고서
 const rep = P.report([smooth, drawSlow], SET, 'v1', { model: 'SM-T225', cores: 8, mem: 3, gpu: 'PowerVR Rogue GE8320', cpu: 120, scr: '1340×800', dpr: 1.5 });
 ok(/SM-T225/.test(rep) && /권고:/.test(rep) && /최근 판/.test(rep), '보고서');
+// 개발자 모드 목록: 한 판 보고서·묶음
+const one = P.one(Object.assign({}, drawSlow, { dev: { model: 'SM-T225', cores: 8, mem: 3 } }), 'v2');
+ok(/한 판/.test(one) && /SM-T225/.test(one) && /지금 버전 v2/.test(one) && /권고\(이 한 판 기준\)/.test(one) && /부품 움직임/.test(one), '한 판 보고서\n' + one);
+ok(!/지금 버전/.test(P.one(smooth, 'v1')), '같은 버전이면 버전 차이 표시 없음');
+const bd = P.bundle([{ title: 'A', text: 'aaa' }, { title: 'B', text: 'bbb' }], '메모: 끊김');
+ok(/2건/.test(bd) && /메모: 끊김/.test(bd) && /■ 1\. A\naaa/.test(bd) && /■ 2\. B\nbbb/.test(bd), '묶음');
 console.log(fail ? `성능 기록 검사 실패 ${fail}건` : '성능 기록 검사 통과');
 process.exit(fail ? 1 : 0);

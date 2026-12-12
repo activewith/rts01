@@ -86,4 +86,22 @@
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
+
+  // 개발자 모드 보고서 목록(2026-12): 한 판 기록을 따로 보내는 글, 여러 건을 한 글로 묶기
+  const devLine = d => `기기: ${d.model || '?'} · 코어 ${d.cores || '?'} · 메모리 ${d.mem || '?'}GB · GPU ${d.gpu || '?'} · 계산 측정 ${d.cpu || '?'}ms · 화면 ${d.scr || '?'} ×${d.dpr || '?'}${d.app ? ' · 홈 화면 앱' : ''}`;
+  const setLine = set => '설정: ' + P.SET_KEYS.map(k => `${k}=${set && set[k] ? '켬' : '끔'}`).join(' ');
+  const when = t => new Date(t).toLocaleString('ko-KR');
+  P.one = function (r, ver) { const m = P.merge([r]), adv = P.advise(m, r.set || {}), L = [];
+    L.push(`광맥전선 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
+    L.push(devLine(r.dev || {})); L.push(setLine(r.set));
+    L.push(`판: ${r.what || '?'} · 맵 ${r.map || '?'} · ${r.min}분 · 평균 ${r.fps}fps · 하위 10% ${r.fpsLow}fps · 긴 프레임(50ms+) 분당 ${r.longPerMin} · 멈춤(250ms+) 분당 ${r.stallPerMin}`);
+    L.push(`프레임 ${r.gap.join('/')}ms(중앙/상위10%/상위1%) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms`);
+    L.push(`유닛 평균 ${r.unitsAvg} · 최대 ${r.unitsMax}${r.cache ? ` · 그림 저장소 적중 ${Math.round(r.cache.hit * 100)}% ${r.cache.mb}MB` : ''}${r.duo ? ` · 둘이 하기 · 상대 기다림 ${r.waitPct}%` : ''}`);
+    if (r.bands && r.bands.length) L.push('유닛 수별 fps: ' + r.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · '));
+    if (r.notes && r.notes.length) L.push('메모: ' + r.notes.join(', '));
+    L.push('권고(이 한 판 기준):'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
+    return L.join('\n'); };
+  // items: [{ title, text }] → 붙여 넣을 한 글. 머리에 건수·보낸 기기·메모
+  P.bundle = function (items, head) { const H = [`광맥전선 성능 보고서 묶음 · ${items.length}건 · ${when(Date.now())}`]; if (head) H.push(head);
+    return H.join('\n') + '\n\n' + items.map((it, i) => `■ ${i + 1}. ${it.title}\n${it.text}`).join('\n\n────────\n\n'); };
 })();

@@ -955,13 +955,14 @@ RTS.mount = function (root, opts = {}) {
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
-        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button></p></div>`;
+        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ' <button class="h-dev" id="h-perf">📋 성능 보고서</button>' : ''}</p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
-    el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); }; }
+    el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
+    const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); }; }
   function devAsk() { const box = document.createElement('div'); box.className = 'k-dev'; box.innerHTML = `<div class="k-devbox"><h3>🛠 개발자 모드</h3><p>시험용으로 모든 캠페인 미션·시즌·특별 작전 장을 열고, 학습 문제를 건너뜁니다. 이 기기에만 적용됩니다.</p>
       <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="암호"><p class="k-deverr" hidden>암호가 맞지 않습니다</p><div class="k-go"><button class="k-primary" data-d="ok">켜기</button><button data-d="no">취소</button></div></div>`;
     $('k-start').appendChild(box); const inp = box.querySelector('input'); inp.focus();
@@ -1613,6 +1614,51 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf]; for (const [k, v] of Object.entries(a.set)) { const s = items.find(x => x.id === k); if (s) setValue(s, v); } notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
     const sh = el.querySelector('#s-perfshare'); if (sh) sh.onclick = () => { const mi = el.querySelector('#s-perfmemo'); perfShare(mi ? mi.value.trim() : ''); };
     const cl = el.querySelector('#s-perfclear'); if (cl) cl.onclick = () => { store.del('perf'); store.del('perfSeen'); renderSettings(); }; }
+  // ── 개발자 모드 → 📋 성능 보고서(2026-12): 종합·한 판 기록·받은 기록을 목록으로 보고, 하나씩 또는 골라서 한꺼번에 Claude 앱 등으로 보낸다 ──
+  //    브라우저는 Claude에 직접 올릴 수 없어 안드로이드 공유 창(navigator.share)을 쓴다. 긴 묶음은 .txt 파일로 공유(받는 앱이 글을 자르지 않게), 공유 창이 없으면 복사.
+  //    보낸 표시는 kjh-rts:perfSent { 키: 보낸 시각 }(최대 80개). 키: 한 판 'g'+기록 시각, 받은 기록 'p'+이름+기기+받은 시각
+  const perfSent = () => { try { return JSON.parse(store.get('perfSent') || '{}') || {}; } catch (e) { return {}; } };
+  function perfMark(keys) { const S = perfSent(), now = Date.now(); for (const k of keys) if (k) S[k] = now; const E = Object.entries(S).sort((a, b) => a[1] - b[1]); while (E.length > 80) E.shift(); store.set('perfSent', JSON.stringify(Object.fromEntries(E))); }
+  function perfItems() { const d = PERF.device(), me = `${myName()} · ${d.model || '?'}`, out = [], L = perfList();
+    if (L.length) out.push({ key: '', kind: '종합', title: `이 기기 종합 · ${me}`, sub: `지금 버전·설정과 같은 최근 ${PERF.RECENT}판 묶음 + 권고`, text: perfMine() });
+    for (const r of L.slice().reverse()) out.push({ key: 'g' + r.at, kind: '한 판', title: `${new Date(r.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${r.what || '?'} · ${r.min}분`,
+      sub: `${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim[1]} · 그리기 ${r.draw[1]}ms · 유닛 최대 ${r.unitsMax}${r.ver !== RTS.BUILD ? ` · 예전 버전 ${r.ver}` : ''}`, text: `[이 기기 · ${me}]\n` + PERF.one(r, RTS.BUILD) });
+    for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
+    return out; }
+  function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `광맥전선-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
+    const done = how => { perfMark(keys); notice(how, 'ok'); if (after) after(); };
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done('복사했습니다. Claude에 붙여 넣으세요'), () => notice('보내지 못했습니다. 파일 저장을 쓰세요', 'warn'));
+    let file = null; try { if (text.length > 3000 && typeof File !== 'undefined') file = new File([text], fname, { type: 'text/plain' }); } catch (e) { file = null; }
+    if (navigator.share) { const data = file && navigator.canShare && navigator.canShare({ files: [file] }) ? { title, text: `${title} (첨부 파일)`, files: [file] } : { title, text };
+      return navigator.share(data).then(() => done('보냈습니다'), e => { if (!e || e.name !== 'AbortError') return copy(); }); }
+    return copy(); }
+  function perfSave(text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = u; a.download = '광맥전선-성능보고서.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function perfListOpen() { const old = document.querySelector('.k-plist'); if (old) old.remove();
+    const box = document.createElement('div'); box.className = 'k-dev k-plist'; $('k-start').appendChild(box); const pick = new Set(); let first = true;
+    const draw = () => { const items = perfItems(), S = perfSent(), mi0 = box.querySelector('.pl-memo'), keep = mi0 ? mi0.value : ''; if (first) { first = false; for (const it of items) if (it.key && !S[it.key]) pick.add(it.key); }
+      const sentTxt = k => S[k] ? `<span class="pl-sent">보냄 ${new Date(S[k]).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>` : '';
+      const n = items.filter(it => pick.has(it.key || 'sum')).length;
+      box.innerHTML = `<div class="k-devbox pl-box"><h3>📋 성능 보고서 (${items.length}건)</h3>
+        <p class="pl-note">항목의 <b>보내기</b> → 공유 창에서 <b>Claude</b>를 고르세요. 여러 건은 골라서 <b>한꺼번에 보내기</b>(긴 글은 .txt 파일로 갑니다). Claude에게 "분석해서 업데이트해"라고 하면 됩니다.</p>
+        ${items.length ? items.map((it, i) => `<div class="pl-row"><label class="pl-chk"><input type="checkbox" data-pk="${i}" ${pick.has(it.key || 'sum') ? 'checked' : ''}></label>
+          <div class="pl-main"><b><span class="pl-kind">${esc(it.kind)}</span> ${esc(it.title)}</b><small>${esc(it.sub)}</small>${it.key ? sentTxt(it.key) : ''}<pre class="pl-text" data-pt="${i}" hidden>${esc(it.text)}</pre></div>
+          <div class="pl-act"><button data-pv="${i}">보기</button><button class="k-primary" data-ps="${i}">보내기</button></div></div>`).join('')
+        : '<p class="pl-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>'}
+        <input class="pl-memo" type="text" maxlength="300" placeholder="메모(선택) 예: 아들 A7 Lite, 최종장에서 끊김">
+        <div class="k-go pl-go"><button data-pa="new">안 보낸 것만</button><button data-pa="all">전체</button><button data-pa="none">선택 해제</button></div>
+        <div class="k-go pl-go"><button class="k-primary" data-pa="send" ${n ? '' : 'disabled'}>한꺼번에 보내기 (${n})</button><button data-pa="save" ${n ? '' : 'disabled'}>파일 저장</button><button data-pa="close">닫기</button></div></div>`;
+      const memo = () => { const m = box.querySelector('.pl-memo'); return m ? m.value.trim() : ''; };
+      box.querySelector('.pl-memo').value = keep;
+      box.querySelectorAll('[data-pk]').forEach(c => c.onchange = () => { const k = items[+c.dataset.pk].key || 'sum'; if (c.checked) pick.add(k); else pick.delete(k); const m = memo(); draw(); box.querySelector('.pl-memo').value = m; });
+      box.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const t = box.querySelector(`[data-pt="${b.dataset.pv}"]`); t.hidden = !t.hidden; b.textContent = t.hidden ? '보기' : '접기'; });
+      box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ps], m = memo(); perfSend('광맥전선 성능 보고서', (m ? `메모: ${m}\n` : '') + it.text, [it.key], draw); });
+      const chosen = () => items.filter(it => pick.has(it.key || 'sum')), bundle = () => { const m = memo(); return PERF.bundle(chosen(), `보낸 기기: ${myName()} · ${PERF.device().model || '?'} · 지금 버전 ${RTS.BUILD}${m ? `\n메모: ${m}` : ''}`); };
+      box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa, m = memo();
+        if (a === 'close') return box.remove();
+        if (a === 'send') return perfSend('광맥전선 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
+        if (a === 'save') { perfSave(bundle()); perfMark(chosen().map(it => it.key)); return draw(); }
+        pick.clear(); if (a === 'all') items.forEach(it => pick.add(it.key || 'sum')); if (a === 'new') items.forEach(it => { if (it.key && !S[it.key]) pick.add(it.key); }); draw(); box.querySelector('.pl-memo').value = m; }); };
+    draw(); }
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
