@@ -5,6 +5,7 @@
 //   open 그냥 실행 · closed 막기 · grace 마지막 확인 뒤 graceH시간까지만 실행. 마지막으로 받은 결과가 '중단'이면 규칙과 상관없이 막는다.
 //   한 번도 확인하지 못한 기기는 grace(마지막 확인 0) → 막는다.
 // 서버가 이 기능을 모르면(옛 Worker: 400 id·404 path) 또는 서버 주소가 없으면 막지 않는다.
+// 원격 보호자(2026-12): check(devMode, { st, ack, reqId })로 기기 상태를 올리고 명령(cmds)·요청 상태(reqState)·개발자 기기 주인 여부(devOwn)를 받는다.
 // 관리자 암호(개발자 모드 암호와 같음)는 Worker 비밀값 ADMIN_PW에만 있다. 게임은 확인만 요청하고, 맞으면 이 창이 열려 있는 동안만 메모리에 둔다.
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
@@ -38,18 +39,23 @@
     const T = {
       cache,
       // 지금 판정: 서버에 묻고 결과를 저장한다
-      async check(devMode) {
+      async check(devMode, ex = {}) {
         if (!url()) return RTS.svcDecide('off', null, null, Date.now(), devMode);
-        const r = await call('/v1/status', { devId: sync.dev, name: sync.devName(), acct: acctId() }), now = Date.now();
+        const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
-          store.raw.set('svc', JSON.stringify({ res, okAt: now })); return RTS.svcDecide('ok', res, null, now, devMode); }
+          store.raw.set('svc', JSON.stringify({ res, okAt: now }));
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0 }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },
       // 서버에 묻지 않고 저장된 결과로만(켤 때 바로)
       cached(devMode) { if (!url()) return { stop: false, why: '' }; const c = cache(); if (!c) return { stop: false, why: '' }; return RTS.svcDecide('down', null, c, Date.now(), devMode); },
       // 관리자
-      adminCheck: pw => call('/v1/admin/check', { pw }),
+      adminCheck: (pw, claim) => call('/v1/admin/check', Object.assign({ pw }, claim ? { claim: 1, devId: sync.dev, name: sync.devName() } : {})),
+      adminCmd: (pw, o) => call('/v1/admin/cmd', Object.assign({ pw }, o)),
+      // 아이 기기: 원격 승인 요청 { kind, text, choices: [{ v, label }] } → { id }
+      req: o => call('/v1/req', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId(), prof: store.get('name') || '' }, o)),
+      reqCancel: id => call('/v1/req/cancel', { devId: sync.dev, id }),
       adminGet: pw => call('/v1/admin/get', { pw }),
       adminSet: (pw, state) => call('/v1/admin/set', { pw, state, name: sync.devName() }),
       unsupported

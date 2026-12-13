@@ -22,3 +22,7 @@ Cloudflare Workers + D1. 게임은 `src/ui/sync.js`의 `RTS.SYNC_URL`로 이 Wor
 2. Worker → **Settings → Variables and Secrets → Add** → 종류 **Secret**, 이름 **`ADMIN_PW`**, 값 = 개발자 모드·관리자 암호 → **Deploy**. 암호를 바꿀 때도 여기서 바꾼다(게임 재배포 필요 없음).
 3. 브라우저로 `…workers.dev/v1`을 열어 `"v":3,"admin":true`가 보이면 된다.
 - Worker보다 게임을 먼저 배포하면: 서비스 중단은 동작하지 않고(막지 않음), 개발자 모드는 'Worker가 옛 버전' 오류로 켜지지 않는다. 이미 개발자 모드가 켜진 기기는 그대로 켜져 있다.
+
+## 원격 보호자(2026-12, v4)
+- 코드만 다시 붙여 넣고 Deploy. `ADMIN_PW`·D1 바인딩은 그대로. 표 `req`·`cmd`와 `seen.st` 칸은 첫 요청 때 만든다.
+- `…workers.dev/v1`에서 `"v":4`를 확인한 뒤 게임을 배포한다(옛 Worker면 원격 요청이 '서버가 지원하지 않음'으로 실패한다).

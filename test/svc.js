@@ -32,7 +32,7 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 3); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 4); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
   // 관리자 암호
@@ -70,6 +70,34 @@ const H = 3600e3;
   // 옛 Worker·주소 없음 → 막지 않음
   mode = 'old'; assert.equal((await A.V.check()).stop, false); assert(A.V.unsupported(await A.V.adminCheck('secret-77'))); mode = 'new';
   RTS.SYNC_URL = ''; assert.equal((await A.V.check()).stop, false); assert.equal(A.V.cached().stop, false);
+  // ── 원격 보호자 ──
+  RTS.SYNC_URL = 'https://sync.test'; mode = 'new'; ip = '3.3.3.3';
+  { const P = dev(), K = dev(); // P = 아빠(개발자 기기), K = 아이 기기
+    assert.equal((await P.V.adminCheck('secret-77', true)).status, 'ok'); let d = await P.V.check(true); assert.equal(d.devOwn, true, '켠 기기가 주인'); assert.equal(d.reqs, 0);
+    d = await K.V.check(false); assert.equal(d.devOwn, false, '다른 기기는 주인 아님');
+    const Q2 = dev(); await Q2.V.adminCheck('secret-77', true); assert.equal((await P.V.check(true)).devOwn, false, '새 기기에서 켜면 앞 기기는 주인이 아님'); await P.V.adminCheck('secret-77', true);
+    assert.equal((await P.V.adminCheck('secret-77')).status, 'ok'); assert.equal((await P.V.check(true)).devOwn, true, 'claim 없이 확인하면 주인 그대로');
+    // 아이 요청 → 아빠 기기에 건수 → 선택지로 승인 → 아이 기기에 명령 → ack 뒤 다시 안 옴
+    let q = await K.V.req({ kind: 'games', text: '미션 확인', choices: [{ v: 2, label: '2회 더' }, { v: -1, label: '오늘 제한 풀기' }] }); assert.equal(q.status, 'ok');
+    assert.equal((await P.V.check(true)).reqs, 1, '주인 기기에 요청 건수'); assert.equal((await K.V.check(false)).reqs, 0, '아이 기기엔 건수 없음');
+    let a = await P.V.adminGet('secret-77'); assert.equal(a.reqs.length, 1); assert.equal(a.reqs[0].choices[0].label, '2회 더'); assert.equal(a.owner.dev, P.T.dev);
+    assert.equal((await K.V.check(false, { reqId: q.id })).reqState, 'wait');
+    assert.equal((await P.V.adminCmd('wrong', { dev: K.T.dev, req: q.id, val: 2 })).err, 'pw', '암호 없이 승인 못 함');
+    assert.equal((await P.V.adminCmd('secret-77', { dev: K.T.dev, req: q.id, val: 2 })).status, 'ok');
+    assert.equal((await P.V.adminCmd('secret-77', { dev: K.T.dev, req: q.id, val: 2 })).err, 'noreq', '두 번 승인 안 됨');
+    d = await K.V.check(false, { reqId: q.id }); assert.equal(d.reqState, 'ok'); assert.equal(d.cmds.length, 1); assert.deepEqual([d.cmds[0].kind, d.cmds[0].val, d.cmds[0].req], ['gate', 2, q.id]);
+    d = await K.V.check(false, { ack: [d.cmds[0].id] }); assert.equal(d.cmds.length, 0, 'ack 뒤에는 안 옴'); assert.equal((await P.V.check(true)).reqs, 0);
+    // 거절, 새 요청은 앞 요청 취소, 아이 취소
+    q = await K.V.req({ text: 'A' }); const q2 = await K.V.req({ text: 'B' }); assert.equal((await K.V.check(false, { reqId: q.id })).reqState, 'cancel'); assert.equal((await P.V.adminGet('secret-77')).reqs.length, 1);
+    await P.V.adminCmd('secret-77', { dev: K.T.dev, req: q2.id, deny: 1 }); d = await K.V.check(false, { reqId: q2.id }); assert.equal(d.reqState, 'no'); assert.equal(d.cmds.length, 0, '거절은 명령 없음');
+    q = await K.V.req({ text: 'C' }); await K.V.reqCancel(q.id); assert.equal((await K.V.check(false, { reqId: q.id })).reqState, 'cancel');
+    // 요청 없이 보내는 명령, 기기 상태
+    await K.V.check(false, { st: { rest: 123, prof: '지홍', left: 0 } }); a = await P.V.adminGet('secret-77'); assert.equal(a.devs.find(x => x.dev === K.T.dev).st.prof, '지홍', '기기 상태');
+    for (const [kind, val] of [['restEnd', 0], ['more10', 0], ['games', -1]]) assert.equal((await P.V.adminCmd('secret-77', { dev: K.T.dev, kind, val })).status, 'ok');
+    assert.equal((await P.V.adminCmd('secret-77', { dev: K.T.dev, kind: 'games', val: 9 })).err, 'val'); assert.equal((await P.V.adminCmd('secret-77', { dev: K.T.dev, kind: 'hack' })).err, 'kind'); assert.equal((await P.V.adminCmd('secret-77', { dev: 'x', kind: 'more10' })).err, 'dev');
+    assert.equal((await P.V.adminGet('secret-77')).pending.length, 3, '전달 대기');
+    d = await K.V.check(false); assert.deepEqual(d.cmds.map(c => c.kind), ['restEnd', 'more10', 'games']); assert.equal((await P.V.check(true)).cmds.length, 0, '다른 기기 명령은 안 옴');
+    console.log('원격 보호자 OK'); }
   // 코드에 옛 개발자 암호·해시가 남지 않음
   const app = fs.readFileSync(path.join(__dirname, '../src/ui/app.js'), 'utf8'); assert(!/DEV_HASH|2723530448|022181/.test(app), '암호가 코드에 없음');
   console.log('서비스 중단·재개 OK');

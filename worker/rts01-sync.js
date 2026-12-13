@@ -11,6 +11,9 @@
 //   /v1/status    누구나: 이 기기·아이디가 막혔는지 + 인터넷이 끊겼을 때 규칙. 기기 목록(seen)에 남긴다.
 //   /v1/admin/check  암호 확인(개발자 모드 켜기). /v1/admin/get 설정·아이디·기기 목록. /v1/admin/set 설정 바꾸기.
 //   암호를 IP마다 5번 틀리면 10분 잠근다.
+// 원격 보호자(2026-12, v4): 아이 기기가 보호자 확인 대신 /v1/req로 요청 → 개발자 모드 기기가 /v1/admin/cmd로 승인·거절 → 아이 기기가 /v1/status에서 명령(cmds)을 받아 실행하고 ack.
+//   요청 없이 보내는 명령도 있다: restEnd(쉬는 시간 끝내기) · more10(10분 더) · games(놀이 횟수 +1/+2/+3, -1 = 오늘 제한 풀기). 표 req, cmd. 기기 상태는 seen.st.
+//   개발자 기기는 한 대만(svc 'devOwner'): /v1/admin/check에 claim을 보내면 그 기기가 주인이 되고, 다른 기기는 /v1/status의 devOwn:false를 받고 개발자 모드를 끈다.
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
 const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000, BAK_MAX = 3, BAK_GAP = 6 * 3600 * 1000;
@@ -22,8 +25,11 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pin TEXT NOT NULL, sess TEXT, dev TEXT, rev INTEGER NOT NULL DEFAULT 0, data TEXT, at INTEGER, fail INTEGER NOT NULL DEFAULT 0, lock INTEGER NOT NULL DEFAULT 0, made INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS bak (id TEXT NOT NULL, at INTEGER NOT NULL, rev INTEGER, dev TEXT, data TEXT, PRIMARY KEY (id, at))`),
     db.prepare(`CREATE TABLE IF NOT EXISTS svc (k TEXT PRIMARY KEY, v TEXT)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`)
-  ]).catch(e => { ready = null; throw e; });
+    db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS req (id TEXT PRIMARY KEY, dev TEXT, name TEXT, acct TEXT, prof TEXT, kind TEXT, text TEXT, choices TEXT, at INTEGER, state TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`)
+  ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})) // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
+    .catch(e => { ready = null; throw e; });
   return ready;
 }
 
@@ -97,18 +103,52 @@ async function adminOk(db, env, req, pw, now) {
   if (F.n || F.lock) await db.prepare('DELETE FROM svc WHERE k = ?').bind(key).run();
   return null;
 }
+const REQ_TTL = 30 * 60 * 1000, CMD_TTL = 24 * 3600 * 1000, CMD_KINDS = ['gate', 'restEnd', 'more10', 'games'];
+async function ownerGet(db) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('devOwner').first(); try { return JSON.parse(r && r.v || 'null'); } catch (e) { return null; } }
 async function svcRoute(path, req, env, db, b, now) {
+  const devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '', acct = ID_RE.test(String(b.acct || '').toLowerCase()) ? String(b.acct).toLowerCase() : '';
   if (path === '/v1/status') {
-    const S = await svcGet(db), devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '', acct = ID_RE.test(String(b.acct || '').toLowerCase()) ? String(b.acct).toLowerCase() : '';
-    if (devId) await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at) VALUES (?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now).run();
-    return { status: 'ok', ...svcFor(S, devId, acct), now };
+    const S = await svcGet(db), own = await ownerGet(db), o = { status: 'ok', ...svcFor(S, devId, acct), now, devOwn: own ? own.dev === devId : null, ownerName: own ? own.name : '' };
+    if (!devId) return o;
+    await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at, st) VALUES (?, ?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now, clip(b.st ? JSON.stringify(b.st) : '', 600)).run();
+    const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20).map(x => clip(x, 32)) : []; for (const id of ack) await db.prepare('UPDATE cmd SET done = 1 WHERE id = ? AND dev = ?').bind(id, devId).run();
+    const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
+    if (b.reqId) { const q = await db.prepare('SELECT state, at FROM req WHERE id = ? AND dev = ?').bind(clip(b.reqId, 32), devId).first(); o.reqState = q ? (q.at < now - REQ_TTL ? 'old' : q.state) : 'none'; }
+    if (own && own.dev === devId) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
+    return o;
   }
+  if (path === '/v1/req') { // 아이 기기의 원격 승인 요청. 기기마다 기다리는 요청은 하나(새로 보내면 앞의 것은 취소)
+    if (!devId) return { err: 'dev' };
+    await db.prepare("UPDATE req SET state = 'cancel' WHERE dev = ? AND state = 'wait'").bind(devId).run();
+    let ch = Array.isArray(b.choices) ? b.choices.slice(0, 5).map(c => ({ v: Math.round(+c.v || 0), label: clip(c.label, 30) })) : [];
+    const id = token().slice(0, 12);
+    await db.prepare("INSERT INTO req (id, dev, name, acct, prof, kind, text, choices, at, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'wait')").bind(id, devId, clip(b.name, 40), acct, clip(b.prof, 20), clip(b.kind, 20), clip(b.text, 300), JSON.stringify(ch), now).run();
+    await db.prepare('DELETE FROM req WHERE at < ?').bind(now - 7 * 86400e3).run();
+    return { status: 'ok', id };
+  }
+  if (path === '/v1/req/cancel') { if (devId) await db.prepare("UPDATE req SET state = 'cancel' WHERE id = ? AND dev = ? AND state = 'wait'").bind(clip(b.id, 32), devId).run(); return { status: 'ok' }; }
   const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad;
-  if (path === '/v1/admin/check') return { status: 'ok' };
+  if (path === '/v1/admin/check') { // claim: 이 기기를 하나뿐인 개발자 기기로
+    if (b.claim && devId) await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('devOwner', JSON.stringify({ dev: devId, name: clip(b.name, 40), at: now })).run();
+    return { status: 'ok' }; }
+  if (path === '/v1/admin/cmd') { // 원격 보호자: 요청 승인(kind gate)·거절(deny), 또는 요청 없이 명령
+    const dev = String(b.dev || ''); if (!DEV_RE.test(dev)) return { err: 'dev' };
+    const rid = clip(b.req || '', 32);
+    if (rid) { const q = await db.prepare('SELECT * FROM req WHERE id = ? AND dev = ?').bind(rid, dev).first(); if (!q || q.state !== 'wait') return { err: 'noreq', state: q ? q.state : 'none' };
+      await db.prepare('UPDATE req SET state = ? WHERE id = ?').bind(b.deny ? 'no' : 'ok', rid).run(); if (b.deny) return { status: 'ok' }; }
+    const kind = rid ? 'gate' : String(b.kind || ''); if (!CMD_KINDS.includes(kind)) return { err: 'kind' };
+    let val = Math.round(+b.val || 0); if (kind === 'games' && ![1, 2, 3, -1].includes(val)) return { err: 'val' };
+    const id = token().slice(0, 12); await db.prepare('INSERT INTO cmd (id, dev, kind, val, req, at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, dev, kind, val, rid, now).run();
+    await db.prepare('DELETE FROM cmd WHERE at < ?').bind(now - 7 * 86400e3).run();
+    return { status: 'ok', id }; }
   if (path === '/v1/admin/get') {
     await db.prepare('DELETE FROM seen WHERE at < ?').bind(now - 60 * 86400e3).run();
-    const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at FROM seen ORDER BY at DESC LIMIT 100').all();
-    return { status: 'ok', state: await svcGet(db), accts: A.results || [], devs: D.results || [], now };
+    const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at, st FROM seen ORDER BY at DESC LIMIT 100').all();
+    const R = await db.prepare("SELECT id, dev, name, acct, prof, kind, text, choices, at FROM req WHERE state = 'wait' AND at > ? ORDER BY at DESC").bind(now - REQ_TTL).all();
+    const P = await db.prepare('SELECT dev, kind, val, at FROM cmd WHERE done = 0 AND at > ?').bind(now - CMD_TTL).all();
+    const js = t => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
+    return { status: 'ok', state: await svcGet(db), owner: await ownerGet(db), accts: A.results || [], devs: (D.results || []).map(d => Object.assign(d, { st: js(d.st) })),
+      reqs: (R.results || []).map(r => Object.assign(r, { choices: js(r.choices) || [] })), pending: P.results || [], now };
   }
   if (path === '/v1/admin/set') {
     const S = svcClean(b.state && typeof b.state === 'object' ? b.state : {}, await svcGet(db)); S.at = now; S.by = clip(b.name, 40);
@@ -121,12 +161,12 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 3, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 4, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
   let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
-  if (path === '/v1/status' || path.startsWith('/v1/admin/')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
+  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
     if (!r) return out(req, 404, { err: 'path' }); return out(req, r.err ? (r.err === 'nosecret' ? 500 : 403) : 200, r); }
   const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
   if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });
