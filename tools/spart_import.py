@@ -20,7 +20,9 @@ SIDE_BG = {'bg_mine', 'bg_train', 'bg_fortress'}
 VERT_BG = {'bg_shaft', 'bg_canyon', 'bg_sky'}
 # 큰 판의 긴 변 / 작은 판의 긴 변(픽셀)
 SIZE = {'hero': (1200, 560), 'face': (512, 192), 'boss': (900, 420), 'side': (1280, 640), 'vert': (1080, 540), 'comp': (600, 240), 'strip': (2400, 1120)}
-STRIP = {'hero_cadet_run', 'hero_ironcadet_run', 'hero_sporecadet_run'}  # 여러 칸(달리기 순서) 그림: 칸을 찾아 같은 너비·같은 바닥선으로 다시 붙인다
+STRIP = {'hero_cadet_run', 'hero_ironcadet_run', 'hero_sporecadet_run'}
+# 요청문에서 몸에 밝은 초록을 쓰지 않게 한 그림: 둘러싸인 초록(빛 고리 안쪽, 더듬이 사이)도 배경으로 지운다
+HOLES = {'hero_belka', 'hero_ironcadet', 'hero_ironcadet_run', 'hero_sera', 'hero_sporecadet', 'hero_sporecadet_run'}  # 여러 칸(달리기 순서) 그림: 칸을 찾아 같은 너비·같은 바닥선으로 다시 붙인다
 
 
 def kind(name):
@@ -30,7 +32,7 @@ def kind(name):
     return name.split('_')[0]
 
 
-def remove_bg(im, tol=38):
+def remove_bg(im, tol=38, holes=False):
     """가장자리와 이어진 단색 배경을 투명하게. 이미 투명 배경이면 그대로."""
     a = np.array(im.convert('RGBA'))
     if (a[..., 3] < 250).mean() > 0.05: return Image.fromarray(a)
@@ -46,12 +48,14 @@ def remove_bg(im, tol=38):
         ids = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
         ids = ids[ids != 0]
         bg = np.isin(lab, ids) & near
+        if holes: bg = near.copy()  # 몸에 초록이 없는 그림: 고리 안쪽처럼 둘러싸인 초록도 배경
     except ImportError:
         bg = np.zeros_like(near); bg[0] = near[0]; bg[-1] = near[-1]; bg[:, 0] = near[:, 0]; bg[:, -1] = near[:, -1]
         while True:
             g = bg.copy(); g[1:] |= bg[:-1]; g[:-1] |= bg[1:]; g[:, 1:] |= bg[:, :-1]; g[:, :-1] |= bg[:, 1:]; g &= near
             if (g == bg).all(): break
             bg = g
+        if holes: bg = near.copy()
     alpha = np.where(bg, 0, 255).astype(np.uint8)
     # 경계 1~2픽셀을 부드럽게, 초록 키 색 번짐을 줄인다
     im2 = Image.fromarray(alpha).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(0.8))
@@ -61,6 +65,18 @@ def remove_bg(im, tol=38):
         edge_px = (al > 0) & (al < 255)
         g = out[..., 1].astype(np.int16); rb = np.maximum(out[..., 0], out[..., 2]).astype(np.int16)
         out[..., 1] = np.where(edge_px, np.minimum(g, rb), g).astype(np.uint8)
+        # 빛무리 번짐(2026-12-13): 몸 안쪽이라도 초록이 빨강·파랑보다 크게 앞서는 픽셀은 초록 배경이 섞인 빛(고리·칼날 빛·포자 빛)이다.
+        # 초록을 빨강·파랑 쪽으로 누르고, 많이 섞였을수록 투명하게 해서 빛무리가 형광 초록으로 남지 않게 한다(청록 연산핵처럼 파랑도 높은 색은 그대로)
+        g = out[..., 1].astype(np.float32); rb = np.maximum(out[..., 0], out[..., 2]).astype(np.float32); e = g - rb
+        spill = np.clip((e - 30) / 140, 0, 1)
+        try:  # 배경에서 24픽셀 안쪽까지만(빛무리는 배경 바로 곁에 있다). 몸 한가운데 일부러 칠한 초록은 남긴다
+            import cv2
+            near_bg = cv2.distanceTransform((~bg).astype(np.uint8), cv2.DIST_L2, 3) < 24
+        except ImportError:
+            near_bg = np.ones_like(bg)
+        spill = np.where(near_bg, spill, 0)
+        out[..., 1] = np.where(e > 30, rb + 30 * (1 - spill), g).clip(0, 255).astype(np.uint8)
+        out[..., 3] = (out[..., 3].astype(np.float32) * (1 - .9 * spill)).astype(np.uint8)
     return Image.fromarray(out)
 
 
@@ -173,7 +189,7 @@ def main():
         k = kind(name); im = Image.open(f); im.load()
         if k == 'side': im = crop_ratio(unmark(im), 16, 9)
         elif k == 'vert': im = crop_ratio(unmark(im), 2, 3)
-        else: im = trim(remove_bg(unmark_rgba(im.convert('RGBA'))))
+        else: im = trim(remove_bg(unmark_rgba(im.convert('RGBA')), holes=name in HOLES))
         frames = None
         if k == 'strip': frames, im = split_strip(im)
         big, small = SIZE[k]
