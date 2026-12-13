@@ -16,3 +16,9 @@ Cloudflare Workers + D1. 게임은 `src/ui/sync.js`의 `RTS.SYNC_URL`로 이 Wor
 1. Cloudflare 대시보드 → **Workers & Pages** → `rts01-sync` → **Edit code**.
 2. 저장소의 `worker/rts01-sync.js` 전체로 바꿔 붙여 넣고 **Deploy**. D1 바인딩(`DB`)은 그대로 둔다.
 3. 브라우저로 `…workers.dev/v1`을 열어 `"v":2`가 보이면 새 코드다. 백업 표(`bak`)는 첫 요청 때 스스로 만든다. 기존 기록은 그대로다.
+
+## 서비스 중단·재개·관리자 암호(2026-12, v3) — 게임 배포 전에 먼저
+1. **Edit code**에 새 `worker/rts01-sync.js` 전체를 붙여 넣고 **Deploy**. 표(`svc`, `seen`)는 첫 요청 때 만든다.
+2. Worker → **Settings → Variables and Secrets → Add** → 종류 **Secret**, 이름 **`ADMIN_PW`**, 값 = 개발자 모드·관리자 암호 → **Deploy**. 암호를 바꿀 때도 여기서 바꾼다(게임 재배포 필요 없음).
+3. 브라우저로 `…workers.dev/v1`을 열어 `"v":3,"admin":true`가 보이면 된다.
+- Worker보다 게임을 먼저 배포하면: 서비스 중단은 동작하지 않고(막지 않음), 개발자 모드는 'Worker가 옛 버전' 오류로 켜지지 않는다. 이미 개발자 모드가 켜진 기기는 그대로 켜져 있다.

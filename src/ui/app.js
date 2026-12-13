@@ -58,6 +58,7 @@ const HTML = `
   <section class="k-overlay k-start k-camp" id="k-camp" hidden aria-label="캠페인"><div class="k-panel" id="k-campp"></div></section>
   <section class="k-overlay k-start k-grow" id="k-grow" hidden aria-label="마음의 빛 수련"><div class="k-panel" id="k-growp"></div></section>
   <section class="k-overlay k-rest" id="k-rest" hidden aria-label="쉬는 시간"><div class="k-panel" id="k-restp" role="dialog" aria-modal="true"></div></section>
+  <section class="k-overlay k-rest k-svc" id="k-svc" hidden aria-label="서비스 중단"><div class="k-panel" id="k-svcp" role="dialog" aria-modal="true"></div></section>
   <div class="k-playbar" id="k-playbar" hidden aria-live="polite"></div>
   <section class="k-overlay k-learn" id="k-learn" hidden aria-label="학습 미션"><div class="k-panel" id="k-learnp" role="dialog" aria-modal="true"></div></section>
   <section class="k-overlay k-start k-net" id="k-net" hidden aria-label="둘이 대전"><div class="k-panel"><div class="k-netp" id="k-netp"></div><div class="k-netchat" id="k-netchat" hidden><h2>대화</h2><div class="k-chatlog lobby" id="n-chatlog" aria-live="polite"></div><form class="k-chatrow" id="n-chatform"><input class="k-in" id="n-chatin" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="메시지 입력" aria-label="채팅 메시지"><button type="submit">보내기</button></form><div class="k-quick" id="n-quick"></div><div class="k-go"><button id="n-voice">음성 켜기</button></div><p class="k-small">음성 채팅은 두 기기가 같은 방에 있으면 소리가 되울려 삐 소리가 날 수 있습니다. 이어폰을 쓰거나 다른 방에서 하세요.</p></div></div></section>
@@ -847,7 +848,7 @@ RTS.mount = function (root, opts = {}) {
   const goalBrief = g => g.brief || (typeof g.text === 'function' ? '목표 달성' : g.text);
   // ── 학습 미션(src/data/learn.js) ── 맞히면 통과. 틀리면 설명을 보고 새 문제. 두 번 연속 틀리면 보기 둘을 지워 준다. 기록은 진행 기록의 learnStat
   // ── 개발자 모드(2026-12): 첫 화면 '개발자 모드' → 암호. 이 기기에서 모든 캠페인 미션·시즌·특별 작전 장이 열리고 학습 관문을 건너뛴다 ──
-  const DEV_HASH = 2723530448, devHashOf = code => { let h = 2166136261; for (const ch of 'kjh-dev:' + code) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  //   암호는 Worker 비밀값 ADMIN_PW로 확인한다(코드에 암호·해시를 두지 않는다). 인터넷이 되어야 켤 수 있다. 맞으면 이 창이 열려 있는 동안 관리자 메뉴에 다시 묻지 않는다
   const devOn = () => store.get('devMode') === '1'; app.devOn = devOn;
   if (!RTS._devWrapped) { RTS._devWrapped = true; const st9 = RTS.campStatus; RTS.campStatus = function (p) { const s = st9(p); if (!(RTS._devOn && RTS._devOn())) return s;
       s.groupOpen = () => true; s.open = id => !!RTS.campDef(id); s.visible = () => true; s.duoOpen = s.hidOpen = s.deepOpen = true; s.hint = false;
@@ -955,18 +956,23 @@ RTS.mount = function (root, opts = {}) {
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
-        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ' <button class="h-dev" id="h-perf">📋 성능 보고서</button>' : ''}</p></div>`;
+        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ' <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button>' : ''}</p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
-    const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); }; }
+    const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
+    const svb = el.querySelector('#h-svc'); if (svb) svb.onclick = () => { unlock(); svcAdmin(); }; }
   function devAsk() { const box = document.createElement('div'); box.className = 'k-dev'; box.innerHTML = `<div class="k-devbox"><h3>🛠 개발자 모드</h3><p>시험용으로 모든 캠페인 미션·시즌·특별 작전 장을 열고, 학습 문제를 건너뜁니다. 이 기기에만 적용됩니다.</p>
       <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="암호"><p class="k-deverr" hidden>암호가 맞지 않습니다</p><div class="k-go"><button class="k-primary" data-d="ok">켜기</button><button data-d="no">취소</button></div></div>`;
     $('k-start').appendChild(box); const inp = box.querySelector('input'); inp.focus();
-    const ok = () => { if (devHashOf(inp.value.trim()) === DEV_HASH) { store.set('devMode', '1'); box.remove(); notice('개발자 모드를 켰습니다. 모든 미션이 열렸습니다', 'ok'); renderMenu(); } else { box.querySelector('.k-deverr').hidden = false; inp.value = ''; inp.focus(); } };
+    const err = box.querySelector('.k-deverr'), btn = box.querySelector('[data-d="ok"]');
+    const ok = async () => { const pw = inp.value.trim(); if (!pw || btn.disabled) return; btn.disabled = true; err.hidden = false; err.textContent = '서버에서 확인하는 중…';
+      const r = await app.svc.adminCheck(pw); btn.disabled = false;
+      if (r.status === 'ok') { adminPw = pw; store.set('devMode', '1'); box.remove(); notice('개발자 모드를 켰습니다. 모든 미션이 열렸습니다', 'ok'); renderMenu(); svcRun(); return; }
+      err.textContent = adminErr(r); inp.value = ''; inp.focus(); };
     box.querySelector('[data-d="ok"]').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); }; box.querySelector('[data-d="no"]').onclick = () => box.remove(); }
   // ── 프로필·온라인 저장(2026-12, src/ui/sync.js) ── 첫 화면 '👤' 버튼. 프로필마다 캠페인·빛·하던 게임·이름이 따로. 보호자 설정·놀이 시간·횟수는 기기 단위
   const profAcctTag = () => { const m = store.meta(); return m && m.acct ? (m.acct.sess ? ' ☁' : ' ⚠') : ''; };
@@ -978,9 +984,69 @@ RTS.mount = function (root, opts = {}) {
     applied: () => { try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} app.learnPass = {}; if (!liveGame()) renderMenu(); notice('온라인에 저장된 최신 기록으로 맞췄습니다', 'ok'); if (Q('k-move') && Q('pf-box')) profOpen(); },
     lost: dev => { notice(`다른 기기${dev ? '(' + dev + ')' : ''}에서 같은 계정으로 접속해 이 기기는 온라인 연결이 끊겼습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); if (Q('k-move') && Q('pf-box')) profOpen(); },
     status: t => { const e = Q('pf-st'); if (e) e.textContent = t; } });
+  // ── 서비스 중단·재개(2026-12, src/ui/svc.js) ── 막히면 쉬는 시간처럼 하던 게임을 저장하고 나가 덮개를 띄운다. 덮개의 '관리자'로 이 기기에서도 다시 열 수 있다
+  let adminPw = '', svcLast = null, svcBusy = false;
+  app.svc = RTS.Svc(store, app.sync);
+  const adminErr = r => r.err === 'pw' ? `암호가 맞지 않습니다${r.left != null ? ` (남은 기회 ${r.left}번)` : ''}` : r.err === 'locked' ? `암호를 여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'net' ? '서버에 닿지 않습니다. 인터넷 연결을 확인하세요' : r.err === 'nosecret' ? 'Worker에 관리자 암호(ADMIN_PW)가 아직 설정되지 않았습니다' : r.err === 'nourl' ? '서버 주소가 설정되지 않았습니다' : app.svc.unsupported(r) ? 'Worker가 옛 버전입니다. worker/rts01-sync.js를 다시 배포하세요' : '오류 ' + (r.err || r.http);
+  const SVC_WHY = { all: ['⛔ 점검 중', '지금은 광맥전선을 쉬는 중이에요. 다시 열리면 바로 할 수 있어요.'], id: ['⛔ 이 아이디는 쉬는 중', '이 프로필의 아이디는 지금 게임을 할 수 없어요.'], dev: ['⛔ 이 기기는 쉬는 중', '이 기기에서는 지금 게임을 할 수 없어요.'],
+    anon: ['☁ 온라인 계정이 필요해요', '온라인 계정(아이디·PIN)에 연결된 프로필만 할 수 있어요. 👤 프로필에서 연결하세요.'], offline: ['📡 인터넷 연결이 필요해요', '서비스 상태를 확인하지 못했어요. 인터넷에 연결한 뒤 다시 확인하세요.'] };
+  function svcShow(d) { const el = $('k-svcp'), [h, t] = SVC_WHY[d.why] || SVC_WHY.all; $('k-svc').hidden = false;
+    el.innerHTML = `<h1>${esc(h)}</h1><p class="k-sub">${esc(t)}</p>${d.msg ? `<p class="k-sub"><b>${esc(d.msg)}</b></p>` : ''}${d.stale ? '<p class="k-sub k-small">인터넷이 끊겨 마지막으로 받은 상태를 따릅니다.</p>' : ''}
+      <p class="k-sub k-small">하던 게임은 저장되어 있어요(혼자 하기는 <b>이어하기</b>, 둘이 하기는 <b>대전 다시 접속</b>).</p>
+      <div class="k-go"><button class="k-primary" id="sv-re">다시 확인</button>${d.why === 'anon' || d.why === 'id' ? '<button id="sv-prof">👤 프로필</button>' : ''}<button id="sv-adm">관리자</button></div>`;
+    el.querySelector('#sv-re').onclick = () => svcRun(true); el.querySelector('#sv-adm').onclick = () => svcAdmin();
+    const pb = el.querySelector('#sv-prof'); if (pb) pb.onclick = () => profOpen(); }
+  function svcApply(d) { svcLast = d;
+    if (d.stop) { const first = $('k-svc').hidden;
+      if (first) { if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
+      svcShow(d); return; }
+    if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
+  async function svcRun(manual) { if (svcBusy) return; svcBusy = true; let d; try { d = await app.svc.check(devOn()); } finally { svcBusy = false; }
+    svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
+  // 관리자 암호 묻기(이 창에서 이미 맞혔으면 바로)
+  function adminAsk(then) { if (adminPw) { then(); return; } const box = document.createElement('div'); box.className = 'k-dev'; box.style.cssText = 'position:fixed;z-index:10000';
+    box.innerHTML = `<div class="k-devbox"><h3>⛔ 관리자 확인</h3><p>개발자 모드 암호를 넣으세요. 서버에서 확인합니다.</p><input type="password" autocomplete="off" maxlength="40" placeholder="암호"><p class="k-deverr" hidden></p><div class="k-go"><button class="k-primary" data-d="ok">확인</button><button data-d="no">취소</button></div></div>`;
+    document.body.appendChild(box); const inp = box.querySelector('input'), err = box.querySelector('.k-deverr'), btn = box.querySelector('[data-d="ok"]'); inp.focus();
+    const go = async () => { const pw = inp.value.trim(); if (!pw || btn.disabled) return; btn.disabled = true; err.hidden = false; err.textContent = '서버에서 확인하는 중…'; const r = await app.svc.adminCheck(pw); btn.disabled = false;
+      if (r.status === 'ok') { adminPw = pw; box.remove(); then(); return; } err.textContent = adminErr(r); inp.value = ''; inp.focus(); };
+    btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; box.querySelector('[data-d="no"]').onclick = () => box.remove(); }
+  // 서비스 중단·재개 메뉴: 전체 · 인터넷 끊김 규칙 · 계정 없는 프로필 · 개발자 모드 기기 제외 · 아이디별 · 기기별
+  function svcAdmin() { adminAsk(async () => { moveBox('<b>⛔ 서비스 중단·재개</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
+    if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>⛔ 서비스 중단·재개</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; }
+    const S = JSON.parse(JSON.stringify(r.state)); svcAdminDraw(S, r); }); }
+  function svcAdminDraw(S, r) { const me = app.sync.dev, ids = new Map(), devs = new Map();
+    for (const a of r.accts || []) ids.set(a.id, { id: a.id, sub: `${a.dev || ''}${a.at ? ' · ' + ago(a.at) : ''}` }); for (const id of Object.keys(S.ids)) if (!ids.has(id)) ids.set(id, { id, sub: '' });
+    for (const d of r.devs || []) devs.set(d.dev, { dev: d.dev, name: d.name || d.dev, sub: `${d.acct ? '☁ ' + d.acct + ' · ' : ''}${ago(d.at)}` }); for (const [k, v] of Object.entries(S.devs)) if (!devs.has(k)) devs.set(k, { dev: k, name: v.name || k, sub: '' });
+    const chk = (cls, key, on, label, sub) => `<label class="sv-row"><input type="checkbox" class="${cls}" data-k="${esc(key)}" ${on ? 'checked' : ''}><span><b>${esc(label)}</b>${sub ? ` <small>${esc(sub)}</small>` : ''}</span></label>`;
+    moveBox(`<div id="sv-box"><b>⛔ 서비스 중단·재개</b>
+      <p class="${S.stop ? 'l-res no' : 'l-res ok'}">${S.stop ? '⛔ 지금 전체 중단 중' : '✅ 지금 운영 중'}${S.at ? ` · 마지막 변경 ${ago(S.at)}${S.by ? ' (' + esc(S.by) + ')' : ''}` : ''}</p>
+      <h3 class="sv-h">전체</h3><div class="k-go"><button class="${S.stop ? '' : 'k-primary'}" id="sv-all">${S.stop ? '▶ 전체 재개' : '⛔ 전체 중단'}</button></div>
+      <input class="k-in" id="sv-msg" maxlength="200" placeholder="안내 문구(선택, 막힌 화면에 보임)" value="${esc(S.msg || '')}" style="width:100%;box-sizing:border-box">
+      <h3 class="sv-h">인터넷이 끊겼을 때</h3>${Object.entries(RTS.SVC_OFFLINE).map(([k, t]) => `<label class="sv-row"><input type="radio" name="sv-off" value="${k}" ${S.offline === k ? 'checked' : ''}><span>${esc(t)}${k === 'grace' ? ` · <input class="k-in" id="sv-gh" type="number" min="1" max="720" value="${S.graceH}" style="width:4.5em"> 시간` : ''}</span></label>`).join('')}
+      <p class="k-small">마지막으로 받은 상태가 '중단'이면 인터넷이 끊겨도 계속 막힙니다. 규칙은 각 기기가 다음에 확인할 때 저장됩니다.</p>
+      <h3 class="sv-h">그 밖</h3>${chk('sv-opt', 'anon', S.anon, '온라인 계정 없는 프로필 막기', '새 프로필을 만들어 아이디 중단을 피하지 못하게')}${chk('sv-opt', 'devFree', S.devFree, '개발자 모드를 켠 기기는 막지 않기', '')}
+      <h3 class="sv-h">아이디별 중단</h3>${ids.size ? [...ids.values()].map(x => chk('sv-id', x.id, !!S.ids[x.id], x.id, x.sub)).join('') : '<p class="k-small">아직 온라인 계정이 없습니다.</p>'}
+      <div class="k-netjoin"><input class="k-in" id="sv-addid" maxlength="16" autocapitalize="off" placeholder="아이디 직접 넣기"><button id="sv-add">추가</button></div>
+      <h3 class="sv-h">기기별 중단</h3>${devs.size ? [...devs.values()].map(x => chk('sv-dev', x.dev, !!S.devs[x.dev], x.name + (x.dev === me ? ' (이 기기)' : ''), x.sub)).join('') : '<p class="k-small">아직 확인한 기기가 없습니다.</p>'}
+      <p class="k-small">기기 목록은 최근 60일 동안 게임을 연 기기입니다. 사이트 데이터를 지우면 새 기기로 보입니다. 바꾼 내용은 각 기기에서 1~2분 안에(새로 여는 화면은 바로) 적용됩니다.</p>
+      <div class="k-go"><button class="k-primary" id="sv-save">저장</button></div><p class="l-res no" id="sv-err"></p></div>`);
+    const read = () => { S.msg = Q('sv-msg').value.trim(); const o = document.querySelector('input[name="sv-off"]:checked'); if (o) S.offline = o.value; S.graceH = +Q('sv-gh').value || 24;
+      document.querySelectorAll('.sv-opt').forEach(c => { S[c.dataset.k] = c.checked; });
+      const I = {}; document.querySelectorAll('.sv-id').forEach(c => { if (c.checked) I[c.dataset.k] = { msg: (S.ids[c.dataset.k] || {}).msg || '' }; }); S.ids = I;
+      const D = {}; document.querySelectorAll('.sv-dev').forEach(c => { if (c.checked) D[c.dataset.k] = { name: (devs.get(c.dataset.k) || {}).name || '', msg: (S.devs[c.dataset.k] || {}).msg || '' }; }); S.devs = D; };
+    const save = async () => { read(); const e = Q('sv-err'); e.textContent = '저장하는 중…'; const w = await app.svc.adminSet(adminPw, S);
+      if (w.status !== 'ok') { if (w.err === 'pw') adminPw = ''; e.textContent = adminErr(w); return; }
+      notice(w.state.stop ? '전체 서비스를 중단했습니다' : '서비스 설정을 저장했습니다', 'ok'); r.state = w.state; svcAdminDraw(JSON.parse(JSON.stringify(w.state)), r); svcRun(); };
+    Q('sv-all').onclick = () => { read(); S.stop = !S.stop; save(); }; Q('sv-save').onclick = save;
+    Q('sv-add').onclick = () => { read(); const id = Q('sv-addid').value.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(id)) { Q('sv-err').textContent = '아이디는 영문 소문자·숫자·한글·_- 2~16자'; return; } S.ids[id] = { msg: '' }; svcAdminDraw(S, r); }; }
+  { const c = app.svc.cached(devOn()); if (c.stop) setTimeout(() => svcApply(c), 0); } // 켤 때: 저장된 상태로 먼저 막고, 서버 확인으로 바로 고친다
+  setTimeout(() => svcRun(), 300);
+  const svcTimer = setInterval(() => { if (document.visibilityState === 'visible') svcRun(); }, RTS.SVC_EVERY);
+  const svcVis = () => { if (document.visibilityState === 'visible') svcRun(); }, svcOnline = () => svcRun();
+  document.addEventListener('visibilitychange', svcVis); window.addEventListener('online', svcOnline);
   function profSwitch(id) { if (liveGame() || app.net) { notice('게임 중에는 프로필을 바꿀 수 없습니다', 'warn'); return; } const old = store.cur(); if (id === old) return;
     if (app.sync.dirty()) app.sync.push(true); store.use(id); try { app.cfg = JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }; } catch (e) {} app.learnPass = {};
-    renderMenu(); notice(`프로필: ${store.get('name') || '이름 없음'}`, 'ok'); app.sync.pull(true); try { store.dailyBackup(app.sync.devShort()); } catch (e) {} }
+    renderMenu(); notice(`프로필: ${store.get('name') || '이름 없음'}`, 'ok'); app.sync.pull(true); svcRun(); try { store.dailyBackup(app.sync.devShort()); } catch (e) {} }
   function profOpen(msg) { const L = store.list(), cur = store.cur(), m = store.meta(), a = m.acct, on = app.sync.on();
     const row = p => `<button class="k-opt${p.id === cur ? ' on' : ''}" data-pf="${p.id}" style="text-align:left"><b>${p.id === cur ? '● ' : ''}${esc(p.name || '이름 없음')}</b>${p.acct ? `<span> ${p.acct.sess ? '☁ ' + esc(p.acct.id) : '⚠ ' + esc(p.acct.id) + ' 연결 끊김'}</span>` : ''}</button>`;
     let online;
@@ -1446,7 +1512,7 @@ RTS.mount = function (root, opts = {}) {
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
   const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
-  function moveClose() { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); }
+  function moveClose() { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); if (!$('k-svc').hidden) svcRun(); } // 막힌 화면에서 프로필을 연결·관리자 설정을 바꾼 뒤 닫으면 다시 확인
   function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8);background:rgba(10,16,26,.97);max-height:92vh;overflow:auto'; document.body.appendChild(el); }
     el.innerHTML = html + '<div class="k-go" style="margin-top:10px"><button id="mv-close">닫기</button></div>'; Q('mv-close').onclick = moveClose; return el; }
   function movePayload() { const ls = {}; for (const k of MOVE_KEYS) { const v = store.get(k); if (v != null) ls[k] = v; }
@@ -1725,6 +1791,6 @@ RTS.mount = function (root, opts = {}) {
   if (typeof location !== 'undefined' && /[?&]rec=voice\b/.test(location.search)) setTimeout(voiceRec, 300);
   if (!opts.autostart) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
   if (opts.autostart) app.start(opts.autostart);
-  app.destroy = () => { clearInterval(playTimer); clearInterval(updTimer); document.removeEventListener('visibilitychange', updVis); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
+  app.destroy = () => { clearInterval(svcTimer); document.removeEventListener('visibilitychange', svcVis); window.removeEventListener('online', svcOnline); clearInterval(playTimer); clearInterval(updTimer); document.removeEventListener('visibilitychange', updVis); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
   return app;
 };

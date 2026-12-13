@@ -7,6 +7,10 @@
 // PIN 5번 틀리면 그 아이디는 10분 잠근다. 기록 한 개 최대 1.5MB.
 // 백업(2026-12): 계정마다 바꾸기 전 기록을 최대 3개(표 bak). 올릴 때 ① 마지막으로 올린 기기와 다른 기기가 올리면 ② 마지막 백업이 6시간 넘었으면
 //   ③ 게임이 '이 기기 기록으로 바꾸기'(bak:1)로 올리면, 바뀌기 전 서버 기록을 백업한다. /v1/backups 목록, /v1/restore 되살리기(지금 기록도 먼저 백업).
+// 서비스 중단·재개(2026-12, v3): 표 svc(설정 한 줄), seen(접속한 기기). 관리자 암호 = Worker 비밀값 ADMIN_PW(코드·저장소에 없음).
+//   /v1/status    누구나: 이 기기·아이디가 막혔는지 + 인터넷이 끊겼을 때 규칙. 기기 목록(seen)에 남긴다.
+//   /v1/admin/check  암호 확인(개발자 모드 켜기). /v1/admin/get 설정·아이디·기기 목록. /v1/admin/set 설정 바꾸기.
+//   암호를 IP마다 5번 틀리면 10분 잠근다.
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
 const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000, BAK_MAX = 3, BAK_GAP = 6 * 3600 * 1000;
@@ -16,7 +20,9 @@ let ready = null;
 function init(db) {
   if (!ready) ready = db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS acct (id TEXT PRIMARY KEY, pin TEXT NOT NULL, sess TEXT, dev TEXT, rev INTEGER NOT NULL DEFAULT 0, data TEXT, at INTEGER, fail INTEGER NOT NULL DEFAULT 0, lock INTEGER NOT NULL DEFAULT 0, made INTEGER)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS bak (id TEXT NOT NULL, at INTEGER NOT NULL, rev INTEGER, dev TEXT, data TEXT, PRIMARY KEY (id, at))`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS bak (id TEXT NOT NULL, at INTEGER NOT NULL, rev INTEGER, dev TEXT, data TEXT, PRIMARY KEY (id, at))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS svc (k TEXT PRIMARY KEY, v TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`)
   ]).catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -50,14 +56,78 @@ async function checkPin(db, row, pin, now) {
   return null;
 }
 
+// ── 서비스 중단·재개 ──
+// offline: 'open' 그냥 실행 · 'closed' 막기 · 'grace' 마지막으로 확인한 뒤 graceH시간까지만 실행
+const OFFLINE = ['open', 'closed', 'grace'], DEV_RE = /^d[a-z0-9]{4,16}$/, A_FAIL = 5, A_LOCK = 10 * 60 * 1000;
+const SVC0 = { stop: false, msg: '', offline: 'grace', graceH: 24, anon: false, devFree: false, ids: {}, devs: {}, at: 0, by: '' };
+const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+async function svcGet(db) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('state').first(); let S = null; try { S = JSON.parse(r && r.v || 'null'); } catch (e) {} return Object.assign({}, SVC0, S || {}); }
+// 관리자가 보낸 설정을 검사해 정리한다(모르는 값은 버림)
+function svcClean(b, old) {
+  const S = Object.assign({}, old);
+  if ('stop' in b) S.stop = !!b.stop; if ('msg' in b) S.msg = clip(b.msg, 200); if ('anon' in b) S.anon = !!b.anon; if ('devFree' in b) S.devFree = !!b.devFree;
+  if (OFFLINE.includes(b.offline)) S.offline = b.offline;
+  if ('graceH' in b) S.graceH = Math.max(1, Math.min(720, Math.round(+b.graceH || 24)));
+  if (b.ids && typeof b.ids === 'object') { S.ids = {}; for (const [k, v] of Object.entries(b.ids).slice(0, 200)) { const id = String(k).trim().toLowerCase(); if (ID_RE.test(id)) S.ids[id] = { msg: clip(v && v.msg, 200) }; } }
+  if (b.devs && typeof b.devs === 'object') { S.devs = {}; for (const [k, v] of Object.entries(b.devs).slice(0, 200)) if (DEV_RE.test(k)) S.devs[k] = { name: clip(v && v.name, 40), msg: clip(v && v.msg, 200) }; }
+  return S;
+}
+// 이 기기·아이디에 대한 판정
+function svcFor(S, devId, acct) {
+  let why = '', msg = '';
+  if (S.stop) { why = 'all'; msg = S.msg; }
+  else if (acct && S.ids[acct]) { why = 'id'; msg = S.ids[acct].msg; }
+  else if (devId && S.devs[devId]) { why = 'dev'; msg = S.devs[devId].msg; }
+  else if (S.anon && !acct) { why = 'anon'; }
+  return { stop: !!why, why, msg: msg || '', offline: S.offline, graceH: S.graceH, devFree: S.devFree, at: S.at };
+}
+const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+// 관리자 암호 확인. 결과 null = 통과, 아니면 오류 응답 본문
+async function adminOk(db, env, req, pw, now) {
+  if (!env.ADMIN_PW) return { err: 'nosecret' };
+  const ip = clip(req.headers.get('CF-Connecting-IP') || 'local', 64), key = 'afail:' + ip;
+  const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind(key).first(); let F = { n: 0, lock: 0 }; try { F = Object.assign(F, JSON.parse(r && r.v || '{}')); } catch (e) {}
+  if (F.lock > now) return { err: 'locked', wait: Math.ceil((F.lock - now) / 1000) };
+  // 같은 길이 해시끼리 비교(글자 수로 맞춰 보기 어렵게)
+  if (await sha('kjh-admin|' + String(pw || '')) !== await sha('kjh-admin|' + String(env.ADMIN_PW))) {
+    const n = (F.lock && F.lock <= now ? 0 : F.n) + 1, lock = n >= A_FAIL ? now + A_LOCK : 0;
+    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind(key, JSON.stringify({ n: lock ? 0 : n, lock })).run();
+    return { err: lock ? 'locked' : 'pw', left: lock ? 0 : A_FAIL - n, wait: lock ? A_LOCK / 1000 : 0 };
+  }
+  if (F.n || F.lock) await db.prepare('DELETE FROM svc WHERE k = ?').bind(key).run();
+  return null;
+}
+async function svcRoute(path, req, env, db, b, now) {
+  if (path === '/v1/status') {
+    const S = await svcGet(db), devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '', acct = ID_RE.test(String(b.acct || '').toLowerCase()) ? String(b.acct).toLowerCase() : '';
+    if (devId) await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at) VALUES (?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now).run();
+    return { status: 'ok', ...svcFor(S, devId, acct), now };
+  }
+  const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad;
+  if (path === '/v1/admin/check') return { status: 'ok' };
+  if (path === '/v1/admin/get') {
+    await db.prepare('DELETE FROM seen WHERE at < ?').bind(now - 60 * 86400e3).run();
+    const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at FROM seen ORDER BY at DESC LIMIT 100').all();
+    return { status: 'ok', state: await svcGet(db), accts: A.results || [], devs: D.results || [], now };
+  }
+  if (path === '/v1/admin/set') {
+    const S = svcClean(b.state && typeof b.state === 'object' ? b.state : {}, await svcGet(db)); S.at = now; S.by = clip(b.name, 40);
+    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('state', JSON.stringify(S)).run();
+    return { status: 'ok', state: S };
+  }
+  return null;
+}
+
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 2 });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 3, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
   let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
+  if (path === '/v1/status' || path.startsWith('/v1/admin/')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
+    if (!r) return out(req, 404, { err: 'path' }); return out(req, r.err ? (r.err === 'nosecret' ? 500 : 403) : 200, r); }
   const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
   if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });
   const row = await db.prepare('SELECT * FROM acct WHERE id = ?').bind(id).first();
