@@ -74,7 +74,7 @@ def remove_bg(im, tol=38, holes=False):
             near_bg = cv2.distanceTransform((~bg).astype(np.uint8), cv2.DIST_L2, 3) < 24
         except ImportError:
             near_bg = np.ones_like(bg)
-        spill = np.where(near_bg, spill, 0)
+        spill = np.where(near_bg | holes, spill, 0)  # 몸에 초록이 없는 그림(holes)은 어디든
         out[..., 1] = np.where(e > 30, rb + 30 * (1 - spill), g).clip(0, 255).astype(np.uint8)
         out[..., 3] = (out[..., 3].astype(np.float32) * (1 - .9 * spill)).astype(np.uint8)
     return Image.fromarray(out)

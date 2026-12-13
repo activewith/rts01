@@ -1,5 +1,6 @@
 // special.js — 특별 작전 「빛의 원정」(2026-12): 시즌 2와 3 사이의 1인용 놀이.
-// 진영(fac)마다 장·무기·동료·적·보스가 다르다: 개척단(pioneers) — 빛 소총·사람 동료 / 철갑회(ironclad, 2026-12-13) — 레이저 포·봇 동료·합체·송전탑·대신 막기.
+// 진영(fac)마다 장·무기·동료·적·보스가 다르다: 개척단(pioneers) — 빛 소총·사람 동료 / 철갑회(ironclad, 2026-12-13) — 레이저 포·봇 동료·합체·송전탑·대신 막기 /
+// 포자군락(swarm, 2026-12-13) — 포자 침·벌레 동료(고치에서 깨움)·맹독충 합체·노래 꽃으로 두꺼비 진정·아기 벌레 구하기.
 // 견습 지휘관(플레이어 자신)이 잿빛 잔재가 남은 지역으로 직접 나가 싸운다. 손가락 하나로 끌어서 움직이고 총은 저절로 쏜다.
 // 빛 조각을 모아 레벨이 오르면 그림 카드 3장 중 하나(무기·강화)를 고른다. 갇힌 동료(본편 개척단 유닛)를 구하면 함께 싸운다.
 // 지역마다 시간이 다 되면 보스가 나오고, 보스를 쓰러뜨리면 장 완료. 땅에는 통과 못 하는 벽·바위·수정 기둥.
@@ -22,10 +23,11 @@
   SP.upCost = lv => SP.COST[lv] || Infinity;
   SP.stats = function (up, o) { const u = up || {}, L = k => u[k] || 0, rank = (o && o.rank) || 0;
     const badge = !!(o && o.badge), fac = (o && o.fac) || 'pioneers';
-    return { hearts: 7 + L('hp') + (rank >= 2 ? 1 : 0) + (rank >= 4 ? 1 : 0), pow: 1 + .1 * L('pow'), spd: 1 + .06 * L('spd'), mag: 1 + .3 * L('mag'), rerolls: L('luck'), aegis: badge && fac === 'pioneers', revive: badge && fac === 'ironclad', rank }; };
+    return { hearts: 7 + L('hp') + (rank >= 2 ? 1 : 0) + (rank >= 4 ? 1 : 0), pow: 1 + .1 * L('pow'), spd: 1 + .06 * L('spd'), mag: 1 + .3 * L('mag'), rerolls: L('luck'), aegis: badge && fac === 'pioneers', revive: badge && fac === 'ironclad', regen: badge && fac === 'swarm', rank }; };
   // 진영 특별 훈장(그 진영 세 장을 모두 깨면). 개척단 빛의 가호 · 철갑회 강철의 맹세
   SP.BADGES = { pioneers: { name: '빛의 가호', medal: '개척단 특별 훈장 「빛의 훈장」', text: '판마다 첫 공격 한 번을 막고, 빛 원반을 들고 시작한다' },
-    ironclad: { name: '강철의 맹세', medal: '철갑회 특별 훈장 「강철의 맹세」', text: '판마다 하트가 다 떨어지면 한 번 하트 3으로 다시 일어나고, 회전 칼날을 들고 시작한다' } };
+    ironclad: { name: '강철의 맹세', medal: '철갑회 특별 훈장 「강철의 맹세」', text: '판마다 하트가 다 떨어지면 한 번 하트 3으로 다시 일어나고, 회전 칼날을 들고 시작한다' },
+    swarm: { name: '세라의 노래', medal: '포자군락 특별 훈장 「세라의 노래」', text: '30초마다 하트 하나가 저절로 차고, 꽃잎 칼날을 들고 시작한다' } };
   SP.BADGE = SP.BADGES.pioneers;
   SP.badgeInfo = fac => SP.BADGES[fac] || SP.BADGE;
   SP.FAC_NAME = { pioneers: '개척단', ironclad: '철갑회', swarm: '포자군락' };
@@ -41,9 +43,13 @@
     laser: { fac: 'ironclad', m: 'gun', icon: '🔆', name: '레이저 포', max: 5, desc: ['가까운 적에게 레이저를 쏜다', '위력 +40%', '두 줄기씩 쏜다', '더 빠르게 쏜다', '세 줄기 + 꿰뚫기'] },
     saw: { fac: 'ironclad', m: 'orbit', icon: '⚙️', name: '회전 칼날', max: 5, desc: ['내 둘레를 도는 톱니 칼날', '칼날 2개', '칼날이 더 크고 빠르게', '칼날 3개', '칼날 4개 + 위력 2배'] },
     chain: { fac: 'ironclad', m: 'zap', icon: '🔗', name: '전격 사슬', max: 5, desc: ['멀리 있는 적에게 전기 사슬', '사슬이 3마리로 이어진다', '더 자주 친다', '5마리로 이어진다', '사슬 두 줄기'] },
-    missile: { fac: 'ironclad', m: 'homing', icon: '🚀', name: '유도 미사일', max: 5, desc: ['적을 따라가 터지는 미사일', '폭발이 더 크다', '더 자주 쏜다', '두 발씩 쏜다', '세 발 + 위력 1.6배'] } };
-  SP.START = { pioneers: 'rifle', ironclad: 'laser' }; // 처음 든 무기
-  SP.ORBIT = { pioneers: 'disc', ironclad: 'saw' }; // 특별 훈장으로 들고 시작하는 둘레 무기
+    missile: { fac: 'ironclad', m: 'homing', icon: '🚀', name: '유도 미사일', max: 5, desc: ['적을 따라가 터지는 미사일', '폭발이 더 크다', '더 자주 쏜다', '두 발씩 쏜다', '세 발 + 위력 1.6배'] },
+    spore: { fac: 'swarm', m: 'gun', icon: '🦠', name: '포자 침', max: 5, desc: ['가까운 적에게 포자 침을 쏜다', '위력 +40%', '두 발씩 쏜다', '더 빠르게 쏜다', '세 발 + 꿰뚫기'] },
+    petal: { fac: 'swarm', m: 'orbit', icon: '🌸', name: '꽃잎 칼날', max: 5, desc: ['내 둘레를 도는 꽃잎 칼날', '꽃잎 2장', '꽃잎이 더 크고 빠르게', '꽃잎 3장', '꽃잎 4장 + 위력 2배'] },
+    acid: { fac: 'swarm', m: 'lob', icon: '🧪', name: '산성 주머니', max: 5, desc: ['적이 많은 곳에 산성 주머니', '터지는 곳이 더 넓다', '더 자주 던진다', '두 개씩 던진다', '넓게 + 위력 2배'] },
+    gnat: { fac: 'swarm', m: 'homing', icon: '🐝', name: '꼬마 날벌레', max: 5, desc: ['적을 따라가 터지는 날벌레', '터지는 곳이 더 넓다', '더 자주 보낸다', '두 마리씩', '세 마리 + 위력 1.6배'] } };
+  SP.START = { pioneers: 'rifle', ironclad: 'laser', swarm: 'spore' }; // 처음 든 무기
+  SP.ORBIT = { pioneers: 'disc', ironclad: 'saw', swarm: 'petal' }; // 특별 훈장으로 들고 시작하는 둘레 무기
   SP.PASSIVES = {
     boots: { icon: '👟', name: '빠른 신발', max: 3, desc: '빨리 달린다' }, magnet: { icon: '🧲', name: '빛 자석', max: 3, desc: '빛 조각을 멀리서 끌어온다' },
     armor: { icon: '🛡️', name: '튼튼한 갑옷', max: 3, desc: '하트 +1, 하트 하나 채움' }, focus: { icon: '🎯', name: '집중', max: 3, desc: '모든 무기가 더 빨리' },
@@ -53,8 +59,17 @@
     // 철갑회: 녹슨 봇을 인사 신호로 깨운다. 쌍날기사는 칼날봇 2 + 사수봇 1 합체 카드로만
     blade: { icon: '🗡️', name: '칼날봇', desc: '가까운 적에게 달려가 벤다', bot: true }, gunner: { icon: '🎯', name: '사수봇', desc: '청록 레이저를 쏜다', bot: true },
     repair: { icon: '🔧', name: '정비봇', desc: '20초마다 하트 하나 고친다', bot: true }, heavy: { icon: '🤖', name: '중장봇', desc: '느리지만 무거운 포탄', bot: true },
-    duelist: { icon: '⚔️', name: '쌍날기사', desc: '칼날봇 2·사수봇 1의 합체. 베고 쏜다', bot: true } };
-  const HEALER = { medic: 1, repair: 1 }, MELEE = { blade: 1, duelist: 1 };
+    duelist: { icon: '⚔️', name: '쌍날기사', desc: '칼날봇 2·사수봇 1의 합체. 베고 쏜다', bot: true },
+    // 포자군락: 잿빛 고치에 갇힌 벌레를 안아서 깨운다. 맹독충은 갈퀴충 2 + 산탄충 1 합체 카드로만
+    claw: { icon: '🦗', name: '갈퀴충', desc: '가까운 적에게 달려가 할퀸다', bug: true }, spitter: { icon: '🫧', name: '산탄충', desc: '분홍 산성 방울을 쏜다', bug: true },
+    nurse: { icon: '🌷', name: '양육충', desc: '20초마다 하트 하나를 돌본다', bug: true }, brute: { icon: '🦏', name: '거대충', desc: '느리지만 크게 들이받는다', bug: true },
+    venom: { icon: '🦂', name: '맹독충', desc: '갈퀴충 2·산탄충 1의 합체. 할퀴고 쏜다', bug: true } };
+  const HEALER = { medic: 1, repair: 1, nurse: 1 }, MELEE = { blade: 1, duelist: 1, claw: 1, venom: 1, brute: 1 };
+  // 근접 동료: 피해, 공격 간격, 덧붙는 원거리 탄(who)
+  const MELEE_HIT = { blade: [12, .5], duelist: [24, .38, 'gunner'], claw: [12, .5], venom: [22, .4, 'spitter'], brute: [30, .8] };
+  const RANGED = { gunner: 1, spitter: 1 };
+  // 합체 카드: 진영마다 재료와 결과
+  SP.MERGE = { ironclad: { need: { blade: 2, gunner: 1 }, into: 'duelist', name: '쌍날기사' }, swarm: { need: { claw: 2, spitter: 1 }, into: 'venom', name: '맹독충' } };
   // fly: 지형을 넘는다. ghost: 반투명, 벽을 지난다. ai: 움직임을 빌려 올 종류(없으면 자기 이름). bcol: 쏘는 탄 색
   SP.FOES = {
     crawl: { name: '잿빛 갑충', hp: 14, spd: 46, r: 11, xp: 1 }, bat: { name: '잿빛 박쥐', hp: 8, spd: 88, r: 9, xp: 1, fly: true },
@@ -66,7 +81,12 @@
     rust: { name: '녹슨 칼날봇', hp: 14, spd: 46, r: 11, xp: 1, ai: 'crawl' }, drone: { name: '잿빛 드론', hp: 8, spd: 88, r: 9, xp: 1, fly: true, ai: 'bat' },
     hulk: { name: '녹슨 중장봇', hp: 80, spd: 30, r: 19, xp: 5, ai: 'brute' }, gunbot: { name: '녹슨 사수봇', hp: 26, spd: 36, r: 13, xp: 3, ai: 'spit', bcol: '#ff9a3a' },
     sled: { name: '얼음 썰매봇', hp: 34, spd: 40, r: 13, xp: 3, ai: 'roller' }, phase: { name: '위상 드론', hp: 22, spd: 52, r: 11, xp: 2, fly: true, ghost: true, ai: 'wisp' },
-    press: { name: '잿빛 압착기', hp: 9000, spd: 34, r: 42, boss: true, dmg: 2 }, spider: { name: '서리 거미 전차', hp: 8000, spd: 38, r: 40, boss: true, dmg: 2 }, anvil: { name: '연산핵 모루', hp: 13000, spd: 20, r: 44, boss: true, dmg: 2 } };
+    press: { name: '잿빛 압착기', hp: 9000, spd: 34, r: 42, boss: true, dmg: 2 }, spider: { name: '서리 거미 전차', hp: 8000, spd: 38, r: 40, boss: true, dmg: 2 }, anvil: { name: '연산핵 모루', hp: 13000, spd: 20, r: 44, boss: true, dmg: 2 },
+    // 포자군락 원정: 잿빛에 물든 벌레들
+    ashgrub: { name: '잿빛 애벌레', hp: 14, spd: 46, r: 11, xp: 1, ai: 'crawl' }, ashfly: { name: '잿빛 날벌레', hp: 8, spd: 88, r: 9, xp: 1, fly: true, ai: 'bat' },
+    ashbrute: { name: '잿빛 거대충', hp: 80, spd: 30, r: 19, xp: 5, ai: 'brute' }, ashspit: { name: '잿빛 산탄충', hp: 26, spd: 36, r: 13, xp: 3, ai: 'spit', bcol: '#d0ff60' },
+    pillbug: { name: '굴림 쥐며느리', hp: 34, spd: 40, r: 13, xp: 3, ai: 'roller' }, sporeghost: { name: '포자 유령', hp: 22, spd: 52, r: 11, xp: 2, fly: true, ghost: true, ai: 'wisp' },
+    vine: { name: '잿빛 덩굴 괴물', hp: 9000, spd: 24, r: 44, boss: true, dmg: 2 }, toad: { name: '잿빛 늪 두꺼비', hp: 11000, spd: 34, r: 42, boss: true, dmg: 2 }, brood: { name: '잿빛 어미벌레', hp: 13000, spd: 32, r: 40, boss: true, dmg: 2, fly: true } };
 
   // ════════════ 장(지역) ════════════
   // mix: [시작 초, 적 종류, 비중]. cages: 구출할 동료 차례. 보스는 bossAt초에.
@@ -103,7 +123,25 @@
       blurb: '철갑회를 처음 만든 공장, 강철 성채. 위상 드론은 벽을 지나다닌다. 구한 동료는 한 번씩 너를 대신 막아 준다. 연산핵 모루를 깨워라.',
       mix: [[0, 'rust', 4], [0, 'drone', 2], [0, 'phase', 2], [40, 'sled', 1.5], [60, 'gunbot', 1.5], [80, 'hulk', 1.2]],
       say: [['잿빛 목소리', '…아무도 고맙다 하지 않았다… 그러니 아무도 돕지 않는다…'], ['견습 지휘관', '도와준 동료들에게 고맙다고 말할 거야!'], ['지휘관 벨카', '그래. 철갑회는 받은 것을 반드시 갚는다. 동료들도 너를 한 번씩 지켜 줄 것이다.']],
-      bossSay: ['연산핵 모루', '…고맙다는 말… 잊었다… 모두 다툰다…'], winSay: ['지휘관 벨카', '모루가 깨어났다. "고맙다"는 말이 마지막 규약 조각이었다. 이제 철갑회는 다투지 않는다.'] }] };
+      bossSay: ['연산핵 모루', '…고맙다는 말… 잊었다… 모두 다툰다…'], winSay: ['지휘관 벨카', '모루가 깨어났다. "고맙다"는 말이 마지막 규약 조각이었다. 이제 철갑회는 다투지 않는다.'] }],
+  // 포자군락 원정 「포자 숲의 노래」: 잿빛 잔재가 포자 숲의 양분 샘을 막자 굶주린 벌레들이 서로 빼앗고 화를 내며 약한 아기를 내몬다.
+  // 오늘의 마음 = 돌봄(나눠 쓰기·화 다스리기·약한 친구 지켜 주기). calm: 노래 꽃 옆에 서 있으면 두꺼비가 진정. babies: 쫓기는 아기 벌레를 구하면 하트 + 카드.
+  swarm: [
+    { id: 's1', title: '1장 · 포자 숲', theme: 'forest', boss: 'vine', bossAt: 240, hpMul: 1, cages: ['claw', 'nurse', 'spitter'], kill: 350, mind: '나눠 쓰기',
+      blurb: '양분 샘이 잿빛 덩굴에 막혔다. 잿빛 고치에 갇힌 동료를 안아서 깨우고, 샘을 혼자 차지한 잿빛 덩굴 괴물을 걷어 내라.',
+      mix: [[0, 'ashgrub', 6], [35, 'ashfly', 3], [90, 'ashbrute', 1], [130, 'ashspit', 1]],
+      say: [['여왕 세라', '견습 지휘관, 내 노래가 들리니? 감응 신호로 너를 「견습 감응체」와 이었단다. 화면을 누른 채 끌면 움직이고, 포자 침은 저절로 나가.'], ['양육충 보미', '삐릿! 잿빛 고치 옆에 잠깐 서 있으면 꼭 안아 줄 수 있어요. 고치가 풀리면 친구가 함께 싸워요!'], ['여왕 세라', '숲의 양분은 모두의 것이란다. 나눠 쓰는 마음이 잿빛을 걷어 낸다.']],
+      bossSay: ['잿빛 목소리', '혼자… 다 먹을 거야… 아무에게도…'], winSay: ['여왕 세라', '샘이 다시 흐른다. 나눠 쓰니 숲 전체가 배부르구나.'] },
+    { id: 's2', title: '2장 · 붉은 늪', theme: 'bog', boss: 'toad', bossAt: 270, hpMul: 1.1, cages: ['claw', 'nurse', 'spitter', 'claw'], calm: true, kill: 480, mind: '화 다스리기',
+      blurb: '붉은 늪의 쥐며느리는 빨간 줄을 긋고 굴러온다. 잿빛 늪 두꺼비는 화가 나 있어 공격이 잘 먹히지 않는다. 노래 꽃 옆에 서서 두꺼비를 진정시켜라.',
+      mix: [[0, 'ashgrub', 5], [0, 'ashfly', 2], [25, 'pillbug', 2], [60, 'ashspit', 1.5], [100, 'ashbrute', 1]],
+      say: [['양육충 보미', '쥐며느리는 빨간 줄을 긋고 똑바로 굴러와요. 줄 밖으로 비켜요!'], ['여왕 세라', '갈퀴충 둘과 산탄충 하나가 모이면 맹독충으로 합체할 수 있단다.'], ['여왕 세라', '화가 난 친구에게는 화로 맞서지 않는다. 노래 꽃 옆에 서서 숨을 고르면, 두꺼비도 마음이 가라앉을 거야.']],
+      bossSay: ['잿빛 목소리', '화가 나… 다 부술 거야…'], winSay: ['여왕 세라', '화를 다스리니 늪이 조용해졌구나. 두꺼비도 이제 편히 잠든단다.'] },
+    { id: 's3', title: '3장 · 여왕의 옛 둥지', theme: 'hive', boss: 'brood', bossAt: 300, hpMul: 1.2, cages: ['claw', 'nurse', 'spitter', 'claw', 'brute'], babies: true, kill: 620, mind: '약한 친구 지켜 주기',
+      blurb: '세라가 처음 태어난 옛 둥지. 포자 유령은 벽을 지나다닌다. 쫓기는 아기 벌레를 구하면 하트와 카드를 얻는다. 잿빛 어미벌레를 깨워라.',
+      mix: [[0, 'ashgrub', 4], [0, 'ashfly', 2], [0, 'sporeghost', 2], [40, 'pillbug', 1.5], [60, 'ashspit', 1.5], [80, 'ashbrute', 1.2]],
+      say: [['잿빛 목소리', '…약한 것은… 필요 없다…'], ['견습 지휘관', '약한 친구일수록 내가 지켜 줄 거야!'], ['여왕 세라', '그래. 쫓기는 아기 벌레가 보이면 먼저 달려가 안아 주렴.']],
+      bossSay: ['잿빛 어미벌레', '…약한 아이는… 버려야… 살아남는다…'], winSay: ['여왕 세라', '어미벌레가 눈을 떴다. 약한 아이를 지키는 마음이 둥지를 되살렸구나.'] }] };
   SP.chapter = (fac, i) => (SP.CHAPTERS[fac] || [])[i];
   SP.MEDALS = [{ id: 'clear', name: '원정 완수 훈장', icon: '🎖️', text: '보스를 쓰러뜨렸다' }, { id: 'rescue', name: '구조 훈장', icon: '🤝', text: '갇힌 동료를 모두 구했다' },
     { id: 'brave', name: '용맹 훈장', icon: '⭐', text: '하트를 절반 넘게 남기고 이겼다' }, { id: 'hunt', name: '사냥꾼 훈장', icon: '💥', text: '잿빛 잔재를 많이 물리쳤다' }];
@@ -115,7 +153,7 @@
   const CH = SP.CH = 360;
   function chunkRnd(i, j, salt) { let s = ((Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(salt, 83492791)) >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
   SP.chunkRnd = chunkRnd;
-  const THEME_SALT = { mine: 1, canyon: 2, fortress: 3, scrap: 4, frost: 5, citadel: 6 };
+  const THEME_SALT = { mine: 1, canyon: 2, fortress: 3, scrap: 4, frost: 5, citadel: 6, forest: 7, bog: 8, hive: 9 };
   function rockOf(x, y, rad, sd) { const pts = []; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, j = .82 + .3 * Math.abs(Math.sin(sd * 40 + i * 2.3)); pts.push([Math.cos(a) * rad * j, Math.sin(a) * rad * .7 * j]); } return { k: 'rock', x, y, r: rad, s: sd, pts }; }
   SP.obsOf = function (S, i, j) { const key = i + ',' + j; let L = S.chunks.get(key); if (L) return L; L = []; const r = chunkRnd(i, j, THEME_SALT[S.C.theme] || 0), th = S.C.theme;
     const n = r() < .18 ? 0 : r() < .55 ? 1 : 2;
@@ -123,7 +161,7 @@
       if (q < .45) { const hor = r() < .55, len = 110 + r() * 110; L.push(hor ? { k: 'wall', x: x - len / 2, y: y - 18, w: len, h: 36, s: r() } : { k: 'wall', x: x - 18, y: y - len / 2, w: 36, h: len, s: r() }); }
       else if (q < .8) { if ((th === 'canyon' || th === 'scrap' || th === 'frost') && r() < .5) { L.push({ k: 'crate', x: x - 22, y: y - 18, w: 44, h: 36, s: r() }); if (r() < .5) L.push({ k: 'crate', x: x + 24, y: y - 12, w: 34, h: 30, s: r() }); }
         else { const m = 1 + Math.floor(r() * 3); for (let a = 0; a < m; a++) L.push(rockOf(x + (r() - .5) * 60, y + (r() - .5) * 44, 20 + r() * 16, r())); } }
-      else L.push((th === 'fortress' || th === 'citadel') && r() < .5 ? { k: 'pillar', x, y, r: 20, s: r() } : { k: 'crystal', x, y, r: 18, s: r() }); }
+      else L.push((th === 'fortress' || th === 'citadel' || th === 'hive') && r() < .5 ? { k: 'pillar', x, y, r: 20, s: r() } : { k: 'crystal', x, y, r: 18, s: r() }); }
     S.chunks.set(key, L); if (S.chunks.size > 300) S.chunks.delete(S.chunks.keys().next().value); return L; };
   SP.obsNear = function (S, x, y, R) { const out = [], i0 = Math.floor((x - R) / CH), i1 = Math.floor((x + R) / CH), j0 = Math.floor((y - R) / CH), j1 = Math.floor((y + R) / CH);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of SP.obsOf(S, i, j)) out.push(o); return out; };
@@ -145,7 +183,7 @@
   SP.create = function (o) { const fac = o.fac || 'pioneers', C = SP.chapter(fac, o.ch), st = SP.stats(o.up, o), L = SP.LEVELS[o.level || 'normal'] || SP.LEVELS.normal;
     const S = { o, fac, C, st, L, t: 0, seed: (o.seed >>> 0) || 1, state: 'say', sayI: 0, ev: [], view: o.view || { w: 640, h: 360 }, chunks: new Map(),
       hero: { x: 0, y: 0, vx: 0, vy: 0, face: 1, hp: st.hearts, maxHp: st.hearts, inv: 0, walk: 0, fireT: 0, aim: 0 }, aegis: st.aegis,
-      xp: 0, lvl: 1, need: 5, kills: 0, weapons: { [SP.START[fac] || 'rifle']: 1 }, revive: st.revive, towers: null, towerNext: 1, shieldT: 0, merged: 0, pas: {}, comps: [], foes: [], shots: [], ebul: [], gems: [], fx: [], cages: [], chests: [], marks: [],
+      xp: 0, lvl: 1, need: 5, kills: 0, weapons: { [SP.START[fac] || 'rifle']: 1 }, revive: st.revive, regenT: 0, flower: null, calmT: 0, babies: [], nextBaby: 45, saved: 0, towers: null, towerNext: 1, shieldT: 0, merged: 0, pas: {}, comps: [], foes: [], shots: [], ebul: [], gems: [], fx: [], cages: [], chests: [], marks: [],
       cd: {}, spawnAcc: 0, nextCage: 30, cageN: 0, nextElite: 60, boss: null, bossWarn: false, pending: 0, discA: 0, discs: [], healT: 0,
       rescued: [], rerolls: st.rerolls, cards: null, minHp: st.hearts, lost: 0, nid: 1 };
     if (o.badge) S.weapons[SP.ORBIT[fac] || 'disc'] = 1;
@@ -176,6 +214,9 @@
     // 빔(거미 전차 레이저·모루 전기): 경고(빨간 줄) 뒤 켜진 동안 줄에 닿으면 아프다
     for (const f of S.foes) if (f.beam && f.beam.on && h.inv <= 0 && beamHit(f.beam, h.x, h.y - 8, 10)) hurtHero(S, 1);
     if (S.towers) towers(S, dt);
+    if (S.st.regen) { S.regenT += dt; if (S.regenT >= 30) { S.regenT = 0; if (h.hp < h.maxHp) { h.hp++; ev(S, 'heal', { x: h.x, y: h.y }); } } } // 세라의 노래
+    if (S.C.calm && S.boss && !S.boss.dead) calm(S, dt);
+    if (S.C.babies) babies(S, dt);
     S.marks = S.marks.filter(m => m.t > -.4);
     for (const f of S.foes) if (!f.dead && h.inv <= 0 && hyp(f.x - h.x, f.y - h.y) < f.r + 11) { hurtHero(S, SP.FOES[f.type].dmg || 1); const d = hyp(f.x - h.x, f.y - h.y) || 1; if (!SP.FOES[f.type].boss) { f.x += (f.x - h.x) / d * 30; f.y += (f.y - h.y) / d * 30; } }
     if (S.state !== 'play') return;
@@ -188,15 +229,15 @@
       if (c.prog >= 1) { c.done = true; rescue(S, c); } }
     S.cages = S.cages.filter(c => !c.done);
     const medics = S.comps.filter(c => HEALER[c.k]).length; if (medics) { S.healT += dt; if (S.healT >= 20 / medics && h.hp < h.maxHp) { S.healT = 0; h.hp++; ev(S, 'heal', { x: h.x, y: h.y }); } }
-    for (const f of S.fx) { f.t += dt; if (f.k === 'lob' && f.t >= f.life && !f.done) { f.done = true; boom(S, f.x, f.y, f.R, f.dmg); } } S.fx = S.fx.filter(f => f.t < f.life);
+    for (const f of S.fx) { f.t += dt; if (f.k === 'lob' && f.t >= f.life && !f.done) { f.done = true; boom(S, f.x, f.y, f.R, f.dmg, f.acid); } } S.fx = S.fx.filter(f => f.t < f.life);
     if (S.pending > 0) openLevel(S);
     if (S.boss && S.boss.dead && S.state === 'play') { S.state = 'won'; ev(S, 'won'); } };
 
   function spawn(S, dt) { const t = S.t, C = S.C, h = S.hero, bossAt = C.bossAt;
     if (!S.boss && t >= bossAt - 6 && !S.bossWarn) { S.bossWarn = true; ev(S, 'bossWarn', { name: SP.FOES[C.boss].name }); }
-    if (!S.boss && t >= bossAt) { const a = rnd(S) * TAU, p = freeSpot(S, h.x + Math.cos(a) * 330, h.y + Math.sin(a) * 330, 30), b = mkFoe(S, C.boss, p.x, p.y); b.hp = b.maxHp = SP.FOES[C.boss].hp * S.L.boss; b.ai = { t: 2.5, mode: 'walk', n: 0 }; S.foes.push(b); S.boss = b; if (C.towers) { b.shield = true; placeTowers(S); } ev(S, 'boss', { name: SP.FOES[C.boss].name }); say(S, C.bossSay[0], C.bossSay[1], 4); }
+    if (!S.boss && t >= bossAt) { const a = rnd(S) * TAU, p = freeSpot(S, h.x + Math.cos(a) * 330, h.y + Math.sin(a) * 330, 30), b = mkFoe(S, C.boss, p.x, p.y); b.hp = b.maxHp = SP.FOES[C.boss].hp * S.L.boss; b.ai = { t: 2.5, mode: 'walk', n: 0 }; S.foes.push(b); S.boss = b; if (C.towers) { b.shield = true; placeTowers(S); } if (C.calm) { b.rage = true; placeFlower(S); } ev(S, 'boss', { name: SP.FOES[C.boss].name }); say(S, C.bossSay[0], C.bossSay[1], 4); }
     if (t >= S.nextElite && t < bossAt) { S.nextElite += 60; const p = ring(S, 1.15), e = mkFoe(S, 'elite', p.x, p.y); e.hp = e.maxHp = (300 + t * 1.2) * C.hpMul * S.L.hp; S.foes.push(e); ev(S, 'elite'); }
-    if (t >= S.nextCage && S.cageN < C.cages.length && t < bossAt - 10) { S.nextCage += Math.max(40, (bossAt - 40) / C.cages.length); const k = C.cages[S.cageN++], a = rnd(S) * TAU, d = 300 + rnd(S) * 100, p = freeSpot(S, h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 40); S.cages.push({ x: p.x, y: p.y, k, prog: 0 }); ev(S, 'cage', { k }); }
+    if (t >= S.nextCage && S.cageN < C.cages.length && t < bossAt - 10) { S.nextCage += Math.max(40, (bossAt - 40) / C.cages.length); const k = C.cages[S.cageN++], a = rnd(S) * TAU, d = 300 + rnd(S) * 100, p = freeSpot(S, h.x + Math.cos(a) * d, h.y + Math.sin(a) * d, 40); S.cages.push({ x: p.x, y: p.y, k, prog: 0 }); ev(S, 'cage', { c: k }); }
     const rate = (S.boss ? .9 : .9 + t / 75) * S.L.rate * (S.foes.length > 130 ? 0 : 1); S.spawnAcc += rate * dt;
     while (S.spawnAcc >= 1) { S.spawnAcc--; let tot = 0; const av = C.mix.filter(m => t >= m[0]); for (const m of av) tot += m[2]; let r = rnd(S) * tot, k = av[0][1]; for (const m of av) { r -= m[2]; if (r <= 0) { k = m[1]; break; } }
       const grp = (SP.FOES[k].ai || k) === 'bat' ? 3 : 1, p = ring(S, 1); for (let i = 0; i < grp; i++) { const f = mkFoe(S, k, p.x + (rnd(S) - .5) * 40, p.y + (rnd(S) - .5) * 40); f.hp = f.maxHp = SP.FOES[k].hp * (1 + t / 240) * C.hpMul * S.L.hp; S.foes.push(f); } } }
@@ -213,6 +254,18 @@
       if (near && t.n === S.towerNext) { const was = t.prog; t.prog += dt; if (Math.floor(was * 6) !== Math.floor(t.prog * 6)) ev(S, 'cageTick', { p: t.prog }); if (t.prog >= 1) { t.lit = true; S.towerNext++; ev(S, 'tower', { n: t.n, x: t.x, y: t.y }); } }
       else if (near && S.twWarn <= 0) { S.twWarn = 3; ev(S, 'towerWrong', { n: S.towerNext }); } else if (!near) t.prog = Math.max(0, t.prog - dt * .5); }
     if (S.towerNext > 3 && b && b.shield) { b.shield = false; S.shieldT = 18; ev(S, 'shieldDown'); } }
+  // 노래 꽃(2장): 두꺼비가 화가 나 있으면(rage) 받는 피해 ×0.35. 내 둘레에 노래 꽃이 피고, 옆에 1.5초 서 있으면 15초 동안 진정(받는 피해 ×1.5). 진정이 끝나면 다시 화가 나고 꽃이 새로 핀다
+  function placeFlower(S) { const h = S.hero, a = rnd(S) * TAU, p = freeSpot(S, h.x + Math.cos(a) * 150, h.y + Math.sin(a) * 120, 24); S.flower = { x: p.x, y: p.y, prog: 0 }; ev(S, 'flower'); }
+  function calm(S, dt) { const h = S.hero, b = S.boss;
+    if (!b.rage) { S.calmT -= dt; if (S.calmT <= 0) { b.rage = true; placeFlower(S); ev(S, 'rage'); } return; }
+    if (!S.flower) placeFlower(S); const f = S.flower; if (hyp(f.x - h.x, f.y - h.y) < 38) { const was = f.prog; f.prog += dt / 1.5; if (Math.floor(was * 6) !== Math.floor(f.prog * 6)) ev(S, 'cageTick', { p: f.prog }); if (f.prog >= 1) { b.rage = false; S.calmT = 15; S.flower = null; ev(S, 'calm', { x: f.x, y: f.y }); } } else f.prog = Math.max(0, f.prog - dt * .5); }
+  // 아기 벌레(3장): 45초부터 40초마다 잿빛 애벌레에게 쫓기는 아기가 나온다. 옆에 1초 서 있으면 구함 → 하트 +1, 카드 하나. 25초 안에 못 구하면 숨어 버린다(벌 없음)
+  function babies(S, dt) { const h = S.hero;
+    if (S.t >= S.nextBaby) { S.nextBaby = Math.max(S.nextBaby, S.t) + 40; const a = rnd(S) * TAU, p = freeSpot(S, h.x + Math.cos(a) * 260, h.y + Math.sin(a) * 200, 20); S.babies.push({ x: p.x, y: p.y, prog: 0, t: 25 });
+      for (let i = 0; i < 2; i++) { const an = a + (i - .5) * .5, e = mkFoe(S, 'ashgrub', p.x + Math.cos(an) * 90, p.y + Math.sin(an) * 70); e.hp = e.maxHp = 14 * (1 + S.t / 240) * S.C.hpMul * S.L.hp; S.foes.push(e); } ev(S, 'baby'); }
+    for (const b of S.babies) { b.t -= dt; const d = hyp(b.x - h.x, b.y - h.y); if (d < 40) { const was = b.prog; b.prog += dt; if (Math.floor(was * 8) !== Math.floor(b.prog * 8)) ev(S, 'cageTick', { p: b.prog }); } else b.prog = Math.max(0, b.prog - dt * .5);
+      if (b.prog >= 1) { b.done = true; S.saved++; h.hp = Math.min(h.maxHp, h.hp + 1); S.pending++; ev(S, 'babySaved', { x: b.x, y: b.y }); } else if (b.t <= 0) { b.done = true; ev(S, 'babyHid'); } }
+    S.babies = S.babies.filter(b => !b.done); }
   // 유도 미사일: 표적 쪽으로 조금씩 돈다. 표적이 사라지면 가까운 적으로
   function homing(S, s, dt) { if (!s.tgt || s.tgt.dead) s.tgt = nearest(S, s.x, s.y, 260); const t = s.tgt; if (!t) return; const sp = hyp(s.vx, s.vy), a = Math.atan2(s.vy, s.vx), b = Math.atan2(t.y - s.y, t.x - s.x);
     let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const na = a + cl(d, -5 * dt, 5 * dt); s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp; }
@@ -249,6 +302,7 @@
       else if (a.mode === 'warp') { if (a.t <= 0) { f.x = a.wx; f.y = a.wy; ev(S, 'warp', { x: f.x, y: f.y }); a.mode = 'walk'; a.t = 2; } }
       else if (a.mode === 'spiral') { a.st -= dt; if (a.st <= 0) { a.st = half ? .14 : .2; const an = S.t * 3.2; for (const k of [0, Math.PI]) S.ebul.push({ x: f.x, y: f.y, vx: Math.cos(an + k) * 85, vy: Math.sin(an + k) * 85, r: 7, life: 6, col: '#c890ff' }); } if (a.t <= 0) { a.mode = 'walk'; a.t = 2.5; } }
       f.orbs = []; for (let i = 0; i < 6; i++) { const an = f.spin + i / 6 * TAU, x = f.x + Math.cos(an) * 78, y = f.y + Math.sin(an) * 78; f.orbs.push({ x, y }); if (h.inv <= 0 && hyp(h.x - x, h.y - y) < 20) hurtHero(S, 1); } }
+    else if (f.type === 'vine' || f.type === 'toad' || f.type === 'brood') swarmBoss(S, f, dt, dx, dy, d, walk, half);
     else if (f.type === 'press') { // 압착기: 걷기 → 내려찍기(바닥 네모 1.3초 뒤, 반 피 아래면 셋) / 녹슨 칼날봇 부르기
       if (a.mode === 'walk') { walk(); if (a.t <= 0) { a.n++; if (a.n % 3 === 0) { summon(S, f, 'rust', half ? 6 : 4, 30); a.t = 2.2; }
           else { const n = half ? 3 : 1; for (let i = 0; i < n; i++) { const ox = i ? (rnd(S) - .5) * 200 : h.vx * .5, oy = i ? (rnd(S) - .5) * 160 : h.vy * .5; S.marks.push({ x: h.x + ox, y: h.y + oy, R: 38, sq: true, t: 1.3, T: 1.3 }); } ev(S, 'aim'); a.mode = 'slam'; a.t = 1.4; } } }
@@ -262,6 +316,22 @@
           else { const k = half ? 6 : 4, o = rnd(S) * TAU; f.beam = { x: f.x, y: f.y, angs: Array.from({ length: k }, (_, i) => o + i / k * TAU), L: 420, w: 12, on: false }; a.mode = 'aim'; a.t = 1.3; ev(S, 'aim'); } } }
       else if (a.mode === 'aim') { if (a.t <= 0) { f.beam.on = true; a.mode = 'beam'; a.t = .7; ev(S, 'zapline'); } }
       else if (a.mode === 'beam' && a.t <= 0) { f.beam = null; a.mode = 'walk'; a.t = 2.4 + rnd(S); } } }
+  function swarmBoss(S, f, dt, dx, dy, d, walk, half) { const a = f.ai, h = S.hero, rage = !!f.rage;
+    if (f.type === 'vine') { // 덩굴 괴물: 천천히 걷기 → 뿌리 솟기(떨어질 자리 원 1.3초, 반 피 아래 셋) / 잿빛 애벌레 부르기
+      if (a.mode === 'walk') { walk(); if (a.t <= 0) { a.n++; if (a.n % 3 === 0) { summon(S, f, 'ashgrub', half ? 6 : 4, 30); a.t = 2.2; }
+          else { const n = half ? 3 : 1; for (let i = 0; i < n; i++) { const r2 = i ? 50 + rnd(S) * 80 : 0, an = rnd(S) * TAU; S.marks.push({ x: h.x + h.vx * .5 + Math.cos(an) * r2, y: h.y + h.vy * .5 + Math.sin(an) * r2, R: 36, t: 1.3, T: 1.3, root: 1 }); } ev(S, 'aim'); a.t = half ? 1.9 : 2.4; } } } }
+    else if (f.type === 'toad') { // 늪 두꺼비: 혀(빨간 줄 1.1초 → 0.5초, 길이 260) / 뛰어오르기(내려앉을 원 1.2초 뒤 그 자리로). 화가 나 있으면 더 빠르고 자주
+      const k = rage ? 1.4 : .8;
+      if (a.mode === 'walk') { walk(k); if (a.t <= 0) { a.n++; if (a.n % 2 === 0) { const a0 = Math.atan2(dy, dx); f.beam = { x: f.x, y: f.y - 6, angs: half ? [a0 - .3, a0 + .3] : [a0], L: 260, w: 13, on: false }; a.mode = 'aim'; a.t = 1.1; ev(S, 'aim'); }
+          else { const m = { x: h.x + h.vx * .4, y: h.y + h.vy * .4, R: 46, t: 1.2, T: 1.2, leap: 1 }; S.marks.push(m); a.mode = 'leap'; a.t = 1.2; a.lx = m.x; a.ly = m.y; ev(S, 'aim'); } } }
+      else if (a.mode === 'aim') { if (a.t <= 0) { f.beam.on = true; a.mode = 'beam'; a.t = .5; ev(S, 'beam'); } }
+      else if (a.mode === 'beam') { if (a.t <= 0) { f.beam = null; a.mode = 'walk'; a.t = (rage ? 1.6 : 2.6) + rnd(S); } }
+      else if (a.mode === 'leap') { if (a.t <= 0) { f.x = a.lx; f.y = a.ly; ev(S, 'land', { x: f.x, y: f.y }); a.mode = 'walk'; a.t = (rage ? 1.4 : 2.4) + rnd(S); } } }
+    else if (f.type === 'brood') { // 어미벌레: 날아다니며 산성 비(떨어질 자리 넷) / 탄 고리 / 잿빛 날벌레 부르기
+      if (a.mode === 'walk') { walk(); if (a.t <= 0) { a.n++; const q = a.n % 3;
+          if (q === 0) { summon(S, f, 'ashfly', half ? 6 : 4, 12); a.t = 2.2; }
+          else if (q === 1) { for (let i = 0; i < (half ? 5 : 4); i++) { const r2 = i ? 60 + rnd(S) * 90 : 0, an = rnd(S) * TAU; S.marks.push({ x: h.x + h.vx * .5 + Math.cos(an) * r2, y: h.y + h.vy * .5 + Math.sin(an) * r2, R: 32, t: 1.4, T: 1.4, acid: 1 }); } ev(S, 'cannon'); a.t = 2.4; }
+          else { const n = half ? 16 : 12, o = rnd(S); for (let i = 0; i < n; i++) { const an = (i + o) / n * TAU; S.ebul.push({ x: f.x, y: f.y, vx: Math.cos(an) * 80, vy: Math.sin(an) * 80, r: 8, life: 6, col: '#c890ff' }); } ev(S, 'ring'); a.t = 2.6 + rnd(S); } } } } }
   function summon(S, f, type, n, hp) { for (let i = 0; i < n; i++) { const an = i / n * TAU, e = mkFoe(S, type, f.x + Math.cos(an) * (f.r + 14), f.y + Math.sin(an) * (f.r + 14)); e.hp = e.maxHp = hp * S.L.hp * (type === 'hulk' ? 3 : 1); S.foes.push(e); } ev(S, 'summon'); }
 
   function nearest(S, x, y, maxD, skip) { let b = null, bd = maxD; for (const f of S.foes) { if (f.dead || (skip && skip.has(f))) continue; const d = hyp(f.x - x, f.y - y); if (d < bd) { bd = d; b = f; } } return b; }
@@ -271,7 +341,7 @@
     for (const k in S.weapons) { const lv = S.weapons[k], W = SP.WEAPONS[k]; if (!lv || !W) continue; if (S.cd[k] === undefined) S.cd[k] = CD0[W.m] || 0;
       if (W.m === 'gun') { S.cd[k] -= dt; if (S.cd[k] > 0) continue; const t = nearest(S, h.x, h.y, 300); if (!t) continue; S.cd[k] = (lv >= 4 ? .38 : .52) * cm; const n = lv >= 5 ? 3 : lv >= 3 ? 2 : 1, a0 = Math.atan2(t.y - h.y + 20, t.x - h.x), las = k === 'laser', v = las ? 520 : 420;
         for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .16; S.shots.push({ x: h.x + h.face * 14, y: h.y - 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5, dmg: (lv >= 2 ? 14 : 10) * dm, life: las ? .62 : .8, pierce: lv >= 5 ? 2 : 0, k, lv }); }
-        h.face = t.x > h.x ? 1 : -1; h.aim = a0; h.fireT = .09; ev(S, 'shot', { k }); }
+        h.face = t.x > h.x ? 1 : -1; h.aim = a0; h.fireT = .09; ev(S, 'shot', { w: k }); }
       else if (W.m === 'orbit') { const n = [0, 1, 2, 2, 3, 4][lv], R = lv >= 3 ? 70 : 56, spd = lv >= 3 ? 3.6 : 2.8, dmg = (lv >= 5 ? 18 : 9) * dm; S.discA += spd * dt;
         for (let i = 0; i < n; i++) { const a = S.discA + i / n * TAU, x = h.x + Math.cos(a) * R, y = h.y - 14 + Math.sin(a) * R * .8; S.discs.push({ x, y, k });
           for (const f of S.foes) { if (f.dead || Math.abs(f.x - x) > f.r + 12 || Math.abs(f.y - y) > f.r + 12 || hyp(f.x - x, f.y - y) > f.r + 12) continue; if (S.t - (f.dHit || -9) > .45) { f.dHit = S.t; hurtFoe(S, f, dmg, f.x - h.x, f.y - h.y); } } } }
@@ -280,42 +350,43 @@
           for (let i = 0; i < n && cur; i++) { hit.add(cur); pts.push({ x: cur.x, y: cur.y }); hurtFoe(S, cur, 22 * dm, 0, 0); cur = nearest(S, cur.x, cur.y, 140, hit); }
           S.fx.push({ k: 'bolt', pts, t: 0, life: .3, chain: k === 'chain' }); ev(S, 'bolt'); } }
       else if (W.m === 'lob') { S.cd[k] -= dt; if (S.cd[k] > 0) continue; S.cd[k] = (lv >= 3 ? 2.2 : 3) * cm; for (let s = 0; s < (lv >= 4 ? 2 : 1); s++) { const t = densest(S); if (!t) break; const R = lv >= 5 ? 95 : lv >= 2 ? 72 : 55;
-          S.fx.push({ k: 'lob', x0: h.x, y0: h.y - 30, x: t.x + (rnd(S) - .5) * 20 * s, y: t.y + (rnd(S) - .5) * 20 * s, t: 0, life: .55, R, dmg: (lv >= 5 ? 60 : 32) * dm }); } }
+          S.fx.push({ k: 'lob', x0: h.x, y0: h.y - 30, x: t.x + (rnd(S) - .5) * 20 * s, y: t.y + (rnd(S) - .5) * 20 * s, t: 0, life: .55, R, dmg: (lv >= 5 ? 60 : 32) * dm, acid: k === 'acid' }); } }
       else if (W.m === 'homing') { S.cd[k] -= dt; if (S.cd[k] > 0) continue; const t = nearest(S, h.x, h.y, 340); if (!t) continue; S.cd[k] = (lv >= 3 ? 1.7 : 2.4) * cm; const n = lv >= 5 ? 3 : lv >= 4 ? 2 : 1, R = lv >= 2 ? 62 : 46;
-        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * .7; S.shots.push({ x: h.x, y: h.y - 30, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, r: 6, dmg: (lv >= 5 ? 48 : 30) * dm, life: 2.4, pierce: 0, aoe: R, home: 1, tgt: t, k: 'missile' }); } ev(S, 'missile'); } } }
+        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * .7; S.shots.push({ x: h.x, y: h.y - 30, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, r: 6, dmg: (lv >= 5 ? 48 : 30) * dm, life: 2.4, pierce: 0, aoe: R, home: 1, tgt: t, k: k === 'gnat' ? 'gnat' : 'missile' }); } ev(S, 'missile'); } } }
   function densest(S) { const h = S.hero, fs = S.foes.filter(f => !f.dead && Math.abs(f.x - h.x) < S.view.w / 2 && Math.abs(f.y - h.y) < S.view.h / 2); if (!fs.length) return null; let b = fs[0], bn = 0;
     for (let i = 0; i < Math.min(12, fs.length); i++) { const f = fs[Math.floor(rnd(S) * fs.length)]; let n = 0; for (const o of fs) if (Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 70) n++; if (n > bn) { bn = n; b = f; } } return b; }
-  function boom(S, x, y, R, dmg) { for (const f of S.foes) if (!f.dead && hyp(f.x - x, f.y - y) < R + f.r) hurtFoe(S, f, dmg, f.x - x, f.y - y); S.fx.push({ k: 'boom', x, y, R, t: 0, life: .45 }); ev(S, 'boom'); }
-  function comps(S, dt) { const h = S.hero; S.comps.forEach((c, i) => { let tx, ty, sp = c.k === 'tank' || c.k === 'heavy' ? 4 : 7;
+  function boom(S, x, y, R, dmg, acid) { for (const f of S.foes) if (!f.dead && hyp(f.x - x, f.y - y) < R + f.r) hurtFoe(S, f, dmg, f.x - x, f.y - y); S.fx.push({ k: 'boom', x, y, R, t: 0, life: .45, acid: !!acid }); ev(S, 'boom'); }
+  function comps(S, dt) { const h = S.hero; S.comps.forEach((c, i) => { let tx, ty, sp = c.k === 'tank' || c.k === 'heavy' ? 4 : c.k === 'brute' ? 5 : 7;
       if (c.k === 'gunship') { const a = S.t * 1.4 + i; tx = h.x + Math.cos(a) * 80; ty = h.y + Math.sin(a) * 50 - 10; }
       else { const m = S.comps.filter(q => q.k !== 'gunship'), j = m.indexOf(c), row = j % 2, col = (j - row) / 2; tx = h.x - h.face * (40 + col * 38) + (row ? 10 : -10); ty = h.y + (row ? 24 : -18); } // 주인공 뒤로 두 줄
       // 칼날봇·쌍날기사: 내 둘레 130 안의 적에게 달려가 벤다(멀리 가지 않는다)
-      let foe = null; if (MELEE[c.k]) { foe = nearest(S, h.x, h.y, 130); if (foe) { const d = hyp(foe.x - c.x, foe.y - c.y) || 1; tx = foe.x - (foe.x - c.x) / d * (foe.r + 8); ty = foe.y - (foe.y - c.y) / d * (foe.r + 8); sp = 9; } }
+      let foe = null; if (MELEE[c.k]) { foe = nearest(S, h.x, h.y, 130); if (foe) { const d = hyp(foe.x - c.x, foe.y - c.y) || 1; tx = foe.x - (foe.x - c.x) / d * (foe.r + 8); ty = foe.y - (foe.y - c.y) / d * (foe.r + 8); sp = c.k === 'brute' ? 6 : 9; } }
       c.vx = (tx - c.x) * Math.min(1, dt * sp) / dt; c.x += (tx - c.x) * Math.min(1, dt * sp); c.y += (ty - c.y) * Math.min(1, dt * sp);
-      if (c.k !== 'gunship') { collide(S, c, c.k === 'tank' || c.k === 'heavy' ? 13 : 8); if (hyp(c.x - h.x, c.y - h.y) > 170) { const p = freeSpot(S, h.x - h.face * 20, h.y + 16, 10); c.x = p.x; c.y = p.y; } }
+      if (c.k !== 'gunship') { collide(S, c, c.k === 'tank' || c.k === 'heavy' || c.k === 'brute' ? 13 : 8); if (hyp(c.x - h.x, c.y - h.y) > 170) { const p = freeSpot(S, h.x - h.face * 20, h.y + 16, 10); c.x = p.x; c.y = p.y; } }
       if (Math.abs(c.vx) > 8) c.face = c.vx > 0 ? 1 : -1; c.walk = (c.walk || 0) + Math.min(1, hyp(tx - c.x, ty - c.y) / 20) * dt * 10; c.cd -= dt; c.fireT = Math.max(0, (c.fireT || 0) - dt); const dm = dmgMul(S);
-      if (MELEE[c.k]) { if (foe && c.cd <= 0 && hyp(foe.x - c.x, foe.y - c.y) < foe.r + 18) { const duel = c.k === 'duelist'; c.cd = duel ? .38 : .5; c.face = foe.x > c.x ? 1 : -1; c.fireT = .15; hurtFoe(S, foe, (duel ? 24 : 12) * dm, foe.x - c.x, foe.y - c.y); S.fx.push({ k: 'slash', x: c.x + c.face * 10, y: c.y - 14, f: c.face, t: 0, life: .2, big: duel }); ev(S, 'slash'); }
-        if (c.k !== 'duelist') return; c.cd2 = (c.cd2 || 0) - dt; if (c.cd2 > 0) return; const t = nearest(S, c.x, c.y, 260); if (!t) return; const a = Math.atan2(t.y - c.y, t.x - c.x); c.cd2 = .9; S.shots.push({ x: c.x, y: c.y - 18, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 14 * dm, life: .8, pierce: 0, k: 'comp', who: 'gunner' }); return; }
+      if (MELEE[c.k]) { const M = MELEE_HIT[c.k]; if (foe && c.cd <= 0 && hyp(foe.x - c.x, foe.y - c.y) < foe.r + 18 + (c.k === 'brute' ? 8 : 0)) { c.cd = M[1]; c.face = foe.x > c.x ? 1 : -1; c.fireT = .15; hurtFoe(S, foe, M[0] * dm, foe.x - c.x, foe.y - c.y); S.fx.push({ k: 'slash', x: c.x + c.face * 10, y: c.y - 14, f: c.face, t: 0, life: .2, big: M[0] >= 22, bug: !!SP.COMPS[c.k].bug }); ev(S, 'slash', { bug: !!SP.COMPS[c.k].bug }); }
+        if (!M[2]) return; c.cd2 = (c.cd2 || 0) - dt; if (c.cd2 > 0) return; const t = nearest(S, c.x, c.y, 260); if (!t) return; const a = Math.atan2(t.y - c.y, t.x - c.x); c.cd2 = .9; S.shots.push({ x: c.x, y: c.y - 18, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 14 * dm, life: .8, pierce: 0, k: 'comp', who: M[2] }); return; }
       if (HEALER[c.k] || c.cd > 0) return; const t = nearest(S, c.x, c.y, c.k === 'tank' || c.k === 'heavy' ? 340 : 260); if (!t) return; const a = Math.atan2(t.y - c.y, t.x - c.x); c.face = t.x > c.x ? 1 : -1; c.fireT = .12;
       if (c.k === 'rifle') { c.cd = .75; S.shots.push({ x: c.x, y: c.y - 14, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, r: 4, dmg: 9 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
-      else if (c.k === 'gunner') { c.cd = .7; S.shots.push({ x: c.x, y: c.y - 14, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 10 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
+      else if (RANGED[c.k]) { c.cd = .7; S.shots.push({ x: c.x, y: c.y - 14, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 10 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
       else if (c.k === 'gunship') { c.cd = .45; S.shots.push({ x: c.x, y: c.y - 30, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 8 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
       else if (c.k === 'gren') { c.cd = 2; S.fx.push({ k: 'lob', x0: c.x, y0: c.y - 20, x: t.x, y: t.y, t: 0, life: .5, R: 50, dmg: 26 * dm }); }
       else if (c.k === 'tank' || c.k === 'heavy') { c.cd = 2.4; S.shots.push({ x: c.x + c.face * 16, y: c.y - 12, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, r: 7, dmg: 45 * dm, life: 1.2, pierce: 0, aoe: 48, k: 'tank', who: c.k }); ev(S, 'cannonShot'); } }); }
-  function hurtFoe(S, f, dmg, kx, ky) { if (f.dead) return; if (f.shield) { f.flash = .05; f.blockT = .3; return; } f.hp -= dmg; f.flash = .1; const d = hyp(kx, ky) || 1, F = SP.FOES[f.type]; if (!F.boss && !F.elite) { f.kx += kx / d * 120; f.ky += ky / d * 120; }
+  const F0 = f => SP.FOES[f.type];
+  function hurtFoe(S, f, dmg, kx, ky) { if (f.dead) return; if (f.shield) { f.flash = .05; f.blockT = .3; return; } if (S.C.calm && F0(f).boss) dmg *= f.rage ? .35 : 1.5; f.hp -= dmg; f.flash = .1; const d = hyp(kx, ky) || 1, F = SP.FOES[f.type]; if (!F.boss && !F.elite) { f.kx += kx / d * 120; f.ky += ky / d * 120; }
     if (f.hp <= 0) { f.dead = true; if (F.boss) { ev(S, 'bossDown', { x: f.x, y: f.y }); return; } S.kills++; const big = F.xp >= 5; for (let i = 0; i < (big ? 3 : 1); i++) S.gems.push({ x: f.x + (rnd(S) - .5) * 16, y: f.y + (rnd(S) - .5) * 16, v: big ? Math.ceil(F.xp / 3) : F.xp });
       ev(S, 'pop', { x: f.x, y: f.y, r: f.r, type: f.type }); if (F.elite) { S.chests.push({ x: f.x, y: f.y }); ev(S, 'chestDrop'); } } }
   function hurtHero(S, n) { const h = S.hero; h.inv = 1.3; if (S.aegis) { S.aegis = false; ev(S, 'aegis'); return; }
-    const g = S.C.guard && S.comps.find(c => c.guard); if (g) { g.guard = false; ev(S, 'guard', { k: g.k, x: g.x, y: g.y }); return; } // 3장: 구한 동료가 한 번 대신 막는다(받은 것을 갚는다)
+    const g = S.C.guard && S.comps.find(c => c.guard); if (g) { g.guard = false; ev(S, 'guard', { c: g.k, x: g.x, y: g.y }); return; } // 3장: 구한 동료가 한 번 대신 막는다(받은 것을 갚는다)
     h.hp -= n; S.lost += n; S.minHp = Math.min(S.minHp, h.hp); ev(S, 'hurt', { n });
     if (h.hp <= 0 && S.revive) { S.revive = false; h.hp = Math.min(3, h.maxHp); h.inv = 2.5; ev(S, 'revive'); return; } // 강철의 맹세
     if (h.hp <= 0) { S.state = 'dead'; ev(S, 'dead'); } }
   function gainXp(S, v) { S.xp += v; while (S.xp >= S.need) { S.xp -= S.need; S.lvl++; S.need = Math.round(4 + S.lvl * 3.2); S.pending++; } }
-  function rescue(S, c) { S.comps.push({ k: c.k, x: c.x, y: c.y, cd: 1, face: 1, guard: !!S.C.guard }); S.rescued.push(c.k); ev(S, 'rescue', { k: c.k, x: c.x, y: c.y }); }
+  function rescue(S, c) { S.comps.push({ k: c.k, x: c.x, y: c.y, cd: 1, face: 1, guard: !!S.C.guard }); S.rescued.push(c.k); ev(S, 'rescue', { c: c.k, x: c.x, y: c.y }); }
 
   // ════════════ 레벨 업 카드 ════════════
   const nComp = (S, k) => S.comps.filter(c => c.k === k).length;
-  SP.canMerge = S => S.fac === 'ironclad' && nComp(S, 'blade') >= 2 && nComp(S, 'gunner') >= 1;
+  SP.canMerge = S => { const M = SP.MERGE[S.fac]; return !!M && Object.keys(M.need).every(k => nComp(S, k) >= M.need[k]); };
   function openLevel(S) { const opts = [];
     for (const k in SP.WEAPONS) { if ((SP.WEAPONS[k].fac || 'pioneers') !== S.fac) continue; const l = Wl(S, k); if (l < SP.WEAPONS[k].max && (l > 0 || Object.keys(S.weapons).length < 4)) opts.push({ t: 'w', k, l }); }
     for (const k in SP.PASSIVES) { const l = P(S, k); if (l < SP.PASSIVES[k].max) opts.push({ t: 'p', k, l }); }
@@ -328,9 +399,9 @@
     if (o.t === 'w') S.weapons[o.k] = o.l + 1; else if (o.t === 'p') { S.pas[o.k] = o.l + 1; if (o.k === 'armor') { h.maxHp++; h.hp = Math.min(h.maxHp, h.hp + 1); } } else if (o.t === 'heal') h.hp = h.maxHp; else if (o.t === 'merge') merge(S); else if (o.t === 'ore') S.bonusOre = (S.bonusOre || 0) + 20;
     S.pending--; S.cards = null; S.state = 'play'; ev(S, 'chosen', o); };
   // 쌍날기사 합체: 칼날봇 2 + 사수봇 1 → 쌍날기사 1(대신 막기는 재료 중 하나라도 남아 있으면 이어받는다)
-  function merge(S) { if (!SP.canMerge(S)) return; const take = [], need = { blade: 2, gunner: 1 };
+  function merge(S) { if (!SP.canMerge(S)) return; const M = SP.MERGE[S.fac], take = [], need = Object.assign({}, M.need);
     for (const c of S.comps) if (need[c.k] > 0) { need[c.k]--; take.push(c); } const x = take.reduce((a, c) => a + c.x, 0) / take.length, y = take.reduce((a, c) => a + c.y, 0) / take.length;
-    S.comps = S.comps.filter(c => !take.includes(c)); S.comps.push({ k: 'duelist', x, y, cd: .5, face: 1, guard: take.some(c => c.guard) }); S.merged++; ev(S, 'merge', { x, y }); }
+    S.comps = S.comps.filter(c => !take.includes(c)); S.comps.push({ k: M.into, x, y, cd: .5, face: 1, guard: take.some(c => c.guard) }); S.merged++; ev(S, 'merge', { x, y, c: M.into }); }
   SP.reroll = function (S) { if (S.state !== 'level' || S.rerolls <= 0) return false; S.rerolls--; S.state = 'play'; openLevel(S); return true; };
 
   // ════════════ 결과 ════════════
@@ -353,7 +424,7 @@
     for (const b of S.ebul) { const dx = h.x - b.x, dy = h.y - b.y, d = hyp(dx, dy); if (d < 80) { x += dx / d * 2; y += dy / d * 2; } }
     for (const m of S.marks) { const dx = h.x - m.x, dy = h.y - m.y, d = hyp(dx, dy) || 1; if (d < m.R + 30) { x += dx / d * 4; y += dy / d * 4; } }
     if (S.boss && S.boss.ai && S.boss.ai.mode === 'aim' && S.boss.type === 'driller') { const a = S.boss.ai; x += -a.dy * 3; y += a.dx * 3; }
-    const tw = S.towers && S.boss && S.boss.shield && S.towers.find(t => t.n === S.towerNext), goal = tw || S.cages[0] || S.chests[0]; if (goal) { const dx = goal.x - h.x, dy = goal.y - h.y, d = hyp(dx, dy) || 1; x += dx / d * 3; y += dy / d * 3; }
+    const tw = S.towers && S.boss && S.boss.shield && S.towers.find(t => t.n === S.towerNext), fl = S.flower && S.boss && S.boss.rage && S.flower, goal = tw || fl || S.babies[0] || S.cages[0] || S.chests[0]; if (goal) { const dx = goal.x - h.x, dy = goal.y - h.y, d = hyp(dx, dy) || 1; x += dx / d * 3; y += dy / d * 3; }
     let best = null, bd = 220; for (const m of S.gems) { const d = hyp(m.x - h.x, m.y - h.y); if (d < bd) { bd = d; best = m; } } if (best) { x += (best.x - h.x) / bd * 1.2; y += (best.y - h.y) / bd * 1.2; }
     // 벽에 막히면 옆으로
     const d = hyp(x, y); if (d < .05) return { mx: 0, my: 0 }; let mx = x / Math.max(1, d), my = y / Math.max(1, d);
