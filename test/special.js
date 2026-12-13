@@ -68,4 +68,53 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['eas
 { const p = { ch: {} }; ok(SP.chOpen(p, 'pioneers', 0) && !SP.chOpen(p, 'pioneers', 1), '1장만 열림'); p.ch.x1 = { medals: [] }; ok(!SP.chOpen(p, 'pioneers', 1), '지기만 하면 안 열림'); p.ch.x1 = { medals: ['clear'] }; ok(SP.chOpen(p, 'pioneers', 1) && !SP.badgeOf(p, 'pioneers'), '1장 완료 → 2장'); p.ch.x2 = p.ch.x3 = { medals: ['clear'] }; ok(SP.badgeOf(p, 'pioneers'), '세 장 → 특별 훈장'); }
 // 7. 결정성
 { const a = mk({ seed: 77 }), b = mk({ seed: 77 }); run(a, 90); run(b, 90); ok(a.kills === b.kills && a.lvl === b.lvl && Math.abs(a.hero.x - b.hero.x) < 1e-6, '같은 시드면 같은 결과'); }
+// 8. 철갑회 원정 「규약의 공장」(2026-12-13)
+{ const IC = SP.CHAPTERS.ironclad, mi = o => mk(Object.assign({ fac: 'ironclad' }, o));
+  ok(IC.length === 3 && IC.every((c, i) => c.boss && c.bossAt >= 240 && c.cages.length === 3 + i && c.say.length && c.winSay && c.bossSay && c.mind), '철갑회 3장: 보스·시간·동료·대사·오늘의 마음');
+  ok(IC.map(c => c.mind).join('/') === '먼저 인사하기/차례 지키기/고맙다고 말하기', '오늘의 마음 = 예절(인사·차례·감사)');
+  ok(new Set(IC.map(c => c.boss)).size === 3 && IC.every(c => c.mix.every(m => SP.FOES[m[1]]) && c.cages.every(k => SP.COMPS[k] && SP.COMPS[k].bot)), '보스 셋, 적·동료 정의, 동료는 봇');
+  ok(IC[1].towers && IC[2].guard && IC.every(c => !CH.some(p => p.id === c.id)), '2장 송전탑, 3장 대신 막기, 장 id 겹침 없음');
+  const S = mi({}); ok(S.weapons.laser === 1 && !S.weapons.rifle, '레이저 포로 시작');
+  S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards.every(o => o.t !== 'w' || SP.WEAPONS[o.k].fac === 'ironclad'), '카드에는 철갑회 무기만');
+  const P = mk({}); P.pending = 1; SP.step(P, {}, 1 / 60); ok(P.cards.every(o => o.t !== 'w' || SP.WEAPONS[o.k].fac === 'pioneers'), '개척단 카드에는 개척단 무기만');
+  const B = mi({ badge: true }); ok(B.weapons.saw === 1 && B.revive && !B.aegis, '강철의 맹세: 회전 칼날로 시작 + 한 번 되살아남');
+  B.hero.hp = 1; B.hero.inv = 0; B.foes.push({ id: 9, type: 'rust', x: B.hero.x, y: B.hero.y, r: 11, hp: 99, maxHp: 99, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }); SP.step(B, {}, 1 / 60);
+  ok(B.state === 'play' && B.hero.hp === 3 && !B.revive, '하트가 다 떨어지면 하트 3으로 다시 일어난다'); }
+// 철갑회 무기: 레이저·칼날·사슬·미사일이 실제로 적을 쓰러뜨린다
+{ const S = mk({ fac: 'ironclad' }); S.weapons = { laser: 3, saw: 3, chain: 3, missile: 5 }; S.hero.inv = 1e9; let missile = false;
+  for (let i = 0; i < 60 * 40; i++) { S.hero.inv = 1e9; SP.step(S, { mx: 0, my: 0 }, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (S.shots.some(s => s.k === 'missile' && s.home)) missile = true; S.ev.length = 0; }
+  ok(S.kills > 30 && missile && S.discs.every(d => d.k === 'saw'), '철갑회 무기로 처치 ' + S.kills); }
+// 합체 카드
+{ const S = mk({ fac: 'ironclad' }); for (const k of ['blade', 'repair', 'gunner']) S.comps.push({ k, x: 0, y: 0, cd: 1 }); S.pending = 1; SP.step(S, {}, 1 / 60); ok(!S.cards.some(o => o.t === 'merge'), '칼날봇 하나면 합체 카드 없음'); SP.choose(S, 0);
+  S.comps.push({ k: 'blade', x: 10, y: 0, cd: 1 }); S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards[0].t === 'merge', '칼날봇 2 + 사수봇 1 → 합체 카드가 맨 앞');
+  SP.choose(S, 0); ok(S.comps.map(c => c.k).sort().join() === 'duelist,repair' && S.merged === 1, '합체: 쌍날기사 하나 + 정비봇');
+  for (let i = 0; i < 60 * 20; i++) { S.hero.inv = 1e9; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, S.cards.findIndex(o => o.t !== 'merge')); S.ev.length = 0; } ok(S.kills > 0, '쌍날기사가 싸운다'); }
+// 정비봇 치료, 칼날봇은 가까운 적을 벤다
+{ const S = mk({ fac: 'ironclad' }); S.comps.push({ k: 'repair', x: 0, y: 0, cd: 1 }); S.hero.hp = 3; for (let i = 0; i < 60 * 21; i++) { S.hero.inv = 9; SP.step(S, { mx: 0, my: 0 }, 1 / 60); if (S.state === 'level') SP.choose(S, 0); } ok(S.hero.hp >= 4, '정비봇: 20초마다 하트'); }
+{ const S = mk({ fac: 'ironclad' }); S.weapons = {}; S.comps.push({ k: 'blade', x: -30, y: 0, cd: 0 }); const f = { id: 5, type: 'hulk', x: 60, y: 0, r: 19, hp: 500, maxHp: 500, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }; S.foes.push(f); let sl = 0;
+  for (let i = 0; i < 120; i++) { S.hero.inv = 9; f.x = 60; f.y = 0; SP.step(S, {}, 1 / 60); sl += S.ev.filter(e => e.k === 'slash').length; S.ev.length = 0; } ok(sl > 0 && f.hp < 500, '칼날봇이 달려가 벤다 ' + sl); }
+// 1장 압착기: 바닥 네모 경고 뒤 내려찍기
+{ const S = mk({ fac: 'ironclad', ch: 0 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b && b.type === 'press', '1장 보스 압착기'); let sq = null;
+  for (let i = 0; i < 60 * 12 && !sq; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); sq = S.marks.find(m => m.sq && m.t > 1.1); S.ev.length = 0; }
+  ok(sq, '내려찍을 네모를 먼저 보여 준다'); S.hero.inv = 0; S.aegis = false; const h0 = S.hero.hp; for (let i = 0; i < 100 && sq.t > -.1; i++) { S.hero.x = sq.x + sq.R - 4; S.hero.y = sq.y + sq.R - 4; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); } ok(S.hero.hp < h0, '네모 모서리 안도 맞는다'); }
+// 2장 송전탑: 차례대로 켜야 방패가 꺼진다
+{ const S = mk({ fac: 'ironclad', ch: 1 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b.type === 'spider' && b.shield && S.towers.length === 3, '거미 전차는 방패 + 송전탑 셋');
+  const hp0 = b.hp; b.x = S.hero.x + 80; b.y = S.hero.y; for (let i = 0; i < 60; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); } ok(b.hp === hp0, '방패가 있으면 피해가 없다');
+  const stand = (t, sec) => { for (let i = 0; i < 60 * sec; i++) { S.hero.inv = 99; S.hero.x = t.x; S.hero.y = t.y + 10; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); } };
+  stand(S.towers[2], 1.5); ok(!S.towers[2].lit && S.towerNext === 1, '3번부터 켜면 안 켜진다');
+  for (const t of S.towers.slice()) stand(t, 1.3); ok(!b.shield && S.shieldT > 0, '1·2·3 차례대로 켜면 방패가 꺼진다');
+  let laser = false; for (let i = 0; i < 60 * 20; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (b.beam && !b.beam.on) laser = true; if (b.beam && b.beam.on) ok(laser, '레이저는 빨간 줄 다음에 켜진다'); }
+  ok(laser && b.shield && S.towers.every(t => !t.lit), '시간이 지나면 방패가 다시 켜지고 송전탑도 새로'); }
+// 3장: 대신 막기, 모루 전기 줄
+{ const S = mk({ fac: 'ironclad', ch: 2 }); S.t = 30; SP.step(S, {}, 1 / 60); const cg = S.cages[0]; for (let i = 0; i < 70; i++) { S.hero.inv = 9; S.hero.x = cg.x + 20; S.hero.y = cg.y; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); }
+  ok(S.comps.length === 1 && S.comps[0].guard, '3장: 깨운 동료는 대신 막기를 하나 든다'); S.hero.inv = 0; const h0 = S.hero.hp; S.foes.push({ id: 99, type: 'rust', x: S.hero.x, y: S.hero.y, r: 11, hp: 99, maxHp: 99, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }); SP.step(S, {}, 1 / 60);
+  ok(S.hero.hp === h0 && !S.comps[0].guard, '첫 공격은 동료가 대신 막는다'); }
+{ const S = mk({ fac: 'ironclad', ch: 2 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b.type === 'anvil', '3장 보스 모루'); let warn = false, on = false;
+  for (let i = 0; i < 60 * 15; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (b.beam && !b.beam.on) warn = true; if (b.beam && b.beam.on) { on = true; ok(warn && b.beam.angs.length >= 4, '전기 줄은 먼저 빨간 줄로 보여 준다'); } }
+  ok(on, '모루 전기 줄이 켜진다'); ok(SP.beamHit({ x: 0, y: 0, angs: [0], L: 100, w: 10 }, 50, 5, 0) && !SP.beamHit({ x: 0, y: 0, angs: [0], L: 100, w: 10 }, 50, 30, 0), '빔 맞음 판정'); }
+// 자동 조종으로 철갑회 세 장
+for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }, 1, 2], ['easy', { hp: 1, pow: 1 }, 2, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 11]]) {
+  const S = mk({ fac: 'ironclad', ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won' && S.boss.dead, `철갑회 ${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`); ok(S.rescued.length === S.C.cages.length, '동료를 모두 깨웠다');
+  if (ch >= 1) ok(S.merged >= 1, '2장부터 쌍날기사 합체'); }
+{ const p = { ch: { x1: { medals: ['clear'] } } }; ok(SP.chOpen(p, 'ironclad', 0) && !SP.chOpen(p, 'ironclad', 1), '철갑회는 따로 1장부터'); p.ch.i1 = p.ch.i2 = p.ch.i3 = { medals: ['clear'] }; ok(SP.badgeOf(p, 'ironclad') && !SP.badgeOf(p, 'pioneers'), '철갑회 세 장 → 철갑회 특별 훈장만'); }
 console.log('special ok', n);
