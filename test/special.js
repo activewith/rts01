@@ -117,4 +117,37 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }
   const S = mk({ fac: 'ironclad', ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won' && S.boss.dead, `철갑회 ${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`); ok(S.rescued.length === S.C.cages.length, '동료를 모두 깨웠다');
   if (ch >= 1) ok(S.merged >= 1, '2장부터 쌍날기사 합체'); }
 { const p = { ch: { x1: { medals: ['clear'] } } }; ok(SP.chOpen(p, 'ironclad', 0) && !SP.chOpen(p, 'ironclad', 1), '철갑회는 따로 1장부터'); p.ch.i1 = p.ch.i2 = p.ch.i3 = { medals: ['clear'] }; ok(SP.badgeOf(p, 'ironclad') && !SP.badgeOf(p, 'pioneers'), '철갑회 세 장 → 철갑회 특별 훈장만'); }
+// 9. 포자군락 원정 「포자 숲의 노래」(2026-12-13)
+{ const SC = SP.CHAPTERS.swarm, ms = o => mk(Object.assign({ fac: 'swarm' }, o));
+  ok(SC.length === 3 && SC.every((c, i) => c.boss && c.bossAt >= 240 && c.cages.length === 3 + i && c.say.length && c.winSay && c.bossSay && c.mind), '포자군락 3장: 보스·시간·동료·대사·오늘의 마음');
+  ok(SC.map(c => c.mind).join('/') === '나눠 쓰기/화 다스리기/약한 친구 지켜 주기', '오늘의 마음 = 돌봄');
+  ok(new Set(SC.map(c => c.boss)).size === 3 && SC.every(c => c.mix.every(m => SP.FOES[m[1]]) && c.cages.every(k => SP.COMPS[k] && SP.COMPS[k].bug)), '보스 셋, 적·동료 정의, 동료는 벌레');
+  ok(SC[1].calm && SC[2].babies, '2장 노래 꽃, 3장 아기 벌레');
+  const S = ms({}); ok(S.weapons.spore === 1, '포자 침으로 시작'); S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards.every(o => o.t !== 'w' || SP.WEAPONS[o.k].fac === 'swarm'), '카드에는 포자군락 무기만');
+  const B = ms({ badge: true }); ok(B.weapons.petal === 1 && B.st.regen && !B.aegis && !B.revive, '세라의 노래: 꽃잎 칼날 + 하트 저절로');
+  B.hero.hp = 3; for (let i = 0; i < 60 * 31; i++) { B.hero.inv = 9; SP.step(B, { mx: 0, my: 0 }, 1 / 60); if (B.state === 'level') SP.choose(B, 0); B.ev.length = 0; } ok(B.hero.hp >= 4, '30초마다 하트 하나'); }
+{ const S = mk({ fac: 'swarm' }); for (const k of ['claw', 'nurse', 'spitter', 'claw']) S.comps.push({ k, x: 0, y: 0, cd: 1 }); S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards[0].t === 'merge', '갈퀴충 2 + 산탄충 1 → 합체 카드');
+  SP.choose(S, 0); ok(S.comps.map(c => c.k).sort().join() === 'nurse,venom', '합체: 맹독충 + 양육충');
+  for (let i = 0; i < 60 * 20; i++) { S.hero.inv = 1e9; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, S.cards.findIndex(o => o.t !== 'merge')); S.ev.length = 0; } ok(S.kills > 0, '맹독충이 싸운다'); }
+{ const S = mk({ fac: 'swarm' }); S.weapons = {}; S.comps.push({ k: 'brute', x: -30, y: 0, cd: 0 }); const f = { id: 5, type: 'ashbrute', x: 60, y: 0, r: 19, hp: 500, maxHp: 500, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }; S.foes.push(f);
+  for (let i = 0; i < 180; i++) { S.hero.inv = 9; f.x = 60; f.y = 0; SP.step(S, {}, 1 / 60); S.ev.length = 0; } ok(f.hp < 500, '거대충이 들이받는다'); }
+// 1장 덩굴: 뿌리 자리 먼저
+{ const S = mk({ fac: 'swarm', ch: 0 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); ok(S.boss.type === 'vine', '1장 보스 덩굴 괴물'); let mk1 = null;
+  for (let i = 0; i < 60 * 12 && !mk1; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); mk1 = S.marks.find(m => m.root && m.t > 1.1); S.ev.length = 0; } ok(mk1, '뿌리가 솟을 자리를 먼저 보여 준다'); }
+// 2장 두꺼비: 화가 나 있으면 피해가 적고, 노래 꽃 옆에 서면 진정
+{ const S = mk({ fac: 'swarm', ch: 1 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b.type === 'toad' && b.rage && S.flower, '두꺼비는 화가 난 채 나오고 노래 꽃이 핀다');
+  const hp0 = b.hp; b.x = S.hero.x + 300; S.weapons = {}; S.shots.push({ x: b.x, y: b.y, vx: 0, vy: 0, r: 60, dmg: 100, life: .5, pierce: 0, k: 'spore', lv: 1 }); SP.step(S, {}, 1 / 60); ok(Math.abs(hp0 - b.hp - 35) < 1e-6, '화가 나 있으면 피해 ×0.35 ' + (hp0 - b.hp));
+  const f = S.flower; for (let i = 0; i < 60 * 2; i++) { S.hero.inv = 99; S.hero.x = f.x; S.hero.y = f.y; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); S.ev.length = 0; } ok(!b.rage && S.calmT > 0 && !S.flower, '꽃 옆에 1.5초 서 있으면 진정');
+  const hp1 = b.hp; S.shots.push({ x: b.x, y: b.y, vx: 0, vy: 0, r: 60, dmg: 100, life: .5, pierce: 0, k: 'spore', lv: 1 }); SP.step(S, {}, 1 / 60); ok(Math.abs(hp1 - b.hp - 150) < 1e-6, '진정하면 피해 ×1.5');
+  let tongue = false, leap = false; for (let i = 0; i < 60 * 20; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (b.beam && !b.beam.on) tongue = true; if (S.marks.some(m => m.leap)) leap = true; S.ev.length = 0; }
+  ok(tongue && leap, '혀(빨간 줄)와 뛰어오르기(내려앉을 원)를 먼저 보여 준다'); ok(b.rage && S.flower, '15초 뒤 다시 화가 나고 꽃이 새로'); }
+// 3장 아기 벌레
+{ const S = mk({ fac: 'swarm', ch: 2 }); S.t = 44.99; SP.step(S, {}, 1 / 60); ok(S.babies.length === 1, '45초에 쫓기는 아기 벌레'); const bb = S.babies[0], p0 = S.pending; S.hero.hp = 3;
+  for (let i = 0; i < 70 && S.babies.length; i++) { S.hero.inv = 9; S.hero.x = bb.x + 10; S.hero.y = bb.y; SP.step(S, {}, 1 / 60); }
+  ok(S.saved === 1 && S.hero.hp === 4 && (S.pending > p0 || S.state === 'level'), '아기를 구하면 하트 +1, 카드'); }
+{ const S = mk({ fac: 'swarm', ch: 2 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b.type === 'brood', '3장 보스 어미벌레'); let acid = false;
+  for (let i = 0; i < 60 * 12; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (S.marks.some(m => m.acid)) acid = true; S.ev.length = 0; } ok(acid, '산성 비 자리를 먼저 보여 준다'); }
+for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }, 1, 3], ['easy', { hp: 1, pow: 1 }, 2, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 1]]) {
+  const S = mk({ fac: 'swarm', ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won' && S.boss.dead, `포자군락 ${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`); ok(S.rescued.length === S.C.cages.length, '동료를 모두 깨웠다'); }
+{ const p = { ch: { s1: { medals: ['clear'] }, s2: { medals: ['clear'] }, s3: { medals: ['clear'] } } }; ok(SP.badgeOf(p, 'swarm') && !SP.badgeOf(p, 'ironclad'), '포자군락 세 장 → 포자군락 특별 훈장만'); }
 console.log('special ok', n);
