@@ -16,12 +16,16 @@
       '잿빛 잔재가 그 규약을 갉아먹자, 기계들은 인사도 차례도 없이 서로 다투기 시작했다. 견습 지휘관은 빛의 감응 신호로 원격 기체 「견습 기사」에 접속해 직접 나간다.',
       '녹슨 동료에게 다가가 인사 신호로 깨우고, 잃어버린 규약 조각을 하나씩 되찾아라. 철갑회 세 장을 모두 마치면 철갑회 특별 훈장이 주어진다.'] };
   const SPEAK = { '교관 한별': { face: 'hero_hanbyeol', col: '#ffd968' }, '기술병 미르': { face: 'face_mir', col: '#9fe0ff' }, '견습 지휘관': { face: 'hero_cadet', col: '#b8ff9a' }, '잿빛 목소리': { face: null, col: '#c8a8ff' },
-    '지휘관 벨카': { art: 'hero_i', col: '#7fe4ff' }, '정비봇 너트': { art: 'bot', tint: 2, col: '#ffb070' }, '연산핵 모루': { art: 'anvil', col: '#c8a8ff' } };
+    '지휘관 벨카': { face: 'hero_belka', art: 'hero_i', col: '#7fe4ff' }, '정비봇 너트': { art: 'bot', tint: 2, col: '#ffb070' }, '연산핵 모루': { art: 'anvil', col: '#c8a8ff' } };
   // 진영별 메뉴 인물·문구
   const FACUI = { pioneers: { me: ['hero_cadet', '나', '견습 지휘관'], mentor: ['hero_hanbyeol', '교관', '대장 한별', '개척단 대장. 무전으로 견습 지휘관을 이끈다.'], go: '잿빛 잔재가 몰려온다! 버텨라, 견습 지휘관!',
       help: '조작: 화면을 누른 채 끌면 그쪽으로 움직여요(손가락 하나). 총은 저절로 쏴요. 빛 조각을 모으면 카드 하나를 골라요. 갇힌 동료 옆에 잠깐 서 있으면 구출! PC: 방향키·WASD, P 멈춤, 카드는 1~3.' },
-    ironclad: { me: ['@cadet_i', '나', '견습 기사(원격 기체)'], mentor: ['@hero_i', '지휘관', '지휘관 벨카', '철갑회 지휘관. 감응 신호로 견습 기사를 이끈다. 정비봇 너트가 돕는다.'], go: '규약을 잃은 기계들이 몰려온다! 버텨라, 견습 기사!',
+    ironclad: { me: ['hero_ironcadet', '나', '견습 기사(원격 기체)'], mentor: ['hero_belka', '지휘관', '지휘관 벨카', '철갑회 지휘관. 감응 신호로 견습 기사를 이끈다. 정비봇 너트가 돕는다.'], go: '규약을 잃은 기계들이 몰려온다! 버텨라, 견습 기사!',
       help: '조작: 화면을 누른 채 끌면 움직여요. 레이저는 저절로 쏴요. 녹슨 동료 옆에 잠깐 서 있으면 인사 신호로 깨워요. 칼날봇 둘 + 사수봇 하나가 모이면 합체 카드! 2장 송전탑은 1·2·3번 차례대로. PC: 방향키·WASD, P 멈춤, 카드는 1~3.' } };
+  // 그림 파일이 아직 없을 때 대신 쓰는 본편 유닛 그림(제미나이 그림을 넣으면 파일이 이긴다)
+  const ART_FALLBACK = { hero_ironcadet: '@cadet_i', hero_belka: '@hero_i' };
+  // 진영별 주인공 그림 파일: 서기 · 달리기 여러 칸 · 달리기 한 장(개척단만)
+  const HERO_IMG = { pioneers: ['hero_cadet', 'hero_cadet_run', 'hero_cadet_runshot'], ironclad: ['hero_ironcadet', 'hero_ironcadet_run', null], swarm: ['hero_sporecadet', 'hero_sporecadet_run', null] };
   const RUST = { main: '#a0704a', dark: '#4a3020', light: '#d8b090' }; // 녹슨(홀린) 기계 색
   // 지역별 색: 땅·벽·장식
   const THEME = {
@@ -57,7 +61,7 @@
     const busy = on => { try { document.body.classList.toggle('sp-busy', on); } catch (e) {} };
     function menu(msg) { stopGame(); busy(false); const p = load(), st = SP.stats(p.up, opts(p)), chs = SP.CHAPTERS[p.fac] || [], badge = SP.badgeOf(p, p.fac), rk = api.rank();
       root.hidden = false; root.className = 'sp-root sp-menu' + (api.low() ? ' low' : '');
-      const src = n => n[0] === '@' ? artURL(n) : imgSrc(n), FU = FACUI[p.fac] || FACUI.pioneers, BI = SP.badgeInfo(p.fac);
+      const src = n => n[0] === '@' ? artURL(n) : imgSrc(n) || (ART_FALLBACK[n] ? artURL(ART_FALLBACK[n]) : ''), FU = FACUI[p.fac] || FACUI.pioneers, BI = SP.badgeInfo(p.fac);
       const hero = (n, role, name, line) => `<div class="sp-hero"><div class="sp-hpic">${src(n) ? `<img src="${esc(src(n))}" alt="${esc(name)}" draggable="false">` : '<span class="sp-noimg">🪖</span>'}</div><div class="sp-hinfo"><span class="sp-role">${esc(role)}</span><b>${esc(name)}</b><small>${esc(line)}</small></div></div>`;
       const chRow = (c, i) => { const open = SP.chOpen(p, p.fac, i) || api.dev(), d = p.ch[c.id] || {}, m = new Set(d.medals || []);
         return `<div class="sp-ch${open ? '' : ' lock'}"><div class="sp-cht"><b>${esc(c.title)}</b><span class="sp-med">${SP.MEDALS.map(x => `<i class="${m.has(x.id) ? 'on' : ''}" title="${esc(x.name)}: ${esc(x.text)}">${x.icon}</i>`).join('')}</span></div>
@@ -422,14 +426,15 @@
       if (h.fireT > 0) { c.globalCompositeOperation = 'lighter'; glow(c, h.x + h.face * 30, h.y - 24, 9, beamCol('laser', S.weapons.laser, T, h.x), .8); glow(c, h.x + h.face * 30, h.y - 24, 4, '#ffffff', 1); c.globalCompositeOperation = 'source-over'; } }
     function drawHero(c, S, T) { const h = S.hero, moving = hyp(h.vx, h.vy) > 5, HH = 64;
       glow(c, h.x, h.y + 1, 22, S.fac === 'ironclad' ? '#3affd0' : '#7ad0ff', .12); c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(h.x, h.y + 2, 13, 4, 0, 0, TAU); c.fill();
-      if (h.inv > 0 && Math.floor(T * 18) % 2) return; if (S.fac === 'ironclad') return drawCadetI(c, S, T);
-      const run = IMG('hero_cadet_run'), one = IMG('hero_cadet_runshot'), stand = IMG('hero_cadet'); let im = stand, sx = 0, sw = stand ? stand.naturalWidth : 0, m = META('hero_cadet');
-      if (moving && run) { const fr = META('hero_cadet_run').frames || 4; sw = run.naturalWidth / fr; sx = Math.floor(h.walk * .72) % fr * sw; /* 초당 약 8칸 */ im = run; m = META('hero_cadet_run'); }
-      else if (moving && one) { im = one; sw = one.naturalWidth; m = META('hero_cadet_runshot'); }
+      if (h.inv > 0 && Math.floor(T * 18) % 2) return; const HN = HERO_IMG[S.fac] || HERO_IMG.pioneers;
+      if (S.fac === 'ironclad' && !IMG(HN[0])) return drawCadetI(c, S, T); // 견습 기사 그림 파일이 없으면 본편 유닛 그림
+      const run = IMG(HN[1]), one = HN[2] && IMG(HN[2]), stand = IMG(HN[0]); let im = stand, sx = 0, sw = stand ? stand.naturalWidth : 0, m = META(HN[0]);
+      if (moving && run) { const fr = META(HN[1]).frames || 4; sw = run.naturalWidth / fr; sx = Math.floor(h.walk * .72) % fr * sw; /* 초당 약 8칸 */ im = run; m = META(HN[1]); }
+      else if (moving && one) { im = one; sw = one.naturalWidth; m = META(HN[2]); }
       const animated = im === run && run, bob = moving && !animated ? -Math.abs(Math.sin(h.walk)) * 2.5 : 0, tilt = moving && !animated ? Math.sin(h.walk) * .06 + .05 : 0;
       c.save(); c.translate(h.x, h.y + 3 + bob); c.rotate(tilt * h.face); c.scale(h.face, moving ? 1 : 1 + .012 * Math.sin(T * 2.4));
       if (im) { const ih = im.naturalHeight, w = HH * sw / ih; c.drawImage(im, sx, 0, sw, ih, -w / 2, -HH, w, HH);
-        if (h.fireT > 0) { const mz = m.muzzle || (im === stand ? [.9, .5] : [.95, .42]), mx = -w / 2 + w * mz[0], my = -HH * (1 - mz[1]); c.globalCompositeOperation = 'lighter'; glow(c, mx + 3, my, 9, beamCol('rifle', S.weapons.rifle, T, h.x), .8); glow(c, mx + 3, my, 4, '#ffffff', 1); c.globalCompositeOperation = 'source-over'; } }
+        if (h.fireT > 0) { const mz = m.muzzle || (im === stand ? [.9, .5] : [.95, .42]), mx = -w / 2 + w * mz[0], my = -HH * (1 - mz[1]); c.globalCompositeOperation = 'lighter'; glow(c, mx + 3, my, 9, S.weapons.laser ? beamCol('laser', S.weapons.laser, T, h.x) : beamCol('rifle', S.weapons.rifle, T, h.x), .8); glow(c, mx + 3, my, 4, '#ffffff', 1); c.globalCompositeOperation = 'source-over'; } }
       else { c.fillStyle = '#dde4ee'; rr(c, -7, -44, 14, 34, 5); c.fill(); c.beginPath(); c.arc(0, -46, 7, 0, TAU); c.fill(); }
       c.restore(); }
 
@@ -536,9 +541,10 @@
     function sayBox(c, S, T) { const l = S.C.say[S.sayI]; if (!l) return; const who = SPEAK[l[0]] || { col: '#fff' };
       c.fillStyle = 'rgba(6,9,16,.45)'; c.fillRect(0, 0, VW, VH); const bw = Math.min(VW - 20, 560), bx = VW / 2 - bw / 2, bh = 84, by = VH - bh - 12;
       c.fillStyle = 'rgba(10,16,30,.95)'; rr(c, bx, by, bw, bh, 10); c.fill(); c.strokeStyle = who.col; c.lineWidth = 1.5; c.stroke();
-      c.save(); rr(c, bx + 10, by + 10, 64, 64, 8); c.clip(); c.fillStyle = '#1a2440'; c.fillRect(bx + 10, by + 10, 64, 64); if (who.art === 'anvil') { c.save(); c.translate(bx + 42, by + 46); put(c, foeSprite('anvil', false), 0, 0); c.restore(); }
+      c.save(); rr(c, bx + 10, by + 10, 64, 64, 8); c.clip(); c.fillStyle = '#1a2440'; c.fillRect(bx + 10, by + 10, 64, 64); if (who.face && faceImg(c, who.face, bx + 10, by + 10, 64, 64)) { /* 그림 파일 얼굴 */ }
+      else if (who.art === 'anvil') { c.save(); c.translate(bx + 42, by + 46); put(c, foeSprite('anvil', false), 0, 0); c.restore(); }
       else if (who.art) { c.save(); c.translate(bx + 42, by + 44); c.rotate(-Math.PI / 2); c.scale(who.art === 'hero_i' ? 1.7 : 2.4, who.art === 'hero_i' ? 1.7 : 2.4); if (!drawArt(c, who.art, who.art === 'hero_i' ? RTS.TEAM[1] : RTS.TEAM[1], T * 30, who.tint)) glow(c, 0, 0, 10, who.col, .8); c.restore(); }
-      else if (!(who.face && faceImg(c, who.face, bx + 10, by + 10, 64, 64))) glow(c, bx + 42, by + 42, 20, 'rgba(200,140,255,.9)', .8); c.restore();
+      else glow(c, bx + 42, by + 42, 20, 'rgba(200,140,255,.9)', .8); c.restore();
       c.font = 'bold 12px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = who.col; c.fillText(l[0], bx + 86, by + 10);
       c.font = '14px sans-serif'; c.fillStyle = '#eef3fa'; let line = '', y = by + 30; for (const wd of l[1].split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (c.measureText(t2).width > bw - 100 && line) { c.fillText(line, bx + 86, y); line = wd; y += 18; } else line = t2; } c.fillText(line, bx + 86, y); // 낱말 단위로 줄바꿈
       if (Math.floor(T * 2) % 2) { c.font = '11px sans-serif'; c.fillStyle = '#9fb0c8'; c.textAlign = 'right'; c.fillText('눌러서 계속 ▸', bx + bw - 10, by + bh - 16); } }

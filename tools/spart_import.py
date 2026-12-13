@@ -15,12 +15,12 @@ import argparse, json, os, re, sys
 import numpy as np
 from PIL import Image
 
-NAMES = ['hero_cadet_runshot', 'hero_cadet_run', 'hero_hanbyeol', 'hero_cadet', 'face_mir', 'comp_rifle', 'comp_gren', 'comp_medic', 'comp_tank', 'comp_gunship', 'bg_mine', 'bg_train', 'bg_fortress', 'bg_shaft', 'bg_canyon', 'bg_sky', 'boss_driller', 'boss_train', 'boss_guardian']
+NAMES = ['hero_ironcadet_run', 'hero_sporecadet_run', 'hero_ironcadet', 'hero_sporecadet', 'hero_belka', 'hero_sera', 'hero_cadet_runshot', 'hero_cadet_run', 'hero_hanbyeol', 'hero_cadet', 'face_mir', 'comp_rifle', 'comp_gren', 'comp_medic', 'comp_tank', 'comp_gunship', 'bg_mine', 'bg_train', 'bg_fortress', 'bg_shaft', 'bg_canyon', 'bg_sky', 'boss_driller', 'boss_train', 'boss_guardian']
 SIDE_BG = {'bg_mine', 'bg_train', 'bg_fortress'}
 VERT_BG = {'bg_shaft', 'bg_canyon', 'bg_sky'}
 # 큰 판의 긴 변 / 작은 판의 긴 변(픽셀)
 SIZE = {'hero': (1200, 560), 'face': (512, 192), 'boss': (900, 420), 'side': (1280, 640), 'vert': (1080, 540), 'comp': (600, 240), 'strip': (2400, 1120)}
-STRIP = {'hero_cadet_run'}  # 여러 칸(달리기 순서) 그림: 칸을 찾아 같은 너비·같은 바닥선으로 다시 붙인다
+STRIP = {'hero_cadet_run', 'hero_ironcadet_run', 'hero_sporecadet_run'}  # 여러 칸(달리기 순서) 그림: 칸을 찾아 같은 너비·같은 바닥선으로 다시 붙인다
 
 
 def kind(name):
