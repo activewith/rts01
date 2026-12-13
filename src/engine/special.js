@@ -193,7 +193,7 @@
   SP.nearest = nearest;
   function weapons(S, dt) { const h = S.hero, cm = cdMul(S), dm = dmgMul(S), vw = S.view.w / 2, vh = S.view.h / 2;
     const rl = Wl(S, 'rifle'); if (rl) { S.cd.rifle -= dt; if (S.cd.rifle <= 0) { const t = nearest(S, h.x, h.y, 300); if (t) { S.cd.rifle = (rl >= 4 ? .38 : .52) * cm; const n = rl >= 5 ? 3 : rl >= 3 ? 2 : 1, a0 = Math.atan2(t.y - h.y + 20, t.x - h.x);
-          for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .16; S.shots.push({ x: h.x + h.face * 14, y: h.y - 24, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 5, dmg: (rl >= 2 ? 14 : 10) * dm, life: .8, pierce: rl >= 5 ? 2 : 0, k: 'rifle' }); }
+          for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .16; S.shots.push({ x: h.x + h.face * 14, y: h.y - 24, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 5, dmg: (rl >= 2 ? 14 : 10) * dm, life: .8, pierce: rl >= 5 ? 2 : 0, k: 'rifle', lv: rl }); }
           h.face = t.x > h.x ? 1 : -1; h.aim = a0; h.fireT = .09; ev(S, 'shot'); } } }
     const dl = Wl(S, 'disc'); S.discs = []; if (dl) { const n = [0, 1, 2, 2, 3, 4][dl], R = dl >= 3 ? 70 : 56, spd = dl >= 3 ? 3.6 : 2.8, dmg = (dl >= 5 ? 18 : 9) * dm; S.discA += spd * dt;
       for (let i = 0; i < n; i++) { const a = S.discA + i / n * TAU, x = h.x + Math.cos(a) * R, y = h.y - 14 + Math.sin(a) * R * .8; S.discs.push({ x, y });
@@ -214,8 +214,8 @@
       if (c.k !== 'gunship') { collide(S, c, c.k === 'tank' ? 13 : 8); if (hyp(c.x - h.x, c.y - h.y) > 170) { const p = freeSpot(S, h.x - h.face * 20, h.y + 16, 10); c.x = p.x; c.y = p.y; } }
       if (Math.abs(c.vx) > 8) c.face = c.vx > 0 ? 1 : -1; c.walk = (c.walk || 0) + Math.min(1, hyp(tx - c.x, ty - c.y) / 20) * dt * 10; c.cd -= dt; c.fireT = Math.max(0, (c.fireT || 0) - dt);
       if (c.k === 'medic' || c.cd > 0) return; const t = nearest(S, c.x, c.y, c.k === 'tank' ? 340 : 260); if (!t) return; const a = Math.atan2(t.y - c.y, t.x - c.x), dm = dmgMul(S); c.face = t.x > c.x ? 1 : -1; c.fireT = .12;
-      if (c.k === 'rifle') { c.cd = .75; S.shots.push({ x: c.x, y: c.y - 14, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, r: 4, dmg: 9 * dm, life: .8, pierce: 0, k: 'comp' }); }
-      else if (c.k === 'gunship') { c.cd = .45; S.shots.push({ x: c.x, y: c.y - 30, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 8 * dm, life: .8, pierce: 0, k: 'comp' }); }
+      if (c.k === 'rifle') { c.cd = .75; S.shots.push({ x: c.x, y: c.y - 14, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, r: 4, dmg: 9 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
+      else if (c.k === 'gunship') { c.cd = .45; S.shots.push({ x: c.x, y: c.y - 30, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 4, dmg: 8 * dm, life: .8, pierce: 0, k: 'comp', who: c.k }); }
       else if (c.k === 'gren') { c.cd = 2; S.fx.push({ k: 'lob', x0: c.x, y0: c.y - 20, x: t.x, y: t.y, t: 0, life: .5, R: 50, dmg: 26 * dm }); }
       else if (c.k === 'tank') { c.cd = 2.4; S.shots.push({ x: c.x + c.face * 16, y: c.y - 12, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, r: 7, dmg: 45 * dm, life: 1.2, pierce: 0, aoe: 48, k: 'tank' }); ev(S, 'cannonShot'); } }); }
   function hurtFoe(S, f, dmg, kx, ky) { if (f.dead) return; f.hp -= dmg; f.flash = .1; const d = hyp(kx, ky) || 1, F = SP.FOES[f.type]; if (!F.boss && !F.elite) { f.kx += kx / d * 120; f.ky += ky / d * 120; }
