@@ -101,7 +101,7 @@ function say(G, team, text, kind) { RTS.emit(G, 'notice', { team, text, kind });
 const canPay = (t, c = {}) => Object.keys(c).every(k => (t.res[k] || 0) >= c[k]);
 const pay = (t, c = {}, s = 1) => { for (const k of Object.keys(c)) t.res[k] = (t.res[k] || 0) - c[k] * s; };
 RTS.canPay = canPay; RTS.pay = pay; RTS.say = say;
-RTS.techOk = (t, d) => (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]);
+RTS.techOk = (t, d) => (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]) && (!d.campOnly || !!(t.camp && t.camp[d.campOnly])); // campOnly: 캠페인이 팀에 켠 것만(시즌 3 빛 탑 = t.camp.s3light)
 function lack(G, team, t, c = {}) { for (const k of Object.keys(c)) if ((t.res[k] || 0) < c[k]) { say(G, team, k === 'ore' ? '광석이 부족합니다' : '에테르가 부족합니다', 'warn'); return true; } return false; }
 RTS.lack = lack;
 
