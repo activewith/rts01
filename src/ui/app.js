@@ -139,7 +139,7 @@ RTS.mount = function (root, opts = {}) {
     cam.z = view.width < 700 ? .8 : 1; const hq = G.ents.find(e => e.team === app.team && RTS.defOf(e).dropoff); if (hq) { centerOn(hq.x, hq.y); app.sel = [hq.id]; }
     else { const my = G.ents.filter(e => e.team === app.team && !e.dead && RTS.defOf(e).kind === 'unit'); if (my.length) { centerOn(my.reduce((a, e) => a + e.x, 0) / my.length, my.reduce((a, e) => a + e.y, 0) / my.length); app.sel = my.map(e => e.id); } } // 본진 없이 시작하는 캠페인: 내 부대를 보고 모두 선택
     updateSpeed(); }
-  app.toMenu = () => { $('k-exitask').hidden = true; if (app.net) { if (app.net.match && (app.net.away || (app.G && app.G.over))) dropResume(); netClose(true); } else if (app.G && !app.demo && !app.G.over) store.set('save', RTS.serialize(app.G)); $('k-again').hidden = false; $('k-end').hidden = true; $('k-start').hidden = false; app.startView = 'home'; renderMenu(); demo(); };
+  app.toMenu = () => { $('k-exitask').hidden = true; if (S3UI.tab) $('k-learn').hidden = true; { const sc = $('k-s3c'); if (sc) sc.remove(); } if (S3UI.busy) { S3UI.busy = S3UI.tab = false; app.lqHold = false; } if (app.net) { if (app.net.match && (app.net.away || (app.G && app.G.over))) dropResume(); netClose(true); } else if (app.G && !app.demo && !app.G.over) store.set('save', RTS.serialize(app.G)); $('k-again').hidden = false; $('k-end').hidden = true; $('k-start').hidden = false; app.startView = 'home'; renderMenu(); demo(); };
   app.saveState = () => (app.G && !app.demo ? RTS.serialize(app.G) : null);
   app.loadState = json => { const G = RTS.deserialize(json); if (G.camp && !RTS.campDef(G.camp.id)) { store.del('save'); $('k-resume').hidden = true; notice('예전 테스트용 캠페인 저장은 이어 할 수 없습니다', 'warn'); return; } app.demo = false; app.team = 0; showGame(G); };
   // 회사 지분 합계: mates=true면 동료, false면 상대 팀들
@@ -174,7 +174,7 @@ RTS.mount = function (root, opts = {}) {
     const d = RTS.defOf(L), f = t.faction, ids = list.filter(e => e.def === L.def).map(e => e.id), allIds = list.filter(e => RTS.defOf(e).kind === 'unit').map(e => e.id);
     const ent = (id, act) => { const u = RTS.defs.entities[id], tech = RTS.techOk(t, u); return { def: id, key: u.key, img: R.icon(id, app.team, f), name: u.name, desc: u.desc, cost: u.cost, sub: u.supply ? '보급 ' + u.supply * (u.count || 1) + (u.count > 1 ? ` · ${u.count}기` : '') : '', ok: tech, why: tech ? '' : '필요: ' + u.requires.map(r => RTS.defs.entities[r]?.name || RTS.defs.upgrades[r]?.name).join(', '), run: act }; };
     if (!RTS.complete(L)) { items.push({ key: 'X', text: '취소', name: '건설 취소', desc: L.morphFrom ? '비용의 75%를 돌려받고 일꾼이 돌아옵니다' : '비용의 75%를 돌려받습니다', ok: true, run: () => send({ type: 'cancel', building: L.id }) }); return items; }
-    if (app.menu === 'build' && d.builds) { for (const id of d.builds) items.push(ent(id, () => { app.mode = { type: 'place', def: id }; app.menu = 'main'; })); items.push({ key: 'Escape', label: 'Esc', text: '뒤로', name: '뒤로', ok: true, run: () => { app.menu = 'main'; } }); return items; }
+    if (app.menu === 'build' && d.builds) { for (const id of d.builds) if (!(RTS.defs.entities[id].campOnly && !RTS.techOk(t, RTS.defs.entities[id]))) items.push(ent(id, () => { app.mode = { type: 'place', def: id }; app.menu = 'main'; })); items.push({ key: 'Escape', label: 'Esc', text: '뒤로', name: '뒤로', ok: true, run: () => { app.menu = 'main'; } }); return items; }
     if (d.kind === 'unit') {
       const tgt = (order, text, key, name, desc) => ({ key, text, name, desc, ok: true, run: () => setMode({ type: 'target', order }) });
       items.push(tgt('amove', '공격', 'A', '공격 이동', '이동하면서 만나는 적을 공격합니다'));
@@ -854,7 +854,7 @@ RTS.mount = function (root, opts = {}) {
   const devOn = () => store.get('devMode') === devToday(); app.devOn = devOn; let devWas = devOn();
   if (!RTS._devWrapped) { RTS._devWrapped = true; const st9 = RTS.campStatus; RTS.campStatus = function (p) { const s = st9(p); if (!(RTS._devOn && RTS._devOn())) return s;
       s.groupOpen = () => true; s.open = id => !!RTS.campDef(id); s.visible = () => true; s.duoOpen = s.hidOpen = s.deepOpen = true; s.hint = false;
-      s.s2 = s.s2 || {}; for (const k of Object.keys(s.s2)) if (typeof s.s2[k] === 'boolean') s.s2[k] = true; Object.assign(s.s2, { open: true, proDone: true, mazeDone: true, arc1: true, arc2: true, arc3: true, end: true }); return s; }; }
+      s.s2 = s.s2 || {}; for (const k of Object.keys(s.s2)) if (typeof s.s2[k] === 'boolean') s.s2[k] = true; Object.assign(s.s2, { open: true, proDone: true, mazeDone: true, arc1: true, arc2: true, arc3: true, end: true }); s.s3 = { open: true, proDone: true, soloDone: true }; return s; }; }
   RTS._devOn = devOn;
   const learnOn = () => app.settings.learn !== false && !devOn(), learnLv = () => (app.settings.learnLevel === undefined ? 1 : app.settings.learnLevel);
   app.learnPass = {};
@@ -876,13 +876,14 @@ RTS.mount = function (root, opts = {}) {
   // 문제 본문(지문 + 문제 + 읽어 주기). 관문·로딩 학습이 같이 쓴다
   const learnBody = Q => `${Q.passage ? `<div class="l-passage">${Q.title ? `<b class="l-ttl">${esc(Q.title)}</b>` : ''}${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)} <button class="l-read" title="읽어 주기">🔊</button></p>`;
   const bindRead = (el, Q) => { const b = el.querySelector('.l-read'); if (b) b.onclick = () => readAloud((Q.passage ? Q.passage + ' ' : '') + Q.q); };
-  function learnOpen(o) { const el = $('k-learnp'), L = { miss: 0, streak: 0 }, need = guardMode() & 2 ? 2 : 1; $('k-learn').hidden = false; unlock(); clearInterval(app.learnTick);
+  // o.sub: 과목(기본 'mix'), o.ask: learnQuestion 옵션 덧붙이기(예: { set: 1 } 지문 세트), o.hold: 게임 중에 열면 게임 시간을 멈춘다(시즌 3 기록판)
+  function learnOpen(o) { const el = $('k-learnp'), L = { miss: 0, streak: 0 }, need = guardMode() & 2 ? 2 : 1; $('k-learn').hidden = false; unlock(); clearInterval(app.learnTick); if (o.hold) app.lqHold = true; const unhold = () => { if (o.hold) app.lqHold = false; };
     const waitLeft = () => Math.max(0, Math.ceil(((+store.get('learnWaitUntil') || 0) - Date.now()) / 1000));
     const hintOn = () => app.settings.learnHint !== false;
     const startPart = () => { const Q = L.Q = L.parts[L.pi]; L.done = false; L.pick = undefined; L.typed = '';
       L.cut = L.parts.length === 1 && L.miss >= 2 && hintOn() ? [0, 1, 2, 3].filter(i => i !== Q.ans).sort(() => Math.random() - .5).slice(0, 2) : [];
       L.inp = !!Q.input && !L.cut.length; draw(); };
-    const next = () => { if (waitLeft() > 0) return; stopRead(); const U = learnAsk('mix', o.step || 0, { input: .5 }); learnSeenAdd(U.key);
+    const next = () => { if (waitLeft() > 0) return; stopRead(); const U = learnAsk(o.sub || 'mix', o.step || 0, Object.assign({ input: .5 }, o.ask)); learnSeenAdd(U.key);
       L.U = U; L.parts = U.parts || [U]; L.pi = 0; L.right = 0; L.partNeed = L.parts.length >= 3 ? L.parts.length - 1 : L.parts.length; startPart(); };
     const answer = (i, typed) => { const Q = L.Q; if (L.done) return; const good = learnRecord(Q, i, null, typed, L.U.key); L.done = true; L.pick = typed !== undefined ? -1 : i; L.good = good; if (good) L.right++;
       app.sfx(good ? 'research' : 'warn');
@@ -908,12 +909,12 @@ RTS.mount = function (root, opts = {}) {
         if (v) v.innerHTML = esc(L.typed) || '&nbsp;'; }; });
       const tc = el.querySelector('#l-tochoice'); if (tc) tc.onclick = e => { e.preventDefault(); L.inp = false; draw(); };
       const pt = el.querySelector('#l-part'); if (pt) pt.onclick = () => { stopRead(); L.pi++; startPart(); };
-      const pass = el.querySelector('#l-pass'); if (pass) pass.onclick = () => { stopRead(); $('k-learn').hidden = true; o.onPass(); };
+      const pass = el.querySelector('#l-pass'); if (pass) pass.onclick = () => { stopRead(); $('k-learn').hidden = true; unhold(); o.onPass(); };
       const nx = el.querySelector('#l-next'); if (nx) nx.onclick = next;
-      el.querySelector('#l-close').onclick = () => { stopRead(); clearInterval(app.learnTick); $('k-learn').hidden = true; if (o.onClose) o.onClose(); }; };
+      el.querySelector('#l-close').onclick = () => { stopRead(); clearInterval(app.learnTick); $('k-learn').hidden = true; unhold(); if (o.onClose) o.onClose(); }; };
     const wl0 = waitLeft(); if (wl0) { // 틀린 뒤 기다리는 중에 다시 열면 남은 시간을 보여 준다
       el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-q">조금 쉬었다가 다시 풀어요.</p><p class="l-res" id="l-wait">${wl0}초 남았어요</p><div class="k-go"><button id="l-close">나중에</button></div>`;
-      el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; };
+      el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; unhold(); if (o.onClose) o.onClose(); };
       app.learnTick = setInterval(() => { const w = waitLeft(), t = el.querySelector('#l-wait'); if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } if (w && t) t.textContent = `${w}초 남았어요`; else if (!w) { clearInterval(app.learnTick); next(); } }, 250); return; }
     next(); }
   app.learnOpen = learnOpen; // 검사·미리 보기용
@@ -976,15 +977,37 @@ RTS.mount = function (root, opts = {}) {
       if (!LQ.done) LQ.nt = setTimeout(() => { if (!LQ.el) return; if (LQ.loading) { if (lqMore()) lqPart(); else lqNext(); } else lqDraw(); }, good ? 2200 : 4500); });
     lqTick(); }
 
+  // ── 시즌 3 장치(2026-12-16, src/data/season3.js) ── 옛 기록판: 내 유닛이 닿으면 긴 지문 문제(통과하면 명령 s3act로 해독). 지휘관 결정: 고르기 창.
+  //   둘 다 떠 있는 동안 게임 시간을 멈춘다(혼자 하기). 학습 미션을 끈 기기(개발자 모드 포함)는 기록판을 바로 해독한다. '나중에'를 누르면 10초 동안 다시 묻지 않는다
+  const S3UI = { G: null, busy: false, snooze: {}, warned: {} };
+  function s3Frame(G) { if (!RTS.S3 || !G || !G.camp || app.net) return; if (S3UI.G !== G) { if (S3UI.busy && S3UI.tab) { $('k-learn').hidden = true; app.lqHold = false; } Object.assign(S3UI, { G, busy: false, tab: false, snooze: {}, warned: {} }); const old = $('k-s3c'); if (old) old.remove(); }
+    if (G.over || S3UI.busy || !$('k-learn').hidden || LQ.el) return; const list = RTS.S3.prompts(G); if (!list.length) return; const now = performance.now(), D = RTS.defs.entities;
+    for (const q of list) { if (q.kind === 'choice') { s3Choice(q); return; }
+      if ((S3UI.snooze[q.id] || 0) > now) continue;
+      if (!G.ents.some(e => e.team === app.team && !e.dead && !e.inside && D[e.def].kind === 'unit' && (e.x - q.x) ** 2 + (e.y - q.y) ** 2 <= q.r * q.r)) continue;
+      if (!q.lit) { S3UI.snooze[q.id] = now + 8000; notice(`기록판 「${q.title}」이 잿빛에 덮여 있어요. 둘레를 빛 탑으로 먼저 밝혀요`, 'warn', 4500); continue; }
+      s3Tablet(G, q); return; } }
+  function s3Tablet(G, q) { if (!learnOn()) { send({ type: 's3act', kind: 'tab', id: q.id }); notice(`옛 기록판 「${q.title}」을 해독했습니다`, 'ok', 3000); return; }
+    S3UI.busy = true; S3UI.tab = true; const st = learnStepOf(G.camp.id, G.camp.level);
+    learnOpen({ title: `옛 기록판 「${q.title}」 해독 — 다 읽어야 기록이 열려요`, step: st, sub: Math.random() < .6 ? 'ko' : 'life', ask: { set: 1 }, hold: true, passText: '기록판 해독!',
+      onPass: () => { S3UI.busy = S3UI.tab = false; if (app.G === G) send({ type: 's3act', kind: 'tab', id: q.id }); }, onClose: () => { S3UI.busy = S3UI.tab = false; S3UI.snooze[q.id] = performance.now() + 10000; } }); }
+  function s3Choice(q) { S3UI.busy = true; app.lqHold = true; unlock(); const el = document.createElement('div'); el.className = 'k-lq k-s3c'; el.id = 'k-s3c';
+    el.innerHTML = `<div class="lq-head"><b>⚑ 지휘관 결정</b><span>견습 지휘관</span></div><p class="l-q">${esc(q.q)}</p><div class="s3-opts">${q.opts.map((t, i) => `<button class="k-opt" data-c="${i}"><b>${esc(t)}</b></button>`).join('')}</div><p class="k-small">정답은 없어요. 고른 길에 끝까지 책임지면 돼요.</p>`;
+    $('k-stage').appendChild(el); el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { send({ type: 's3act', kind: 'choice', ask: q.id, v: +b.dataset.c }); el.remove(); app.lqHold = false; S3UI.busy = false; app.sfx('research'); }); }
+  app.s3Frame = s3Frame; // 검사용
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
   app.startView = 'home';
   // ── 특별 작전 「빛의 원정」(2026-12, src/engine/special.js·src/ui/special.js) ── 시즌 2를 다 깨면 첫 화면에 카드가 생긴다. 주소에 ?special=1을 붙여 열면 미리 볼 수 있다(이 기기에 기억)
   try { if (/[?&]special=1/.test(location.search)) store.set('spOpen', '1'); } catch (e) {}
   const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1' || devOn()));
-  function spOpen() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
+  function spMake() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
       get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), learn: o => learnOpen(o), learnOn: () => learnOn(),
-      sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu() });
-    app.sp.open(); applyMusic(); }
+      sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu(), onS3: () => s3SpDone() }); }
+  function spOpen() { spMake(); app.sp.open(); applyMusic(); }
+  // 시즌 3 첫 장면(2026-12-16): 특별 작전 마지막 장(포자군락 3장 「여왕의 옛 둥지」)을 다시 하고, 둥지 밑에서 「기억의 열쇠」를 찾는다 → 시즌 3 오프닝 → 프롤로그 「빛의 잠」
+  function s3SpReplay() { const R = RTS.S3 && RTS.S3.replay; if (!R) return; gameGate(() => { gameCount(); $('k-camp').hidden = true; $('k-start').hidden = false; spMake(); app.sp.replay(R.fac, R.ch); applyMusic(); }); }
+  function s3SpDone() { const p = campLoad(), R = RTS.S3.replay; if (!p.done[R.id]) p.done[R.id] = { best: 0, level: 'normal', sp: 1 }; campSave(p); showS2Intro(null, false, RTS.S3); }
+  app.s3SpReplay = s3SpReplay; // 검사용
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     const pct = r.next ? Math.round((g.light - r.base) / (r.next - r.base) * 100) : 100, low = app.settings.lowSpec ? ' low' : '';
@@ -995,7 +1018,7 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1><span class="h-gem" aria-hidden="true"></span>${esc(S.title)}</h1><p>${esc(S.tag)}</p></div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
-        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}</div>
+        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}</div>
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
@@ -1286,22 +1309,24 @@ RTS.mount = function (root, opts = {}) {
     const season = app.campSeason || 's1';
     if (season === 's2') h = `<h1>${esc(RTS.S2.title)}</h1><p class="k-sub">시즌 2 · ${esc(RTS.S2.sub)}. 세 진영의 새 이야기: 1인 진영별 5장 → 2인 연합 전선 5장 → 1부 「불의 산」 → 2부 「바다의 노래」 → 3부 「첫 빛」(최종장). 지도자(한별·벨카·세라)가 쓰러지면 실패합니다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}${st.s2 && st.s2.proDone ? `<div class="k-go" style="justify-content:flex-start"><button id="c-s2intro">시즌2 오프닝 다시 보기</button>${st.s2.end ? '<button id="c-s2end">시즌2 엔딩 다시 보기</button>' : ''}</div>` : ''}`;
     else h = h.replace(`<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1>`, `<h1>시즌 1 · ${esc(RTS.CAMPAIGN.name)}</h1>`);
-    if (season === 's2') s2h = true;
+    if (season === 's2' || season === 's3') s2h = true;
+    if (season === 's3') h = `<h1>${esc(RTS.S3.title)}</h1><p class="k-sub">시즌 3 · ${esc(RTS.S3.sub)}. 한별이 빛의 잠에 들고, 견습 지휘관이 직접 지휘한다. 빛 탑(공병 → 건설 → Q)으로 잿빛 웅덩이를 밝히고, 옛 기록판을 해독하라. 지금은 프롤로그와 개척단 「첫 지휘」 5장까지 열려 있다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}${st.s3 && st.s3.spDone ? '<div class="k-go" style="justify-content:flex-start"><button id="c-s3intro">시즌3 오프닝 다시 보기</button></div>' : ''}`
+      + `<h2>시작 · 단서를 찾아서</h2><div class="c-list"><button class="c-m" id="c-s3sp"><b>${esc(RTS.S3.replay.title)}</b><span>${p.done[RTS.S3.replay.id] ? '완료 · 둥지 밑에서 「기억의 열쇠」를 찾았다 · 눌러서 다시 하기' : '시즌 3은 여기서 시작한다. 특별 작전의 마지막 장을 다시 하고, 둥지 밑에 잠든 단서를 찾아라.'}</span></button></div>`;
     for (const g of RTS.CAMPAIGN.groups) {
-      if (season === 's2' ? !g.s2 : g.s2) continue;
+      if ((g.s3 ? 's3' : g.s2 ? 's2' : 's1') !== season) continue;
       if (g.s2 && !s2h && st.visible(g)) { s2h = true; h += `<h1 class="c-s2" style="margin-top:28px;font-size:30px;line-height:1.25;background:linear-gradient(90deg,#ffe08a,#7fe0a0);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(RTS.S2.title)} · ${esc(RTS.S2.sub)}</h1><p class="k-sub">세 진영의 새 이야기. 1편 최종장을 깨서 열렸습니다. 시즌2에서는 지도자(한별·벨카·세라)가 쓰러지면 실패합니다.</p>${st.s2 && st.s2.proDone ? `<div class="k-go" style="justify-content:flex-start"><button id="c-s2intro">시즌2 오프닝 다시 보기</button>${st.s2.end ? '<button id="c-s2end">시즌2 엔딩 다시 보기</button>' : ''}</div>` : ''}`; }
       if (g.kind === 'hidden' && st.hint && !st.hidOpen) { h += `<h2>？？？</h2><p class="k-sub c-hint">2인 캠페인 마지막 장 끝에서 누군가 속삭였다. "…아직 부족하다." — 가장 어려운 길로 끝까지 가 보자.</p>`; continue; }
       if (!st.visible(g)) continue;
       const gOpen = st.groupOpen(g);
-      h += `<h2>${esc(g.name)}${g.kind === 'duo' ? ' <small>(두 기기 · 둘이 하기에서 시작)</small>' : (g.kind !== 'solo' && !g.s2) || g.kind === 's2duo' ? ' <small>(1인·2인)</small>' : ''}</h2>`;
-      if (!gOpen) { h += `<p class="k-sub k-small">${g.kind === 's2maze' || g.kind === 's2solo' ? '프롤로그를 깨면 열립니다' : g.kind === 's2duo' ? '시즌2 1인 이야기(개척단·철갑회·포자군락) 중 하나를 5장까지 깨면 열립니다' : g.kind === 's2arc1' ? '2인 「원시 지구 연합 전선」 5장을 깨면 열립니다' : g.kind === 's2arc2' ? '1부 「불의 산」 5장을 깨면 열립니다' : g.kind === 's2arc3' ? '2부 「바다의 노래」 5장을 깨면 열립니다' : g.kind === 'duo' ? (RTS.CAMP_RULES.duoNeed === 'all' ? '세 진영의 5장을 모두 깨면 열립니다' : '아무 진영이나 5장까지 깨면 열립니다') : '잠겨 있습니다'}</p>`; continue; }
+      h += `<h2>${esc(g.name)}${g.kind === 'duo' ? ' <small>(두 기기 · 둘이 하기에서 시작)</small>' : (g.kind !== 'solo' && !g.s2 && !g.s3) || g.kind === 's2duo' ? ' <small>(1인·2인)</small>' : ''}</h2>`;
+      if (!gOpen) { h += `<p class="k-sub k-small">${g.kind === 's2maze' || g.kind === 's2solo' || g.kind === 's3solo' ? '프롤로그를 깨면 열립니다' : g.kind === 's2duo' ? '시즌2 1인 이야기(개척단·철갑회·포자군락) 중 하나를 5장까지 깨면 열립니다' : g.kind === 's2arc1' ? '2인 「원시 지구 연합 전선」 5장을 깨면 열립니다' : g.kind === 's2arc2' ? '1부 「불의 산」 5장을 깨면 열립니다' : g.kind === 's2arc3' ? '2부 「바다의 노래」 5장을 깨면 열립니다' : g.kind === 'duo' ? (RTS.CAMP_RULES.duoNeed === 'all' ? '세 진영의 5장을 모두 깨면 열립니다' : '아무 진영이나 5장까지 깨면 열립니다') : '잠겨 있습니다'}</p>`; continue; }
       h += `<div class="c-list">${g.missions.map(M => item(M, st.open(M.id))).join('')}</div>`; }
     h += `<details class="c-code"><summary>진행 코드 (다른 기기로 옮기기)</summary><p class="k-sub k-small">진행 상황은 이 브라우저에 저장됩니다. 다른 기기에서 이어 하려면 아래 코드를 복사해 그 기기에 붙여 넣으세요. 2인 미션은 함께 한 두 기기 모두에 기록됩니다.</p>
         <textarea class="k-in" id="c-code" rows="2" readonly>${esc(campCode(p))}</textarea><div class="k-netjoin"><input class="k-in" id="c-in" placeholder="받은 진행 코드 붙여 넣기" autocomplete="off"><button id="c-load">불러오기</button></div></details>
       <div class="k-go"><button id="c-menu">첫 화면</button></div>`;
     el.innerHTML = h;
     el.querySelectorAll('.c-m').forEach(b => { b.onclick = () => renderCamp(b.dataset.id); });
-    const s2b = el.querySelector('#c-s2intro'); if (s2b) s2b.onclick = () => showS2Intro(null); const s2e = el.querySelector('#c-s2end'); if (s2e) s2e.onclick = () => showS2Intro(null, true, RTS.S2END);
+    const s2b = el.querySelector('#c-s2intro'); if (s2b) s2b.onclick = () => showS2Intro(null); const s3b = el.querySelector('#c-s3intro'); if (s3b) s3b.onclick = () => showS2Intro(null, true, RTS.S3); const s3s = el.querySelector('#c-s3sp'); if (s3s) s3s.onclick = () => { unlock(); s3SpReplay(); }; const s2e = el.querySelector('#c-s2end'); if (s2e) s2e.onclick = () => showS2Intro(null, true, RTS.S2END);
     el.querySelector('#c-code').onfocus = e => e.target.select();
     el.querySelector('#c-load').onclick = () => { const q = campParse(el.querySelector('#c-in').value); if (!q) { notice('진행 코드가 올바르지 않습니다', 'warn'); return; } campSave(Object.assign(campLoad(), q)); notice('진행 상황을 불러왔습니다', 'ok'); renderCamp(null); };
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
@@ -1329,6 +1354,8 @@ RTS.mount = function (root, opts = {}) {
       if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
       if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
       if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
+      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 열렸습니다! 첫 화면에서 고르세요`);
+      if (RTS.S3 && before.s3 && !before.s3.proDone && after.s3 && after.s3.proDone) news.push('1인 · 개척단 「첫 지휘」 5장이 열렸습니다!');
       if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 훈장」이 열렸습니다!'); }
     const pendNow = later && RTS.campLearnPending(campLoad(), C.id), st = RTS.campStatus(campLoad()), canNext = win && next && (st.open(next.id) || pendNow) && RTS.campGroup(next.group).kind !== 'duo' && !net;
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
@@ -1338,18 +1365,18 @@ RTS.mount = function (root, opts = {}) {
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
-    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } if (win && M.s2intro) showS2Intro(() => { $('k-end').hidden = false; }, net); else if (win && M.s2end) showS2Intro(() => { $('k-end').hidden = false; }, true, RTS.S2END); else $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창(프롤로그를 깨면 시즌2 오프닝 먼저)
+    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } if (win && M.s2intro) showS2Intro(() => { $('k-end').hidden = false; }, net); else if (win && M.s2end) showS2Intro(() => { $('k-end').hidden = false; }, true, RTS.S2END); else if (win && M.s3intro && RTS.S3) showS2Intro(() => { $('k-end').hidden = false; }, net, RTS.S3); else $('k-end').hidden = false; }; setTimeout(show, 1500); } // 마지막 대사를 다 본 뒤 결과 창(프롤로그를 깨면 시즌2 오프닝 먼저)
   // 시즌2 오프닝(2026-12): 로고·부제·짧은 이야기 → 시작(차원 미로 1장 브리핑) / 닫기(onClose, 없으면 그냥 닫음)
   function showS2Intro(onClose, noStart, data) { const S = data || RTS.S2, old = $('k-s2'); if (old) old.remove(); const el = document.createElement('div'); el.id = 'k-s2';
     el.style.cssText = 'animation:s2flash 1.6s ease-out;position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#eef6e8;background:radial-gradient(ellipse at 50% 120%,#2d5a2a 0%,#173018 35%,#081008 70%),#050805;overflow:auto';
     el.innerHTML = `<style>@keyframes s2flash{0%{box-shadow:inset 0 0 0 100vmax #fff}100%{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,0)}}#k-s2 .s2l{opacity:0;transform:translateY(8px);animation:s2in .9s ease forwards}@keyframes s2in{to{opacity:1;transform:none}}#k-s2 h1{font-size:clamp(40px,9vw,88px);margin:0;letter-spacing:.06em;background:linear-gradient(180deg,#fff3c4,#ffc94a 55%,#b9781c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,190,80,.35))}#k-s2 .s2s{font-size:clamp(18px,4vw,30px);color:#9fe8a8;letter-spacing:.4em;margin:6px 0 26px}#k-s2 p{max-width:640px;margin:6px auto;font-size:17px;line-height:1.6;color:#d8e8d0}</style>
-      <div class="s2l" style="animation-delay:.1s;font-size:13px;letter-spacing:.5em;color:#ffd968">${esc(S.tag || 'SEASON 2')}</div>
+      <div class="s2l" style="animation-delay:.1s;font-size:13px;letter-spacing:.5em;color:#ffd968">${esc(S.tag || 'SEASON 2')}</div>${S.season === 's3' ? '<style>#k-s2{background:radial-gradient(ellipse at 50% 120%,#7a6a3a 0%,#3a3a44 35%,#12141a 70%),#0a0b0e!important}#k-s2 .s2s{color:#ffe9a8!important}#k-s2 p{color:#e6e2d4!important}</style>' : ''}
       <h1 class="s2l" style="animation-delay:.3s">${esc(S.title)}</h1><div class="s2l s2s" style="animation-delay:.9s">${esc(S.sub)}</div>
       ${S.story.map((t, i) => `<p class="s2l" style="animation-delay:${1.6 + i * 1.1}s">${esc(t)}</p>`).join('')}
-      <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" ${noStart || data ? 'hidden' : ''} style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
+      <div class="k-go s2l" style="animation-delay:${1.8 + S.story.length * 1.1}s;margin-top:26px;gap:14px"><button class="k-primary" id="s2-go" ${noStart || (data && !data.season) ? 'hidden' : ''} style="font-size:20px;padding:12px 44px;background:linear-gradient(180deg,#ffd968,#c98a1c);color:#1a1206;border:0;border-radius:8px;font-weight:700">시작</button><button id="s2-close" style="font-size:16px;padding:12px 24px;border-radius:8px">${onClose ? '결과 보기' : '닫기'}</button></div>`;
     document.body.appendChild(el); if (music) music.sting('stage');
     el.querySelector('#s2-close').onclick = () => { el.remove(); if (onClose) onClose(); };
-    el.querySelector('#s2-go').onclick = () => { el.remove(); app.campSeason = 's2'; if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }
+    el.querySelector('#s2-go').onclick = () => { el.remove(); app.campSeason = S.season || 's2'; if (app.G && !app.demo) app.toMenu(); $('k-end').hidden = true; $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(RTS.campStatus(campLoad()).open(S.first) ? S.first : null); }; }
   app.showS2Intro = showS2Intro;
   // 둘이 하기 캠페인이 끝난 뒤: 연결을 유지한 채 대기실로 돌아간다(방장이 다음 미션을 고른다)
   function netToLobby() { const N = app.net; if (!N) { app.toMenu(); return; } N.L = null; N.match = false; N.away = null; N.myLearn = N.peerLearn = N.sentLearn = null; /* 다음 미션은 학습 미션을 다시 푼다 */ dropResume(); awayHide(); N.stage = N.conn && N.conn.open ? 'lobby' : (N.role === 'host' ? 'host' : 'choose');
@@ -1852,7 +1879,7 @@ RTS.mount = function (root, opts = {}) {
         if (G.teams.length > 2 && !G.over && !app.outShown && G.teams[app.team] && (G.camp ? !G.ents.some(e => e.team === app.team && !e.dead) : G.teams[app.team].alive === 0)) { app.outShown = true; if (G.camp) notice('내 부대가 모두 쓰러졌습니다. 동료가 남아 있으면 미션은 계속됩니다', 'warn'); else finish(null, true); } } }
     if (app.frame % 15 === 0 && !app.demo) renderMini();
     if (music && app.frame % 12 === 0) { if (!app.demo && !G.over) { if (G.ents.some(e => e.team === app.team && e.firedAt > G.tick - 8)) app.heat = Math.max(app.heat || 0, .75); app.heat = (app.heat || 0) * .965; music.setIntensity(Math.max(app.heat, Math.min(.3, G.tick / 20 / 900))); } if (app.frame % 36 === 0) applyMusic(); }
-    const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G && !LQ.el) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (!app.demo && app.frame % 6 === 0) lqFrame(G); if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
+    const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G && !LQ.el) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (!app.demo && app.frame % 6 === 0) { lqFrame(G); s3Frame(G); } if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
   // ── 진단 ── 태블릿처럼 개발자 도구가 없는 기기에서도 원인을 알 수 있게 기록한다.
   // ① 코드 오류: 화면 알림 + 저장(lastErr) ② 게임 중 탭이 강제로 다시 열림(메모리 부족 등): 게임 중이면 5초마다 표식(alive)을 남기고, 정상으로 끝나거나 직접 닫으면 지운다. 다음에 열 때 표식이 남아 있으면 시작 화면에 알린다
   const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };

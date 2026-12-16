@@ -111,7 +111,7 @@
     function start(ch, o) { const p = load(); o = o || {};
       const S = SP.create(Object.assign({ fac: p.fac, ch, up: p.up, level: p.level, seed: (Date.now() & 0xffff) + 1 }, opts(p)));
       if (o.bossSoon) { S.t = S.C.bossAt - 8; S.nextElite = 1e9; S.nextCage = 1e9; S.weapons = {}; for (const k in SP.WEAPONS) if (SP.WEAPONS[k].fac === S.fac) S.weapons[k] = 3; S.cageN = S.C.cages.length; for (const k of S.C.cages) { S.comps.push({ k, x: -20, y: 20, cd: 1, face: 1, guard: !!S.C.guard }); S.rescued.push(k); } }
-      ui.S = S; ui.run = { ch, level: p.level }; ui.msgs = []; ui.fx = []; ui.shake = 0; ui.flash = 0; ui.cardsShown = false; joy.on = false; buildGame(); api.music(); }
+      ui.S = S; ui.run = { ch, level: p.level, s3: !!o.s3 }; ui.msgs = []; ui.fx = []; ui.shake = 0; ui.flash = 0; ui.cardsShown = false; joy.on = false; buildGame(); api.music(); }
     function buildGame() { busy(true); root.hidden = false; root.className = 'sp-root sp-game';
       root.innerHTML = `<canvas class="sp-bg"></canvas><canvas class="sp-cv"></canvas><div class="sp-over" hidden></div><div class="sp-cards" hidden></div>`;
       cv = root.querySelector('.sp-cv'); cx = cv.getContext('2d'); bgCv = root.querySelector('.sp-bg'); bgCx = bgCv.getContext('2d'); bgS = null; vig = null; fit();
@@ -147,8 +147,8 @@
       overlay(`<h2>멈춤</h2>${statsHtml(S)}<div class="k-go"><button class="k-primary" data-o="go">계속</button><button data-o="retry">처음부터 다시</button><button data-o="quit">원정 그만하기</button></div><p class="sp-small">그만두면 이번 판 광석의 절반만 받아요.</p>`); }
     function overlay(html) { const el = root.querySelector('.sp-over'); if (!el) return; el.hidden = !html; el.innerHTML = html || '';
       el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { api.unlock(); const o = b.dataset.o; el.hidden = true; const S = ui.S;
-        if (o === 'go') { S.state = 'play'; last = performance.now(); } else if (o === 'retry') start(ui.run.ch); else if (o === 'quit') { S.state = 'dead'; S.quit = true; finishRun(); }
-        else if (o === 'menu') menu(); else if (o === 'next') start(ui.run.ch + 1); }); }
+        if (o === 'go') { S.state = 'play'; last = performance.now(); } else if (o === 'retry') start(ui.run.ch, { s3: ui.run.s3 }); else if (o === 'quit') { S.state = 'dead'; S.quit = true; finishRun(); }
+        else if (o === 'menu') menu(); else if (o === 'next') start(ui.run.ch + 1); else if (o === 'result' && ui.result) ui.result(); else if (o === 's3') { close(); if (api.onS3) api.onS3(); } }); }
     function statsHtml(S) { const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
       return `<p class="sp-stats"><span>⏱ ${m}분 ${String(s).padStart(2, '0')}초</span><span>💀 처치 ${S.kills}</span><span>⭐ 레벨 ${S.lvl}</span></p>
         <p class="sp-stats">${Object.keys(S.weapons).map(k => `<span>${SP.WEAPONS[k].icon} ${SP.WEAPONS[k].name} ${S.weapons[k]}</span>`).join('')}${Object.keys(S.pas).map(k => `<span>${SP.PASSIVES[k].icon} ${S.pas[k]}</span>`).join('')}</p>
@@ -168,14 +168,21 @@
       ui.cardsShown = true; if (ui.bot) setTimeout(() => pickCard(SP.botChoose(S)), 20); }
     function pickCard(i) { const S = ui.S; if (!S || S.state !== 'level') return; SP.choose(S, i); root.querySelector('.sp-cards').hidden = true; ui.cardsShown = false; api.tone(880, .15); last = performance.now(); }
     // ── 끝 ──
+    // 단서 장면(SP.CLUES): 마지막 장을 깨면 결과 창 전에 보여 준다. 돌 그림 + 대사 + 이름. 시즌 3 다시 하기(R.s3)면 결과 창에 '시즌 3으로' 단추
+    const clueSvg = '<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><defs><radialGradient id="cg"><stop offset="0" stop-color="#6ff2e0" stop-opacity=".55"/><stop offset="1" stop-color="#6ff2e0" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#cg)"/><path d="M38 30 L78 24 L94 52 L84 92 L44 98 L26 66 Z" fill="#5a6270" stroke="#1a1e26" stroke-width="3"/><path d="M38 30 L78 24 L70 44 L44 46 Z" fill="#8a93a0"/><g stroke="#6ff2e0" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M50 58 L60 50 L70 58 L60 66 Z"/><path d="M60 66 L60 82"/><path d="M46 78 L74 78"/></g><circle cx="60" cy="58" r="3" fill="#effffb"/></svg>';
+    function clueScene(C, then) { const K = SP.CLUES[C.clue]; if (!K) { then(); return; } ui.result = then; api.sfx('research');
+      overlay(`<h2>🔎 단서 발견: ${esc(K.name)}</h2><div class="sp-clue">${clueSvg}</div><p class="sp-small">${esc(K.sub)}</p>${K.lines.map(l => `<p class="sp-say"><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}<div class="k-go"><button class="k-primary" data-o="result">계속 ▸</button></div>`); }
     function finishRun() { const S = ui.S, R = ui.run, p = load(), C = S.C, d = p.ch[C.id] || {}, had = SP.badgeOf(p, p.fac);
-      const res = SP.finish(p.fac, R.ch, S, d.medals, R.level); p.ch[C.id] = { medals: res.won ? res.medals : (d.medals || []), best: Math.max(d.best || 0, S.kills) }; p.ore += res.ore; save(p);
+      const res = SP.finish(p.fac, R.ch, S, d.medals, R.level); p.ch[C.id] = { medals: res.won ? res.medals : (d.medals || []), best: Math.max(d.best || 0, S.kills) }; p.ore += res.ore; if (res.won && C.clue) p.clue = Object.assign(p.clue || {}, { [C.clue]: 1 }); save(p);
+      if (res.won && C.clue && !ui.clueShown) { ui.clueShown = true; S.state = 'result'; joy.on = false; clueScene(C, () => { ui.clueShown = false; showResult(S, R, p, C, res, had); }); return; }
+      showResult(S, R, p, C, res, had); }
+    function showResult(S, R, p, C, res, had) {
       const nowBadge = SP.badgeOf(p, p.fac), next = res.won && R.ch + 1 < (SP.CHAPTERS[p.fac] || []).length; S.state = 'result'; joy.on = false;
       if (res.won) { api.sfx('built'); overlay(`<h2>🎖️ ${esc(C.title)} 완료!</h2><p class="sp-say">${esc(C.winSay[0])}: "${esc(C.winSay[1])}"</p>${statsHtml(S)}
           <div class="sp-res">${SP.MEDALS.map(m => `<div class="${res.ok[m.id] ? 'on' : ''}${res.fresh.includes(m.id) ? ' new' : ''}"><span>${m.icon}</span><b>${esc(m.name)}</b><small>${esc(m.id === 'hunt' ? `${SP.killGoal(C, R.level)}마리 넘게 물리쳤다` : m.text)}${res.fresh.includes(m.id) ? ' · 새 훈장 +' + SP.BONUS.medal : ''}</small></div>`).join('')}</div>
           <p class="sp-gain">◆ 광석 +${res.ore}</p><p class="sp-mind">오늘의 마음: <b>${esc(C.mind)}</b></p>
           ${nowBadge && !had ? `<div class="sp-badge"><b>✦ ${esc(SP.badgeInfo(p.fac).medal)}</b><p>${esc(SP.badgeInfo(p.fac).name)}: ${esc(SP.badgeInfo(p.fac).text)}</p></div>` : ''}
-          <div class="k-go">${next ? '<button class="k-primary" data-o="next">다음 장 ▸</button>' : ''}<button ${next ? '' : 'class="k-primary"'} data-o="menu">강화·목록으로</button></div>`); }
+          <div class="k-go">${R.s3 ? '<button class="k-primary" data-o="s3">시즌 3 「빛의 대지」로 ▸</button>' : ''}${next && !R.s3 ? '<button class="k-primary" data-o="next">다음 장 ▸</button>' : ''}<button ${next || R.s3 ? '' : 'class="k-primary"'} data-o="menu">강화·목록으로</button></div>`); }
       else overlay(`<h2>${S.quit ? '원정을 그만뒀어요' : '쓰러졌다… 다시 해 볼까?'}</h2>${statsHtml(S)}<p class="sp-gain">◆ 광석 +${res.ore} (이기지 못하면 절반)</p><p class="sp-small">원정 장비를 강화하면 더 오래 버틸 수 있어요.</p>
           <div class="k-go"><button class="k-primary" data-o="retry">다시 출격</button><button data-o="menu">강화·목록으로</button></div>`); }
 
@@ -630,7 +637,9 @@
       c.font = '14px sans-serif'; c.fillStyle = '#eef3fa'; let line = '', y = by + 30; for (const wd of l[1].split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (c.measureText(t2).width > bw - 100 && line) { c.fillText(line, bx + 86, y); line = wd; y += 18; } else line = t2; } c.fillText(line, bx + 86, y); // 낱말 단위로 줄바꿈
       if (Math.floor(T * 2) % 2) { c.font = '11px sans-serif'; c.fillStyle = '#9fb0c8'; c.textAlign = 'right'; c.fillText('눌러서 계속 ▸', bx + bw - 10, by + bh - 16); } }
 
-    return { open: () => { if (RTS.SP_IMG) RTS.SP_IMG.preload(api.low()); menu(); }, close, live: () => !!(ui.S && ['play', 'say', 'pause', 'level'].includes(ui.S.state)),
+    // 시즌 3 첫 장면: 특별 작전 마지막 장 다시 하기(진영을 그 장의 진영으로 바꾸고 바로 출격)
+    const replay = (fac, ch) => { if (RTS.SP_IMG) RTS.SP_IMG.preload(api.low()); const p = load(); p.fac = fac; save(p); start(ch, { s3: true }); };
+    return { open: () => { if (RTS.SP_IMG) RTS.SP_IMG.preload(api.low()); menu(); }, close, replay, live: () => !!(ui.S && ['play', 'say', 'pause', 'level'].includes(ui.S.state)),
       track: () => (ui.S ? (ui.S.boss && !ui.S.boss.dead ? 'boss' : 'adventure') : (['ironclad', 'swarm'].includes(load().fac) ? load().fac : 'pioneers')), shown: () => !root.hidden, stop: () => { if (!root.hidden) close(); },
       dbg: { ui, start, setBot: (on, speed) => { ui.bot = on; ui.speed = speed || 1; } } }; // dbg: 화면 확인·자동 조종용
   };
