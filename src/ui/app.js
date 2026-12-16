@@ -862,26 +862,61 @@ RTS.mount = function (root, opts = {}) {
   const learnStepOf = (id, lv) => { const M = RTS.campDef(id); return M ? RTS.learnStep(M, campLv(M, lv)) : 0; }, learnTag = (id, lv) => `${RTS.LEARN_LEVELS[learnLv()]} · ${RTS.learnStepName(learnStepOf(id, lv))}`;
   // 찍기 방지(설정 learnGuard): 0 끔, 1 틀리면 대기(learnWait초), 2 연속 2문제 정답, 3 둘 다. 대기 끝 시각은 저장해서 창을 닫았다 열어도 이어진다
   const guardMode = () => (app.settings.learnGuard === undefined ? 1 : app.settings.learnGuard), waitSec = () => app.settings.learnWait || 10;
+  // 학습 개편(2026-12-16): 최근 출제 열쇠(learnSeen, 60개)는 다시 내지 않고, 하루 지난 틀린 문제(learnWrong의 key)는 수만 바꿔 복습으로 낸다.
+  //   문장제는 절반을 숫자판으로 낸다(찍기 방지). 지문 세트는 문제 여럿이 한 묶음: 3문제 이상이면 하나 틀려도 통과. 🔊 읽어 주기(기기 한국어 음성)
+  const learnSeenKeys = () => campLoad().learnSeen || [];
+  const learnReviewKeys = () => { const now = Date.now(); return [...new Set((campLoad().learnWrong || []).filter(w => w.key && now - w.at > 20 * 3600e3).map(w => w.key))].slice(0, 10); };
+  const learnAsk = (sub, step, o) => RTS.learnQuestion(sub, learnLv(), null, step, Object.assign({ seen: learnSeenKeys(), review: learnReviewKeys() }, o));
+  function learnSeenAdd(key) { if (!key) return; const p = campLoad(), a = (p.learnSeen || []).filter(k => k !== key); a.push(key); p.learnSeen = a.slice(-60); campSave(p); }
+  function readAloud(text) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null, ko = S ? S.getVoices().filter(v => /^ko/i.test(v.lang)) : [];
+    if (!ko.length) { notice('이 기기에는 한국어 읽기 음성이 없어요.', 'warn', 3000); return; }
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[「」"“”…]/g, ' ').replace(/ − /g, ' 빼기 ').replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/ ÷ /g, ' 나누기 '));
+    u.lang = 'ko-KR'; u.voice = ko[0]; u.rate = .9; S.cancel(); S.speak(u); }
+  const stopRead = () => { try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {} };
+  // 문제 본문(지문 + 문제 + 읽어 주기). 관문·로딩 학습이 같이 쓴다
+  const learnBody = Q => `${Q.passage ? `<div class="l-passage">${Q.title ? `<b class="l-ttl">${esc(Q.title)}</b>` : ''}${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)} <button class="l-read" title="읽어 주기">🔊</button></p>`;
+  const bindRead = (el, Q) => { const b = el.querySelector('.l-read'); if (b) b.onclick = () => readAloud((Q.passage ? Q.passage + ' ' : '') + Q.q); };
   function learnOpen(o) { const el = $('k-learnp'), L = { miss: 0, streak: 0 }, need = guardMode() & 2 ? 2 : 1; $('k-learn').hidden = false; unlock(); clearInterval(app.learnTick);
     const waitLeft = () => Math.max(0, Math.ceil(((+store.get('learnWaitUntil') || 0) - Date.now()) / 1000));
-    const next = () => { if (waitLeft() > 0) return; L.Q = RTS.learnQuestion('mix', learnLv(), null, o.step || 0); L.done = false; L.cut = L.miss >= 2 && app.settings.learnHint !== false ? [0, 1, 2, 3].filter(i => i !== L.Q.ans).sort(() => Math.random() - .5).slice(0, 2) : []; draw(); };
-    const draw = (pick) => { const Q = L.Q, ok = pick === Q.ans, wl = waitLeft(), passNow = ok && L.streak >= need;
-      el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-sub">${esc(Q.name)} · ${esc(RTS.LEARN_LEVELS[learnLv()])} · 난이도 ${esc(RTS.learnStepName(o.step || 0))}${need > 1 ? ` · 연속 정답 ${L.streak}/${need}` : ''}${L.cut.length ? ' · 힌트: 보기 둘을 지웠어요' : ''}</p>
-        ${Q.passage ? `<div class="l-passage">${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)}</p>
-        <div class="k-opts l-choices">${Q.choices.map((c, i) => `<button class="k-opt${pick !== undefined && i === Q.ans ? ' l-ok' : ''}${pick === i && i !== Q.ans ? ' l-no' : ''}" data-i="${i}" ${L.done || L.cut.includes(i) ? 'disabled' : ''}><b>${esc(c)}</b></button>`).join('')}</div>
-        ${pick === undefined ? '' : ok ? `<p class="l-res ok">정답! ${esc(Q.why)}${passNow ? '' : ` 한 문제 더 맞히면 통과예요.`}</p>` : `<p class="l-res no">아쉬워요. 정답은 「${esc(Q.choices[Q.ans])}」. ${esc(Q.why)}${need > 1 ? ' 연속 정답이 처음부터 다시 시작돼요.' : ''}</p>`}
-        <div class="k-go">${pick === undefined ? '' : passNow ? `<button class="k-primary" id="l-pass">${esc(o.passText || '통과!')}</button>` : `<button class="k-primary" id="l-next" ${wl ? 'disabled' : ''}>${wl ? `${wl}초 뒤 다른 문제` : ok ? '다음 문제' : '다른 문제'}</button>`}<button id="l-close">나중에</button></div>`;
-      el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (L.done) return; const i = +b.dataset.i, good = i === Q.ans; L.done = true; L.miss = good ? 0 : L.miss + 1; L.streak = good ? L.streak + 1 : 0; app.sfx(good ? 'research' : 'warn');
-        learnRecord(Q, i); if (!good && (guardMode() & 1)) store.set('learnWaitUntil', String(Date.now() + waitSec() * 1000));
-        draw(i); if (!good && waitLeft()) { clearInterval(app.learnTick); app.learnTick = setInterval(() => { if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } const b2 = el.querySelector('#l-next'), w = waitLeft(); if (!b2) return; if (w) b2.textContent = `${w}초 뒤 다른 문제`; else { b2.disabled = false; b2.textContent = '다른 문제'; clearInterval(app.learnTick); } }, 250); } }; });
-      const pass = el.querySelector('#l-pass'); if (pass) pass.onclick = () => { $('k-learn').hidden = true; o.onPass(); };
+    const hintOn = () => app.settings.learnHint !== false;
+    const startPart = () => { const Q = L.Q = L.parts[L.pi]; L.done = false; L.pick = undefined; L.typed = '';
+      L.cut = L.parts.length === 1 && L.miss >= 2 && hintOn() ? [0, 1, 2, 3].filter(i => i !== Q.ans).sort(() => Math.random() - .5).slice(0, 2) : [];
+      L.inp = !!Q.input && !L.cut.length; draw(); };
+    const next = () => { if (waitLeft() > 0) return; stopRead(); const U = learnAsk('mix', o.step || 0, { input: .5 }); learnSeenAdd(U.key);
+      L.U = U; L.parts = U.parts || [U]; L.pi = 0; L.right = 0; L.partNeed = L.parts.length >= 3 ? L.parts.length - 1 : L.parts.length; startPart(); };
+    const answer = (i, typed) => { const Q = L.Q; if (L.done) return; const good = learnRecord(Q, i, null, typed, L.U.key); L.done = true; L.pick = typed !== undefined ? -1 : i; L.good = good; if (good) L.right++;
+      app.sfx(good ? 'research' : 'warn');
+      if (L.pi === L.parts.length - 1) { const unitOk = L.right >= L.partNeed; L.unitOk = unitOk; L.miss = unitOk ? 0 : L.miss + 1; L.streak = unitOk ? L.streak + 1 : 0;
+        if (!unitOk && (guardMode() & 1)) store.set('learnWaitUntil', String(Date.now() + waitSec() * 1000)); }
+      draw(); if (L.pi === L.parts.length - 1 && !L.unitOk && waitLeft()) { clearInterval(app.learnTick); app.learnTick = setInterval(() => { if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } const b2 = el.querySelector('#l-next'), w = waitLeft(); if (!b2) return; if (w) b2.textContent = `${w}초 뒤 다른 문제`; else { b2.disabled = false; b2.textContent = '다른 문제'; clearInterval(app.learnTick); } }, 250); } };
+    const draw = () => { const Q = L.Q, P = L.parts, multi = P.length > 1, last = L.pi === P.length - 1, wl = waitLeft(), answered = L.done;
+      const passNow = answered && last && L.unitOk && L.streak >= need;
+      const res = !answered ? '' : L.good ? `<p class="l-res ok">정답! ${esc(Q.why)}${last && L.unitOk && !passNow ? ' 한 묶음 더 맞히면 통과예요.' : ''}</p>` : `<p class="l-res no">아쉬워요. 정답은 「${esc(Q.choices[Q.ans])}」. ${esc(Q.why)}</p>`;
+      const setRes = answered && last && multi ? `<p class="l-res ${L.unitOk ? 'ok' : 'no'}">지문 문제 ${L.right}/${P.length} 맞힘 — ${L.unitOk ? '통과 기준을 넘었어요!' : `${L.partNeed}개 이상 맞혀야 해요. 다른 지문으로 다시 해 봐요.`}${!L.unitOk && need > 1 ? ' 연속 정답이 처음부터 다시 시작돼요.' : ''}</p>` : '';
+      const opts = L.inp ? `<div class="l-num"><span class="l-numv">${esc(L.typed) || '&nbsp;'}</span><span class="l-unit">${esc(Q.unit || '')}</span></div>
+          ${answered ? '' : `<div class="l-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '←', 0, '확인'].map(k => `<button class="k-opt" data-k="${k}"><b>${k}</b></button>`).join('')}</div><p class="k-small l-alt"><a href="#" id="l-tochoice">보기에서 고를래요</a></p>`}`
+        : `<div class="k-opts l-choices">${Q.choices.map((c, i) => `<button class="k-opt${answered && i === Q.ans ? ' l-ok' : ''}${answered && L.pick === i && i !== Q.ans ? ' l-no' : ''}" data-i="${i}" ${answered || L.cut.includes(i) ? 'disabled' : ''}><b>${esc(c)}</b></button>`).join('')}</div>`;
+      const btn = !answered ? '' : !last ? `<button class="k-primary" id="l-part">다음 질문 (${L.pi + 2}/${P.length})</button>` : passNow ? `<button class="k-primary" id="l-pass">${esc(o.passText || '통과!')}</button>`
+        : `<button class="k-primary" id="l-next" ${wl ? 'disabled' : ''}>${wl ? `${wl}초 뒤 다른 문제` : L.unitOk ? '다음 문제' : '다른 문제'}</button>`;
+      el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-sub">${esc(Q.name)}${Q.kind === 'word' ? ' · 생각 문제' : ''} · ${esc(RTS.LEARN_LEVELS[learnLv()])} · 난이도 ${esc(RTS.learnStepName(o.step || 0))}${multi ? ` · 지문 문제 ${L.pi + 1}/${P.length} (${L.partNeed}개 이상 맞히면 통과)` : ''}${need > 1 ? ` · 연속 정답 ${L.streak}/${need}` : ''}${L.cut.length ? ' · 힌트: 보기 둘을 지웠어요' : ''}</p>
+        ${learnBody(Object.assign({}, Q, { title: L.pi === 0 ? L.U.title : '' }))}${opts}${res}${setRes}
+        <div class="k-go">${btn}<button id="l-close">나중에</button></div>`;
+      bindRead(el, Q);
+      el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => answer(+b.dataset.i); });
+      el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const k = b.dataset.k, v = el.querySelector('.l-numv');
+        if (k === '←') L.typed = L.typed.slice(0, -1); else if (k === '확인') { if (L.typed) answer(-1, +L.typed); return; } else if (L.typed.length < 5) L.typed = (L.typed === '0' ? '' : L.typed) + k;
+        if (v) v.innerHTML = esc(L.typed) || '&nbsp;'; }; });
+      const tc = el.querySelector('#l-tochoice'); if (tc) tc.onclick = e => { e.preventDefault(); L.inp = false; draw(); };
+      const pt = el.querySelector('#l-part'); if (pt) pt.onclick = () => { stopRead(); L.pi++; startPart(); };
+      const pass = el.querySelector('#l-pass'); if (pass) pass.onclick = () => { stopRead(); $('k-learn').hidden = true; o.onPass(); };
       const nx = el.querySelector('#l-next'); if (nx) nx.onclick = next;
-      el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; if (o.onClose) o.onClose(); }; };
+      el.querySelector('#l-close').onclick = () => { stopRead(); clearInterval(app.learnTick); $('k-learn').hidden = true; if (o.onClose) o.onClose(); }; };
     const wl0 = waitLeft(); if (wl0) { // 틀린 뒤 기다리는 중에 다시 열면 남은 시간을 보여 준다
       el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-q">조금 쉬었다가 다시 풀어요.</p><p class="l-res" id="l-wait">${wl0}초 남았어요</p><div class="k-go"><button id="l-close">나중에</button></div>`;
       el.querySelector('#l-close').onclick = () => { clearInterval(app.learnTick); $('k-learn').hidden = true; };
       app.learnTick = setInterval(() => { const w = waitLeft(), t = el.querySelector('#l-wait'); if ($('k-learn').hidden) { clearInterval(app.learnTick); return; } if (w && t) t.textContent = `${w}초 남았어요`; else if (!w) { clearInterval(app.learnTick); next(); } }, 250); return; }
     next(); }
+  app.learnOpen = learnOpen; // 검사·미리 보기용
   // ── 성장 수련(2026-12, src/data/growth.js) ── 빛 = 앎(학습 문제 정답) + 마음(게임 밖 행동 미션, 부모님 확인 문제). 기록 'grow'(기기 옮기기에 포함)
   const growLoad = () => { let g = {}; try { g = JSON.parse(store.get('grow') || '{}') || {}; } catch (e) {} return Object.assign({ light: 0, know: 0, heart: 0, log: [], days: {}, lq: { n: 0, ok: 0 } }, g); };
   const growSave = g => { if (g.log.length > 200) g.log = g.log.slice(-200); const ks = Object.keys(g.days).sort(); while (ks.length > 60) delete g.days[ks.shift()]; store.set('grow', JSON.stringify(g)); };
@@ -892,8 +927,11 @@ RTS.mount = function (root, opts = {}) {
     return { light, ore: Math.min(B.maxOre, B.ore * light), gas: Math.min(B.maxGas, B.gas * light) }; };
   const myRankName = () => RTS.growthRank(growLoad().light).name;
   // 학습 문제 기록: 과목별 맞힌 수(learnStat)·틀린 문제(learnWrong). 캠페인 학습 관문과 로딩 학습이 같이 쓴다
-  function learnRecord(Q, i, tag) { const good = i === Q.ans, p = campLoad(), st = (p.learnStat = p.learnStat || {})[Q.subject] = p.learnStat[Q.subject] || { ok: 0, n: 0 }; st.n++; if (good) st.ok++;
-    if (!good) { (p.learnWrong = p.learnWrong || []).unshift({ at: Date.now(), sub: Q.subject, q: (tag ? `[${tag}] ` : '') + (Q.passage ? '[지문] ' : '') + Q.q, pick: Q.choices[i], ans: Q.choices[Q.ans] }); p.learnWrong.length = Math.min(p.learnWrong.length, 30); }
+  // typed: 숫자판으로 넣은 수(있으면 보기 대신 이것으로 채점). key: 문제 열쇠(지문 세트는 세트 열쇠) — 틀리면 복습용으로 남기고, 맞히면 복습 목록에서 뺀다
+  function learnRecord(Q, i, tag, typed, key) { key = key || Q.key; const good = typed !== undefined ? typed === Q.num : i === Q.ans, p = campLoad(), st = (p.learnStat = p.learnStat || {})[Q.subject] = p.learnStat[Q.subject] || { ok: 0, n: 0 }; st.n++; if (good) st.ok++;
+    const pick = typed !== undefined ? typed + (Q.unit || '') + ' (직접 입력)' : Q.choices[i];
+    if (!good) { (p.learnWrong = p.learnWrong || []).unshift({ at: Date.now(), sub: Q.subject, key, q: (tag ? `[${tag}] ` : '') + (Q.passage ? '[지문] ' : '') + Q.q, pick, ans: Q.choices[Q.ans] }); p.learnWrong.length = Math.min(p.learnWrong.length, 30); }
+    else if (key && p.learnWrong) for (const w of p.learnWrong) if (w.key === key) delete w.key;
     campSave(p); if (good) growKnow(1); return good; }
 
   // ── 로딩 학습(2026-12) ── 기다리는 동안(지형 굽기, 둘이 하기 상대 기기 준비·입력 기다림) 문제를 낸다.
@@ -918,20 +956,24 @@ RTS.mount = function (root, opts = {}) {
   function lqOpen() { const el = document.createElement('div'); el.className = 'k-lq'; el.id = 'k-lq'; $('k-stage').appendChild(el); LQ.el = el; LQ.done = false; if (!app.net) app.lqHold = true; unlock(); lqNext(); }
   function lqClose(silent) { clearTimeout(LQ.nt); if (LQ.el) LQ.el.remove(); LQ.el = null; app.lqHold = false;
     if (!silent && LQ.n) { const g = growLoad(); g.lq = g.lq || { n: 0, ok: 0 }; g.lq.n += LQ.n; g.lq.ok += LQ.ok; growSave(g); notice(`${RTS.STORY.loadName} ${LQ.ok}/${LQ.n}${LQ.ok ? ` · 앎의 빛 +${LQ.ok}` : ''}`, 'ok', 4000); LQ.n = LQ.ok = 0; } }
-  function lqNext() { const G = LQ.G, st = G && G.camp ? learnStepOf(G.camp.id, G.camp.level) : 0; LQ.Q = RTS.loadQuestion(learnLv(), lqLeft(), null, st) || RTS.loadQuestion(learnLv(), 6000, null, st); LQ.pick = undefined; lqDraw(); }
+  function lqNext() { const G = LQ.G, st = G && G.camp ? learnStepOf(G.camp.id, G.camp.level) : 0, ex = { seen: learnSeenKeys(), review: learnReviewKeys() };
+    const U = RTS.loadQuestion(learnLv(), lqLeft(), null, st, ex) || RTS.loadQuestion(learnLv(), 6000, null, st, ex); learnSeenAdd(U.key);
+    LQ.U = U; LQ.parts = U.parts || [U]; LQ.pi = 0; LQ.Q = Object.assign({ tier: U.tier }, LQ.parts[0]); LQ.pick = undefined; lqDraw(); }
+  const lqMore = () => LQ.parts && LQ.pi < LQ.parts.length - 1;
+  function lqPart() { stopRead(); LQ.pi++; LQ.Q = Object.assign({ tier: LQ.U.tier }, LQ.parts[LQ.pi]); LQ.pick = undefined; lqDraw(); }
   function lqTick() { const el = LQ.el; if (!el) return; const bar = el.querySelector('.lq-bar i'), hd = el.querySelector('.lq-state'), now = performance.now();
     if (bar) bar.style.width = Math.min(100, (now - LQ.t0) / Math.max(1, LQ.est) * 100) + '%';
     if (hd) hd.textContent = LQ.loading ? `화면 준비 중 · ${Math.round((now - LQ.t0) / 1000)}초` : '준비 끝! 출격할 수 있어요';
-    if (!LQ.loading && !LQ.done) { LQ.done = true; lqDraw(); if (LQ.pick !== undefined || !LQ.Q) lqClose(); else if (app.net) LQ.nt = setTimeout(() => { if (LQ.el && LQ.pick === undefined) lqClose(); }, 8000); } }
+    if (!LQ.loading && !LQ.done) { LQ.done = true; lqDraw(); if ((LQ.pick !== undefined && !lqMore()) || !LQ.Q) lqClose(); else if (app.net) LQ.nt = setTimeout(() => { if (LQ.el && LQ.pick === undefined) lqClose(); }, 8000); } }
   function lqDraw() { const el = LQ.el, Q = LQ.Q; if (!el || !Q) return; const p = LQ.pick, ok = p === Q.ans;
-    el.innerHTML = `<div class="lq-head"><b>📡 ${esc(RTS.STORY.loadName)}</b><span>${esc(Q.tier.name)} · ${esc(Q.name)}</span><button class="lq-x" title="닫기">✕</button></div>
+    el.innerHTML = `<div class="lq-head"><b>📡 ${esc(RTS.STORY.loadName)}</b><span>${esc(Q.tier.name)} · ${esc(Q.name)}${LQ.parts && LQ.parts.length > 1 ? ` · 지문 ${LQ.pi + 1}/${LQ.parts.length}` : ''}</span><button class="lq-x" title="닫기">✕</button></div>
       <div class="lq-bar"><i></i></div><p class="lq-state"></p>
-      ${Q.passage ? `<div class="l-passage">${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)}</p>
+      ${learnBody(Object.assign({}, Q, { title: LQ.pi === 0 && LQ.U ? LQ.U.title : '' }))}
       <div class="lq-ch">${Q.choices.map((c, i) => `<button class="k-opt${p !== undefined && i === Q.ans ? ' l-ok' : ''}${p === i && !ok ? ' l-no' : ''}" data-i="${i}" ${p !== undefined ? 'disabled' : ''}><b>${esc(c)}</b></button>`).join('')}</div>
-      ${p === undefined ? (LQ.done ? '<div class="k-go"><button class="lq-skip">건너뛰고 출격</button></div>' : '') : `<p class="l-res ${ok ? 'ok' : 'no'}">${ok ? '해독 성공! ' : `정답은 「${esc(Q.choices[Q.ans])}」. `}${esc(Q.why)}</p>${LQ.done ? '<div class="k-go"><button class="k-primary lq-go">출격!</button></div>' : `<p class="k-small lq-wait">${LQ.ok}/${LQ.n} · 다음 신호를 받는 중…</p>`}`}`;
-    el.querySelector('.lq-x').onclick = () => lqClose(); const sk = el.querySelector('.lq-skip'); if (sk) sk.onclick = () => lqClose(); const go = el.querySelector('.lq-go'); if (go) go.onclick = () => lqClose();
-    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (LQ.pick !== undefined) return; const i = +b.dataset.i; LQ.pick = i; LQ.n++; const good = learnRecord(Q, i, '로딩'); if (good) LQ.ok++; app.sfx(good ? 'research' : 'warn'); lqDraw();
-      if (!LQ.done) LQ.nt = setTimeout(() => { if (!LQ.el) return; if (LQ.loading) lqNext(); else lqDraw(); }, good ? 2200 : 4500); });
+      ${p === undefined ? (LQ.done ? '<div class="k-go"><button class="lq-skip">건너뛰고 출격</button></div>' : '') : `<p class="l-res ${ok ? 'ok' : 'no'}">${ok ? '해독 성공! ' : `정답은 「${esc(Q.choices[Q.ans])}」. `}${esc(Q.why)}</p>${LQ.done ? `<div class="k-go">${lqMore() ? '<button class="lq-part">다음 질문</button>' : ''}<button class="k-primary lq-go">출격!</button></div>` : `<p class="k-small lq-wait">${LQ.ok}/${LQ.n} · ${lqMore() ? '같은 지문의 다음 질문…' : '다음 신호를 받는 중…'}</p>`}`}`;
+    el.querySelector('.lq-x').onclick = () => { stopRead(); lqClose(); }; const sk = el.querySelector('.lq-skip'); if (sk) sk.onclick = () => lqClose(); const go = el.querySelector('.lq-go'); if (go) go.onclick = () => lqClose(); const pq = el.querySelector('.lq-part'); if (pq) pq.onclick = () => lqPart(); bindRead(el, Q);
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (LQ.pick !== undefined) return; const i = +b.dataset.i; LQ.pick = i; LQ.n++; const good = learnRecord(Q, i, '로딩', undefined, LQ.U && LQ.U.key); if (good) LQ.ok++; app.sfx(good ? 'research' : 'warn'); lqDraw();
+      if (!LQ.done) LQ.nt = setTimeout(() => { if (!LQ.el) return; if (LQ.loading) { if (lqMore()) lqPart(); else lqNext(); } else lqDraw(); }, good ? 2200 : 4500); });
     lqTick(); }
 
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다

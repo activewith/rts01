@@ -98,7 +98,7 @@ RTS.LEARN_BANK.mind = [
 RTS.LOADQ = {
   tiers: [
     { max: 3500, id: 'none' },
-    { max: 11000, id: 'flash', name: '번개 해독', sub: 'math', step: -.7, noPassage: true },
+    { max: 11000, id: 'flash', name: '번개 해독', sub: 'math', step: -.7, noPassage: true, calcOnly: true }, // 짧으니 계산 문제만
     { max: 26000, id: 'normal', name: '신호 해독', sub: 'mix', step: 0, noPassage: true },
     { max: Infinity, id: 'long', name: '긴 신호 해독', sub: 'mix', step: .3, passage: .6 },
   ],
@@ -107,6 +107,6 @@ RTS.LOADQ = {
 };
 RTS.loadTier = ms => RTS.LOADQ.tiers.find(t => ms <= t.max);
 // 학습 수준 lv, 남은 예상 시간 ms, 캠페인 단계 st(있으면 더함) → 문제
-RTS.loadQuestion = function (lv, ms, rnd, st) { const T = RTS.loadTier(ms); if (!T || T.id === 'none') return null;
+RTS.loadQuestion = function (lv, ms, rnd, st, ex) { const T = RTS.loadTier(ms); if (!T || T.id === 'none') return null; // ex: 더 넘길 learnQuestion 옵션(seen·review)
   const s = Math.max(-1, Math.min(1, T.step + (st || 0) * .5));
-  const Q = RTS.learnQuestion(T.sub, lv, rnd, s, { noPassage: T.noPassage, passage: T.passage }); Q.tier = T; return Q; };
+  const Q = RTS.learnQuestion(T.sub, lv, rnd, s, Object.assign({ noPassage: T.noPassage, passage: T.passage, calcOnly: T.calcOnly }, ex)); Q.tier = T; return Q; };

@@ -159,24 +159,54 @@ RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0
 RTS.learnStepName = s => RTS.LEARN_STEP.names.find(x => s < x[0])[1];
 // 단계만큼 치우친 정수 뽑기: s>0이면 범위의 위쪽, s<0이면 아래쪽으로(최대 범위의 절반만큼)
 RTS.learnRi = (R, s) => (a, b) => { let u = R(); const k = Math.max(-1, Math.min(1, s || 0)) * .5; u = k >= 0 ? k + u * (1 - k) : u * (1 + k); return a + Math.min(b - a, Math.floor(u * (b - a + 1))); };
-RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {}; // opt.noPassage: 지문 문항 빼기, opt.passage: 그 확률로 지문 문항 고르기(있으면)
-  const R = rnd || Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), S = RTS.LEARN_STEP, st = Math.max(-1, Math.min(1, step || 0));
+// 문제 고르기 비율(2026-12-16 개편): 수학 중 사고형 문장제(word), 국어·통합교과 중 긴 지문 세트(set), 틀린 문제 복습(review),
+//   최근 낸 문장제 틀은 이만큼 건너뛴다(recentWord). 문항·세트는 opt.seen(최근 출제 열쇠, 오래된 것부터)에 있으면 피한다.
+RTS.LEARN_MIX = { word: .6, set: .35, review: .25, recentWord: 6 };
+// opt: noPassage(지문 빼기), passage(그 확률로 지문 문항·세트), calcOnly(수학은 계산 문제만), seen(최근 출제 열쇠), review(복습할 열쇠), input(문장제를 숫자판으로 낼 확률), word·set(비율 덮어쓰기)
+// 돌려주는 값: { subject, name, q, passage?, choices, ans, why, key, kind?('calc'|'word'|'item'|'set'), num?·unit?·input?(숫자 답), parts?(지문 세트: 문제 여럿, 첫 문제가 겉 값) }
+RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {};
+  const R = rnd || Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), S = RTS.LEARN_STEP, st = Math.max(-1, Math.min(1, step || 0)), MX = RTS.LEARN_MIX;
   let lv = Math.max(0, Math.min(3, level | 0)); // 한 수준 위·아래 문제 섞기
   if (st > S.up && lv < 3 && R() < (st - S.up) * S.mix) lv++; else if (st < -S.down && lv > 0 && R() < (-st - S.down) * S.mix) lv--;
   const mixW = [['math', .35], ['ko', .25], ['life', .2], ['mind', .2]].filter(x => RTS.LEARN_BANK[x[0]] || x[0] === 'math'); // 'mix' = 마음(인성) 문항까지 섞기(growth.js)
   const pickMix = () => { let u = R() * mixW.reduce((a, x) => a + x[1], 0); for (const x of mixW) { if ((u -= x[1]) < 0) return x[0]; } return 'math'; };
   const sub = subject === 'mix' ? pickMix() : subject === 'any' || !RTS.LEARN_SUBJECTS[subject] ? ['math', 'ko', 'life'][ri(0, 2)] : subject;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  if (sub === 'math') { const gens = RTS.LEARN_MATH[lv], [q, ans, why, o] = gens[ri(0, gens.length - 1)](RTS.learnRi(R, st)), fmt = (o && o.fmt) || String, ok = (o && o.ok) || (v => v >= 0);
-    const wrong = new Set(); const near = [1, 2, 10, -1, -2, -10, 3, 5, -3, 20, -4, 4]; for (const d of shuffle(near.slice())) { const v = ans + d; if (ok(v) && v !== ans) wrong.add(v); if (wrong.size >= 3) break; }
-    const choices = shuffle([ans, ...wrong].map(fmt)); const a0 = fmt(ans);
-    return { subject: sub, name: RTS.LEARN_SUBJECTS[sub], q, choices, ans: choices.indexOf(a0), why }; }
-  // 국어·통합교과: 수준에 맞는 문항. 없으면 가까운 수준
-  const bank = RTS.LEARN_BANK[sub]; let pool = bank.filter(x => lv >= x.lv[0] && lv <= x.lv[1]); if (!pool.length) pool = bank;
+  const pk = a => a[Math.floor(R() * a.length)];
+  const seen = opt.seen || [], seenSet = new Set(seen), recentW = new Set(seen.slice(-MX.recentWord));
+  const fresh = (pool, key) => { const f = pool.filter(x => !seenSet.has(key(x))); return f.length ? f : pool; };
+  const revKeys = R() < MX.review ? (opt.review || []) : [];
+  const name = RTS.LEARN_SUBJECTS[sub];
+  // 수 답 → 보기 4개: 흔한 오답(trap) 먼저, 모자라면 가까운 수
+  const numChoices = (ans, traps, fmt, ok) => { const wrong = new Set(); for (const v of shuffle((traps || []).slice())) { if (Number.isInteger(v) && ok(v) && v !== ans) wrong.add(v); if (wrong.size >= 2) break; }
+    for (const d of shuffle([1, 2, 10, -1, -2, -10, 3, 5, -3, 20, -4, 4])) { if (wrong.size >= 3) break; const v = ans + d; if (ok(v) && v !== ans) wrong.add(v); }
+    const choices = shuffle([ans, ...wrong].map(fmt)); return { choices, ans: choices.indexOf(fmt(ans)) }; };
+  const itemChoices = (a, w) => { const choices = shuffle([a, ...shuffle(w.slice()).slice(0, 3)]); return { choices, ans: choices.indexOf(a) }; };
+  if (sub === 'math') { const words = RTS.LEARN_WORD && RTS.LEARN_WORD[lv];
+    const revW = words ? revKeys.filter(k => k.startsWith(`w${lv}:`)).map(k => words.find(g => `w${lv}:${g.id}` === k)).filter(Boolean) : [];
+    if (words && !opt.calcOnly && (revW.length || R() < (opt.word === undefined ? MX.word : opt.word))) {
+      let cands = words.filter(g => !recentW.has(`w${lv}:${g.id}`)); if (!cands.length) cands = words; const g = revW.length ? pk(revW) : pk(cands);
+      const o = g.f(RTS.learnRi(R, st), pk), key = `w${lv}:${g.id}`;
+      if (typeof o.a === 'number') { const u = o.unit || '', c = numChoices(o.a, o.trap, v => v + u, v => v > 0);
+        return { subject: sub, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word', num: o.a, unit: u, input: R() < (opt.input || 0) }; }
+      const c = itemChoices(o.a, o.w); return { subject: sub, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word' }; }
+    const gens = RTS.LEARN_MATH[lv], gi = ri(0, gens.length - 1), [q, ans, why, o] = gens[gi](RTS.learnRi(R, st)), fmt = (o && o.fmt) || String, ok = (o && o.ok) || (v => v >= 0);
+    const c = numChoices(ans, [], fmt, ok);
+    return { subject: sub, name, q, choices: c.choices, ans: c.ans, why, key: `m${lv}:${gi}`, kind: 'calc' }; }
+  // 긴 지문 세트(국어·통합교과): 지문 하나에 문제 여럿
+  const sets = RTS.LEARN_SETS && !opt.noPassage ? RTS.LEARN_SETS.filter(x => x.sub === sub && lv >= x.lv[0] && lv <= x.lv[1]) : [];
+  const revS = sets.filter(x => revKeys.includes('set:' + x.id));
+  if (sets.length && (revS.length || R() < (opt.passage ? opt.passage * .7 : opt.set === undefined ? MX.set : opt.set))) {
+    const T = revS.length ? pk(revS) : pk(fresh(sets, x => 'set:' + x.id));
+    const parts = T.qs.map(x => { const c = itemChoices(x.a, x.w); return { subject: sub, name, q: x.q, passage: T.passage, choices: c.choices, ans: c.ans, why: x.why, kind: 'set' }; });
+    return Object.assign({}, parts[0], { parts, key: 'set:' + T.id, title: T.title }); }
+  // 국어·통합교과·마음 문항: 수준에 맞는 문항. 없으면 가까운 수준
+  const bank = RTS.LEARN_BANK[sub], kOf = x => `${sub}:${bank.indexOf(x)}`; let pool = bank.filter(x => lv >= x.lv[0] && lv <= x.lv[1]); if (!pool.length) pool = bank;
   if (st && R() < Math.abs(st)) { const part = pool.filter(x => st > 0 ? x.lv[0] >= lv : x.lv[0] < lv); if (part.length) pool = part; } // 단계에 맞춰 새 문항 / 이어지는 문항
   if (opt.noPassage) { const np = pool.filter(x => !x.passage); if (np.length) pool = np; } else if (opt.passage && R() < opt.passage) { const ps = bank.filter(x => x.passage && lv >= x.lv[0] && lv <= x.lv[1]); if (ps.length) pool = ps; }
-  const it = pool[ri(0, pool.length - 1)], choices = shuffle([it.a, ...shuffle(it.w.slice()).slice(0, 3)]);
-  return { subject: sub, name: RTS.LEARN_SUBJECTS[sub], q: it.q, passage: it.passage, choices, ans: choices.indexOf(it.a), why: it.why };
+  const revI = pool.filter(x => revKeys.includes(kOf(x)));
+  const it = revI.length ? pk(revI) : pk(fresh(pool, kOf)), c = itemChoices(it.a, it.w);
+  return { subject: sub, name, q: it.q, passage: it.passage, choices: c.choices, ans: c.ans, why: it.why, key: kOf(it), kind: 'item' };
 };
 // 미션별 학습 관문 위치: 'before'(출발 전, 통과해야 목표가 보이고 출발할 수 있다) 또는 'after'(성공한 뒤, 통과해야 다음 미션이 열린다).
 // 미션 데이터의 learn이 있으면 그 값, 없으면 묶음 안 순서로 번갈아(1장 전, 2장 후, 3장 전…). 둘이 하기에서는 늘 'before'(대기실에서 두 사람 모두)
