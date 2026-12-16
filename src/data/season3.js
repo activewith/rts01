@@ -5,6 +5,8 @@
 //   빛 탑(p_ltower): 시즌 3에서만 짓는다(campOnly 's3light' — 미션이 팀에 t.camp.s3light를 켠다, RTS.techOk). 둘레 RTS.S3.lightR칸을 밝힌다. 잿빛 웅덩이를 밝히면 파수꾼이 거기서 더 나오지 않는다.
 //   옛 기록판: 지도 표식. 내 유닛이 닿으면 화면이 긴 지문 문제(학습 미션)를 내고, 통과하면 명령 s3act(tab)로 해독된다. 학습 미션을 끈 기기는 바로 해독.
 //   지휘관 결정: 둘 중 하나를 고르는 장면(명령 s3act(choice)). 고른 결과가 다음 장 조건을 바꾼다(정답이 따로 없음).
+// 시작: 특별 작전 마지막 장(포자군락 3장 「여왕의 옛 둥지」) 다시 하기 → 둥지 밑에서 단서 「기억의 열쇠」(SP.CLUES.key) → 시즌 3 오프닝 → 프롤로그.
+//   그 돌이 한별의 빛에 울려 땅속의 파수꾼을 깨운다(사건의 발단). 파수꾼은 열쇠를 가져간 쪽을 '기억 도둑'으로 오해한다. 5장 끝에 견습 지휘관이 열쇠를 첫 기록에게 돌려준다.
 // 이번 묶음: 프롤로그 + 1인 · 개척단 「첫 지휘」 5장. 철갑회·포자군락 1인, 2인, 본편은 다음 묶음.
 (function () {
   const E = RTS.defs.entities, C = () => RTS.camp, K = RTS.S2K, me = 0;
@@ -24,8 +26,9 @@
   if (E.p_worker && !E.p_worker.builds.includes('p_ltower')) E.p_worker.builds.push('p_ltower');
 
   // ════════════ 도구 ════════════
-  RTS.S3 = { title: '광맥전선 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_1', lightR: 7,
-    story: ['첫 빛의 차원문을 지나 돌아온 회색 대지. 대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
+  RTS.S3 = { title: '광맥전선 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7,
+    replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 다시 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(app.js s3SpReplay)
+    story: ['여왕의 옛 둥지 밑에서 찾은 청록 룬의 돌, 「기억의 열쇠」. 견습 지휘관은 그 돌을 품고 회색 대지로 돌아왔다.', '대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
   const res = (G, ore, gas) => { G.teams[me].res.ore += ore; G.teams[me].res.gas += gas || 0; };
   const npc = G => C().npc(G);
   const supply = (G, n) => { const h = C().hq(G, me); if (!h) return; for (let i = 0; i < n; i++) C().building(G, me, 'p_depot', h.x - 4 + i * 3, h.y + 6); };
@@ -90,17 +93,17 @@
 
   // ════════════ 프롤로그 + 1인 · 개척단 「첫 지휘」 5장 ════════════
   const pro = [
-    SOLO({ id: 's3_0', title: '프롤로그 · 빛의 잠', map: 'l3_home', s3intro: true, teams: teams(0),
-      brief: ['차원문을 지나 돌아온 회색 대지. 대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심으려 한다.', '공병으로 빛 탑(건설 → Q)을 지어 북쪽의 잿빛 웅덩이를 밝혀라. 빛 탑은 둘레 7칸을 밝힌다.', '그다음 한별의 마지막 명령을 들어라.'],
+    SOLO({ id: 's3_0', title: '프롤로그 · 빛의 잠', map: 'l3_home', teams: teams(0),
+      brief: ['차원문을 지나 돌아온 회색 대지. 대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심으려 한다. 견습 지휘관의 품에는 옛 둥지에서 찾은 「기억의 열쇠」가 있다.', '공병으로 빛 탑(건설 → Q)을 지어 북쪽의 잿빛 웅덩이를 밝혀라. 빛 탑은 둘레 7칸을 밝힌다.', '그다음 한별의 마지막 명령을 들어라.'],
       setup(G) { const h = C().hq(G, me); supply(G, 2); res(G, 250, 0); if (h) { K.hero(G, h.x + 5, h.y - 5); C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_medic'], h.x + 7, h.y - 6); } G.camp.flags.ash = [[44, 30, 0]]; },
       stages: [
         { say: [[HERO, '견습 지휘관, 잘 따라와 주었다.'], [HERO, '첫 빛에게서 받은 빛을 이 땅에 심는다. 빛 탑을 세워 북쪽 잿빛 웅덩이를 밝혀 봐라.'], [MIR, '공병을 고르고 건설(B) → 빛 탑(Q)이에요!']], marks: both(ashMarks, towerMarks),
           goals: [lightGoal(1, '잿빛 웅덩이 밝히기')] },
         { enter: G => { const u = K.heroOf(G); if (u) RTS.emit(G, 'portalIn', { x: u.x, y: u.y }); },
-          say: [[HERO, '…빛이 뿌리를 내린다. 나도 이 빛과 함께 잠들어야 한다.'], [HERO, '빛이 땅에 다 퍼질 때까지 깨어나지 못할 거다.'], [HERO, '이제 네가 지휘할 차례다. 스스로 결정하고, 결정한 것은 끝까지 책임져라.'], [MIR, '대장님…!'], ['', '— 대장 한별이 빛 속에서 깊은 잠에 든다 —']],
+          say: [[MIR, '지휘관님, 가져온 그 돌… 빛 탑이 켜지자 청록색으로 울려요!'], [HERO, '…기억의 열쇠라고 했지. 이 땅도 그 돌을 알아보는 것 같구나.'], [HERO, '…빛이 뿌리를 내린다. 나도 이 빛과 함께 잠들어야 한다.'], [HERO, '빛이 땅에 다 퍼질 때까지 깨어나지 못할 거다.'], [HERO, '이제 네가 지휘할 차례다. 스스로 결정하고, 결정한 것은 끝까지 책임져라.'], [MIR, '대장님…!'], ['', '— 대장 한별이 빛 속에서 깊은 잠에 든다 —']],
           goals: [{ text: '한별의 마지막 명령 듣기', key: 'slept', test: G => RTS.campStageSec(G) > 18 }] },
         { enter: G => { const u = K.heroOf(G); if (u) { u.inside = u.id; u.order = null; u.path = null; } C().spawnAt(G, npc(G), ['g_sentry', 'g_sentry', 'g_sentry'].slice(0, C().n(G, 3)), 80, 66, (() => { const h = C().hq(G, me); return h ? { x: h.x, y: h.y } : null; })()); },
-          say: [[MIR, '땅이 울려요! 남동쪽에서 돌로 된 기계들이…'], [SENT, '…기억… 도둑… 몰아낸다…'], [MIR, '견습 지휘관님, 명령을 내려 주세요!']], marks: both(ashMarks, towerMarks),
+          say: [[MIR, '땅이 울려요! 남동쪽에서 돌로 된 기계들이…'], [SENT, '…열쇠가… 깨웠다… 열쇠를 가져간… 기억 도둑…'], [MIR, '열쇠라니… 지휘관님이 가져온 그 돌 말이에요?'], [MIR, '견습 지휘관님, 명령을 내려 주세요!']], marks: both(ashMarks, towerMarks),
           goals: [{ text: G => `처음 온 파수꾼 막아 내기 (남은 ${G.ents.filter(e => e.team === npc(G) && !e.dead).length})`, brief: '처음 온 파수꾼 막아 내기', prog: G => [G.ents.some(e => e.team === npc(G) && !e.dead) ? 0 : 1, 1] }] }],
       events: [{ every: .5, scale: false, run: ashTick }],
       win: [[MIR, '막아 냈어요! 그런데 저 기계들은 대체…'], [ME, '(첫 명령을 내린 손이 아직 떨린다.)'], ['', '— 견습 지휘관의 첫 지휘가 시작된다 —']] }),
@@ -123,7 +126,7 @@
         G.camp.flags.ash = [[92, 58, 0], [70, 28, 0]]; G.camp.flags.wardens = C().spawnAt(G, npc(G), ['g_warden', 'g_warden'], 100, 16); C().spawnAt(G, npc(G), ['g_sentry', 'g_sentry'], 98, 20); },
       stages: [
         Object.assign({ say: [[MIR, '기록판이에요! 부대를 보내 해독해요. 글씨가 길지만… 천천히 읽으면 돼요.'], [SENT, '…기억에… 손대지… 마라…']], marks: both(ashMarks, towerMarks) },
-          { goals: [Object.assign(tablet('ruin', 70, 30, '파수꾼의 맹세'), { onRead: G => { RTS.campSay(G, MIR, '읽었어요! "우리는 행성의 기억을 지킨다. 빛을 훔치는 자는 기억을 훔치는 자다."'); RTS.campSay(G, MIR, '파수꾼들은 우리를 도둑으로 오해하고 있어요!'); } })] }),
+          { goals: [Object.assign(tablet('ruin', 70, 30, '파수꾼의 맹세'), { onRead: G => { RTS.campSay(G, MIR, '읽었어요! "우리는 행성의 기억을 지킨다. 빛을 훔치는 자는 기억을 훔치는 자다."'); RTS.campSay(G, MIR, '파수꾼들은 우리를 도둑으로 오해하고 있어요!'); RTS.campSay(G, MIR, '아래에 열쇠 모양 그림이 있어요. 지휘관님이 가진 「기억의 열쇠」랑 똑같아요…'); } })] }),
         { say: [[ME, '(오해라면… 풀어야 한다. 하지만 지금은 길부터 연다.)'], [MIR, '골짜기를 막은 수호 파수꾼 둘을 쓰러뜨려요!']], marks: both(ashMarks, towerMarks, idMarks('wardens', '수호 파수꾼')), goals: [killIds('wardens', '수호 파수꾼 쓰러뜨리기')] }],
       events: [{ every: .5, scale: false, run: ashTick }, { every: 65, from: 100, run: (G, n) => ashSpawn(G, n, n < 3 ? ['g_sentry'] : ['g_sentry', 'g_sentry', 'g_warden'], n < 3 ? 1 : 2) }],
       win: [[SENT, '…도둑이… 아닌가…'], [MIR, '쓰러지면서 그렇게 말했어요. 저 기계들도 사정이 있나 봐요.'], [MIR, '동쪽 능선 너머에서 신호가 와요. …그림자 개척단이에요!']] }),
@@ -166,7 +169,7 @@
         { say: [[MIR, '첫 기록이 멈췄어요. 문 앞 기록판이 열렸어요. 지휘관님이 직접 말을 전해요!']], goals: [Object.assign(tablet('gate', 70, 44, '첫 기록의 시험'), { onRead: G => RTS.campSay(G, ME, '(우리는 기억을 훔치러 온 게 아니다. 빛으로 기억을 밝히러 왔다.)') })] }],
       events: [{ every: .5, scale: false, run: G => { ashTick(G); if (G.camp.stage === 0) for (const id of G.camp.flags.boss || []) { const b = G.byId[id]; if (b && !b.dead) { const mx = RTS.stat(G, b, 'hp'); b.hp = Math.min(mx, b.hp + mx * .05); } } } },
         { every: 60, from: 90, run: (G, n) => ashSpawn(G, n, n < 3 ? ['g_sentry', 'g_sentry'] : ['g_sentry', 'g_warden'], n < 2 ? 1 : 2) }],
-      win: [[FIRST, '…기억을 밝히러 왔다고…'], [FIRST, '오랫동안 어둠 속에서 지켰다. 아무도 기억을 읽어 주지 않아서… 잊힐까 두려웠다.'], [FIRST, '견습 지휘관. 너에게 행성의 첫 기억을 맡긴다. 다른 땅의 파수꾼들에게도 이 말을 전해 다오.'], [MIR, '철갑회 땅과 포자 숲에서도 파수꾼이 깨어났대요… 벨카와 세라에게 알려야 해요!'], ['', '— 시즌 3 「빛의 대지」 개척단 이야기 끝 · 다음 이야기: 철갑회·포자군락 —']] }),
+      win: [[FIRST, '…기억을 밝히러 왔다고…'], [ME, '(품에서 「기억의 열쇠」를 꺼내 첫 기록 앞에 내려놓는다.)'], [FIRST, '…열쇠를… 돌려주는가. 도둑은 열쇠를 돌려주지 않는다.'], [FIRST, '오랫동안 어둠 속에서 지켰다. 아무도 기억을 읽어 주지 않아서… 잊힐까 두려웠다.'], [FIRST, '견습 지휘관. 너에게 행성의 첫 기억을 맡긴다. 다른 땅의 파수꾼들에게도 이 말을 전해 다오.'], [MIR, '철갑회 땅과 포자 숲에서도 파수꾼이 깨어났대요… 벨카와 세라에게 알려야 해요!'], ['', '— 시즌 3 「빛의 대지」 개척단 이야기 끝 · 다음 이야기: 철갑회·포자군락 —']] }),
   ];
   RTS.CAMPAIGN.groups.push(
     { id: 's3pro', kind: 's3pro', s3: true, name: '프롤로그', missions: pro },
@@ -176,9 +179,10 @@
   RTS.S3_NEED = 's2c_5';
   const st5 = RTS.campStatus;
   RTS.campStatus = function (p) { const s = st5(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false), g0 = s.groupOpen, v0 = s.visible;
-    const open = done(RTS.S3_NEED), proDone = open && done('s3_0'); s.s3 = { open, proDone, soloDone: proDone && done('s3_5') };
+    const open = done(RTS.S3_NEED), spDone = open && done(RTS.S3.replay.id), proDone = spDone && done('s3_0'), o0 = s.open; s.s3 = { open, spDone, proDone, soloDone: proDone && done('s3_5') };
     s.groupOpen = g => g.s3 ? open && (g.kind === 's3pro' || (g.kind === 's3solo' && proDone)) : g0(g);
     s.visible = g => g.s3 ? open : v0(g);
+    s.open = id => id === 's3_0' ? spDone : o0(id); // 프롤로그는 특별 작전 다시 하기(단서 찾기) 뒤에
     return s; };
   RTS.S3K = { litAt, towers, ashTick, litN };
 })();

@@ -63,7 +63,13 @@ const cs = fork(0), cr = fork(1); ok(cs.s3fork === 'save' && cr.s3fork === 'rush
 
 // 8. 해금: 시즌 2 최종장(s2c_5) 전에는 보이지 않는다 → 프롤로그 → 개척단 5장
 { const p = { done: {} }; let s = RTS.campStatus(p); ok(!s.visible(P) && !s.s3.open, '처음엔 안 보임');
-  p.done.s2c_5 = { best: 1 }; s = RTS.campStatus(p); ok(s.visible(P) && s.groupOpen(P) && !s.groupOpen(S) && s.open('s3_0'), '시즌 2 끝 → 프롤로그');
+  p.done.s2c_5 = { best: 1 }; s = RTS.campStatus(p); ok(s.visible(P) && s.groupOpen(P) && !s.groupOpen(S) && !s.open('s3_0') && !s.s3.spDone, '시즌 2 끝 → 먼저 특별 작전 다시 하기');
+  p.done[RTS.S3.replay.id] = { best: 0, sp: 1 }; s = RTS.campStatus(p); ok(s.s3.spDone && s.open('s3_0') && !s.open('s3_1'), '단서 찾기 → 프롤로그');
+  ok(RTS.S3.first === 's3_0' && RTS.S3.replay.fac === 'swarm' && RTS.S3.replay.ch === 2, '시작 장면 = 포자군락 3장');
   p.done.s3_0 = { best: 1 }; s = RTS.campStatus(p); ok(s.groupOpen(S) && s.open('s3_1') && !s.open('s3_2') && s.s3.proDone, '프롤로그 → 1장');
   p.done.s3_0 = { best: 1, learn: false }; ok(!RTS.campStatus(p).groupOpen(S), '학습 미션 남으면 안 열림'); }
+// 9. 단서: 특별 작전 마지막 장(포자군락 3장)에 「기억의 열쇠」, 시즌 3 이야기가 그 돌을 잇는다
+{ (0, eval)(fs.readFileSync(path.join(__dirname, '../src/engine/special.js'), 'utf8')); const SP = RTS.SP, Ch = SP.chapter(RTS.S3.replay.fac, RTS.S3.replay.ch);
+  ok(Ch && Ch.id === 's3' && Ch === SP.CHAPTERS.swarm.slice(-1)[0] && SP.CLUES[Ch.clue] && SP.CLUES[Ch.clue].name === '기억의 열쇠', '마지막 장에 단서');
+  ok(RTS.S3.story[0].includes('기억의 열쇠') && RTS.campDef('s3_0').brief[0].includes('기억의 열쇠') && RTS.campDef('s3_5').win.some(l => l[1].includes('기억의 열쇠')), '시즌 3 이야기에 단서'); }
 console.log('시즌 3 검사 통과', n);
