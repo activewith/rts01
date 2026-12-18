@@ -1,6 +1,6 @@
 {
-  "name": "광맥전선",
-  "short_name": "광맥전선",
+  "name": "커맨더 Commander",
+  "short_name": "커맨더",
   "description": "kjh월드 브라우저 RTS",
   "lang": "ko",
   "start_url": "./index.html",

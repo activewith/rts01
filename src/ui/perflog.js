@@ -77,7 +77,7 @@
 
   // 개발자(Claude)에게 붙여 넣을 보고서
   P.report = function (list, set, ver, dev) { const rs = P.pick(list, set, ver), m = P.merge(rs), adv = P.advise(m, set), L = [];
-    L.push(`광맥전선 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
+    L.push(`커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
     L.push(`기기: ${dev.model || '?'} · 코어 ${dev.cores || '?'} · 메모리 ${dev.mem || '?'}GB · GPU ${dev.gpu || '?'} · 계산 측정 ${dev.cpu || '?'}ms · 화면 ${dev.scr} ×${dev.dpr}${dev.app ? ' · 홈 화면 앱' : ''}`);
     L.push(`설정: ` + P.SET_KEYS.map(k => `${k}=${set[k] === false ? '끔' : set[k] ? '켬' : '끔'}`).join(' '));
     if (m) { L.push(`묶은 기록: ${m.games}판 ${m.min}분 · 평균 ${m.fps}fps · 하위 10% ${m.fpsLow}fps · 긴 프레임(50ms+) 분당 ${m.longPerMin} · 멈춤(250ms+) 분당 ${m.stallPerMin}`);
@@ -92,7 +92,7 @@
   const setLine = set => '설정: ' + P.SET_KEYS.map(k => `${k}=${set && set[k] ? '켬' : '끔'}`).join(' ');
   const when = t => new Date(t).toLocaleString('ko-KR');
   P.one = function (r, ver) { const m = P.merge([r]), adv = P.advise(m, r.set || {}), L = [];
-    L.push(`광맥전선 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
+    L.push(`커맨더 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
     L.push(devLine(r.dev || {})); L.push(setLine(r.set));
     L.push(`판: ${r.what || '?'} · 맵 ${r.map || '?'} · ${r.min}분 · 평균 ${r.fps}fps · 하위 10% ${r.fpsLow}fps · 긴 프레임(50ms+) 분당 ${r.longPerMin} · 멈춤(250ms+) 분당 ${r.stallPerMin}`);
     L.push(`프레임 ${r.gap.join('/')}ms(중앙/상위10%/상위1%) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms`);
@@ -102,6 +102,6 @@
     L.push('권고(이 한 판 기준):'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     return L.join('\n'); };
   // items: [{ title, text }] → 붙여 넣을 한 글. 머리에 건수·보낸 기기·메모
-  P.bundle = function (items, head) { const H = [`광맥전선 성능 보고서 묶음 · ${items.length}건 · ${when(Date.now())}`]; if (head) H.push(head);
+  P.bundle = function (items, head) { const H = [`커맨더 성능 보고서 묶음 · ${items.length}건 · ${when(Date.now())}`]; if (head) H.push(head);
     return H.join('\n') + '\n\n' + items.map((it, i) => `■ ${i + 1}. ${it.title}\n${it.text}`).join('\n\n────────\n\n'); };
 })();
