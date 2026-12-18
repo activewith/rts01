@@ -9,8 +9,13 @@
 RTS.LEARN_SUBJECTS.mind = '마음';
 
 // ── 세계관(화면 문구). 전체 이야기는 프로젝트 문서 「광맥전선-이야기.md」 ──
+// 게임 이름(2026-12-18, 「광맥전선」에서 바꿈): 계급이 오르면 첫 화면 제목도 자란다.
+//   리틀 커맨더(견습·정찰) → 영 커맨더(분대장·소대장) → 커맨더(중대장·지휘관) → 그랜드 커맨더(빛의 지휘관)
+RTS.BRAND = '커맨더';
+RTS.TITLES = [[0, 'Little Commander', '리틀 커맨더'], [2, 'Young Commander', '영 커맨더'], [4, 'Commander', '커맨더'], [6, 'Grand Commander', '그랜드 커맨더']];
+RTS.titleOf = rankI => { const T = RTS.TITLES; let i = 0; while (i + 1 < T.length && rankI >= T[i + 1][0]) i++; return { i, en: T[i][1], ko: T[i][2], nextRank: T[i + 1] ? T[i + 1][0] : null }; };
 RTS.STORY = {
-  title: '광맥전선',
+  title: '커맨더',
   tag: '빛을 모으는 견습 지휘관의 이야기',
   intro: [
     '회색 대지 깊은 곳의 광석과 에테르는 행성이 오래 쌓아 온 기억이 굳은 것이다.',
