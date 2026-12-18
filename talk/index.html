@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>소리 놀이</title>
+<meta name="theme-color" content="#ffd6e7">
+<style>
+:root{--sky:#ffe9f2;--pink:#ff6fa5;--ink:#4a2a3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif;touch-action:none}
+#stage{position:fixed;inset:0}
+svg{display:block;width:100%;height:100%}
+#fx{position:fixed;inset:0;pointer-events:none}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(#ffe0ee,#fff4d6);z-index:5;text-align:center;padding:20px}
+#start h1{margin:0;font-size:clamp(34px,7vw,60px);color:var(--pink)}
+#start p{margin:0;font-size:18px;max-width:30em;line-height:1.5}
+#go{font:inherit;font-size:34px;border:0;border-radius:999px;padding:22px 56px;background:var(--pink);color:#fff;box-shadow:0 8px 0 #d94b84}
+#go:active{transform:translateY(6px);box-shadow:0 2px 0 #d94b84}
+#bar{position:fixed;top:8px;right:8px;display:flex;gap:6px;z-index:4;opacity:.55}
+#bar button{font:inherit;font-size:15px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-width:44px;min-height:44px}
+#meter{position:fixed;left:12px;top:14px;width:16px;height:120px;border-radius:10px;background:#ffffffaa;z-index:4;overflow:hidden}
+#meter i{position:absolute;left:0;right:0;bottom:0;background:var(--pink);height:0}
+#meter b{position:absolute;left:0;right:0;height:2px;background:#4a2a3a}
+#msg{position:fixed;left:0;right:0;bottom:4%;text-align:center;font-size:clamp(26px,6vw,48px);color:var(--pink);z-index:3;pointer-events:none;text-shadow:0 3px 0 #fff}
+#end{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff4d6;z-index:6;text-align:center;font-size:24px;padding:20px}
+#end button{font:inherit;font-size:20px;border:0;border-radius:16px;padding:14px 24px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #e8c98a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="fx"></canvas>
+<div id="meter" hidden><i></i><b></b></div>
+<div id="msg"></div>
+<div id="bar" hidden>
+  <button id="b-next" title="다른 놀이">▶</button>
+  <button id="b-less" title="덜 민감하게">－</button>
+  <button id="b-more" title="더 민감하게">＋</button>
+  <button id="b-say" title="말소리 켜기/끄기">🔈</button>
+</div>
+<div id="start">
+  <h1>소리 내면 움직여요</h1>
+  <p>"아!", "빠!" 아무 소리나 내면 풍선이 커지고, 자동차가 달리고, 강아지가 뛰어요.<br>옆에서 어른이 먼저 소리 내 주세요.</p>
+  <button id="go">시작!</button>
+  <p id="note" style="font-size:14px;opacity:.7">마이크를 허락해 주세요. 소리는 저장되지 않아요.</p>
+</div>
+<div id="end"><div style="font-size:64px">🌙</div><div>오늘 놀이 끝!<br>이제 같이 이야기해요</div><button id="again">조금 더 (보호자)</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage'), msg = $('msg');
+const PLAY_MIN = 5;               // 한 번에 5분
+let AC, an, buf, floor = 0.01, sens = 1, useMic = false, touching = false, sayOn = true;
+let quietUntil = 0, level = 0, loud = false, scene = 0, S = null, t0 = 0, lastT = 0;
+
+// ── 말소리: 성공하면 단어를 또박또박 들려준다 ──
+const voices = () => (speechSynthesis.getVoices() || []).filter(v => /ko/i.test(v.lang));
+function say(t) { if (!sayOn || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = .8; u.pitch = 1.3; quietUntil = performance.now() + 400 + t.length * 260; u.onend = () => quietUntil = performance.now() + 300; const v = voices()[0]; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} }
+
+// ── 효과음 ──
+function tone(f1, f2, d, type = 'sine', vol = .25) { if (!AC) return; quietUntil = Math.max(quietUntil, performance.now() + d * 1000 + 250); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f1, n); o.frequency.exponentialRampToValueAtTime(f2, n + d); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d); }
+function pop() { if (!AC) return; quietUntil = Math.max(quietUntil, performance.now() + 900); const n = AC.currentTime, b = AC.createBuffer(1, AC.sampleRate * .25, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = .6; s.connect(g).connect(AC.destination); s.start(n); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, f, .25, 'triangle', .18), 150 + i * 110)); }
+
+// ── 색종이 ──
+const fx = $('fx'), cx = fx.getContext('2d'); let bits = [];
+function size() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', size); size();
+function confetti(x, y, n = 70) { const C = ['#ff6fa5', '#ffc93c', '#6ad0ff', '#8be38b', '#b78cff']; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9; bits.push({ x: x * devicePixelRatio, y: y * devicePixelRatio, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: 6 + Math.random() * 8, c: C[i % C.length], life: 90 + Math.random() * 40, rot: Math.random() * 6 }); } }
+function drawFx() { cx.clearRect(0, 0, fx.width, fx.height); bits = bits.filter(b => b.life-- > 0); for (const b of bits) { b.vy += .35; b.x += b.vx; b.y += b.vy; b.rot += .2; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.rot); cx.fillStyle = b.c; cx.globalAlpha = Math.min(1, b.life / 30); cx.fillRect(-b.r / 2, -b.r / 3, b.r, b.r * .66); cx.restore(); } }
+
+// ── 놀이 세 가지 ──
+const COLORS = ['#ff6fa5', '#ffc93c', '#6ad0ff', '#8be38b', '#b78cff', '#ff8a5c'];
+const SCENES = [
+  { name: '풍선', word: '풍선 펑!', make() {
+      this.v = 0; this.c = COLORS[Math.floor(Math.random() * COLORS.length)];
+      stage.innerHTML = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+        <rect width="400" height="300" fill="#ffe9f2"/><circle cx="60" cy="60" r="26" fill="#fff" opacity=".8"/><circle cx="330" cy="50" r="18" fill="#fff" opacity=".8"/>
+        <path id="str" d="M200 300 Q195 270 200 240" stroke="#c98aa5" stroke-width="2" fill="none"/>
+        <g id="bal" transform="translate(200 200) scale(.35)"><ellipse cx="0" cy="-60" rx="62" ry="74" fill="${this.c}"/><path d="M-8 12 L8 12 L0 2Z" fill="${this.c}"/>
+        <ellipse cx="-24" cy="-96" rx="12" ry="20" fill="#fff" opacity=".45"/>
+        <circle cx="-20" cy="-64" r="7" fill="#4a2a3a"/><circle cx="20" cy="-64" r="7" fill="#4a2a3a"/>
+        <ellipse id="mouth" cx="0" cy="-36" rx="10" ry="4" fill="#4a2a3a"/></g></svg>`;
+      this.bal = $('bal'); this.mouth = $('mouth'); },
+    step(dt) { if (loud) this.v += dt * .28 * (0.6 + Math.min(level, 2)); else this.v = Math.max(0, this.v - dt * .04);
+      const s = .35 + this.v * 1.15, y = 200 - this.v * 40; this.bal.setAttribute('transform', `translate(200 ${y}) scale(${s})`);
+      $('str').setAttribute('d', `M200 300 Q195 ${270 - this.v * 20} 200 ${y + 12 * s}`);
+      this.mouth.setAttribute('ry', loud ? 14 : 4);
+      if (this.v >= 1) { const r = this.bal.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 3, 90); pop(); say('펑! 풍선 펑!'); win('펑!'); return true; } } },
+  { name: '자동차', word: '빠방', make() {
+      this.x = 0; this.c = COLORS[Math.floor(Math.random() * COLORS.length)];
+      stage.innerHTML = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+        <rect width="400" height="300" fill="#dff3ff"/><circle cx="340" cy="60" r="30" fill="#ffd84d"/>
+        <path d="M0 190 Q100 150 200 185 T400 175 V300 H0Z" fill="#9be29b"/><rect y="215" width="400" height="50" fill="#8a8f99"/>
+        ${[20, 90, 160, 230, 300, 370].map(x => `<rect x="${x}" y="238" width="34" height="5" rx="2" fill="#fff"/>`).join('')}
+        <g transform="translate(360 150)"><rect x="0" y="0" width="5" height="70" fill="#6b4a3a"/><path d="M5 2 L36 12 L5 24Z" fill="#ff6fa5"/></g>
+        <g id="car" transform="translate(10 180)"><rect x="0" y="16" width="86" height="30" rx="12" fill="${this.c}"/><path d="M16 18 Q24 0 44 0 L58 0 Q70 0 76 18Z" fill="${this.c}"/>
+        <rect x="30" y="5" width="16" height="12" rx="3" fill="#e6f6ff"/><rect x="50" y="5" width="16" height="12" rx="3" fill="#e6f6ff"/>
+        <g id="w1" transform="translate(20 46)"><circle r="11" fill="#333"/><rect x="-2" y="-9" width="4" height="18" fill="#bbb"/></g>
+        <g id="w2" transform="translate(68 46)"><circle r="11" fill="#333"/><rect x="-2" y="-9" width="4" height="18" fill="#bbb"/></g>
+        <g id="puff" opacity="0"><circle cx="-8" cy="38" r="7" fill="#ddd"/><circle cx="-18" cy="32" r="5" fill="#eee"/></g></g></svg>`;
+      this.car = $('car'); this.rot = 0; this.honk = 0; },
+    step(dt) { const sp = loud ? dt * .22 * (0.6 + Math.min(level, 2)) : 0; this.x = Math.min(1, this.x + sp); this.rot += sp * 2400;
+      const bob = loud ? Math.sin(performance.now() / 60) * 1.5 : 0;
+      this.car.setAttribute('transform', `translate(${10 + this.x * 270} ${180 + bob})`);
+      $('w1').setAttribute('transform', `translate(20 46) rotate(${this.rot})`); $('w2').setAttribute('transform', `translate(68 46) rotate(${this.rot})`);
+      $('puff').setAttribute('opacity', loud ? 1 : 0);
+      if (loud && performance.now() - this.honk > 2600) { this.honk = performance.now(); tone(440, 430, .18, 'square', .08); setTimeout(() => tone(440, 430, .18, 'square', .08), 220); }
+      if (this.x >= 1) { const r = this.car.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 80); pop(); say('빠방! 도착!'); win('빠방!'); return true; } } },
+  { name: '강아지', word: '멍멍', make() {
+      this.n = 0; this.jump = 0; this.cool = 0;
+      stage.innerHTML = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+        <rect width="400" height="300" fill="#fff4d6"/><rect y="230" width="400" height="70" fill="#b5e08f"/>
+        <g id="bones">${[0, 1, 2].map(i => `<g transform="translate(${120 + i * 80} 40)" opacity=".2" id="bn${i}"><rect x="-18" y="-5" width="36" height="10" rx="5" fill="#fff" stroke="#c9a27a" stroke-width="2"/><circle cx="-18" cy="-5" r="6" fill="#fff" stroke="#c9a27a" stroke-width="2"/><circle cx="-18" cy="5" r="6" fill="#fff" stroke="#c9a27a" stroke-width="2"/><circle cx="18" cy="-5" r="6" fill="#fff" stroke="#c9a27a" stroke-width="2"/><circle cx="18" cy="5" r="6" fill="#fff" stroke="#c9a27a" stroke-width="2"/></g>`).join('')}</g>
+        <g id="dog" transform="translate(200 230)"><ellipse cx="0" cy="-34" rx="46" ry="30" fill="#f2c28b"/>
+        <g id="tail"><path d="M40 -44 Q66 -70 58 -86" stroke="#d9a066" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+        <rect x="-34" y="-12" width="14" height="14" rx="6" fill="#d9a066"/><rect x="20" y="-12" width="14" height="14" rx="6" fill="#d9a066"/>
+        <circle cx="-38" cy="-76" r="32" fill="#f2c28b"/><ellipse cx="-64" cy="-82" rx="12" ry="22" fill="#a86b3c"/><ellipse cx="-12" cy="-82" rx="12" ry="22" fill="#a86b3c"/>
+        <circle cx="-48" cy="-80" r="5" fill="#333"/><circle cx="-28" cy="-80" r="5" fill="#333"/><ellipse cx="-38" cy="-66" rx="7" ry="5" fill="#333"/>
+        <ellipse id="tongue" cx="-38" cy="-54" rx="6" ry="0" fill="#ff7c9c"/></g></svg>`;
+      this.dog = $('dog'); },
+    step(dt) { this.cool -= dt; if (loud && this.cool <= 0 && this.jump <= 0) { this.jump = 1; this.cool = .9; this.n++; tone(700, 1100, .15, 'triangle', .2); setTimeout(() => tone(900, 600, .15, 'triangle', .2), 160); if (this.n < 3) say('멍멍!'); const b = $('bn' + (this.n - 1)); if (b) b.setAttribute('opacity', 1); }
+      this.jump = Math.max(0, this.jump - dt * 1.6); const h = Math.sin(this.jump * Math.PI) * 70;
+      this.dog.setAttribute('transform', `translate(200 ${230 - h})`);
+      $('tail').setAttribute('transform', `rotate(${Math.sin(performance.now() / (loud || this.jump ? 60 : 300)) * 18} 40 -44)`);
+      $('tongue').setAttribute('ry', loud || this.jump > 0 ? 9 : 0);
+      if (this.n >= 3 && this.jump <= 0) { const r = this.dog.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 80); pop(); say('멍멍! 강아지 좋아!'); win('멍멍!'); return true; } } },
+];
+let wait = 0;
+function win(t) { msg.textContent = t; wait = 2.6; }
+function load(i) { scene = (i + SCENES.length) % SCENES.length; S = SCENES[scene]; S.make(); msg.textContent = ''; }
+
+// ── 소리 크기 재기: 처음 1초 조용한 소리를 바닥으로 잡고, 그보다 확실히 크면 "소리 냄" ──
+function readLevel() { if (!an) return 0; an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); }
+let cal = [], calUntil = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000 || 0); lastT = now;
+  let rms = useMic ? readLevel() : 0;
+  if (useMic && now < calUntil) { cal.push(rms); floor = cal.reduce((a, b) => a + b, 0) / cal.length; }
+  else if (useMic && !loud) floor = floor * .998 + rms * .002;   // 주변 소음에 천천히 맞춘다(차 안 등)
+  const th = Math.max(.012, floor * 2.6) / sens;
+  level = useMic ? rms / th : 0; loud = touching || (useMic && now >= calUntil && now >= quietUntil && level > 1);
+  const m = $('meter'); m.querySelector('i').style.height = Math.min(100, level * 50) + '%'; m.querySelector('b').style.bottom = '50%';
+  if (wait > 0) { wait -= dt; if (wait <= 0) load(scene + 1); } else if (S && S.step(dt)) {}
+  drawFx();
+  if (t0 && now - t0 > PLAY_MIN * 60000) { $('end').style.display = 'flex'; t0 = 0; }
+  requestAnimationFrame(frame);
+}
+
+async function start() {
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); await AC.resume(); } catch (e) {}
+  try { const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    const src = AC.createMediaStreamSource(st); an = AC.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize); src.connect(an); useMic = true;
+  } catch (e) { useMic = false; }
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  try { await navigator.wakeLock.request('screen'); } catch (e) {}
+  $('start').style.display = 'none'; $('bar').hidden = false; $('meter').hidden = !useMic;
+  calUntil = performance.now() + 1000; t0 = performance.now(); load(0);
+  msg.textContent = useMic ? '아!' : '마이크가 없어서 화면을 누르면 움직여요'; setTimeout(() => { if (msg.textContent.length > 3) msg.textContent = ''; }, 3000);
+  say(useMic ? '아! 해 볼까?' : '');
+}
+$('go').onclick = start;
+// 게임이 내는 말소리·효과음은 quietUntil 동안 듣지 않는다(자기 소리에 반응하지 않게)
+addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (!useMic) touching = true; });
+addEventListener('pointerup', () => touching = false); addEventListener('pointercancel', () => touching = false);
+$('b-next').onclick = () => load(scene + 1);
+$('b-more').onclick = () => { sens = Math.min(4, sens * 1.4); msg.textContent = '더 잘 들어요'; setTimeout(() => msg.textContent = '', 1200); };
+$('b-less').onclick = () => { sens = Math.max(.3, sens / 1.4); msg.textContent = '조금 덜 들어요'; setTimeout(() => msg.textContent = '', 1200); };
+$('b-say').onclick = () => { sayOn = !sayOn; $('b-say').textContent = sayOn ? '🔈' : '🔇'; };
+$('again').onclick = () => { $('end').style.display = 'none'; t0 = performance.now(); };
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
