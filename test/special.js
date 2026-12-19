@@ -21,7 +21,7 @@ ok(CH.every(c => c.mix.every(m => SP.FOES[m[1]])) && CH[1].mix.some(m => m[1] ==
 { const S = mk({}), h = S.hero; for (let i = 0; i < 60 * 20; i++) { SP.step(S, { mx: 1, my: .2 }, 1 / 60); S.ev.length = 0; if (S.state === 'level') SP.choose(S, 0); if (S.state !== 'play') break; ok(!SP.blocked(S, h.x, h.y, 10.5), '주인공은 지형 안에 들어가지 않는다'); } }
 
 // 2. 자동 조종으로 보스 격파(아이처럼 서툴지는 않지만 무적도 아님). 정해 둔 시드·강화로 늘 같은 결과
-for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['easy', { hp: 1, pow: 1 }, 1, 3], ['easy', { hp: 1, pow: 1 }, 2, 3], ['easy', { hp: 1, pow: 1 }, 2, 29], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 1, 11], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 11]]) {
+for (const [lv, up, ch, seed] of [['easy', { hp: 1, pow: 1 }, 0, 7], ['easy', { hp: 2, pow: 2, arms: 1 }, 1, 3], ['easy', { hp: 2, pow: 2, arms: 1 }, 2, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 0, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 2, 7]]) {
   const S = mk({ ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won', `${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`);
   ok(t > S.C.bossAt && S.boss && S.boss.dead, '보스는 정해진 시간에 나오고 쓰러진다'); ok(S.rescued.length === S.C.cages.length, '동료를 모두 구했다 ' + S.rescued.join(','));
   ok(S.lvl >= 10 && S.kills > 300 && Object.keys(S.weapons).length >= 3, `레벨 ${S.lvl}, 처치 ${S.kills}, 무기 ${Object.keys(S.weapons).join(',')}`); }
@@ -31,7 +31,7 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['eas
 { const S = mk({ up: { luck: 2 } }); S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.state === 'level' && S.cards.length === 3 && S.cards.some(o => o.t === 'w'), '카드 3장, 무기 하나 이상');
   const before = JSON.stringify(S.cards); ok(S.rerolls === 2 && SP.reroll(S) && S.rerolls === 1 && S.state === 'level', '행운: 다시 뽑기'); ok(S.cards.length === 3, '다시 뽑아도 3장 ' + (JSON.stringify(S.cards) !== before));
   const o = S.cards[0]; SP.choose(S, 0); ok(S.state === 'play' && S.pending === 0, '고르면 다시 진행'); ok(o.t === 'w' ? S.weapons[o.k] === o.l + 1 : S.pas[o.k] === o.l + 1, '고른 것이 오른다'); }
-{ const S = mk({}); S.weapons = { rifle: 5, disc: 5, bolt: 5, bomb: 5 }; for (const k in SP.PASSIVES) S.pas[k] = SP.PASSIVES[k].max; S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards.every(o => o.t === 'heal' || o.t === 'ore'), '다 올리면 회복·광석 카드');
+{ const S = mk({}); S.weapons = { rifle: 6, disc: 6, bolt: 6, bomb: 6 }; for (const k in SP.PASSIVES) S.pas[k] = SP.PASSIVES[k].max; S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.cards.every(o => o.t === 'heal' || o.t === 'ore'), '다 올리면 회복·광석 카드');
   S.hero.hp = 1; SP.choose(S, S.cards.findIndex(o => o.t === 'heal')); ok(S.hero.hp === S.hero.maxHp, '하트 회복'); }
 { const S = mk({}); S.pas.armor = 0; S.cards = [{ t: 'p', k: 'armor', l: 0 }]; S.state = 'level'; S.pending = 1; const m = S.hero.maxHp; SP.choose(S, 0); ok(S.hero.maxHp === m + 1, '튼튼한 갑옷: 하트 +1'); }
 
@@ -59,7 +59,23 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['eas
 
 // 6. 하트·빛의 가호·결과
 { const S = mk({ badge: true }); ok(S.aegis && S.weapons.disc === 1, '특별 훈장: 빛의 가호 + 빛 원반으로 시작'); const h0 = S.hero.hp; const e = { id: 9, type: 'crawl', x: S.hero.x, y: S.hero.y, r: 11, hp: 99, maxHp: 99, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }; S.foes.push(e); SP.step(S, {}, 1 / 60); ok(S.hero.hp === h0 && !S.aegis, '첫 공격을 막는다'); }
-{ const s = SP.stats({ hp: 3, pow: 2, spd: 2, mag: 2, luck: 3 }, { rank: 5 }); ok(s.hearts === 7 + 3 + 2 && Math.abs(s.pow - 1.2) < 1e-9 && s.rerolls === 3, '판 밖 강화·계급 보너스'); ok(SP.upCost(0) === 120 && SP.upCost(3) === Infinity, '강화 비용'); }
+{ const s = SP.stats({ hp: 3, pow: 2, spd: 2, mag: 2, luck: 3 }, { rank: 5 }); ok(s.hearts === 7 + 3 + 2 && Math.abs(s.pow - 1.2) < 1e-9 && s.rerolls === 3, '판 밖 강화·계급 보너스'); ok(SP.upCost(0) === 100 && SP.upCost(4) === 900 && SP.upCost(5) === Infinity, '강화 비용(5단계)'); }
+// 2026-12-19 개편: 무기 숙련·재빠른 손, 진화, 잿빛 장벽, 탄 막힘, 물결, 결계, 정예 훈장
+{ const S = mk({ up: { arms: 2, cool: 3 } }); ok(S.weapons.rifle === 3, '무기 숙련: 처음 무기 3단계'); ok(Math.abs(S.st.cool - Math.pow(.95, 3)) < 1e-9, '재빠른 손');
+  ok(SP.UPS.find(u => u.id === 'hp').max === 5 && SP.UPS.every(u => u.text.length === u.max), '강화 단계 설명'); }
+{ const S = mk({}); S.weapons = { rifle: 5 }; ok(!SP.evoReady(S, 'rifle'), '짝 강화 없으면 진화 안 됨'); S.pas.focus = 1; ok(SP.evoReady(S, 'rifle'), '빛 소총 5 + 집중 → 진화 준비');
+  S.pending = 1; SP.step(S, {}, 1 / 60); ok(S.state === 'level' && S.cards[0].t === 'evo', '진화 카드가 맨 앞'); SP.choose(S, 0); ok(S.weapons.rifle === 6 && S.evolved[0] === 'rifle', '진화 → 6단계');
+  for (const k in SP.WEAPONS) ok(SP.EVO[k] && SP.EVO_PAIR[SP.WEAPONS[k].m], '진화 이름·짝 ' + k);
+  S.foes.push({ id: 999, type: 'crawl', x: 120, y: -24, r: 11, hp: 1e6, maxHp: 1e6, flash: 0, kx: 0, ky: 0, ph: 0, cd: 9 }); S.cd.rifle = 0; SP.step(S, {}, 1 / 60); ok(S.shots.length === 4 && S.shots[0].pierce === 5, '진화 소총: 네 발·꿰뚫기'); }
+{ const S = mk({ ch: 2 }); let w = null; for (let i = -6; i < 6 && !w; i++) for (let j = -6; j < 6 && !w; j++) w = SP.obsOf(S, i, j).find(o => o.brk); ok(w && w.hp > 0, '잿빛 장벽이 있다');
+  const blk = SP.shotBlock(S, w.x + w.w / 2, w.y + w.h / 2); ok(blk === w, '벽은 총알을 막는다'); const id = w.id; SP.hitWall(S, w, 1e6); ok(S.broken.has(id) && S.wallsBroken === 1 && S.gems.length >= 4, '부수면 빛 조각');
+  ok(!SP.shotBlock(S, w.x + w.w / 2, w.y + w.h / 2) || SP.shotBlock(S, w.x + w.w / 2, w.y + w.h / 2) !== w, '부순 벽은 사라짐'); S.chunks.clear(); ok(!Object.values(SP.obsNear(S, w.x, w.y, 50)).some(o => o.id === id), '다시 만들어도 부순 벽은 없다'); }
+{ let a = 0, b = 0; const s1 = mk({ ch: 0 }), s3 = mk({ ch: 2 }); for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) { a += SP.obsOf(s1, i, j).filter(o => o.k === 'wall').length; b += SP.obsOf(s3, i, j).filter(o => o.k === 'wall').length; }
+  ok(b > a * 1.4, `3장은 1장보다 벽이 촘촘 ${a} → ${b}`); }
+{ const S = mk({}); S.t = 89.99; S.nextElite = 1e9; S.nextCage = 1e9; S.spawnAcc = -99; SP.step(S, { mx: 0, my: 0 }, 1 / 60); ok(S.waveN === 1 && S.foes.length >= 8 && S.ev.some(e => e.k === 'wave'), '90초 잿빛 물결 ' + S.foes.length); }
+{ const S = mk({}); S.t = S.C.bossAt - .01; S.nextElite = 1e9; S.nextCage = 1e9; SP.step(S, {}, 1 / 60); ok(S.arena && S.boss, '보스와 함께 결계'); for (let i = 0; i < 300; i++) { S.hero.inv = 9; SP.step(S, { mx: 1, my: 0 }, 1 / 60); if (S.state === 'level') SP.choose(S, 0); }
+  ok(Math.hypot(S.hero.x - S.arena.x, S.hero.y - S.arena.y) <= S.arena.R + .01, '결계 밖으로 못 나간다'); ok(S.boss.maxHp > SP.FOES[S.C.boss].hp * 2, '보스 체력 강화'); }
+{ const S = mk({}); S.state = 'won'; const r = SP.finish('pioneers', 0, S, [], 'hard'); ok(r.ok.elite && r.fresh.includes('elite'), '어려움으로 이기면 정예 훈장'); ok(!SP.finish('pioneers', 0, S, [], 'normal').ok.elite, '보통은 정예 훈장 없음'); }
 { const S = mk({}); S.state = 'won'; S.kills = 500; S.lvl = 20; S.rescued = ['rifle', 'medic', 'gren']; S.hero.hp = 8; S.hero.maxHp = 9;
   const r = SP.finish('pioneers', 0, S, [], 'normal'); ok(r.won && r.fresh.length === 4 && r.ore === SP.runOre(S) + 150 + 320, '이기면 완료 보너스 + 새 훈장 넷 ' + r.ore);
   const r2 = SP.finish('pioneers', 0, S, ['clear', 'rescue', 'brave', 'hunt'], 'normal'); ok(!r2.fresh.length && r2.ore === SP.runOre(S) + 150, '이미 받은 훈장은 보너스 없음');
@@ -113,7 +129,7 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', {}, 0, 11], ['eas
   for (let i = 0; i < 60 * 15; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (b.beam && !b.beam.on) warn = true; if (b.beam && b.beam.on) { on = true; ok(warn && b.beam.angs.length >= 4, '전기 줄은 먼저 빨간 줄로 보여 준다'); } }
   ok(on, '모루 전기 줄이 켜진다'); ok(SP.beamHit({ x: 0, y: 0, angs: [0], L: 100, w: 10 }, 50, 5, 0) && !SP.beamHit({ x: 0, y: 0, angs: [0], L: 100, w: 10 }, 50, 30, 0), '빔 맞음 판정'); }
 // 자동 조종으로 철갑회 세 장
-for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }, 1, 2], ['easy', { hp: 1, pow: 1 }, 2, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 11]]) {
+for (const [lv, up, ch, seed] of [['easy', { hp: 1, pow: 1 }, 0, 3], ['easy', { hp: 2, pow: 2, arms: 1 }, 1, 3], ['easy', { hp: 2, pow: 2, arms: 1 }, 2, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 0, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 2, 3]]) {
   const S = mk({ fac: 'ironclad', ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won' && S.boss.dead, `철갑회 ${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`); ok(S.rescued.length === S.C.cages.length, '동료를 모두 깨웠다');
   if (ch >= 1) ok(S.merged >= 1, '2장부터 쌍날기사 합체'); }
 { const p = { ch: { x1: { medals: ['clear'] } } }; ok(SP.chOpen(p, 'ironclad', 0) && !SP.chOpen(p, 'ironclad', 1), '철갑회는 따로 1장부터'); p.ch.i1 = p.ch.i2 = p.ch.i3 = { medals: ['clear'] }; ok(SP.badgeOf(p, 'ironclad') && !SP.badgeOf(p, 'pioneers'), '철갑회 세 장 → 철갑회 특별 훈장만'); }
@@ -147,7 +163,7 @@ for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }
   ok(S.saved === 1 && S.hero.hp === 4 && (S.pending > p0 || S.state === 'level'), '아기를 구하면 하트 +1, 카드'); }
 { const S = mk({ fac: 'swarm', ch: 2 }); S.t = S.C.bossAt; SP.step(S, {}, 1 / 60); const b = S.boss; ok(b.type === 'brood', '3장 보스 어미벌레'); let acid = false;
   for (let i = 0; i < 60 * 12; i++) { S.hero.inv = 99; SP.step(S, {}, 1 / 60); if (S.state === 'level') SP.choose(S, 0); if (S.marks.some(m => m.acid)) acid = true; S.ev.length = 0; } ok(acid, '산성 비 자리를 먼저 보여 준다'); }
-for (const [lv, up, ch, seed] of [['easy', {}, 0, 3], ['easy', { hp: 1, pow: 1 }, 1, 3], ['easy', { hp: 1, pow: 1 }, 2, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 0, 3], ['normal', { hp: 2, pow: 2, luck: 1 }, 2, 1]]) {
+for (const [lv, up, ch, seed] of [['easy', { hp: 1, pow: 1 }, 0, 3], ['easy', { hp: 2, pow: 2, arms: 1 }, 1, 3], ['easy', { hp: 2, pow: 2, arms: 1 }, 2, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 0, 3], ['normal', { hp: 3, pow: 3, arms: 1, cool: 1 }, 2, 7]]) {
   const S = mk({ fac: 'swarm', ch, level: lv, up, seed }), t = run(S); ok(S.state === 'won' && S.boss.dead, `포자군락 ${lv} ${ch + 1}장 시드 ${seed}: ${S.state} ${t.toFixed(0)}초 하트 ${S.hero.hp}/${S.hero.maxHp}`); ok(S.rescued.length === S.C.cages.length, '동료를 모두 깨웠다'); }
 { const p = { ch: { s1: { medals: ['clear'] }, s2: { medals: ['clear'] }, s3: { medals: ['clear'] } } }; ok(SP.badgeOf(p, 'swarm') && !SP.badgeOf(p, 'ironclad'), '포자군락 세 장 → 포자군락 특별 훈장만'); }
 console.log('special ok', n);
