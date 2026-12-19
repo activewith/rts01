@@ -103,6 +103,13 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-obj{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:3;width:min(240px,42%);background:rgba(16,21,31,.88);border:1px solid #8a6d3c;border-right:3px solid #ffd36b;padding:6px 9px;font-size:13px;pointer-events:none}.k-obj[hidden]{display:none}
 .k-obj b{color:#ffd36b;display:block;margin-bottom:3px}.k-obj p{margin:2px 0;color:#e8eef6;line-height:1.35}.k-obj p.ok{color:var(--ok)}.k-obj small{font:12px var(--num);color:var(--dim)}
 .k-story{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:min(600px,92%);background:rgba(10,14,22,.94);border:1px solid #8a6d3c;border-left:4px solid #ffd36b;padding:9px 13px;font-size:15px;line-height:1.5;cursor:pointer}.k-story[hidden]{display:none}
+.k-coach{position:absolute;top:10px;left:10px;z-index:5;width:min(460px,calc(100% - 290px));min-width:230px;background:rgba(12,22,34,.94);border:1px solid #4fb6ff;border-top:3px solid #7fd4ff;border-radius:6px;padding:7px 11px;font-size:14px;line-height:1.5;color:#eef6ff;box-shadow:0 4px 18px rgba(0,0,0,.45)}.k-coach[hidden]{display:none}
+.k-coach .cc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.k-coach .cc-head b{color:#9fe0ff;font-size:14px}.k-coach .cc-head button{font-size:12px;padding:2px 8px;min-height:0}.k-coach p{margin:5px 0 4px}.k-coach .cc-bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px}.k-coach .cc-bar i{display:block;height:100%;background:#7fd4ff;border-radius:2px}
+@media (max-width:620px){.k-coach{width:calc(100% - 20px);top:64px}}
+.k-hl{background:linear-gradient(180deg,#fff0a0,#e0b030)!important;color:#1a1206!important;box-shadow:inset 0 0 0 3px #fff8d0!important;animation:khl2 .9s ease-in-out infinite}.k-hl em,.k-hl kbd{color:#1a1206!important}@keyframes khl2{50%{filter:brightness(.7)}}@keyframes khl{50%{box-shadow:0 0 16px #ffe066}}
+.h-tut{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:10px 14px;text-align:left;border:1px solid #4fb6ff;border-radius:10px;background:linear-gradient(90deg,rgba(40,90,140,.55),rgba(20,40,70,.55));color:#eef6ff;cursor:pointer}.h-tut b{display:block;font-size:16px;color:#bfe8ff}.h-tut small{display:block;color:#cfe0ee;font-size:13px}.h-tut .h-tico{font-size:28px}.h-tut .h-sgo{margin-left:auto;white-space:nowrap;color:#9fe0ff}
+.h-tut.big{padding:16px 18px;border-width:2px;animation:khl 1.6s ease-in-out infinite;outline:2px solid transparent}.h-tut.big b{font-size:20px;color:#fff3c4}.h-tut.done{opacity:.8}
+.tu-av{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tu-av .k-opt{font-size:24px;padding:6px 0;min-width:0;justify-content:center;text-align:center}
 .k-story b{display:block;color:#ffd36b;font-size:13px}.k-story span{color:#f2f5fa}.k-game.demo .k-obj,.k-game.demo .k-story{display:none}
 .k-camp .c-list{display:flex;flex-direction:column;gap:6px}.k-camp .c-m{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 12px;gap:2px}.k-camp .c-m b{font-size:16px;color:#ffd36b}.k-camp .c-m span{font-size:13px;color:var(--dim)}.k-camp .c-m.lock{opacity:.5}
 .k-camp .c-brief p{margin:4px 0;line-height:1.6;font-size:15px}.k-camp .c-goals{margin:4px 0 8px 18px;padding:0;font-size:14px;line-height:1.6}.k-camp .c-code{margin-top:10px}.k-camp .c-code textarea{width:100%;font:12px var(--num);resize:none}
@@ -327,7 +334,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '6bb84ee';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'af234df';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -5467,6 +5474,72 @@ RTS.HANDICAPS = {
   RTS.S3K = { litAt, towers, ashTick, litN };
 })();
 
+// tutorial.js — 처음 하는 사람을 위한 튜토리얼 「첫 지휘 훈련」(2026-12). 게임 계산은 캠페인 엔진 그대로(src/engine/campaign.js).
+// 묶음 kind 'tut'는 캠페인 목록에 나오지 않고 첫 화면 '🎓 튜토리얼' 카드로만 시작한다. 늘 열려 있고 학습 관문이 없다(learn: 'none').
+// 단계마다 tip: { title, touch, pc, hl } — 화면(app.js renderCoach)이 조작 안내 상자에 띄우고, hl(명령 카드 단축키·정의 id 또는 '#요소 id')을 반짝인다.
+(function () {
+  const C = () => RTS.camp, me = 0, LEAD = '대장 한별', AIDE = '기술병 미르';
+  const nm = G => (G.camp.flags.nm || '견습 지휘관');
+  const isUnit = e => RTS.defs.entities[e.def].kind === 'unit';
+  // 내 유닛(일꾼 빼고)이 (x, y)에서 r 안에 몇 기
+  const army = (G, x, y, r) => G.ents.filter(e => e.team === me && !e.dead && isUnit(e) && !RTS.defs.entities[e.def].gather && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r).length;
+  const have = (role, need, text) => ({ text, prog: G => [C().countRole(G, role, me), need] });
+  const kill = (flag, text) => ({ text: G => `${text} (남은 ${C().alive(G, G.camp.flags[flag])})`, brief: text, prog: G => { const ids = G.camp.flags[flag] || []; return [ids.length - C().alive(G, ids), Math.max(1, ids.length)]; } });
+  const weak = (G, ids, k) => { for (const i of ids) { const e = G.byId[i]; if (e) e.hp = Math.max(1, Math.round(e.hp * k)); } return ids; };
+  const P1 = [14, 12], MEET = [13, 20], FOES = [15, 26], LAND = [12, 32], POST = [36, 32];
+
+  const tut = {
+    id: 'tut1', title: '튜토리얼 · 첫 지휘 훈련', map: 'cm_landing', faction: 'pioneers', tribe: false, players: 1, levels: ['easy'], learn: 'none', tut: true,
+    teams: [{ role: 'me', faction: 'pioneers', base: null, noBase: true }, { role: 'npc', faction: 'ironclad', name: '철갑회 정찰대' }],
+    brief: ['RTS(실시간 전략) 게임이 처음이라도 괜찮아요. 대장 한별과 함께 하나씩 배워요.', '유닛 고르기 → 이동 → 여러 유닛 고르기 → 공격 → 기지 세우기 → 일꾼·건물·병사 만들기 → 적 초소 부수기, 9단계예요.', '화면 위쪽 안내 상자를 따라 하면 됩니다. 반짝이는 버튼을 누르세요.'],
+    setup(G) { C().spawnAt(G, me, ['p_rifle'], 7, 7); G.teams[me].res.ore = 0; },
+    stages: [
+      { say: G => [[LEAD, `반갑다, ${nm(G)}! 오늘부터 너는 우리 부대의 견습 지휘관이다.`], [LEAD, '먼저 병사 한 명을 움직여 보자. 금색 원까지 데려와라.']],
+        tip: { title: '유닛 고르고 이동하기', touch: '① 소총병을 손가락으로 한 번 눌러 고르세요(발밑에 초록 원이 생겨요). ② 금색 원 안의 땅을 누르면 그리로 걸어가요.', pc: '① 소총병을 왼쪽 클릭해 고르세요. ② 금색 원 안을 오른쪽 클릭하면 그리로 걸어가요.' },
+        goals: [{ text: '소총병을 금색 원까지 이동', key: 'mv', at: [P1[0], P1[1], 3, '여기로'], test: G => army(G, P1[0], P1[1], 3) > 0 }] },
+      { enter(G) { G.camp.flags.mates = C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle'], 27, 8); },
+        say: [[AIDE, '오른쪽에 길 잃은 소총병 4명이 있어요!'], [LEAD, '여러 명을 한꺼번에 골라 다섯 명 모두 집결지로 모아라.']],
+        tip: { title: '여러 유닛 한꺼번에 고르기', touch: '방법 1: 오른쪽의 「전체 병력」 버튼을 누르면 병사가 모두 골라져요. 방법 2: 두 손가락을 화면에 대고 0.3초 기다렸다가(진동) 벌리면 그 상자 안이 골라져요. 그다음 집결지를 누르세요.', pc: '빈 땅에서 왼쪽 버튼을 누른 채 끌어 상자를 그리면 그 안의 유닛이 모두 골라져요. 그다음 집결지를 오른쪽 클릭하세요.', hl: ['#tb-army'] },
+        goals: [{ text: '소총병 5명을 집결지에 모으기', prog: G => [Math.min(5, army(G, MEET[0], MEET[1], 4.5)), 5], at: [MEET[0], MEET[1], 4.5, '집결지'] }] },
+      { enter(G) { G.camp.flags.foes = weak(G, C().spawnAt(G, C().npc(G), ['i_blade', 'i_blade'], FOES[0], FOES[1]), .45); },
+        say: [[AIDE, '앞에 철갑회 칼날봇 2기가 길을 막고 있어요!'], [LEAD, '병사들을 고른 채 적을 누르면 공격한다. 모두 함께 싸워라.']],
+        tip: { title: '공격하기', touch: '병사들을 고른 채 적(붉은 테두리)을 누르면 공격해요. 또는 「공격」 버튼을 누르고 적이 있는 쪽 땅을 누르면, 가는 길에 만나는 적을 모두 공격해요.', pc: '병사들을 고른 채 적을 오른쪽 클릭하면 공격해요. 또는 A키(공격 버튼)를 누른 뒤 땅을 왼쪽 클릭하면, 가는 길에 만나는 적을 모두 공격해요.', hl: ['A'] },
+        goals: [kill('foes', '칼날봇 2기 물리치기')],
+        marks: G => (G.camp.flags.foes || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 2, label: '적' })) },
+      { say: [[LEAD, '잘했다! 이제 착륙 신호기까지 가서 본대를 부르자.']],
+        tip: { title: '목표 지점으로 가기', touch: '병사를 고르고 신호기(금색 원)를 누르세요. 화면을 한 손가락으로 끌면 지도를 움직일 수 있고, 오른쪽 아래 작은 지도(미니맵)를 눌러도 그곳으로 가요.', pc: '병사를 고르고 신호기를 오른쪽 클릭하세요. 화면 가장자리에 마우스를 대거나 방향키로 지도를 움직이고, 미니맵을 눌러도 그곳으로 가요.' },
+        goals: [{ text: '착륙 신호기까지 이동', key: 'land', at: [LAND[0], LAND[1], 5, '착륙 신호기'], test: G => C().near(G, LAND[0], LAND[1], 5),
+          done: G => { C().base(G, me, LAND[0], LAND[1], 3); G.teams[me].res.ore = 450; RTS.campSay(G, AIDE, '본대가 내려왔어요! 사령부와 공병 3명이 도착했습니다.'); } }] },
+      { say: [[AIDE, '공병은 광석을 캐서 사령부로 날라요. 위쪽 숫자가 지금 가진 광석이에요.'], [LEAD, '공병이 많을수록 광석이 빨리 모인다. 사령부에서 공병을 2명 더 뽑아라.']],
+        tip: { title: '일꾼(공병) 뽑기', touch: '① 사령부(큰 건물)를 누르세요. ② 아래 명령 칸에서 반짝이는 「공병」 버튼을 누르면 광석 50을 내고 뽑아요. 다 뽑히면 알아서 광석을 캐러 가요.', pc: '① 사령부를 클릭하세요. ② 오른쪽 아래 「공병」 버튼(W키)을 누르면 광석 50을 내고 뽑아요. 버튼에 마우스를 올리면 설명이 떠요.', hl: ['p_worker'] },
+        goals: [have('worker', 5, '공병 5명 갖기')] },
+      { say: [[AIDE, '위쪽의 「보급」 숫자 보이세요? 유닛을 더 뽑으려면 보급이 넉넉해야 해요.'], [LEAD, '보급고를 지으면 보급이 8 늘어난다. 공병에게 짓게 해라.']],
+        tip: { title: '건물 짓기 — 보급고', touch: '① 공병 한 명을 누르세요. ② 「건설」 버튼 → 「보급고」 버튼을 누르세요. ③ 지을 자리를 누르면(초록색이면 지을 수 있어요) 공병이 가서 지어요.', pc: '① 공병을 클릭하세요. ② 「건설」(B) → 「보급고」(D)를 누르세요. ③ 지을 자리를 왼쪽 클릭하세요(초록색이면 가능, 빨간색이면 불가). 취소는 Esc나 오른쪽 클릭.', hl: ['B', 'p_depot'] },
+        goals: [have('supply', 1, '보급고 1채 짓기')] },
+      { say: [[LEAD, '좋아. 병사를 키우려면 병영이 필요하다. 같은 방법으로 병영을 지어라.']],
+        tip: { title: '건물 짓기 — 병영', touch: '공병을 누르고 「건설」 → 「병영」 → 자리를 누르세요. 짓는 동안 건물 위 막대가 차요. 공병 여럿을 보내면 더 빨리 지어요.', pc: '공병을 클릭하고 「건설」(B) → 「병영」(B) → 자리를 왼쪽 클릭하세요. 짓는 중인 건물을 다른 공병으로 오른쪽 클릭하면 함께 지어요.', hl: ['B', 'p_barracks'] },
+        goals: [have('barracks', 1, '병영 1채 짓기')] },
+      { enter(G) { G.camp.flags.r0 = C().count(G, me, 'p_rifle'); if (G.teams[me].res.ore < 200) G.teams[me].res.ore = 200; },
+        say: [[LEAD, '병영이 섰다! 소총병 3명을 새로 뽑아 부대를 키우자.']],
+        tip: { title: '병사 뽑기', touch: '병영을 누르고 「소총병」 버튼을 3번 누르세요. 줄을 서서 차례로 나와요. 정보 칸의 아이콘을 누르면 대기 중인 것을 취소할 수 있어요.', pc: '병영을 클릭하고 「소총병」(R)을 3번 누르세요. 줄을 서서 차례로 나와요. 「취소」(X)는 마지막 대기를 취소해요.', hl: ['p_rifle'] },
+        goals: [{ text: '소총병 3명 새로 뽑기', prog: G => [Math.max(0, C().count(G, me, 'p_rifle') - (G.camp.flags.r0 || 0)), 3] }] },
+      { enter(G) { const t = C().npc(G), f = C().fac(G, t), b = C().building(G, t, C().rid(f, 'supply'), POST[0], POST[1]); if (b) b.hp = Math.round(b.hp * .6); G.camp.flags.post = b ? [b.id] : [];
+          G.camp.flags.guard = weak(G, C().spawnAt(G, t, ['i_blade', 'i_blade'], POST[0] - 3, POST[1]), .5); },
+        say: G => [[AIDE, '동쪽에 철갑회 초소가 있어요!'], [LEAD, `${nm(G)}, 마지막 훈련이다. 병사를 모두 모아 초소를 부숴라!`]],
+        tip: { title: '부대 모아 공격하기', touch: '「전체 병력」으로 병사를 모두 고르고 → 「공격」 버튼 → 초소 쪽 땅을 누르세요. 「부대 1」 버튼을 길게 누르면 지금 고른 병사를 저장해 두고, 나중에 한 번 눌러 바로 불러올 수 있어요.', pc: '상자로 병사를 모두 고르고 → A키 → 초소를 왼쪽 클릭하세요. Ctrl+1을 누르면 지금 고른 병사가 1번 부대로 저장되고, 1을 누르면 바로 다시 골라져요.', hl: ['#tb-army', 'A'] },
+        goals: [kill('post', '철갑회 초소 부수기')],
+        marks: G => (G.camp.flags.post || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 3, label: '초소' })) },
+    ],
+    win: G => [[LEAD, `훌륭하다, ${nm(G)}! 이것으로 첫 지휘 훈련을 마친다.`], [AIDE, '이제 시즌 1 캠페인 1장 「첫 착륙」에서 진짜 이야기를 시작해 보세요!']],
+  };
+  RTS.CAMPAIGN.groups.push({ id: 'tut', kind: 'tut', tut: true, name: '튜토리얼', missions: [tut] });
+  RTS.TUT_ID = 'tut1';
+  // 해금: 늘 열려 있고 캠페인 목록에는 보이지 않는다(첫 화면 카드로 시작)
+  const st0 = RTS.campStatus;
+  RTS.campStatus = function (p) { const s = st0(p), g0 = s.groupOpen, v0 = s.visible, o0 = s.open;
+    s.groupOpen = g => g.tut ? true : g0(g); s.visible = g => g.tut ? false : v0(g); s.open = id => id === RTS.TUT_ID ? true : o0(id); s.tut = !!(p.done && p.done[RTS.TUT_ID]); return s; };
+})();
+
 // learn.js — 캠페인 학습 미션 문제 은행. 수학(자동 생성)·국어·통합교과(문항 목록). DOM 없음, 게임 계산과 무관.
 // RTS.learnQuestion(과목, 수준, rnd, 단계) → { subject, name, q, passage?, choices: [4개], ans(정답 번호), why }
 //   과목: 'math' | 'ko' | 'life' | 'any'(셋 중 무작위). 수준: 0 = 7세(취학 전), 1 = 1~2학년, 2 = 3~4학년, 3 = 5~6학년. rnd: 0~1 난수 함수(기본 Math.random)
@@ -10247,7 +10320,7 @@ RTS.mount = function (root, opts = {}) {
   //   예상 시간은 이 기기에서 같은 맵을 그린 시간(loadHist, 저장 그림을 쓴 경우는 빼고), 처음이면 맵 넓이로 어림. 예상 길이로 문제 종류·난이도를 고른다(RTS.LOADQ).
   //   혼자 하기: 문제 창이 떠 있는 동안 게임 시간을 멈춘다(app.lqHold). 둘이 하기: 멈추지 않는다(창만 띄움).
   const LQ = { G: null };
-  const lqOn = () => app.settings.loadQuiz !== false && !app.demo;
+  const lqOn = () => app.settings.loadQuiz !== false && !app.demo && !(app.G && app.G.camp && app.G.camp.id === RTS.TUT_ID); // 튜토리얼은 조작 배우기에 집중(로딩 학습 없음)
   const lqHist = () => { try { return JSON.parse(store.get('loadHist') || '{}') || {}; } catch (e) { return {}; } };
   const lqKey = G => G.mapId + '|' + (app.settings.lowSpec ? 1 : 0);
   function lqEstimate(G) { const h = lqHist()[lqKey(G)]; if (h) return h; const B = RTS.LOADQ.base; return Math.round((app.settings.lowSpec ? B.low : B.normal) * G.w * G.h / 6400); }
@@ -10316,6 +10389,36 @@ RTS.mount = function (root, opts = {}) {
   function s3SpReplay() { const R = RTS.S3 && RTS.S3.replay; if (!R) return; gameGate(() => { gameCount(); $('k-camp').hidden = true; $('k-start').hidden = false; spMake(); app.sp.replay(R.fac, R.ch); applyMusic(); }); }
   function s3SpDone() { const p = campLoad(), R = RTS.S3.replay; if (!p.done[R.id]) p.done[R.id] = { best: 0, level: 'normal', sp: 1 }; campSave(p); showS2Intro(null, false, RTS.S3); }
   app.s3SpReplay = s3SpReplay; // 검사용
+  // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
+  const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
+  const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };
+  function tutCard(st) { if (!RTS.TUT_ID) return ''; const done = st.tut, big = !done && tutFresh();
+    return `<button class="h-tut${big ? ' big' : ''}${done ? ' done' : ''}" id="h-tut"><span class="h-tico" aria-hidden="true">🎓</span><span><b>${big ? '처음이세요? 튜토리얼부터!' : '튜토리얼 · 첫 지휘 훈련'}</b><small>${done ? '완료 · 조작이 헷갈리면 다시 해 보세요' : '고르기·이동·공격·건설·생산을 9단계로 배워요. 지휘관 프로필도 여기서 만들어요'}</small></span><span class="h-sgo">${done ? '다시 하기 ▸' : '시작 ▸'}</span></button>`; }
+  function tutOpen() { const cur = store.get('name') || '', used = !tutFresh(); let av = store.get('avatar') || TUT_AV[0], mode = used ? 'keep' : 'this';
+    const draw = msg => { moveBox(`<div id="pf-box" class="tut-reg"><b>🎓 지휘관 등록</b><p class="k-small">튜토리얼을 시작하기 전에 지휘관 프로필을 정해요. 이름은 대장 한별이 불러 주고, 캠페인 기록·빛이 이 프로필에 쌓여요.</p>
+      ${used ? `<div class="k-opts" style="flex-direction:column"><button class="k-opt${mode === 'keep' ? ' on' : ''}" data-tm="keep" style="text-align:left"><b>지금 프로필로 하기</b><span> ${esc(av)} ${esc(cur || '이름 없음')} · 기록은 그대로</span></button><button class="k-opt${mode === 'new' ? ' on' : ''}" data-tm="new" style="text-align:left"><b>새 프로필 만들기</b><span> 처음 하는 사람(동생·친구)을 위한 새 기록</span></button></div>` : ''}
+      ${mode === 'keep' ? '' : `<h3 style="margin:10px 0 4px">이름</h3><input class="k-in" id="tu-name" maxlength="8" autocomplete="off" placeholder="한글·영문·숫자 1~8자" value="${esc(mode === 'this' ? cur : '')}">`}
+      <h3 style="margin:10px 0 4px">휘장</h3><div class="tu-av">${TUT_AV.map(a => `<button class="k-opt${a === av ? ' on' : ''}" data-av="${a}" aria-label="휘장 ${a}">${a}</button>`).join('')}</div>
+      <p class="l-res no" id="pf-msg">${esc(msg || '')}</p><div class="k-go"><button class="k-primary" id="tu-go" style="font-size:17px;padding:10px 28px">등록하고 훈련 시작</button></div></div>`);
+      document.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { mode = b.dataset.tm; draw(); });
+      document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; const n = Q('tu-name'), keep = n ? n.value : null; draw(); if (keep != null && Q('tu-name')) Q('tu-name').value = keep; });
+      Q('tu-go').onclick = () => { if (liveGame() || app.net) return; if (mode !== 'keep') { const n = (Q('tu-name').value || '').trim();
+          if (!RTS.profNameOk(n)) { draw('이름은 한글·영문·숫자 1~8자(띄어쓰기·기호 없이)로 지어 주세요'); return; }
+          if (store.list().some(p => p.name === n && (mode === 'new' || p.id !== store.cur()))) { draw('이미 있는 이름입니다'); return; }
+          if (mode === 'new') { const id = store.add(n); profSwitch(id); } else store.set('name', n); }
+        store.set('avatar', av); moveClose(); renderMenu(); gameGate(() => campStart(RTS.TUT_ID)); }; };
+    draw(); }
+  // 조작 안내 상자: 튜토리얼 단계의 tip(터치/마우스 문구)과 반짝이는 버튼
+  function renderCoach(G, M) { let el = $('k-coach'); const S = M && M.tut && !G.over ? M.stages[Math.max(0, G.camp.stage)] : null;
+    if (!S || !S.tip) { if (el) el.hidden = true; document.querySelectorAll('.k-hl').forEach(b => b.classList.remove('k-hl')); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'k-coach'; el.className = 'k-coach'; $('k-stage').appendChild(el); el.onclick = e => { if (e.target.closest('[data-cc]')) { app.coachMin = !app.coachMin; app.coachSig = ''; } }; }
+    const touch = tbTouch, sig = G.camp.stage + '|' + touch + '|' + !!app.coachMin;
+    if (sig !== app.coachSig) { app.coachSig = sig; const n = G.camp.stage + 1, all = M.stages.length;
+      el.innerHTML = `<div class="cc-head"><b>🎓 ${n}/${all} · ${esc(S.tip.title)}</b><button data-cc aria-label="안내 접기">${app.coachMin ? '펼치기' : '접기'}</button></div>${app.coachMin ? '' : `<p>${esc(touch ? S.tip.touch : S.tip.pc)}</p><div class="cc-bar"><i style="width:${Math.round((n - 1) / all * 100)}%"></i></div>`}`; }
+    el.hidden = false;
+    const hl = S.tip.hl || [], cards = document.querySelectorAll('#k-card .k-cmd');
+    cards.forEach((b, i) => { const it = app.card && app.card[i]; b.classList.toggle('k-hl', !!(it && (hl.includes(it.def) || (hl.includes(it.key) && !it.def)))); });
+    for (const h of hl) if (h[0] === '#') { const b = document.querySelector(h); if (b) b.classList.add('k-hl'); } }
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), tt = RTS.titleOf(r.i), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     try { document.title = tt.en; } catch (e) {}
@@ -10327,8 +10430,9 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${esc(tt.ko)} · ${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
-        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}</div>
-        <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
+        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        ${tutCard(st)}
+        <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
@@ -10337,6 +10441,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
+    const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
@@ -10642,6 +10747,7 @@ RTS.mount = function (root, opts = {}) {
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
     const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
+    if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
     showGame(G); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
@@ -10652,6 +10758,7 @@ RTS.mount = function (root, opts = {}) {
     if (win) { const p = campLoad(), before = RTS.campStatus(p); RTS.campRecord(p, C.id, C.level, G.tick, later);
       if (M.carryOut) { const o = M.carryOut(G) || {}; for (const k of Object.keys(o)) if (o[k] !== null && o[k] !== undefined) p.carry[k] = o[k]; }
       campSave(p); const after = RTS.campStatus(p);
+      if (M.tut) news.push('튜토리얼 완료! 첫 화면 → 시즌 1 「잿빛 심장」 → 1장 「첫 착륙」에서 진짜 이야기를 시작하세요');
       if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (둘이 하기 → 캠페인)');
       if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
       if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
@@ -10670,7 +10777,7 @@ RTS.mount = function (root, opts = {}) {
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';
     $('k-ends').textContent = `${M.title} · ${m}분 ${s}초 · ${(RTS.CAMP_LEVELS[C.level] || {}).name || ''}${C.duo ? ' · 2인' : ''}` + (!win && C.result && C.result.why ? ' · ' + C.result.why : '');
-    const rows = news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
+    const rows = news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next && !M.tut ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
@@ -10697,9 +10804,9 @@ RTS.mount = function (root, opts = {}) {
   const netLearnBox = id => { if (!id) return ''; const me = netLearnMe(id), peer = netLearnPeer(id), pn = esc(peerName());
     return `<h2>학습 미션</h2><p class="k-sub">나 ${me ? '✓ 통과' : '· 아직'} · ${pn} ${peer ? '✓ 통과' : '· 아직'}${!me || !peer ? ' — 두 사람 모두 통과하면 시작할 수 있어요' : ''}</p>${me ? '' : `<div class="k-go"><button class="k-primary" id="n-learn">학습 미션 풀기 (${esc(learnTag(id, (app.net.role === 'host' ? lobbyOf().camp : app.net.lobby && app.net.lobby.camp || {}).level))})</button></div>`}`; };
   const netCampList = () => { const st = RTS.campStatus(campLoad()); return RTS.campAll().filter(M => M.players === 2 && st.open(M.id)); };
-  function renderObj() { const G = app.G, el = $('k-obj'); if (!G || !G.camp || app.demo) { if (!el.hidden) el.hidden = true; return; }
+  function renderObj() { const G = app.G, el = $('k-obj'); if (!G || !G.camp || app.demo) { if (!el.hidden) el.hidden = true; const cc = $('k-coach'); if (cc && !cc.hidden) renderCoach(G || {}, null); return; }
     const M = RTS.campDef(G.camp.id), L = RTS.campGoals(G), h = `<b>${esc(M.title)}</b>` + L.map(g => `<p class="${g.done ? 'ok' : ''}">${g.done ? '✓' : '·'} ${esc(g.text)}${g.need > 1 ? ` <small>${Math.floor(g.cur)}/${g.need}</small>` : ''}</p>`).join('');
-    if (h !== app.objSig) { app.objSig = h; el.innerHTML = h; } el.hidden = false; }
+    if (h !== app.objSig) { app.objSig = h; el.innerHTML = h; } el.hidden = false; renderCoach(G, M); }
   // 대사: 한 줄씩 차례로 띄운다. 누르면 다음 줄
   function storyReset() { app.storyQ = []; clearTimeout(app.storyT); app.storyT = 0; if (snd) snd.stopTalk(); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {} RTS.ttsStory = false; const el = $('k-story'); el.hidden = true; el.onclick = () => storyNext(); }
   function storyPush(d) { app.storyQ.push(d); if (!app.storyT) storyNext(); }
