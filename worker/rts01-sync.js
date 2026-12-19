@@ -27,6 +27,7 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS svc (k TEXT PRIMARY KEY, v TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS req (id TEXT PRIMARY KEY, dev TEXT, name TEXT, acct TEXT, prof TEXT, kind TEXT, text TEXT, choices TEXT, at INTEGER, state TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS prof (dev TEXT PRIMARY KEY, np INTEGER NOT NULL DEFAULT 0, at INTEGER)`), // v5 전체 프로필 수: 기기마다 마지막 값. 지우지 않는다(버전·기기 목록 정리와 무관하게 누적)
     db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`)
   ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
     .catch(e => { ready = null; throw e; });
@@ -113,9 +114,10 @@ async function svcRoute(path, req, env, db, b, now) {
     if (!devId) return o;
     const np = Math.max(0, Math.min(50, Math.floor(+b.np || 0)));
     await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at, st, np) VALUES (?, ?, ?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now, clip(b.st ? JSON.stringify(b.st) : '', 600), np).run();
-    // v5 접속 통계: 지금 접속(최근 STAT_ON 안에 상태를 물은 기기) · 누적 접속(앱을 열 때 visit 1번) · 전체 프로필(기기마다 마지막으로 알려 준 프로필 수의 합)
+    // v5 접속 통계(D1에 쌓이므로 Worker·게임 새 버전과 상관없이 이어진다. visits·prof는 지우는 곳이 없다): 지금 접속(최근 STAT_ON 안에 상태를 물은 기기) · 누적 접속(앱을 열 때 visit 1번) · 전체 프로필(기기마다 마지막으로 알려 준 프로필 수의 합)
     if (b.visit) await db.prepare("INSERT INTO svc (k, v) VALUES ('visits', '1') ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT)").run();
-    const on = await db.prepare('SELECT COUNT(*) AS n, (SELECT COALESCE(SUM(np), 0) FROM seen) AS p FROM seen WHERE at > ?').bind(now - STAT_ON).first(), vs = await db.prepare("SELECT v FROM svc WHERE k = 'visits'").first();
+    if (np) await db.prepare('INSERT OR REPLACE INTO prof (dev, np, at) VALUES (?, ?, ?)').bind(devId, np, now).run();
+    const on = await db.prepare('SELECT COUNT(*) AS n, (SELECT COALESCE(SUM(np), 0) FROM prof) AS p FROM seen WHERE at > ?').bind(now - STAT_ON).first(), vs = await db.prepare("SELECT v FROM svc WHERE k = 'visits'").first();
     o.stats = { on: on ? on.n : 0, visits: vs ? +vs.v || 0 : 0, profiles: on ? on.p : 0 };
     const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20).map(x => clip(x, 32)) : []; for (const id of ack) await db.prepare('UPDATE cmd SET done = 1 WHERE id = ? AND dev = ?').bind(id, devId).run();
     const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
