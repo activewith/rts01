@@ -939,7 +939,7 @@ RTS.mount = function (root, opts = {}) {
   //   예상 시간은 이 기기에서 같은 맵을 그린 시간(loadHist, 저장 그림을 쓴 경우는 빼고), 처음이면 맵 넓이로 어림. 예상 길이로 문제 종류·난이도를 고른다(RTS.LOADQ).
   //   혼자 하기: 문제 창이 떠 있는 동안 게임 시간을 멈춘다(app.lqHold). 둘이 하기: 멈추지 않는다(창만 띄움).
   const LQ = { G: null };
-  const lqOn = () => app.settings.loadQuiz !== false && !app.demo;
+  const lqOn = () => app.settings.loadQuiz !== false && !app.demo && !(app.G && app.G.camp && app.G.camp.id === RTS.TUT_ID); // 튜토리얼은 조작 배우기에 집중(로딩 학습 없음)
   const lqHist = () => { try { return JSON.parse(store.get('loadHist') || '{}') || {}; } catch (e) { return {}; } };
   const lqKey = G => G.mapId + '|' + (app.settings.lowSpec ? 1 : 0);
   function lqEstimate(G) { const h = lqHist()[lqKey(G)]; if (h) return h; const B = RTS.LOADQ.base; return Math.round((app.settings.lowSpec ? B.low : B.normal) * G.w * G.h / 6400); }
@@ -1008,6 +1008,36 @@ RTS.mount = function (root, opts = {}) {
   function s3SpReplay() { const R = RTS.S3 && RTS.S3.replay; if (!R) return; gameGate(() => { gameCount(); $('k-camp').hidden = true; $('k-start').hidden = false; spMake(); app.sp.replay(R.fac, R.ch); applyMusic(); }); }
   function s3SpDone() { const p = campLoad(), R = RTS.S3.replay; if (!p.done[R.id]) p.done[R.id] = { best: 0, level: 'normal', sp: 1 }; campSave(p); showS2Intro(null, false, RTS.S3); }
   app.s3SpReplay = s3SpReplay; // 검사용
+  // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
+  const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
+  const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };
+  function tutCard(st) { if (!RTS.TUT_ID) return ''; const done = st.tut, big = !done && tutFresh();
+    return `<button class="h-tut${big ? ' big' : ''}${done ? ' done' : ''}" id="h-tut"><span class="h-tico" aria-hidden="true">🎓</span><span><b>${big ? '처음이세요? 튜토리얼부터!' : '튜토리얼 · 첫 지휘 훈련'}</b><small>${done ? '완료 · 조작이 헷갈리면 다시 해 보세요' : '고르기·이동·공격·건설·생산을 9단계로 배워요. 지휘관 프로필도 여기서 만들어요'}</small></span><span class="h-sgo">${done ? '다시 하기 ▸' : '시작 ▸'}</span></button>`; }
+  function tutOpen() { const cur = store.get('name') || '', used = !tutFresh(); let av = store.get('avatar') || TUT_AV[0], mode = used ? 'keep' : 'this';
+    const draw = msg => { moveBox(`<div id="pf-box" class="tut-reg"><b>🎓 지휘관 등록</b><p class="k-small">튜토리얼을 시작하기 전에 지휘관 프로필을 정해요. 이름은 대장 한별이 불러 주고, 캠페인 기록·빛이 이 프로필에 쌓여요.</p>
+      ${used ? `<div class="k-opts" style="flex-direction:column"><button class="k-opt${mode === 'keep' ? ' on' : ''}" data-tm="keep" style="text-align:left"><b>지금 프로필로 하기</b><span> ${esc(av)} ${esc(cur || '이름 없음')} · 기록은 그대로</span></button><button class="k-opt${mode === 'new' ? ' on' : ''}" data-tm="new" style="text-align:left"><b>새 프로필 만들기</b><span> 처음 하는 사람(동생·친구)을 위한 새 기록</span></button></div>` : ''}
+      ${mode === 'keep' ? '' : `<h3 style="margin:10px 0 4px">이름</h3><input class="k-in" id="tu-name" maxlength="8" autocomplete="off" placeholder="한글·영문·숫자 1~8자" value="${esc(mode === 'this' ? cur : '')}">`}
+      <h3 style="margin:10px 0 4px">휘장</h3><div class="tu-av">${TUT_AV.map(a => `<button class="k-opt${a === av ? ' on' : ''}" data-av="${a}" aria-label="휘장 ${a}">${a}</button>`).join('')}</div>
+      <p class="l-res no" id="pf-msg">${esc(msg || '')}</p><div class="k-go"><button class="k-primary" id="tu-go" style="font-size:17px;padding:10px 28px">등록하고 훈련 시작</button></div></div>`);
+      document.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { mode = b.dataset.tm; draw(); });
+      document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { av = b.dataset.av; const n = Q('tu-name'), keep = n ? n.value : null; draw(); if (keep != null && Q('tu-name')) Q('tu-name').value = keep; });
+      Q('tu-go').onclick = () => { if (liveGame() || app.net) return; if (mode !== 'keep') { const n = (Q('tu-name').value || '').trim();
+          if (!RTS.profNameOk(n)) { draw('이름은 한글·영문·숫자 1~8자(띄어쓰기·기호 없이)로 지어 주세요'); return; }
+          if (store.list().some(p => p.name === n && (mode === 'new' || p.id !== store.cur()))) { draw('이미 있는 이름입니다'); return; }
+          if (mode === 'new') { const id = store.add(n); profSwitch(id); } else store.set('name', n); }
+        store.set('avatar', av); moveClose(); renderMenu(); gameGate(() => campStart(RTS.TUT_ID)); }; };
+    draw(); }
+  // 조작 안내 상자: 튜토리얼 단계의 tip(터치/마우스 문구)과 반짝이는 버튼
+  function renderCoach(G, M) { let el = $('k-coach'); const S = M && M.tut && !G.over ? M.stages[Math.max(0, G.camp.stage)] : null;
+    if (!S || !S.tip) { if (el) el.hidden = true; document.querySelectorAll('.k-hl').forEach(b => b.classList.remove('k-hl')); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'k-coach'; el.className = 'k-coach'; $('k-stage').appendChild(el); el.onclick = e => { if (e.target.closest('[data-cc]')) { app.coachMin = !app.coachMin; app.coachSig = ''; } }; }
+    const touch = tbTouch, sig = G.camp.stage + '|' + touch + '|' + !!app.coachMin;
+    if (sig !== app.coachSig) { app.coachSig = sig; const n = G.camp.stage + 1, all = M.stages.length;
+      el.innerHTML = `<div class="cc-head"><b>🎓 ${n}/${all} · ${esc(S.tip.title)}</b><button data-cc aria-label="안내 접기">${app.coachMin ? '펼치기' : '접기'}</button></div>${app.coachMin ? '' : `<p>${esc(touch ? S.tip.touch : S.tip.pc)}</p><div class="cc-bar"><i style="width:${Math.round((n - 1) / all * 100)}%"></i></div>`}`; }
+    el.hidden = false;
+    const hl = S.tip.hl || [], cards = document.querySelectorAll('#k-card .k-cmd');
+    cards.forEach((b, i) => { const it = app.card && app.card[i]; b.classList.toggle('k-hl', !!(it && (hl.includes(it.def) || (hl.includes(it.key) && !it.def)))); });
+    for (const h of hl) if (h[0] === '#') { const b = document.querySelector(h); if (b) b.classList.add('k-hl'); } }
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), tt = RTS.titleOf(r.i), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     try { document.title = tt.en; } catch (e) {}
@@ -1019,8 +1049,9 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${esc(tt.ko)} · ${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
-        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}</div>
-        <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">👤 ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
+        <div class="h-seasons">${seasonCard(S.seasons[0])}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        ${tutCard(st)}
+        <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
@@ -1029,6 +1060,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
+    const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
@@ -1071,12 +1103,18 @@ RTS.mount = function (root, opts = {}) {
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
   async function svcRun(manual) { if (svcBusy) return; svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
-    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined }); } finally { svcBusy = false; }
+    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
+    if (d.net) svcVisit = true; statShow(d.stats);
     if (d.net) { cmdAck = cmdAck.filter(x => !ack.includes(x)); remoteAfter(d); }
     svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
   // ── 원격 보호자(2026-12) ── 아이 기기: 보호자 확인 화면의 '📱 부모님 기기에 요청' → 개발자 모드 기기에서 승인하면 5초 안에 풀린다.
   //   개발자 기기는 요청 없이도 쉬는 시간 끝내기·10분 더·놀이 횟수 풀기를 보낼 수 있다(기기 단위: 놀이 시간·횟수는 기기마다 따로라서).
   //   개발자 모드는 한 기기만: 다른 기기에서 켜면 이 기기는 다음 확인 때 꺼진다.
+  // ── 접속 통계(2026-12, Worker v5): 화면 왼쪽 아래 모서리에 아주 작게 — 지금 접속 기기 · 누적 접속 횟수 · 전체 프로필 수. 앱을 연 뒤 처음 서버에 닿을 때 누적 접속 1번
+  let svcVisit = false;
+  function statShow(s) { let el = document.getElementById('k-stat'); if (!s) { if (el) el.hidden = !el.textContent; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'k-stat'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
   const remoteState = () => { try { const g = gamesLoad(); return { rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
@@ -1334,6 +1372,7 @@ RTS.mount = function (root, opts = {}) {
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
     const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
+    if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
     showGame(G); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
@@ -1344,6 +1383,7 @@ RTS.mount = function (root, opts = {}) {
     if (win) { const p = campLoad(), before = RTS.campStatus(p); RTS.campRecord(p, C.id, C.level, G.tick, later);
       if (M.carryOut) { const o = M.carryOut(G) || {}; for (const k of Object.keys(o)) if (o[k] !== null && o[k] !== undefined) p.carry[k] = o[k]; }
       campSave(p); const after = RTS.campStatus(p);
+      if (M.tut) news.push('튜토리얼 완료! 첫 화면 → 시즌 1 「잿빛 심장」 → 1장 「첫 착륙」에서 진짜 이야기를 시작하세요');
       if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (둘이 하기 → 캠페인)');
       if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
       if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
@@ -1362,7 +1402,7 @@ RTS.mount = function (root, opts = {}) {
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';
     $('k-ends').textContent = `${M.title} · ${m}분 ${s}초 · ${(RTS.CAMP_LEVELS[C.level] || {}).name || ''}${C.duo ? ' · 2인' : ''}` + (!win && C.result && C.result.why ? ' · ' + C.result.why : '');
-    const rows = news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
+    const rows = news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next && !M.tut ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
@@ -1389,9 +1429,9 @@ RTS.mount = function (root, opts = {}) {
   const netLearnBox = id => { if (!id) return ''; const me = netLearnMe(id), peer = netLearnPeer(id), pn = esc(peerName());
     return `<h2>학습 미션</h2><p class="k-sub">나 ${me ? '✓ 통과' : '· 아직'} · ${pn} ${peer ? '✓ 통과' : '· 아직'}${!me || !peer ? ' — 두 사람 모두 통과하면 시작할 수 있어요' : ''}</p>${me ? '' : `<div class="k-go"><button class="k-primary" id="n-learn">학습 미션 풀기 (${esc(learnTag(id, (app.net.role === 'host' ? lobbyOf().camp : app.net.lobby && app.net.lobby.camp || {}).level))})</button></div>`}`; };
   const netCampList = () => { const st = RTS.campStatus(campLoad()); return RTS.campAll().filter(M => M.players === 2 && st.open(M.id)); };
-  function renderObj() { const G = app.G, el = $('k-obj'); if (!G || !G.camp || app.demo) { if (!el.hidden) el.hidden = true; return; }
+  function renderObj() { const G = app.G, el = $('k-obj'); if (!G || !G.camp || app.demo) { if (!el.hidden) el.hidden = true; const cc = $('k-coach'); if (cc && !cc.hidden) renderCoach(G || {}, null); return; }
     const M = RTS.campDef(G.camp.id), L = RTS.campGoals(G), h = `<b>${esc(M.title)}</b>` + L.map(g => `<p class="${g.done ? 'ok' : ''}">${g.done ? '✓' : '·'} ${esc(g.text)}${g.need > 1 ? ` <small>${Math.floor(g.cur)}/${g.need}</small>` : ''}</p>`).join('');
-    if (h !== app.objSig) { app.objSig = h; el.innerHTML = h; } el.hidden = false; }
+    if (h !== app.objSig) { app.objSig = h; el.innerHTML = h; } el.hidden = false; renderCoach(G, M); }
   // 대사: 한 줄씩 차례로 띄운다. 누르면 다음 줄
   function storyReset() { app.storyQ = []; clearTimeout(app.storyT); app.storyT = 0; if (snd) snd.stopTalk(); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {} RTS.ttsStory = false; const el = $('k-story'); el.hidden = true; el.onclick = () => storyNext(); }
   function storyPush(d) { app.storyQ.push(d); if (!app.storyT) storyNext(); }

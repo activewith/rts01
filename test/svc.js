@@ -32,9 +32,17 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 4); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 5); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
+  // v5 접속 통계: 지금 접속 2대 · 누적은 visit 보낸 만큼 · 프로필 = 기기마다 알려 준 수의 합(같은 기기는 마지막 값)
+  { let d = await A.V.check(false, { np: 3, visit: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 1, profiles: 3 });
+    d = await B.V.check(false, { np: 2, visit: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 2, profiles: 5 });
+    d = await A.V.check(false, { np: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 2, profiles: 3 }, '같은 기기는 마지막 값, visit 없으면 누적 그대로');
+    sq.exec('DELETE FROM seen'); d = await A.V.check(false, { np: 1 }); assert.equal(d.stats.profiles, 3, '기기 목록을 정리해도 프로필 수는 그대로'); assert.equal(d.stats.visits, 2, '누적 접속 유지');
+    const W2 = await import(path.join(__dirname, '../worker/rts01-sync.js') + '?v=next'); const r2 = await (await W2.default.fetch(new Request('https://sync.test/v1/status', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://rts01.activewith.net' }, body: JSON.stringify({ devId: A.T.dev, np: 1, visit: 1 }) }), env)).json();
+    assert.equal(r2.stats.visits, 3, '새로 띄운 Worker(새 버전)에서도 누적이 이어진다'); assert.equal(r2.stats.profiles, 3);
+    await B.V.check(false, { np: 2 }); console.log('접속 통계 OK'); }
   // 관리자 암호
   assert.equal((await A.V.adminCheck('nope')).err, 'pw'); assert.equal((await A.V.adminCheck('secret-77')).status, 'ok');
   let r = await A.V.adminGet('secret-77'); assert.equal(r.devs.length, 2, '본 기기 2대'); assert.equal(r.state.stop, false);

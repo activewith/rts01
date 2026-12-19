@@ -98,6 +98,13 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-obj{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:3;width:min(240px,42%);background:rgba(16,21,31,.88);border:1px solid #8a6d3c;border-right:3px solid #ffd36b;padding:6px 9px;font-size:13px;pointer-events:none}.k-obj[hidden]{display:none}
 .k-obj b{color:#ffd36b;display:block;margin-bottom:3px}.k-obj p{margin:2px 0;color:#e8eef6;line-height:1.35}.k-obj p.ok{color:var(--ok)}.k-obj small{font:12px var(--num);color:var(--dim)}
 .k-story{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:min(600px,92%);background:rgba(10,14,22,.94);border:1px solid #8a6d3c;border-left:4px solid #ffd36b;padding:9px 13px;font-size:15px;line-height:1.5;cursor:pointer}.k-story[hidden]{display:none}
+.k-coach{position:absolute;top:10px;left:10px;z-index:5;width:min(460px,calc(100% - 290px));min-width:230px;background:rgba(12,22,34,.94);border:1px solid #4fb6ff;border-top:3px solid #7fd4ff;border-radius:6px;padding:7px 11px;font-size:14px;line-height:1.5;color:#eef6ff;box-shadow:0 4px 18px rgba(0,0,0,.45)}.k-coach[hidden]{display:none}
+.k-coach .cc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.k-coach .cc-head b{color:#9fe0ff;font-size:14px}.k-coach .cc-head button{font-size:12px;padding:2px 8px;min-height:0}.k-coach p{margin:5px 0 4px}.k-coach .cc-bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px}.k-coach .cc-bar i{display:block;height:100%;background:#7fd4ff;border-radius:2px}
+@media (max-width:620px){.k-coach{width:calc(100% - 20px);top:64px}}
+.k-hl{background:linear-gradient(180deg,#fff0a0,#e0b030)!important;color:#1a1206!important;box-shadow:inset 0 0 0 3px #fff8d0!important;animation:khl2 .9s ease-in-out infinite}.k-hl em,.k-hl kbd{color:#1a1206!important}@keyframes khl2{50%{filter:brightness(.7)}}@keyframes khl{50%{box-shadow:0 0 16px #ffe066}}
+.h-tut{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:10px 14px;text-align:left;border:1px solid #4fb6ff;border-radius:10px;background:linear-gradient(90deg,rgba(40,90,140,.55),rgba(20,40,70,.55));color:#eef6ff;cursor:pointer}.h-tut b{display:block;font-size:16px;color:#bfe8ff}.h-tut small{display:block;color:#cfe0ee;font-size:13px}.h-tut .h-tico{font-size:28px}.h-tut .h-sgo{margin-left:auto;white-space:nowrap;color:#9fe0ff}
+.h-tut.big{padding:16px 18px;border-width:2px;animation:khl 1.6s ease-in-out infinite;outline:2px solid transparent}.h-tut.big b{font-size:20px;color:#fff3c4}.h-tut.done{opacity:.8}
+.tu-av{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tu-av .k-opt{font-size:24px;padding:6px 0;min-width:0;justify-content:center;text-align:center}
 .k-story b{display:block;color:#ffd36b;font-size:13px}.k-story span{color:#f2f5fa}.k-game.demo .k-obj,.k-game.demo .k-story{display:none}
 .k-camp .c-list{display:flex;flex-direction:column;gap:6px}.k-camp .c-m{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 12px;gap:2px}.k-camp .c-m b{font-size:16px;color:#ffd36b}.k-camp .c-m span{font-size:13px;color:var(--dim)}.k-camp .c-m.lock{opacity:.5}
 .k-camp .c-brief p{margin:4px 0;line-height:1.6;font-size:15px}.k-camp .c-goals{margin:4px 0 8px 18px;padding:0;font-size:14px;line-height:1.6}.k-camp .c-code{margin-top:10px}.k-camp .c-code textarea{width:100%;font:12px var(--num);resize:none}
@@ -317,6 +324,40 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
   .k-start{background:rgba(10,15,24,.8)}
   .k-panel{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .k-tools button{padding:3px 7px;font-size:12px}.k-res{gap:10px}.k-chip{font-size:15px}
+}
+#k-stat{position:fixed;left:max(2px,env(safe-area-inset-left,0px));bottom:max(1px,env(safe-area-inset-bottom,0px));z-index:99999;font:6px/1 var(--body);letter-spacing:0;color:rgba(200,210,225,.55);pointer-events:none;user-select:none;white-space:nowrap}
+/* ── 가로로 짧은 화면(폰 가로, 2026-12): 아래 콘솔을 오른쪽 세로 칸으로 옮기고 상단 바를 한 줄로 줄여 전장을 넓힌다 ── */
+@media (orientation:landscape) and (max-height:560px){
+  .k-game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .k-top{grid-column:1/-1;flex-wrap:nowrap;gap:8px;padding-block:3px;overflow-x:auto;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}
+  .k-res{gap:8px}.k-chip{font-size:14px;gap:4px}.k-chip i{width:10px;height:10px}.k-chip b{min-width:4.4ch}.k-chip.sup b{min-width:6ch}.k-clock{font-size:14px}
+  .k-tools{flex-wrap:nowrap;gap:4px}.k-tools button{padding:2px 6px;font-size:11px;min-height:26px}#k-speed,#k-mute{min-width:4.2em}
+  .k-stage{grid-column:1;grid-row:2}
+  .k-bottom{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:5px;width:min(232px,30vw);min-height:0;overflow-y:auto;border-top:0;border-left:2px solid var(--brass);padding:5px max(6px,env(safe-area-inset-right,0px)) 5px 6px}
+  .k-mapbox{width:100%;height:auto;aspect-ratio:1;max-height:34vh;max-width:34vh;flex:none;align-self:center}
+  .k-info{height:auto;min-height:46px;max-height:24vh;flex:none;padding:5px;font-size:12px;overflow-y:auto}.k-one{gap:6px}.k-one img{width:36px;height:36px}.k-one h3{font-size:15px}.k-hp{font-size:12px}.k-st{font-size:11px}.k-many{max-height:22vh;grid-template-columns:repeat(auto-fill,minmax(30px,1fr))}
+  .k-card{grid-column:auto;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(34px,10.5vh,46px);gap:3px}
+  .k-cmd img{width:30px;height:30px}.k-cmd em{font-size:12px}.k-cmd kbd{font-size:9px}
+  .k-tbar{right:4px;gap:3px}.k-tbar button{min-width:46px;min-height:28px;padding:2px 4px;font-size:11px}.k-tbar .tb-grp{gap:3px}.k-tbar .tb-grp button{min-width:21px}
+  .k-obj{width:min(200px,34%);font-size:11px;padding:4px 7px;top:6px}.k-obj b{font-size:12px}
+  .k-story{bottom:6px;font-size:13px;padding:6px 10px;width:min(560px,86%)}.k-story b{font-size:11px}
+  .k-coach{top:6px;font-size:12px;padding:5px 9px;width:min(400px,calc(100% - 270px))}.k-coach p{margin:3px 0}
+  .k-tribe{font-size:12px;top:6px}
+  .k-msgs{top:auto;bottom:62px;width:min(70%,380px)}.k-msg{font-size:12px;padding:3px 9px}
+  .k-home .h-wrap{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px;gap:9px;width:min(100%,700px)}
+  .h-logo h1{font-size:clamp(30px,9vh,50px)!important}.h-kicker{font-size:10px}.h-logo p{margin:2px 0;font-size:13px}.h-seasons{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.k-game .h-season{min-height:96px;padding:10px 12px}.k-game .h-season b{font-size:20px}.k-game .h-season .h-sb{font-size:12px}
+  .h-tut{padding:8px 12px}.h-tut.big{padding:10px 14px}.h-tut.big b{font-size:16px}
+}
+/* 아주 짧은 가로(높이 380px 이하): 정보 칸을 줄이고 명령 버튼을 더 작게 */
+@media (orientation:landscape) and (max-height:380px){
+  .k-bottom{width:min(208px,29vw)}.k-info{max-height:18vh}.k-one img{display:none}
+  .k-card{grid-auto-rows:clamp(30px,10vh,40px)}.k-cmd img{width:26px;height:26px}
+  .k-tbar button{min-height:24px;font-size:10px;min-width:40px}
+}
+/* 세로 폰: 상단 바를 한 줄로(옆으로 밀어 보기) */
+@media (orientation:portrait) and (max-width:560px){
+  .k-top{flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}.k-tools{flex-wrap:nowrap}
+  .k-chip{font-size:14px}.k-clock{font-size:14px}.k-chip b{min-width:4.4ch}
 }
 </style>
 <div id="kr-app"></div>

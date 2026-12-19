@@ -44,7 +44,7 @@
         const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0 }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },

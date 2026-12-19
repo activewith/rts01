@@ -26,3 +26,9 @@ Cloudflare Workers + D1. 게임은 `src/ui/sync.js`의 `RTS.SYNC_URL`로 이 Wor
 ## 원격 보호자(2026-12, v4)
 - 코드만 다시 붙여 넣고 Deploy. `ADMIN_PW`·D1 바인딩은 그대로. 표 `req`·`cmd`와 `seen.st` 칸은 첫 요청 때 만든다.
 - `…workers.dev/v1`에서 `"v":4`를 확인한 뒤 게임을 배포한다(옛 Worker면 원격 요청이 '서버가 지원하지 않음'으로 실패한다).
+
+## 접속 통계(2026-12, v5)
+- 코드만 다시 붙여 넣고 Deploy. `ADMIN_PW`·D1 바인딩은 그대로. `seen.np` 칸(기기의 프로필 수)은 첫 요청 때 만든다.
+- `…workers.dev/v1`에서 `"v":5`를 확인한다. `/v1/status` 답에 `stats: { on, visits, profiles }`가 붙는다 — 지금 접속(200초 안에 상태를 물은 기기 수) · 누적 접속(게임이 앱을 연 뒤 처음 닿을 때 보내는 `visit` 수, `svc` 표 `visits`) · 전체 프로필(기기마다 마지막으로 알려 준 프로필 수의 합, 표 `prof`).
+- 옛 Worker(v4)면 `stats`가 없어서 게임은 모서리 표시를 띄우지 않는다(다른 기능은 그대로).
+- 누적은 D1(`svc.visits`, `prof`)에 쌓이므로 Worker 코드를 다시 배포하거나 게임 버전이 바뀌어도 초기화되지 않는다. 두 값을 지우는 코드는 없다(기기 목록 `seen`의 60일 정리와도 무관).
