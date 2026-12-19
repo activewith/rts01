@@ -330,11 +330,45 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
   .k-panel{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .k-tools button{padding:3px 7px;font-size:12px}.k-res{gap:10px}.k-chip{font-size:15px}
 }
+#k-stat{position:fixed;left:max(2px,env(safe-area-inset-left,0px));bottom:max(1px,env(safe-area-inset-bottom,0px));z-index:99999;font:6px/1 var(--body);letter-spacing:0;color:rgba(200,210,225,.55);pointer-events:none;user-select:none;white-space:nowrap}
+/* ── 가로로 짧은 화면(폰 가로, 2026-12): 아래 콘솔을 오른쪽 세로 칸으로 옮기고 상단 바를 한 줄로 줄여 전장을 넓힌다 ── */
+@media (orientation:landscape) and (max-height:560px){
+  .k-game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .k-top{grid-column:1/-1;flex-wrap:nowrap;gap:8px;padding-block:3px;overflow-x:auto;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}
+  .k-res{gap:8px}.k-chip{font-size:14px;gap:4px}.k-chip i{width:10px;height:10px}.k-chip b{min-width:4.4ch}.k-chip.sup b{min-width:6ch}.k-clock{font-size:14px}
+  .k-tools{flex-wrap:nowrap;gap:4px}.k-tools button{padding:2px 6px;font-size:11px;min-height:26px}#k-speed,#k-mute{min-width:4.2em}
+  .k-stage{grid-column:1;grid-row:2}
+  .k-bottom{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:5px;width:min(232px,30vw);min-height:0;overflow-y:auto;border-top:0;border-left:2px solid var(--brass);padding:5px max(6px,env(safe-area-inset-right,0px)) 5px 6px}
+  .k-mapbox{width:100%;height:auto;aspect-ratio:1;max-height:34vh;max-width:34vh;flex:none;align-self:center}
+  .k-info{height:auto;min-height:46px;max-height:24vh;flex:none;padding:5px;font-size:12px;overflow-y:auto}.k-one{gap:6px}.k-one img{width:36px;height:36px}.k-one h3{font-size:15px}.k-hp{font-size:12px}.k-st{font-size:11px}.k-many{max-height:22vh;grid-template-columns:repeat(auto-fill,minmax(30px,1fr))}
+  .k-card{grid-column:auto;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(34px,10.5vh,46px);gap:3px}
+  .k-cmd img{width:30px;height:30px}.k-cmd em{font-size:12px}.k-cmd kbd{font-size:9px}
+  .k-tbar{right:4px;gap:3px}.k-tbar button{min-width:46px;min-height:28px;padding:2px 4px;font-size:11px}.k-tbar .tb-grp{gap:3px}.k-tbar .tb-grp button{min-width:21px}
+  .k-obj{width:min(200px,34%);font-size:11px;padding:4px 7px;top:6px}.k-obj b{font-size:12px}
+  .k-story{bottom:6px;font-size:13px;padding:6px 10px;width:min(560px,86%)}.k-story b{font-size:11px}
+  .k-coach{top:6px;font-size:12px;padding:5px 9px;width:min(400px,calc(100% - 270px))}.k-coach p{margin:3px 0}
+  .k-tribe{font-size:12px;top:6px}
+  .k-msgs{top:auto;bottom:62px;width:min(70%,380px)}.k-msg{font-size:12px;padding:3px 9px}
+  .k-home .h-wrap{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px;gap:9px;width:min(100%,700px)}
+  .h-logo h1{font-size:clamp(30px,9vh,50px)!important}.h-kicker{font-size:10px}.h-logo p{margin:2px 0;font-size:13px}.h-seasons{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.k-game .h-season{min-height:96px;padding:10px 12px}.k-game .h-season b{font-size:20px}.k-game .h-season .h-sb{font-size:12px}
+  .h-tut{padding:8px 12px}.h-tut.big{padding:10px 14px}.h-tut.big b{font-size:16px}
+}
+/* 아주 짧은 가로(높이 380px 이하): 정보 칸을 줄이고 명령 버튼을 더 작게 */
+@media (orientation:landscape) and (max-height:380px){
+  .k-bottom{width:min(208px,29vw)}.k-info{max-height:18vh}.k-one img{display:none}
+  .k-card{grid-auto-rows:clamp(30px,10vh,40px)}.k-cmd img{width:26px;height:26px}
+  .k-tbar button{min-height:24px;font-size:10px;min-width:40px}
+}
+/* 세로 폰: 상단 바를 한 줄로(옆으로 밀어 보기) */
+@media (orientation:portrait) and (max-width:560px){
+  .k-top{flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}.k-tools{flex-wrap:nowrap}
+  .k-chip{font-size:14px}.k-clock{font-size:14px}.k-chip b{min-width:4.4ch}
+}
 </style>
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'af234df';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '5e240af';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -9359,7 +9393,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0 }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },
@@ -10484,12 +10518,18 @@ RTS.mount = function (root, opts = {}) {
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
   async function svcRun(manual) { if (svcBusy) return; svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
-    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined }); } finally { svcBusy = false; }
+    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
+    if (d.net) svcVisit = true; statShow(d.stats);
     if (d.net) { cmdAck = cmdAck.filter(x => !ack.includes(x)); remoteAfter(d); }
     svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
   // ── 원격 보호자(2026-12) ── 아이 기기: 보호자 확인 화면의 '📱 부모님 기기에 요청' → 개발자 모드 기기에서 승인하면 5초 안에 풀린다.
   //   개발자 기기는 요청 없이도 쉬는 시간 끝내기·10분 더·놀이 횟수 풀기를 보낼 수 있다(기기 단위: 놀이 시간·횟수는 기기마다 따로라서).
   //   개발자 모드는 한 기기만: 다른 기기에서 켜면 이 기기는 다음 확인 때 꺼진다.
+  // ── 접속 통계(2026-12, Worker v5): 화면 왼쪽 아래 모서리에 아주 작게 — 지금 접속 기기 · 누적 접속 횟수 · 전체 프로필 수. 앱을 연 뒤 처음 서버에 닿을 때 누적 접속 1번
+  let svcVisit = false;
+  function statShow(s) { let el = document.getElementById('k-stat'); if (!s) { if (el) el.hidden = !el.textContent; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'k-stat'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
   const remoteState = () => { try { const g = gamesLoad(); return { rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };

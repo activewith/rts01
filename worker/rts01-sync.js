@@ -28,7 +28,7 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS req (id TEXT PRIMARY KEY, dev TEXT, name TEXT, acct TEXT, prof TEXT, kind TEXT, text TEXT, choices TEXT, at INTEGER, state TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`)
-  ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})) // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
+  ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
     .catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -103,6 +103,7 @@ async function adminOk(db, env, req, pw, now) {
   if (F.n || F.lock) await db.prepare('DELETE FROM svc WHERE k = ?').bind(key).run();
   return null;
 }
+const STAT_ON = 200 * 1000; // 게임은 90초마다 상태를 묻는다. 두 번 사이에 한 번이라도 물었으면 접속 중으로 센다
 const REQ_TTL = 30 * 60 * 1000, CMD_TTL = 24 * 3600 * 1000, CMD_KINDS = ['gate', 'restEnd', 'more10', 'games'];
 async function ownerGet(db) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('devOwner').first(); try { return JSON.parse(r && r.v || 'null'); } catch (e) { return null; } }
 async function svcRoute(path, req, env, db, b, now) {
@@ -110,7 +111,12 @@ async function svcRoute(path, req, env, db, b, now) {
   if (path === '/v1/status') {
     const S = await svcGet(db), own = await ownerGet(db), o = { status: 'ok', ...svcFor(S, devId, acct), now, devOwn: own ? own.dev === devId : null, ownerName: own ? own.name : '' };
     if (!devId) return o;
-    await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at, st) VALUES (?, ?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now, clip(b.st ? JSON.stringify(b.st) : '', 600)).run();
+    const np = Math.max(0, Math.min(50, Math.floor(+b.np || 0)));
+    await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at, st, np) VALUES (?, ?, ?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now, clip(b.st ? JSON.stringify(b.st) : '', 600), np).run();
+    // v5 접속 통계: 지금 접속(최근 STAT_ON 안에 상태를 물은 기기) · 누적 접속(앱을 열 때 visit 1번) · 전체 프로필(기기마다 마지막으로 알려 준 프로필 수의 합)
+    if (b.visit) await db.prepare("INSERT INTO svc (k, v) VALUES ('visits', '1') ON CONFLICT(k) DO UPDATE SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT)").run();
+    const on = await db.prepare('SELECT COUNT(*) AS n, (SELECT COALESCE(SUM(np), 0) FROM seen) AS p FROM seen WHERE at > ?').bind(now - STAT_ON).first(), vs = await db.prepare("SELECT v FROM svc WHERE k = 'visits'").first();
+    o.stats = { on: on ? on.n : 0, visits: vs ? +vs.v || 0 : 0, profiles: on ? on.p : 0 };
     const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20).map(x => clip(x, 32)) : []; for (const id of ack) await db.prepare('UPDATE cmd SET done = 1 WHERE id = ? AND dev = ?').bind(id, devId).run();
     const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
     if (b.reqId) { const q = await db.prepare('SELECT state, at FROM req WHERE id = ? AND dev = ?').bind(clip(b.reqId, 32), devId).first(); o.reqState = q ? (q.at < now - REQ_TTL ? 'old' : q.state) : 'none'; }
@@ -161,7 +167,7 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 4, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 5, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);

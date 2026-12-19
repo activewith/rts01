@@ -325,6 +325,40 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
   .k-panel{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .k-tools button{padding:3px 7px;font-size:12px}.k-res{gap:10px}.k-chip{font-size:15px}
 }
+#k-stat{position:fixed;left:max(2px,env(safe-area-inset-left,0px));bottom:max(1px,env(safe-area-inset-bottom,0px));z-index:99999;font:6px/1 var(--body);letter-spacing:0;color:rgba(200,210,225,.55);pointer-events:none;user-select:none;white-space:nowrap}
+/* ── 가로로 짧은 화면(폰 가로, 2026-12): 아래 콘솔을 오른쪽 세로 칸으로 옮기고 상단 바를 한 줄로 줄여 전장을 넓힌다 ── */
+@media (orientation:landscape) and (max-height:560px){
+  .k-game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  .k-top{grid-column:1/-1;flex-wrap:nowrap;gap:8px;padding-block:3px;overflow-x:auto;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}
+  .k-res{gap:8px}.k-chip{font-size:14px;gap:4px}.k-chip i{width:10px;height:10px}.k-chip b{min-width:4.4ch}.k-chip.sup b{min-width:6ch}.k-clock{font-size:14px}
+  .k-tools{flex-wrap:nowrap;gap:4px}.k-tools button{padding:2px 6px;font-size:11px;min-height:26px}#k-speed,#k-mute{min-width:4.2em}
+  .k-stage{grid-column:1;grid-row:2}
+  .k-bottom{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:5px;width:min(232px,30vw);min-height:0;overflow-y:auto;border-top:0;border-left:2px solid var(--brass);padding:5px max(6px,env(safe-area-inset-right,0px)) 5px 6px}
+  .k-mapbox{width:100%;height:auto;aspect-ratio:1;max-height:34vh;max-width:34vh;flex:none;align-self:center}
+  .k-info{height:auto;min-height:46px;max-height:24vh;flex:none;padding:5px;font-size:12px;overflow-y:auto}.k-one{gap:6px}.k-one img{width:36px;height:36px}.k-one h3{font-size:15px}.k-hp{font-size:12px}.k-st{font-size:11px}.k-many{max-height:22vh;grid-template-columns:repeat(auto-fill,minmax(30px,1fr))}
+  .k-card{grid-column:auto;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(34px,10.5vh,46px);gap:3px}
+  .k-cmd img{width:30px;height:30px}.k-cmd em{font-size:12px}.k-cmd kbd{font-size:9px}
+  .k-tbar{right:4px;gap:3px}.k-tbar button{min-width:46px;min-height:28px;padding:2px 4px;font-size:11px}.k-tbar .tb-grp{gap:3px}.k-tbar .tb-grp button{min-width:21px}
+  .k-obj{width:min(200px,34%);font-size:11px;padding:4px 7px;top:6px}.k-obj b{font-size:12px}
+  .k-story{bottom:6px;font-size:13px;padding:6px 10px;width:min(560px,86%)}.k-story b{font-size:11px}
+  .k-coach{top:6px;font-size:12px;padding:5px 9px;width:min(400px,calc(100% - 270px))}.k-coach p{margin:3px 0}
+  .k-tribe{font-size:12px;top:6px}
+  .k-msgs{top:auto;bottom:62px;width:min(70%,380px)}.k-msg{font-size:12px;padding:3px 9px}
+  .k-home .h-wrap{padding:14px max(18px,env(safe-area-inset-left,0px)) 14px;gap:9px;width:min(100%,700px)}
+  .h-logo h1{font-size:clamp(30px,9vh,50px)!important}.h-kicker{font-size:10px}.h-logo p{margin:2px 0;font-size:13px}.h-seasons{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.k-game .h-season{min-height:96px;padding:10px 12px}.k-game .h-season b{font-size:20px}.k-game .h-season .h-sb{font-size:12px}
+  .h-tut{padding:8px 12px}.h-tut.big{padding:10px 14px}.h-tut.big b{font-size:16px}
+}
+/* 아주 짧은 가로(높이 380px 이하): 정보 칸을 줄이고 명령 버튼을 더 작게 */
+@media (orientation:landscape) and (max-height:380px){
+  .k-bottom{width:min(208px,29vw)}.k-info{max-height:18vh}.k-one img{display:none}
+  .k-card{grid-auto-rows:clamp(30px,10vh,40px)}.k-cmd img{width:26px;height:26px}
+  .k-tbar button{min-height:24px;font-size:10px;min-width:40px}
+}
+/* 세로 폰: 상단 바를 한 줄로(옆으로 밀어 보기) */
+@media (orientation:portrait) and (max-width:560px){
+  .k-top{flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}.k-tools{flex-wrap:nowrap}
+  .k-chip{font-size:14px}.k-clock{font-size:14px}.k-chip b{min-width:4.4ch}
+}
 </style>
 <div id="kr-app"></div>
 <script>/*__BUNDLE__*/</script>

@@ -32,9 +32,14 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 4); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 5); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
+  // v5 접속 통계: 지금 접속 2대 · 누적은 visit 보낸 만큼 · 프로필 = 기기마다 알려 준 수의 합(같은 기기는 마지막 값)
+  { let d = await A.V.check(false, { np: 3, visit: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 1, profiles: 3 });
+    d = await B.V.check(false, { np: 2, visit: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 2, profiles: 5 });
+    d = await A.V.check(false, { np: 1 }); assert.deepEqual(d.stats, { on: 2, visits: 2, profiles: 3 }, '같은 기기는 마지막 값, visit 없으면 누적 그대로');
+    console.log('접속 통계 OK'); }
   // 관리자 암호
   assert.equal((await A.V.adminCheck('nope')).err, 'pw'); assert.equal((await A.V.adminCheck('secret-77')).status, 'ok');
   let r = await A.V.adminGet('secret-77'); assert.equal(r.devs.length, 2, '본 기기 2대'); assert.equal(r.state.stop, false);

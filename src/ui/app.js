@@ -1103,12 +1103,18 @@ RTS.mount = function (root, opts = {}) {
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
   async function svcRun(manual) { if (svcBusy) return; svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
-    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined }); } finally { svcBusy = false; }
+    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
+    if (d.net) svcVisit = true; statShow(d.stats);
     if (d.net) { cmdAck = cmdAck.filter(x => !ack.includes(x)); remoteAfter(d); }
     svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
   // ── 원격 보호자(2026-12) ── 아이 기기: 보호자 확인 화면의 '📱 부모님 기기에 요청' → 개발자 모드 기기에서 승인하면 5초 안에 풀린다.
   //   개발자 기기는 요청 없이도 쉬는 시간 끝내기·10분 더·놀이 횟수 풀기를 보낼 수 있다(기기 단위: 놀이 시간·횟수는 기기마다 따로라서).
   //   개발자 모드는 한 기기만: 다른 기기에서 켜면 이 기기는 다음 확인 때 꺼진다.
+  // ── 접속 통계(2026-12, Worker v5): 화면 왼쪽 아래 모서리에 아주 작게 — 지금 접속 기기 · 누적 접속 횟수 · 전체 프로필 수. 앱을 연 뒤 처음 서버에 닿을 때 누적 접속 1번
+  let svcVisit = false;
+  function statShow(s) { let el = document.getElementById('k-stat'); if (!s) { if (el) el.hidden = !el.textContent; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'k-stat'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+    const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
   const remoteState = () => { try { const g = gamesLoad(); return { rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
