@@ -1044,6 +1044,10 @@ RTS.mount = function (root, opts = {}) {
     const hl = S.tip.hl || [], cards = document.querySelectorAll('#k-card .k-cmd');
     cards.forEach((b, i) => { const it = app.card && app.card[i]; b.classList.toggle('k-hl', !!(it && (hl.includes(it.def) || (hl.includes(it.key) && !it.def)))); });
     for (const h of hl) if (h[0] === '#') { const b = document.querySelector(h); if (b) b.classList.add('k-hl'); } }
+  // 제목이 화면보다 넓으면 글자를 줄인다(2026-12-20: 갤럭시 S23 울트라 세로 화면에서 굵은 제목 글꼴 때문에 첫 화면이 오른쪽으로 잘림). 글꼴이 늦게 와도 다시 맞춘다
+  function fitTitle(h) { if (!h) return; const go = () => { h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize), n = 0; while (h.scrollWidth > h.clientWidth + 1 && fs > 18 && n++ < 30) { fs -= 2; h.style.fontSize = fs + 'px'; } };
+    go(); requestAnimationFrame(go); try { document.fonts && document.fonts.ready.then(go); } catch (e) {} }
+  window.addEventListener('resize', () => fitTitle(document.querySelector('.k-home .h-logo h1')));
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
     const g = growLoad(), r = RTS.growthRank(g.light), tt = RTS.titleOf(r.i), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     try { document.title = tt.en; } catch (e) {}
@@ -1065,6 +1069,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
+    fitTitle(el.querySelector('.h-logo h1'));
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     const dgb = el.querySelector('#h-dg'); if (dgb) dgb.onclick = () => { unlock(); dgOpen(); };
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
