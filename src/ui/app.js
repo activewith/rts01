@@ -1064,7 +1064,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
-        ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다</p>' : ''}
+        ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p>' : ''}
         <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ` <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button> <button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button>` : ''}</p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
@@ -1615,7 +1615,7 @@ RTS.mount = function (root, opts = {}) {
   document.addEventListener('visibilitychange', () => { playLast = 0; if (document.visibilityState === 'visible') playInput = Date.now(); });
   app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (live() ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { const S = app.settings, now = Date.now(), gap = playLast ? (now - playLast) / 1000 : 0, dt = gap <= 3 ? gap : 0; playLast = now; gamesTick(dt);
-    if (!S.playLimit) { if (!$('k-rest').hidden) $('k-rest').hidden = true; playBar(''); return; }
+    if (!S.playLimit || devOn()) { if (!$('k-rest').hidden) $('k-rest').hidden = true; playBar(''); return; } // 개발자 모드 기기는 놀이 시간을 세지 않고 쉬는 시간도 걸지 않는다(2026-12-20). 끄면 원래대로
     if (play.restUntil) { if (now < play.restUntil) { showRest(now); return; } if (restNeedOK()) { showRestDone(); return; } endRest(0); notice('쉬는 시간이 끝났어요. 다시 놀 수 있어요', 'ok'); return; }
     if (!app.playCounting()) { if (play.warned || play.used > S.playMin * 60 - 300) playBar(play.used < S.playMin * 60 ? `놀이 시간 멈춤 · ${mmss(S.playMin * 60 - play.used)} 남음` : ''); return; } // 안 하는 동안은 멈춘다
     if (play.active && now - play.active >= S.restMin * 60e3) { play.used = sessUsedNow(); play.warned = 0; playSave(); } // 열린 놀이 회차가 있으면 그 회차에서 쓴 시간부터 이어 센다(30분 보장). 앱을 닫아 두었거나 화면을 꺼 둔 시간이 휴식 시간 이상이면 쉰 것으로 본다
@@ -1650,16 +1650,16 @@ RTS.mount = function (root, opts = {}) {
     const recent = g.log.slice(-5).map(x => `${+x.d.slice(5, 7)}/${+x.d.slice(8)} ${x.m}(${x.a < 0 ? '오늘 풀기' : '+' + x.a + '회'})`).join(', ');
     return `오늘 ${g.n}회 / 하루 ${S.gameMax}회(1회 ${S.playMin}분)${g.ext ? ` + 미션 ${g.ext}회` : ''}${g.free ? ' · 오늘 제한 풀림' : ''}${g.sess.open ? ` · 지금 회차 ${Math.floor(g.sess.used / 60)}분 사용` : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
   // 게임 시작: 열린 회차가 있으면 그대로, 없으면 1회를 쓰고 회차를 연다(놀이 시간도 이 회차에 맞춰 0부터 센다)
-  function gameCount() { const g = gamesLoad(), S = app.settings; if (g.sess.open) { gamesInfo(); return; }
+  function gameCount() { if (devOn()) return; const g = gamesLoad(), S = app.settings; if (g.sess.open) { gamesInfo(); return; } // 개발자 모드: 놀이 횟수를 쓰지 않는다
     g.n++; g.sess = { open: true, used: 0 }; gamesSave(g); if (!play.restUntil) { play.used = 0; play.warned = 0; playSave(); } gamesInfo();
     const r = gamesRest(g); if (S.gameLimit && r >= 0) notice(`놀이 ${g.n}회째 시작 (${S.playMin}분) · ` + (r ? `오늘 남은 놀이 ${r}회` : '오늘 마지막 회차예요'), r ? 'ok' : 'warn'); }
   // 1초마다(playTick): 열린 회차의 시간을 센다
-  function gamesTick(dt) { const g = gamesLoad(); if (!g.sess.open) return; if (play.restUntil) { g.sess = { open: false, used: 0 }; gamesSave(g); gamesInfo(); return; }
+  function gamesTick(dt) { if (devOn()) return; const g = gamesLoad(); if (!g.sess.open) return; if (play.restUntil) { g.sess = { open: false, used: 0 }; gamesSave(g); gamesInfo(); return; }
     if (!dt || !app.playCounting()) return; g.sess.used += dt;
     if (g.sess.used >= sessLen()) { g.sess = { open: false, used: 0 }; gamesSave(g); gamesInfo(); if (!app.settings.playLimit && app.settings.gameLimit) notice('이번 놀이 회차 시간이 끝났어요. 지금 판은 마저 해도 되고, 새로 시작하면 다음 회차를 써요', 'warn'); return; }
     gamesSave(g); }
   const sessUsedNow = () => { const g = gamesLoad(); return g.sess.open ? g.sess.used : 0; };
-  function gameGate(go) { if (gamesLeftNum() !== 0) { go(); return true; } gamesBlock(go); return false; }
+  function gameGate(go) { if (devOn() || gamesLeftNum() !== 0) { go(); return true; } gamesBlock(go); return false; }
   // 오늘 게임 끝 화면: 부모님 미션 고르기 → 부모님 확인(계산 문제) → 부모님이 늘릴 판 수 고르기
   function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(); let pick = null; $('k-learn').hidden = false;
     el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">이 기기에서 오늘 놀 수 있는 ${S.gameMax + g.ext}회(1회 ${S.playMin}분)를 다 썼어요. 더 하고 싶으면 <b>부모님 미션</b>을 하나 골라서 하고, 다 하면 부모님께 풀어 달라고 하세요.</p>
