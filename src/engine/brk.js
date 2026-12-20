@@ -1,12 +1,12 @@
 // brk.js — 특별 작전 「광맥 깨기」(2026-12-20, 개발자 모드 시험판): 고전 벽돌깨기 방식의 1인 놀이. 계산만(DOM 없음). 그리기·입력은 src/ui/brk.js.
-// 개척단 편: 빛 공을 받침대로 튕겨 광맥을 가로막은 벽을 깬다. 손가락 하나(끌기)만 쓴다. 3장 보스는 잿빛 두더지왕(마지막에 차원문 조각).
+// 개척단 편: 빛 공을 받침대로 튕겨 광맥을 가로막은 벽을 깬다. 손가락 하나(끌기)만 쓴다. 3장 보스는 잿빛 굴착기(마지막에 차원문 조각).
 // 판(필드)은 폭 W 고정, 높이 H(세로. 화면이 길면 최대 640까지 늘려 받침대 아래 빈 곳을 없앤다: create의 h). 벽돌은 9칸 × 줄 수. 공은 받침대에 맞은 자리에 따라 각이 달라진다(가운데는 곧게, 끝은 비스듬히).
 // 벽돌: 1 흙(1번) · 2 돌(2번) · 3 쇠(3번) · g 광석(1번, 깨면 결정이 떨어짐) · c 금 간 벽(1번, 깨면 낙석이 떨어짐).
 // 캡슐(떨어지는 것을 받침대로 받는다): wide 넓은 받침대 · multi 공 셋 · pierce 관통 빛 공 · slow 느린 공 · light 빛줄 쏘기 · heart 하트.
 // 낙석: 받침대에 맞으면 잠시 작아진다(어려움은 하트도 잃는다).
 (function () {
   const BK = RTS.BK = {}, cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  const W = BK.W = 360, H = BK.H = 480, COLS = BK.COLS = 9, MX = BK.MX = 18, BW = BK.BW = 36, BH = BK.BH = 16, TOP = BK.TOP = 32, PY = BK.PY = H - 56, PH = BK.PH = 10, R = BK.R = 6, PW0 = BK.PW0 = 64;
+  const W = BK.W = 360, H = BK.H = 480, COLS = BK.COLS = 9, MX = BK.MX = 18, BW = BK.BW = 36, BH = BK.BH = 16, TOP = BK.TOP = 32, PY = BK.PY = H - 72, PH = BK.PH = 10, R = BK.R = 6, PW0 = BK.PW0 = 64, FOOT = BK.FOOT = 72; // FOOT: 필드 맨 아래에서 받침대까지(그 아래에 달리는 견습 지휘관을 그린다)
   const rnd = S => { S.seed = (Math.imul(S.seed, 1664525) + 1013904223) >>> 0; return S.seed / 4294967296; };
   const ev = (S, k, d) => S.ev.push(Object.assign({ k }, d || {}));
   const hashS = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) || 1; };
@@ -14,7 +14,7 @@
   BK.BRICK = { 1: { hp: 1, pts: 50 }, 2: { hp: 2, pts: 100 }, 3: { hp: 3, pts: 150 }, g: { hp: 1, pts: 120 }, c: { hp: 1, pts: 80 } };
   BK.CAPS = { wide: { icon: '↔', name: '넓은 받침대', w: 22 }, multi: { icon: '✦', name: '공 셋', w: 20 }, pierce: { icon: '➶', name: '관통 빛 공', w: 12 }, slow: { icon: '❄', name: '느린 공', w: 14 }, light: { icon: '⚡', name: '빛줄 쏘기', w: 16 }, heart: { icon: '♥', name: '하트', w: 8 } };
   BK.STARS = [{ id: 'clear', icon: '🧱', name: '광맥 뚫기', text: '장을 끝까지 깼다' }, { id: 'safe', icon: '❤️', name: '무사 귀환', text: '공을 한 번도 놓치지 않았다' }, { id: 'gems', icon: '💎', name: '결정 모으기', text: '떨어진 결정을 모두 받았다' }];
-  // 장: rounds[].rows = 벽돌 모양(9칸). boss가 있으면 두더지왕(rows는 방패 벽돌, 아래쪽에 놓인다)
+  // 장: rounds[].rows = 벽돌 모양(9칸). boss가 있으면 굴착기(rows는 방패 벽돌, 아래쪽에 놓인다)
   BK.CHAPTERS = { pioneers: [
     { id: 'b1', title: '1장 · 무덤 아래 첫 벽', blurb: '잿빛 심장이 멈춘 자리, 광맥을 가로막은 벽이 있다. 빛 공을 튕겨 벽을 깨라. 반짝이는 광석에서는 결정이 떨어진다.',
       rounds: [{ rows: ['.........', '.1111111.', '.1g111g1.', '.1111111.', '..11111..', '...111...'] }, { rows: ['111111111', '1g11111g1', '.2222222.', '.1111111.', '..1g1g1..', '...111...'] }],
@@ -24,10 +24,10 @@
       rounds: [{ rows: ['2.2.2.2.2', '1c1c1c1c1', '2g2g2g2g2', '.1.1.1.1.', '.3.....3.'] }, { rows: ['333333333', '2c2g2g2c2', '.1111111.', '1.1.1.1.1', '.2.....2.', '..1...1..'] }],
       say: [['기술병 미르', '금이 간 벽돌을 깨면 잿빛 돌덩이가 떨어져요! 받침대가 잠깐 작아지니 피하세요.'], ['교관 한별', '떨어지는 캡슐은 받아라. 공이 셋으로 늘거나 벽을 꿰뚫는 빛 공이 되기도 한다.']],
       win: ['교관 한별', '낙석을 피하며 캡슐도 챙겼다. 광맥 앞에서 침착했다.'] },
-    { id: 'b3', title: '3장 · 두더지왕의 굴', blurb: '가장 깊은 곳, 잿빛 두더지왕이 굴을 오가며 낙석을 던진다. 방패 벽돌 사이로 공을 올려 쓰러뜨리고 땅속의 비밀을 찾아라.',
+    { id: 'b3', title: '3장 · 굴착기의 굴', blurb: '가장 깊은 곳, 잿빛 굴착기가 굴을 오가며 낙석을 던진다. 방패 벽돌 사이로 공을 올려 쓰러뜨리고 땅속의 비밀을 찾아라.',
       rounds: [{ rows: ['.3.3.3.3.', '2g2c2c2g2', '111111111', '.1.1.1.1.', '..2...2..'] }, { boss: 1, rows: ['.3.....3.', '.2.....2.', '.........'] }],
-      say: [['잿빛 목소리', '…더 깊이… 아무도 못 오게…'], ['견습 지휘관', '거기 뭐가 숨어 있는지 내가 찾아낼 거야!'], ['교관 한별', '두더지왕은 공을 여러 번 맞아야 쓰러진다. 낙석을 피하면서 위로 계속 올려라.']],
-      win: ['기술병 미르', '두더지왕이 있던 자리 밑에… 빛나는 조각이 있어요! 차원문이랑 같은 빛이에요!'], clue: 1 }] };
+      say: [['잿빛 목소리', '…더 깊이… 아무도 못 오게…'], ['견습 지휘관', '거기 뭐가 숨어 있는지 내가 찾아낼 거야!'], ['교관 한별', '굴착기는 공을 여러 번 맞아야 쓰러진다. 낙석을 피하면서 위로 계속 올려라.']],
+      win: ['기술병 미르', '굴착기가 있던 자리 밑에… 빛나는 조각이 있어요! 차원문이랑 같은 빛이에요!'], clue: 1 }] };
   BK.chapter = (fac, i) => (BK.CHAPTERS[fac] || [])[i];
   BK.chOpen = (prog, fac, i) => i === 0 || !!(prog.ch && prog.ch[BK.CHAPTERS[fac][i - 1].id] && (prog.ch[BK.CHAPTERS[fac][i - 1].id].stars || []).includes('clear'));
   BK.BOSS_HP = 18;
@@ -35,12 +35,12 @@
   // ════════════ 판 만들기 ════════════
   BK.create = function (o) { o = o || {}; const fac = o.fac || 'pioneers', C = BK.chapter(fac, o.ch || 0), L = BK.LEVELS[o.level || 'normal'];
     const gemsAll = C.rounds.reduce((n, r) => n + r.rows.join('').split('g').length - 1, 0);
-    const S = { fac, C, L, level: o.level || 'normal', chi: o.ch || 0, seed: hashS(C.id + (o.level || 'normal')), t: 0, state: 'say', sayI: 0, ri: 0, hearts: L.hearts, maxHearts: L.hearts, lost: 0, score: 0, broken: 0, combo: 0, gemsGot: 0, gemsAll, ev: [], H: cl(Math.round(o.h || H), H, 640), PY: cl(Math.round(o.h || H), H, 640) - 56,
+    const S = { fac, C, L, level: o.level || 'normal', chi: o.ch || 0, seed: hashS(C.id + (o.level || 'normal')), t: 0, state: 'say', sayI: 0, ri: 0, hearts: L.hearts, maxHearts: L.hearts, lost: 0, score: 0, broken: 0, combo: 0, gemsGot: 0, gemsAll, ev: [], H: cl(Math.round(o.h || H), H, 640), PY: cl(Math.round(o.h || H), H, 640) - 72,
       px: W / 2, br: [], left: 0, by0: 56, balls: [], caps: [], rocks: [], shots: [], boss: null, tm: { wide: 0, pierce: 0, slow: 0, light: 0, shrink: 0 }, shotT: 0, readyT: 0 };
     BK.round(S, 0); return S; };
   BK.round = function (S, ri) { const R0 = S.C.rounds[ri]; S.ri = ri; S.boss = null; S.caps = []; S.rocks = []; S.shots = []; S.tm = { wide: 0, pierce: 0, slow: 0, light: 0, shrink: 0 }; S.px = W / 2; S.combo = 0;
     S.by0 = R0.boss ? 132 : 56; S.br = R0.rows.map(row => [...row].map(ch => ch === '.' ? null : { t: ch, hp: BK.BRICK[ch].hp, max: BK.BRICK[ch].hp })); S.left = S.br.reduce((n, r) => n + r.filter(Boolean).length, 0);
-    if (R0.boss) { const hp = Math.round(BK.BOSS_HP * S.L.boss); S.boss = { x: W / 2, y: 40, w: 96, h: 46, hp, max: hp, t: 0, ph: 0, rockT: 3, hurtT: 0 }; }
+    if (R0.boss) { const hp = Math.round(BK.BOSS_HP * S.L.boss); S.boss = { x: W / 2, y: 46, w: 100, h: 62, hp, max: hp, t: 0, ph: 0, rockT: 3, hurtT: 0 }; }
     S.balls = [{ x: S.px, y: S.PY - R - 1, vx: 0, vy: 0, att: true, pk: {}, bt: 0 }]; S.readyT = 0; };
   BK.next = function (S) { if (S.state !== 'clear') return; BK.round(S, S.ri + 1); S.state = 'play'; };
   const pwOf = S => PW0 * S.L.pw * (S.tm.wide > 0 ? 1.5 : 1) * (S.tm.shrink > 0 ? .62 : 1);
@@ -75,7 +75,7 @@
     for (let r = Math.max(0, r0); r <= Math.min(S.br.length - 1, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(COLS - 1, c1); c++) { if (!S.br[r][c]) continue; const hit = circRect(b, MX + c * BW, S.by0 + r * BH, BW, BH); if (!hit) continue;
       if (pierce) { const key = r * 16 + c; if (S.t - (b.pk[key] || -9) > .3) { b.pk[key] = S.t; dmgBrick(S, r, c, 1); } } else if (!best || hit.d2 < best.d2) { best = hit; bc = c; br0 = r; } }
     if (best) { dmgBrick(S, br0, bc, 1); bounce(b, best); bounced = true; }
-    // 두더지왕
+    // 굴착기
     const bs = S.boss; if (bs && bs.hp > 0) { const hit = circRect(b, bs.x - bs.w / 2, bs.y, bs.w, bs.h); if (hit && S.t - b.bt > .25) { b.bt = S.t; hurtBoss(S, pierce ? 3 : 1); if (!pierce) bounce(b, hit); bounced = true; } }
     if (bounced) { // 너무 옆으로만 가면 위아래로 돌려 준다 + 속도 맞춤
       const sp = spOf(S), minv = .3 * sp; if (Math.abs(b.vy) < minv) { b.vy = (b.vy < 0 || b.vy === 0 ? -1 : 1) * minv; } const k = sp / Math.hypot(b.vx, b.vy); b.vx *= k; b.vy *= k; if (best || pierce) ev(S, 'bounce'); } }
