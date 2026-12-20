@@ -1653,13 +1653,13 @@ RTS.mount = function (root, opts = {}) {
   //   게임을 시작할 때 열린 회차가 없으면 1회를 쓰고 회차를 연다. 회차가 열려 있는 동안은 판을 몇 번 새로 시작해도 횟수를 더 쓰지 않는다(게임이 일찍 끝나도 30분은 보장).
   //   회차 시간은 놀이 시간과 같은 조건(화면이 보이고 만지는 동안, 메뉴 포함)으로 센다. 회차 시간이 다 차거나 쉬는 시간이 시작되면 회차가 닫힌다.
   //   센다: 출격·다시 하기, 캠페인 미션 출발, 둘이 하기 판. 이어하기·대전 다시 접속은 회차를 열지 않는다. 기록 kjh-rts:games(기기마다 따로, 기기 옮기기로 옮기지 않음)
-  //   다 쓰면 '오늘 놀이 끝' 화면 → 부모님이 말로 낸 미션을 하고 → 부모님이 확인해 부모님 암호를 넣으면 1회 더(하루 gameExtraMax번까지). 기록은 보호자 설정에 보인다
+  //   다 쓰면 '오늘 놀이 끝' 화면 → 스스로 학습(하루 gameSelfMax번) 또는 부모님 미션(부모님이 확인해 암호를 넣음, 하루 gameExtraMax번)으로 1회씩 더. 기록은 보호자 설정에 보인다
   const gamesLoad = () => { let g = {}; try { g = JSON.parse(store.get('games') || '{}') || {}; } catch (e) {} const k = dayKey(Date.now()), log = Array.isArray(g.log) ? g.log : [], sess = g.sess && g.sess.open ? g.sess : { open: false, used: 0 };
-    return g.day === k ? Object.assign({ n: 0, ext: 0, bonus: 0, free: false }, g, { log, sess }) : { day: k, n: 0, ext: 0, bonus: 0, free: false, log, sess }; }; // 날이 바뀌어도 열린 회차는 이어진다
+    return g.day === k ? Object.assign({ n: 0, ext: 0, self: 0, bonus: 0, free: false }, g, { log, sess }) : { day: k, n: 0, ext: 0, self: 0, bonus: 0, free: false, log, sess }; }; // 날이 바뀌어도 열린 회차는 이어진다
   const gamesSave = g => { while (g.log.length > 30) g.log.shift(); store.set('games', JSON.stringify(g)); };
   const sessLen = () => app.settings.playMin * 60;
   // 하루 횟수(2026-12) = 기본 gameMax + 부모님 미션으로 늘린 만큼(최대 gameExtraMax) + 원격 보호자가 보낸 것(bonus, 개발자 기기가 직접 정한 것이라 상한 없음)
-  const gamesExtra = g => Math.min(g.ext || 0, app.settings.gameExtraMax) , gamesTotal = g => app.settings.gameMax + gamesExtra(g) + (g.bonus || 0);
+  const gamesExtra = g => Math.min(g.ext || 0, app.settings.gameExtraMax), gamesSelf = g => Math.min(g.self || 0, app.settings.gameSelfMax), gamesTotal = g => app.settings.gameMax + gamesSelf(g) + gamesExtra(g) + (g.bonus || 0);
   const gamesRest = g => { const S = app.settings; return !S.gameLimit || g.free ? -1 : Math.max(0, gamesTotal(g) - g.n); }; // 남은 회차(열린 회차 제외), -1 = 제한 없음
   const gamesLeftNum = () => { const g = gamesLoad(), r = gamesRest(g); return r < 0 ? -1 : r + (g.sess.open ? 1 : 0); }; // 지금 게임을 시작할 수 있으면 0보다 큼(-1 = 제한 없음)
   function gamesInfo() { const el = $('k-games'), S = app.settings, g = gamesLoad(), r = gamesRest(g); if (!el) return; el.hidden = !S.gameLimit;
@@ -1668,7 +1668,7 @@ RTS.mount = function (root, opts = {}) {
   app.gamesInfo = gamesInfo; setTimeout(gamesInfo, 60); setInterval(gamesInfo, 5000);
   function gamesReport() { const S = app.settings, g = gamesLoad(); if (!S.gameLimit) return '하루 놀이 횟수 제한 꺼짐';
     const recent = g.log.slice(-5).map(x => `${+x.d.slice(5, 7)}/${+x.d.slice(8)} ${x.m}(${x.a < 0 ? '오늘 풀기' : '+' + x.a + '회'})`).join(', ');
-    return `오늘 ${g.n}회 / 하루 ${S.gameMax}회(1회 ${S.playMin}분)${gamesExtra(g) ? ` + 미션 ${gamesExtra(g)}회(최대 ${S.gameExtraMax}회)` : ''}${g.bonus ? ` + 원격 ${g.bonus}회` : ''}${g.free ? ' · 오늘 제한 풀림' : ''}${g.sess.open ? ` · 지금 회차 ${Math.floor(g.sess.used / 60)}분 사용` : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
+    return `오늘 ${g.n}회 / 하루 ${S.gameMax}회(1회 ${S.playMin}분)${gamesSelf(g) ? ` + 스스로 학습 ${gamesSelf(g)}회` : ''}${gamesExtra(g) ? ` + 부모님 미션 ${gamesExtra(g)}회(최대 ${S.gameExtraMax}회)` : ''}${g.bonus ? ` + 원격 ${g.bonus}회` : ''}${g.free ? ' · 오늘 제한 풀림' : ''}${g.sess.open ? ` · 지금 회차 ${Math.floor(g.sess.used / 60)}분 사용` : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
   // 게임 시작: 열린 회차가 있으면 그대로, 없으면 1회를 쓰고 회차를 연다(놀이 시간도 이 회차에 맞춰 0부터 센다)
   function gameCount() { if (devOn()) return; const g = gamesLoad(), S = app.settings; if (g.sess.open) { gamesInfo(); return; } // 개발자 모드: 놀이 횟수를 쓰지 않는다
     g.n++; g.sess = { open: true, used: 0 }; gamesSave(g); if (!play.restUntil) { play.used = 0; play.warned = 0; playSave(); } gamesInfo();
@@ -1680,17 +1680,26 @@ RTS.mount = function (root, opts = {}) {
     gamesSave(g); }
   const sessUsedNow = () => { const g = gamesLoad(); return g.sess.open ? g.sess.used : 0; };
   function gameGate(go) { if (devOn() || gamesLeftNum() !== 0) { go(); return true; } gamesBlock(go); return false; }
-  // 오늘 놀이 끝 화면(2026-12): 기본 횟수를 다 쓰면 → 부모님이 말로 실천 미션(학습·심부름 등)을 내 주고 → 아이가 하고 → 부모님이 했는지 확인해 '부모님 암호'를 넣으면 1회 더.
-  //   미션 1개에 1회, 하루 gameExtraMax(기본 2)번까지. 미션 목록은 없다(부모님이 말로 정한다). 암호는 개발자 모드에서 정하고 Worker가 맞는지만 알려 준다(pwGate)
-  function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(), left = S.gameExtraMax - gamesExtra(g); $('k-learn').hidden = false;
-    if (left <= 0) { el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">오늘은 하루 최대 ${gamesTotal(g)}회(부모님 미션 ${S.gameExtraMax}번 포함)를 모두 썼어요. 내일 또 놀 수 있어요. 하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p><div class="k-go"><button class="k-primary" id="g-close">닫기</button></div>`;
-      el.querySelector('#g-close').onclick = () => { $('k-learn').hidden = true; }; return; }
-    el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">이 기기에서 오늘 기본 ${S.gameMax}회(1회 ${S.playMin}분)를 다 썼어요. 더 하고 싶으면 <b>부모님께 실천 미션</b>(학습·심부름 등)을 받아서 하세요. 미션을 끝내고 부모님이 확인해 주시면 <b>1회</b> 더 놀 수 있어요. 오늘 앞으로 ${left}번 더 할 수 있어요.</p>
-      <p class="k-sub k-small">하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p>
-      <div class="k-go"><button class="k-primary" id="g-done">미션 다 했어요 · 부모님 확인</button><button id="g-close">닫기</button></div>`;
-    el.querySelector('#g-close').onclick = () => { $('k-learn').hidden = true; };
-    el.querySelector('#g-done').onclick = () => pwGate(() => gamesApply('부모님 미션', 1, go), '부모님이 미션을 확인했으면 부모님 암호를 넣으세요.',
+  // 오늘 놀이 끝 화면(2026-12): 기본 횟수를 다 쓰면 더 놀 방법을 고른다 — ① 스스로 학습(하루 gameSelfMax번, 기본 1): 부모님과 미리 정해 둔 학습(학습지·책 읽기·글쓰기 등)을 하고 아이가 '다 했어요'를 누르면 1회, 부모님 확인 없음
+  //   ② 부모님 미션(하루 gameExtraMax번, 기본 2): 부모님이 말로 낸 실천 미션(학습·심부름 등)을 하고 부모님이 확인해 부모님 암호를 넣으면 1회. 기본 2 + 스스로 1 + 부모님 2 = 하루 최대 5회. 암호는 개발자 모드에서 정하고 Worker가 맞는지만 알려 준다(pwGate)
+  const SELF_STUDY = ['학습지 풀기', '책 읽기', '글쓰기', '그 밖에 부모님과 정한 학습'];
+  function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(), lp = S.gameExtraMax - gamesExtra(g), ls = S.gameSelfMax - gamesSelf(g); $('k-learn').hidden = false;
+    const close = () => { $('k-learn').hidden = true; };
+    if (lp <= 0 && ls <= 0) { el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">오늘은 하루 최대 ${gamesTotal(g)}회(스스로 학습 ${S.gameSelfMax}번·부모님 미션 ${S.gameExtraMax}번 포함)를 모두 썼어요. 내일 또 놀 수 있어요. 하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p><div class="k-go"><button class="k-primary" id="g-close">닫기</button></div>`;
+      el.querySelector('#g-close').onclick = close; return; }
+    el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">이 기기에서 오늘 기본 ${S.gameMax}회(1회 ${S.playMin}분)를 다 썼어요. 더 하고 싶으면 하나를 골라 끝내면 <b>1회</b>씩 더 놀 수 있어요.</p>
+      <div class="k-go">${ls > 0 ? `<button class="k-primary" id="g-self">📚 스스로 학습 (오늘 ${ls}번 남음)</button>` : ''}${lp > 0 ? `<button class="k-primary" id="g-par">🙋 부모님 미션 (오늘 ${lp}번 남음)</button>` : ''}<button id="g-close">닫기</button></div>
+      <p class="k-sub k-small">스스로 학습: 부모님과 미리 정한 학습을 스스로 해요 · 부모님 미션: 부모님이 말로 낸 미션을 하고 부모님이 확인해 줘요. 하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p>`;
+    el.querySelector('#g-close').onclick = close;
+    const sb = el.querySelector('#g-self'); if (sb) sb.onclick = () => gamesSelfPick(go);
+    const pb = el.querySelector('#g-par'); if (pb) pb.onclick = () => pwGate(() => gamesApply('부모님 미션', 1, go), '부모님이 미션을 확인했으면 부모님 암호를 넣으세요.',
       { kind: 'games', text: '부모님 미션 확인 → 놀이 1회 더', choices: [{ v: 1, label: '1회 더' }] }); }
+  // 스스로 학습: 무엇을 했는지 고르고 '다 했어요'(부모님 확인 없음 — 아이가 스스로 하는 학습이라 약속에 맡긴다). 기록에 남아 보호자 설정에서 볼 수 있다
+  function gamesSelfPick(go) { const el = $('k-learnp'); let pick = null; $('k-learn').hidden = false;
+    el.innerHTML = `<h1>📚 스스로 학습</h1><p class="k-sub">부모님과 미리 정한 학습을 스스로 끝냈나요? 한 것을 고르고 눌러 주세요. 정직하게!</p><div class="g-miss">${SELF_STUDY.map((m, i) => `<button data-i="${i}">${esc(m)}</button>`).join('')}</div>
+      <p class="k-sub k-small" id="g-pick">한 학습을 누르세요.</p><div class="k-go"><button class="k-primary" id="g-done" disabled>스스로 학습 다 했어요</button><button id="g-back">뒤로</button></div>`;
+    el.querySelectorAll('.g-miss button').forEach(b => b.onclick = () => { pick = SELF_STUDY[+b.dataset.i]; el.querySelectorAll('.g-miss button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#g-pick').textContent = `「${pick}」 다 했으면 아래 버튼을 누르세요.`; el.querySelector('#g-done').disabled = false; app.sfx('click'); });
+    el.querySelector('#g-back').onclick = () => gamesBlock(go); el.querySelector('#g-done').onclick = () => { if (pick) gamesApply('스스로 학습(' + pick + ')', 1, go, false, 'self'); }; }
   // 부모님 암호 확인(2026-12): 서버(Worker)에 정해진 암호가 있으면 암호를 받는다(기기에는 암호를 저장하지 않는다). 아직 없거나 서버를 쓸 수 없으면(주소 없음·옛 Worker) 보호자 확인 문제로, 인터넷이 끊겼으면 안내하고 보호자 확인 문제를 고를 수 있다
   async function pwGate(done, sub, o) { const mathSub = sub.replace('부모님 암호를 넣으세요', '보호자 확인 문제를 푸세요'); const el = $('k-learnp'); $('k-learn').hidden = false; gateRemote = { done, text: (o && o.text) || sub, o: o || {} };
     el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
@@ -1707,9 +1716,9 @@ RTS.mount = function (root, opts = {}) {
         draw(c.err === 'pw' ? `암호가 맞지 않습니다${c.left != null ? ` (남은 기회 ${c.left}번)` : ''}` : c.err === 'locked' ? `여러 번 틀려 ${Math.ceil((c.wait || 600) / 60)}분 동안 잠겼습니다` : c.err === 'net' ? '인터넷에 닿지 않습니다. 연결을 확인하세요' : '확인하지 못했어요 (' + (c.err || c.http) + ')', c.err === 'locked'); };
       ok.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; };
     draw(''); }
-  // a > 0: 부모님 미션 1회(상한 gameExtraMax) · 원격(remote)이면 상한 없이 bonus · a < 0: 오늘 제한 풀기(개발자 기기가 원격으로만)
-  function gamesApply(mission, a, go, remote) { const g = gamesLoad(), S = app.settings; remote = remote || mission === '원격 허락';
-    if (a < 0) g.free = true; else if (remote) g.bonus = (g.bonus || 0) + a; else if (g.ext < S.gameExtraMax) g.ext++; else { $('k-learn').hidden = true; notice(`오늘 미션으로 늘릴 수 있는 ${S.gameExtraMax}번을 모두 썼어요`, 'warn', 6000); return; }
+  // a > 0: 1회 늘리기 — kind 'self' = 스스로 학습(상한 gameSelfMax), 아니면 부모님 미션(상한 gameExtraMax) · 원격(remote)이면 상한 없이 bonus · a < 0: 오늘 제한 풀기(개발자 기기가 원격으로만)
+  function gamesApply(mission, a, go, remote, kind) { const g = gamesLoad(), S = app.settings; remote = remote || mission === '원격 허락'; const key = kind === 'self' ? 'self' : 'ext', cap = kind === 'self' ? S.gameSelfMax : S.gameExtraMax;
+    if (a < 0) g.free = true; else if (remote) g.bonus = (g.bonus || 0) + a; else if ((g[key] || 0) < cap) g[key] = (g[key] || 0) + 1; else { $('k-learn').hidden = true; notice(`오늘 ${kind === 'self' ? '스스로 학습' : '부모님 미션'}으로 늘릴 수 있는 ${cap}번을 모두 썼어요`, 'warn', 6000); return; }
     g.log.push({ d: g.day, m: mission, a: a < 0 ? a : remote ? a : 1 }); gamesSave(g); $('k-learn').hidden = true; gamesInfo();
     notice(a < 0 ? `「${mission}」 부모님이 오늘 제한을 풀어 주셨어요` : `「${mission}」 완료! 놀이 ${remote ? a : 1}회(${(remote ? a : 1) * S.playMin}분) 더 할 수 있어요`, 'ok', 6000); app.sfx('ok');
     if (app.net) netSend({ t: 'games', left: gamesLeftNum() }); if (go) go(); }
