@@ -1071,7 +1071,7 @@ RTS.mount = function (root, opts = {}) {
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
         ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p>' : ''}
-        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ` <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button> <button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button>` : ''}</p></div>`;
+        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ` <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button> <button class="h-dev" id="h-ppw">🔑 부모님 암호</button> <button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button>` : ''}</p></div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
@@ -1084,6 +1084,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
     const svb = el.querySelector('#h-svc'); if (svb) svb.onclick = () => { unlock(); svcAdmin(); };
+    const ppb = el.querySelector('#h-ppw'); if (ppb) ppb.onclick = () => { unlock(); parentPwOpen(); };
     const rmb = el.querySelector('#h-rmt'); if (rmb) rmb.onclick = () => { unlock(); remoteOpen(); }; }
   function devAsk() { const box = document.createElement('div'); box.className = 'k-dev'; box.innerHTML = `<div class="k-devbox"><h3>🛠 개발자 모드</h3><p>시험용으로 모든 캠페인 미션·시즌·특별 작전 장을 열고, 학습 문제를 건너뜁니다. 이 기기에만 적용됩니다.</p>
       <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="암호"><p class="k-deverr" hidden>암호가 맞지 않습니다</p><div class="k-go"><button class="k-primary" data-d="ok">켜기</button><button data-d="no">취소</button></div></div>`;
@@ -1148,7 +1149,7 @@ RTS.mount = function (root, opts = {}) {
     if (c.kind === 'gate') { if (RQ.id && c.req === RQ.id && RQ.g) { const g = RQ.g; remoteWaitEnd(); $('k-learn').hidden = true; app.sfx('ok'); notice('부모님이 원격으로 승인했어요', 'ok', 6000); g.done(g.o && g.o.choices && g.o.choices.length ? c.val : undefined); } return; }
     if (c.kind === 'restEnd') { if (!restEndNow(who)) notice('부모님이 쉬는 시간 끝내기를 보냈지만 지금은 쉬는 시간이 아닙니다', 'ok'); return; }
     if (c.kind === 'more10') { restMore(who); return; }
-    if (c.kind === 'games') gamesApply('원격 허락', c.val); }
+    if (c.kind === 'games') gamesApply('원격 허락', c.val, null, true); }
   function remoteWaitEnd() { RQ = { id: '', g: null, at: 0 }; }
   function remoteWaitDraw(msg, end) { const el = $('k-learnp'); $('k-learn').hidden = false;
     el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="k-sub">${esc(RQ.g ? RQ.g.text : '')}</p><p class="k-sub">${esc(msg)}</p>${end ? '' : '<p class="k-sub k-small">부모님 기기의 커맨더 개발자 모드에서 승인하면 바로 풀려요. 이 화면을 닫아도 요청은 30분 동안 남아요.</p>'}
@@ -1166,6 +1167,17 @@ RTS.mount = function (root, opts = {}) {
     const go = async () => { const pw = inp.value.trim(); if (!pw || btn.disabled) return; btn.disabled = true; err.hidden = false; err.textContent = '서버에서 확인하는 중…'; const r = await app.svc.adminCheck(pw); btn.disabled = false;
       if (r.status === 'ok') { adminPw = pw; box.remove(); then(); return; } err.textContent = adminErr(r); inp.value = ''; inp.focus(); };
     btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; box.querySelector('[data-d="no"]').onclick = () => box.remove(); }
+  // 부모님 암호 정하기(개발자 모드, 2026-12): 놀이 횟수를 미션으로 늘릴 때 부모님이 넣는 암호. 서버(Worker)에 해시로만 저장되어 모든 기기에 같이 적용되고, 이 기기에는 남지 않는다
+  function parentPwOpen() { adminAsk(async () => { moveBox('<b>🔑 부모님 암호</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.parentProbe();
+    if (r.status !== 'ok') { moveBox(`<b>🔑 부모님 암호</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; }
+    moveBox(`<div id="pp-box"><b>🔑 부모님 암호</b><p class="${r.set ? 'l-res ok' : 'l-res no'}">${r.set ? '✅ 부모님 암호가 정해져 있어요' : '아직 정해지지 않았어요 — 지금은 보호자 확인 문제로 확인합니다'}</p>
+      <p class="k-small">아이가 부모님 미션을 끝내고 놀이 횟수를 늘릴 때 부모님이 넣는 암호입니다. 4~20자, 공백 없이. 서버에 해시로만 저장되어 모든 기기에 같이 적용되고, 이 기기에는 남지 않습니다. 5번 틀리면 10분 잠깁니다.</p>
+      <input class="k-in" id="pp-1" type="password" autocomplete="off" maxlength="20" placeholder="새 부모님 암호" style="width:100%;box-sizing:border-box"><input class="k-in" id="pp-2" type="password" autocomplete="off" maxlength="20" placeholder="한 번 더" style="width:100%;box-sizing:border-box;margin-top:6px">
+      <div class="k-go"><button class="k-primary" id="pp-save">${r.set ? '암호 바꾸기' : '암호 정하기'}</button>${r.set ? '<button id="pp-del">암호 지우기</button>' : ''}</div><p class="l-res no" id="pp-err"></p></div>`);
+    const send = async (v, txt) => { const e = Q('pp-err'); e.textContent = '저장하는 중…'; const w = await app.svc.adminParentPw(adminPw, v);
+      if (w.status !== 'ok') { if (w.err === 'pw') adminPw = ''; e.textContent = w.err === 'fmt' ? '4~20자, 공백 없이 넣으세요' : adminErr(w); return; } notice(txt, 'ok'); parentPwOpen(); };
+    Q('pp-save').onclick = () => { const a = Q('pp-1').value, b = Q('pp-2').value, e = Q('pp-err'); if (!/^\S{4,20}$/.test(a)) { e.textContent = '4~20자, 공백 없이 넣으세요'; return; } if (a !== b) { e.textContent = '두 번 넣은 암호가 달라요'; return; } send(a, '부모님 암호를 정했습니다'); };
+    const d = Q('pp-del'); if (d) d.onclick = () => { if (confirm('부모님 암호를 지울까요? 지우면 보호자 확인 문제로 확인합니다.')) send('', '부모님 암호를 지웠습니다'); }; }); }
   // 서비스 중단·재개 메뉴: 전체 · 인터넷 끊김 규칙 · 계정 없는 프로필 · 개발자 모드 기기 제외 · 아이디별 · 기기별
   function svcAdmin() { adminAsk(async () => { moveBox('<b>⛔ 서비스 중단·재개</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
     if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>⛔ 서비스 중단·재개</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; }
@@ -1641,21 +1653,22 @@ RTS.mount = function (root, opts = {}) {
   //   게임을 시작할 때 열린 회차가 없으면 1회를 쓰고 회차를 연다. 회차가 열려 있는 동안은 판을 몇 번 새로 시작해도 횟수를 더 쓰지 않는다(게임이 일찍 끝나도 30분은 보장).
   //   회차 시간은 놀이 시간과 같은 조건(화면이 보이고 만지는 동안, 메뉴 포함)으로 센다. 회차 시간이 다 차거나 쉬는 시간이 시작되면 회차가 닫힌다.
   //   센다: 출격·다시 하기, 캠페인 미션 출발, 둘이 하기 판. 이어하기·대전 다시 접속은 회차를 열지 않는다. 기록 kjh-rts:games(기기마다 따로, 기기 옮기기로 옮기지 않음)
-  //   다 쓰면 '오늘 놀이 끝' 화면 → 아이가 부모님 미션을 골라 하고 → 부모님이 확인 문제를 풀고 1·2·3회 더 또는 오늘 제한 풀기. 미션 기록은 보호자 설정에 보인다
-  const PARENT_MISSIONS = ['부모님 도와드리기', '내 방 청소하기', '동생과 놀아주기', '공부하기(숙제·문제집)', '책 읽기', '장난감·책상 정리', '설거지·빨래 개기 돕기', '심부름하기', '운동·바깥 놀이'];
+  //   다 쓰면 '오늘 놀이 끝' 화면 → 부모님이 말로 낸 미션을 하고 → 부모님이 확인해 부모님 암호를 넣으면 1회 더(하루 gameExtraMax번까지). 기록은 보호자 설정에 보인다
   const gamesLoad = () => { let g = {}; try { g = JSON.parse(store.get('games') || '{}') || {}; } catch (e) {} const k = dayKey(Date.now()), log = Array.isArray(g.log) ? g.log : [], sess = g.sess && g.sess.open ? g.sess : { open: false, used: 0 };
-    return g.day === k ? Object.assign({ n: 0, ext: 0, free: false }, g, { log, sess }) : { day: k, n: 0, ext: 0, free: false, log, sess }; }; // 날이 바뀌어도 열린 회차는 이어진다
+    return g.day === k ? Object.assign({ n: 0, ext: 0, bonus: 0, free: false }, g, { log, sess }) : { day: k, n: 0, ext: 0, bonus: 0, free: false, log, sess }; }; // 날이 바뀌어도 열린 회차는 이어진다
   const gamesSave = g => { while (g.log.length > 30) g.log.shift(); store.set('games', JSON.stringify(g)); };
   const sessLen = () => app.settings.playMin * 60;
-  const gamesRest = g => { const S = app.settings; return !S.gameLimit || g.free ? -1 : Math.max(0, S.gameMax + g.ext - g.n); }; // 남은 회차(열린 회차 제외), -1 = 제한 없음
+  // 하루 횟수(2026-12) = 기본 gameMax + 부모님 미션으로 늘린 만큼(최대 gameExtraMax) + 원격 보호자가 보낸 것(bonus, 개발자 기기가 직접 정한 것이라 상한 없음)
+  const gamesExtra = g => Math.min(g.ext || 0, app.settings.gameExtraMax) , gamesTotal = g => app.settings.gameMax + gamesExtra(g) + (g.bonus || 0);
+  const gamesRest = g => { const S = app.settings; return !S.gameLimit || g.free ? -1 : Math.max(0, gamesTotal(g) - g.n); }; // 남은 회차(열린 회차 제외), -1 = 제한 없음
   const gamesLeftNum = () => { const g = gamesLoad(), r = gamesRest(g); return r < 0 ? -1 : r + (g.sess.open ? 1 : 0); }; // 지금 게임을 시작할 수 있으면 0보다 큼(-1 = 제한 없음)
   function gamesInfo() { const el = $('k-games'), S = app.settings, g = gamesLoad(), r = gamesRest(g); if (!el) return; el.hidden = !S.gameLimit;
     const now = g.sess.open ? ` · 지금 회차 ${mmss(sessLen() - g.sess.used)} 남음` : '';
-    el.textContent = r < 0 ? '오늘 놀이 횟수 제한이 풀렸어요' : `오늘 남은 놀이 ${r}회 (1회 ${S.playMin}분 · 하루 ${S.gameMax + g.ext}회 중 ${g.n}회 씀)${now}`; }
+    el.textContent = r < 0 ? '오늘 놀이 횟수 제한이 풀렸어요' : `오늘 남은 놀이 ${r}회 (1회 ${S.playMin}분 · 하루 ${gamesTotal(g)}회 중 ${g.n}회 씀)${now}`; }
   app.gamesInfo = gamesInfo; setTimeout(gamesInfo, 60); setInterval(gamesInfo, 5000);
   function gamesReport() { const S = app.settings, g = gamesLoad(); if (!S.gameLimit) return '하루 놀이 횟수 제한 꺼짐';
     const recent = g.log.slice(-5).map(x => `${+x.d.slice(5, 7)}/${+x.d.slice(8)} ${x.m}(${x.a < 0 ? '오늘 풀기' : '+' + x.a + '회'})`).join(', ');
-    return `오늘 ${g.n}회 / 하루 ${S.gameMax}회(1회 ${S.playMin}분)${g.ext ? ` + 미션 ${g.ext}회` : ''}${g.free ? ' · 오늘 제한 풀림' : ''}${g.sess.open ? ` · 지금 회차 ${Math.floor(g.sess.used / 60)}분 사용` : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
+    return `오늘 ${g.n}회 / 하루 ${S.gameMax}회(1회 ${S.playMin}분)${gamesExtra(g) ? ` + 미션 ${gamesExtra(g)}회(최대 ${S.gameExtraMax}회)` : ''}${g.bonus ? ` + 원격 ${g.bonus}회` : ''}${g.free ? ' · 오늘 제한 풀림' : ''}${g.sess.open ? ` · 지금 회차 ${Math.floor(g.sess.used / 60)}분 사용` : ''} · 부모님 미션: ${recent || '기록 없음'}`; }
   // 게임 시작: 열린 회차가 있으면 그대로, 없으면 1회를 쓰고 회차를 연다(놀이 시간도 이 회차에 맞춰 0부터 센다)
   function gameCount() { if (devOn()) return; const g = gamesLoad(), S = app.settings; if (g.sess.open) { gamesInfo(); return; } // 개발자 모드: 놀이 횟수를 쓰지 않는다
     g.n++; g.sess = { open: true, used: 0 }; gamesSave(g); if (!play.restUntil) { play.used = 0; play.warned = 0; playSave(); } gamesInfo();
@@ -1667,23 +1680,38 @@ RTS.mount = function (root, opts = {}) {
     gamesSave(g); }
   const sessUsedNow = () => { const g = gamesLoad(); return g.sess.open ? g.sess.used : 0; };
   function gameGate(go) { if (devOn() || gamesLeftNum() !== 0) { go(); return true; } gamesBlock(go); return false; }
-  // 오늘 게임 끝 화면: 부모님 미션 고르기 → 부모님 확인(계산 문제) → 부모님이 늘릴 판 수 고르기
-  function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(); let pick = null; $('k-learn').hidden = false;
-    el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">이 기기에서 오늘 놀 수 있는 ${S.gameMax + g.ext}회(1회 ${S.playMin}분)를 다 썼어요. 더 하고 싶으면 <b>부모님 미션</b>을 하나 골라서 하고, 다 하면 부모님께 풀어 달라고 하세요.</p>
-      <div class="g-miss">${PARENT_MISSIONS.map((m, i) => `<button data-i="${i}">${esc(m)}</button>`).join('')}</div>
-      <p class="k-sub k-small" id="g-pick">할 미션을 누르세요. 하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p>
-      <div class="k-go"><button class="k-primary" id="g-done" disabled>미션 다 했어요 · 부모님 확인</button><button id="g-close">닫기</button></div>`;
-    el.querySelectorAll('.g-miss button').forEach(b => b.onclick = () => { pick = PARENT_MISSIONS[+b.dataset.i]; el.querySelectorAll('.g-miss button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#g-pick').textContent = `미션: ${pick}. 다 하고 나서 아래 버튼을 눌러 부모님께 보여 드리세요.`; el.querySelector('#g-done').disabled = false; app.sfx('click'); });
+  // 오늘 놀이 끝 화면(2026-12): 기본 횟수를 다 쓰면 → 부모님이 말로 실천 미션(학습·심부름 등)을 내 주고 → 아이가 하고 → 부모님이 했는지 확인해 '부모님 암호'를 넣으면 1회 더.
+  //   미션 1개에 1회, 하루 gameExtraMax(기본 2)번까지. 미션 목록은 없다(부모님이 말로 정한다). 암호는 개발자 모드에서 정하고 Worker가 맞는지만 알려 준다(pwGate)
+  function gamesBlock(go) { const el = $('k-learnp'), S = app.settings, g = gamesLoad(), left = S.gameExtraMax - gamesExtra(g); $('k-learn').hidden = false;
+    if (left <= 0) { el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">오늘은 하루 최대 ${gamesTotal(g)}회(부모님 미션 ${S.gameExtraMax}번 포함)를 모두 썼어요. 내일 또 놀 수 있어요. 하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p><div class="k-go"><button class="k-primary" id="g-close">닫기</button></div>`;
+      el.querySelector('#g-close').onclick = () => { $('k-learn').hidden = true; }; return; }
+    el.innerHTML = `<h1>오늘 놀이 끝</h1><p class="k-sub">이 기기에서 오늘 기본 ${S.gameMax}회(1회 ${S.playMin}분)를 다 썼어요. 더 하고 싶으면 <b>부모님께 실천 미션</b>(학습·심부름 등)을 받아서 하세요. 미션을 끝내고 부모님이 확인해 주시면 <b>1회</b> 더 놀 수 있어요. 오늘 앞으로 ${left}번 더 할 수 있어요.</p>
+      <p class="k-sub k-small">하던 게임 이어하기·대전 다시 접속은 할 수 있어요.</p>
+      <div class="k-go"><button class="k-primary" id="g-done">미션 다 했어요 · 부모님 확인</button><button id="g-close">닫기</button></div>`;
     el.querySelector('#g-close').onclick = () => { $('k-learn').hidden = true; };
-    el.querySelector('#g-done').onclick = () => { if (!pick) return; parentGate(v => v === undefined ? gamesGrant(pick, go) : gamesApply(pick, v, go), `「${pick}」 미션을 확인했으면 보호자 확인 문제를 푸세요.`,
-      { kind: 'games', text: `부모님 미션 「${pick}」 확인 → 놀이 횟수 풀기`, choices: [{ v: 1, label: '1회 더' }, { v: 2, label: '2회 더' }, { v: 3, label: '3회 더' }, { v: -1, label: '오늘 제한 풀기' }] }); }; }
-  function gamesGrant(mission, go) { const el = $('k-learnp'); $('k-learn').hidden = false;
-    el.innerHTML = `<h1>몇 회 풀어 줄까요?</h1><p class="k-sub">미션: <b>${esc(mission)}</b></p><div class="k-go"><button class="k-primary" data-a="1">1회 더(${app.settings.playMin}분)</button><button data-a="2">2회 더</button><button data-a="3">3회 더</button><button data-a="-1">오늘 제한 풀기</button></div>
-      <p class="k-sub k-small">하루 기본 횟수는 설정 → 보호자에서 바꿀 수 있어요.</p><div class="k-go"><button id="g-cancel">취소</button></div>`;
-    el.querySelector('#g-cancel').onclick = () => { $('k-learn').hidden = true; };
-    el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => gamesApply(mission, +b.dataset.a, go)); }
-  function gamesApply(mission, a, go) { const g = gamesLoad(); if (a < 0) g.free = true; else g.ext += a; g.log.push({ d: g.day, m: mission, a }); gamesSave(g); $('k-learn').hidden = true; gamesInfo();
-    notice(a < 0 ? `「${mission}」 미션 완료! 부모님이 오늘 제한을 풀어 주셨어요` : `「${mission}」 미션 완료! 놀이 ${a}회(${a * app.settings.playMin}분) 더 할 수 있어요`, 'ok', 6000); app.sfx('ok');
+    el.querySelector('#g-done').onclick = () => pwGate(() => gamesApply('부모님 미션', 1, go), '부모님이 미션을 확인했으면 부모님 암호를 넣으세요.',
+      { kind: 'games', text: '부모님 미션 확인 → 놀이 1회 더', choices: [{ v: 1, label: '1회 더' }] }); }
+  // 부모님 암호 확인(2026-12): 서버(Worker)에 정해진 암호가 있으면 암호를 받는다(기기에는 암호를 저장하지 않는다). 아직 없거나 서버를 쓸 수 없으면(주소 없음·옛 Worker) 보호자 확인 문제로, 인터넷이 끊겼으면 안내하고 보호자 확인 문제를 고를 수 있다
+  async function pwGate(done, sub, o) { const mathSub = sub.replace('부모님 암호를 넣으세요', '보호자 확인 문제를 푸세요'); const el = $('k-learnp'); $('k-learn').hidden = false; gateRemote = { done, text: (o && o.text) || sub, o: o || {} };
+    el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
+    if (r.err === 'net') { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">인터넷에 연결해야 부모님 암호를 확인할 수 있어요.</p><div class="k-go"><button class="k-primary" id="pw-retry">다시 확인</button><button id="pw-math">보호자 확인 문제로 확인</button><button id="pw-cancel">취소</button></div>`;
+      el.querySelector('#pw-retry').onclick = () => pwGate(done, sub, o); el.querySelector('#pw-math').onclick = () => parentGate(done, mathSub, o); el.querySelector('#pw-cancel').onclick = () => { $('k-learn').hidden = true; }; return; }
+    if (r.status !== 'ok' || !r.set) { parentGate(done, mathSub, o); return; } // 암호가 아직 없음(개발자 모드에서 정함) · 서버 없음 · 옛 Worker
+    const draw = (msg, lock) => { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub)}</p><div class="k-netjoin p-pin"><input class="k-in" id="pw-in" type="password" autocomplete="off" maxlength="20" placeholder="부모님 암호" ${lock ? 'disabled' : ''}><button class="k-primary" id="pw-ok" ${lock ? 'disabled' : ''}>확인</button></div><p class="l-res no" id="pw-msg">${esc(msg || '')}</p>
+        <div class="k-go">${RTS.SYNC_URL ? '<button id="pw-remote">📱 부모님 기기에 요청</button>' : ''}<button id="pw-cancel">취소</button></div>`;
+      const inp = el.querySelector('#pw-in'), ok = el.querySelector('#pw-ok'); setTimeout(() => inp.focus(), 50);
+      el.querySelector('#pw-cancel').onclick = () => { $('k-learn').hidden = true; }; const rb = el.querySelector('#pw-remote'); if (rb) rb.onclick = () => remoteAsk(gateRemote);
+      const go = async () => { const pw = inp.value.trim(); if (!pw || ok.disabled) return; ok.disabled = true; el.querySelector('#pw-msg').textContent = '확인하는 중…'; const c = await app.svc.parentCheck(pw);
+        if (c.status === 'ok') { $('k-learn').hidden = true; done(); return; }
+        if (c.err === 'unset') { parentGate(done, mathSub, o); return; }
+        draw(c.err === 'pw' ? `암호가 맞지 않습니다${c.left != null ? ` (남은 기회 ${c.left}번)` : ''}` : c.err === 'locked' ? `여러 번 틀려 ${Math.ceil((c.wait || 600) / 60)}분 동안 잠겼습니다` : c.err === 'net' ? '인터넷에 닿지 않습니다. 연결을 확인하세요' : '확인하지 못했어요 (' + (c.err || c.http) + ')', c.err === 'locked'); };
+      ok.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; };
+    draw(''); }
+  // a > 0: 부모님 미션 1회(상한 gameExtraMax) · 원격(remote)이면 상한 없이 bonus · a < 0: 오늘 제한 풀기(개발자 기기가 원격으로만)
+  function gamesApply(mission, a, go, remote) { const g = gamesLoad(), S = app.settings; remote = remote || mission === '원격 허락';
+    if (a < 0) g.free = true; else if (remote) g.bonus = (g.bonus || 0) + a; else if (g.ext < S.gameExtraMax) g.ext++; else { $('k-learn').hidden = true; notice(`오늘 미션으로 늘릴 수 있는 ${S.gameExtraMax}번을 모두 썼어요`, 'warn', 6000); return; }
+    g.log.push({ d: g.day, m: mission, a: a < 0 ? a : remote ? a : 1 }); gamesSave(g); $('k-learn').hidden = true; gamesInfo();
+    notice(a < 0 ? `「${mission}」 부모님이 오늘 제한을 풀어 주셨어요` : `「${mission}」 완료! 놀이 ${remote ? a : 1}회(${(remote ? a : 1) * S.playMin}분) 더 할 수 있어요`, 'ok', 6000); app.sfx('ok');
     if (app.net) netSend({ t: 'games', left: gamesLeftNum() }); if (go) go(); }
   // ── 실수로 나가기 방지 ──────────────────────────────
   // ① 전체화면: 브라우저는 탭(사용자 동작) 없이는 전체화면을 허락하지 않는다. 그래서 게임 중 화면을 누르거나 시작 버튼을 누를 때 들어간다(설정 '게임 중 전체화면')

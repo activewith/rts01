@@ -57,6 +57,10 @@
       req: o => call('/v1/req', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId(), prof: store.get('name') || '' }, o)),
       reqCancel: id => call('/v1/req/cancel', { devId: sync.dev, id }),
       adminGet: pw => call('/v1/admin/get', { pw }),
+      // 부모님 암호(v6): 아이 기기는 맞는지만 묻고(암호는 기기에 저장하지 않는다), 개발자 모드 기기가 정한다(빈 값 = 지움)
+      parentProbe: () => call('/v1/parent/check', { probe: 1 }),
+      parentCheck: pw => call('/v1/parent/check', { pw }),
+      adminParentPw: (pw, parent) => call('/v1/admin/parentpw', { pw, parent, name: sync.devName() }),
       adminSet: (pw, state) => call('/v1/admin/set', { pw, state, name: sync.devName() }),
       unsupported
     };

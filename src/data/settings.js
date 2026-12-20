@@ -57,8 +57,9 @@ RTS.SETTINGS = [
     { id: 'restConfirm', label: '쉬는 시간 뒤 부모님 확인', desc: '놀이 시간이 끝나 쉰 뒤, 쉬는 시간이 다 지나도 보호자 확인 문제를 풀어야 다시 놀 수 있습니다(하루 최대 시간으로 쉰 경우는 다음 날 그대로 열림)', type: 'toggle', def: true, client: true, parent: true },
     { id: 'playWhen', label: '쉬기 시작하는 때', desc: '시간이 되면: 마무리 시간이 지나면 바로 쉽니다. 판·미션이 끝나면: 놀이 시간이 지난 뒤 지금 판이 끝날 때 쉽니다(최대 15분까지 넘길 수 있음). 메뉴에 있을 때는 둘 다 바로 쉽니다', min: 0, max: 1, step: 1, def: 0, labels: ['시간이 되면', '판·미션이 끝나면'], client: true, parent: true },
     { id: 'playGrace', label: '마무리 시간', desc: '「시간이 되면」일 때 놀이 시간이 끝난 뒤 정리할 시간', min: 0, max: 10, step: 1, def: 3, unit: '분', zero: '없음', client: true, parent: true },
-    { id: 'gameLimit', label: '하루 놀이 횟수 제한', desc: '이 기기에서 하루에 놀 수 있는 횟수를 정합니다. 1회 = 「한 번에 놀 수 있는 시간」(기본 30분). 게임이 일찍 끝나도 그 회차 시간 안에서는 새 판을 횟수를 더 쓰지 않고 시작할 수 있습니다. 다 쓰면 부모님 미션(도와드리기·청소·동생과 놀아주기·공부 등)을 하고 보호자 확인 문제로 더 풀어 줍니다', type: 'toggle', def: true, client: true, parent: true },
-    { id: 'gameMax', label: '하루 기본 놀이 횟수', min: 1, max: 20, step: 1, def: 3, unit: '회', client: true, parent: true },
+    { id: 'gameLimit', label: '하루 놀이 횟수 제한', desc: '이 기기에서 하루에 놀 수 있는 횟수를 정합니다. 1회 = 「한 번에 놀 수 있는 시간」(기본 30분). 게임이 일찍 끝나도 그 회차 시간 안에서는 새 판을 횟수를 더 쓰지 않고 시작할 수 있습니다. 다 쓰면 부모님이 낸 미션을 하고 부모님 암호로 확인받아 더 합니다', type: 'toggle', def: true, client: true, parent: true },
+    { id: 'gameMax', label: '하루 기본 놀이 횟수', min: 1, max: 20, step: 1, def: 2, unit: '회', client: true, parent: true },
+    { id: 'gameExtraMax', label: '부모님 미션으로 늘릴 수 있는 횟수', desc: '기본 횟수를 다 쓰고도 더 놀고 싶을 때, 부모님이 말로 내는 실천 미션(학습·심부름 등) 1개를 끝내고 부모님 암호로 확인받으면 1회씩 늘어납니다. 하루에 이 숫자만큼까지(하루 최대 = 기본 + 이 숫자). 부모님 암호는 첫 화면 개발자 모드에서 정합니다', min: 0, max: 10, step: 1, def: 2, unit: '회', zero: '늘릴 수 없음', client: true, parent: true },
     { id: 'dayMax', label: '하루 최대 놀이 시간', desc: '넘으면 다음 날 0시까지 쉽니다', min: 0, max: 300, step: 15, def: 0, unit: '분', zero: '제한 없음', client: true, parent: true },
 
     { id: 'learn', label: '캠페인 학습 미션', desc: '캠페인 미션마다 수학·국어·통합교과 문제를 풉니다. 출발 전(통과하면 목표가 보이고 출발) 또는 성공 뒤(통과하면 다음 미션이 열림)에 나오고, 전투 중에는 나오지 않습니다', type: 'toggle', def: true, client: true, parent: true },

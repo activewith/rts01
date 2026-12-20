@@ -13,6 +13,8 @@
 //   암호를 IP마다 5번 틀리면 10분 잠근다.
 // 원격 보호자(2026-12, v4): 아이 기기가 보호자 확인 대신 /v1/req로 요청 → 개발자 모드 기기가 /v1/admin/cmd로 승인·거절 → 아이 기기가 /v1/status에서 명령(cmds)을 받아 실행하고 ack.
 //   요청 없이 보내는 명령도 있다: restEnd(쉬는 시간 끝내기) · more10(10분 더) · games(놀이 횟수 +1/+2/+3, -1 = 오늘 제한 풀기). 표 req, cmd. 기기 상태는 seen.st.
+// 부모님 암호(2026-12, v6): 하루 놀이 횟수를 미션으로 늘릴 때 부모님이 넣는 암호. 개발자 모드 기기가 /v1/admin/parentpw로 정하고(관리자 암호 필요, 빈 값이면 지움),
+//   아이 기기는 /v1/parent/check로 맞는지만 묻는다(암호는 해시로만 svc 'parentPw'에 있다, 기기에 저장하지 않는다). 5번 틀리면 그 IP는 10분 잠근다. probe:1이면 암호가 정해졌는지만 알려 준다.
 //   개발자 기기는 한 대만(svc 'devOwner'): /v1/admin/check에 claim을 보내면 그 기기가 주인이 되고, 다른 기기는 /v1/status의 devOwn:false를 받고 개발자 모드를 끈다.
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
@@ -104,6 +106,22 @@ async function adminOk(db, env, req, pw, now) {
   if (F.n || F.lock) await db.prepare('DELETE FROM svc WHERE k = ?').bind(key).run();
   return null;
 }
+// 부모님 암호 확인(v6). 결과 null = 통과, 아니면 오류 응답 본문. 암호가 아직 없으면 { err: 'unset' }
+const PARENT_RE = /^[^\s]{4,20}$/;
+async function parentOk(db, req, pw, now) {
+  const r0 = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(); let P = null; try { P = JSON.parse(r0 && r0.v || 'null'); } catch (e) {}
+  if (!P || !P.h) return { err: 'unset' };
+  const ip = clip(req.headers.get('CF-Connecting-IP') || 'local', 64), key = 'pfail:' + ip;
+  const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind(key).first(); let F = { n: 0, lock: 0 }; try { F = Object.assign(F, JSON.parse(r && r.v || '{}')); } catch (e) {}
+  if (F.lock > now) return { err: 'locked', wait: Math.ceil((F.lock - now) / 1000) };
+  if (await sha('kjh-parent|' + String(pw || '')) !== P.h) {
+    const n = (F.lock && F.lock <= now ? 0 : F.n) + 1, lock = n >= A_FAIL ? now + A_LOCK : 0;
+    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind(key, JSON.stringify({ n: lock ? 0 : n, lock })).run();
+    return { err: lock ? 'locked' : 'pw', left: lock ? 0 : A_FAIL - n, wait: lock ? A_LOCK / 1000 : 0 };
+  }
+  if (F.n || F.lock) await db.prepare('DELETE FROM svc WHERE k = ?').bind(key).run();
+  return null;
+}
 const STAT_ON = 200 * 1000; // 게임은 90초마다 상태를 묻는다. 두 번 사이에 한 번이라도 물었으면 접속 중으로 센다
 const REQ_TTL = 30 * 60 * 1000, CMD_TTL = 24 * 3600 * 1000, CMD_KINDS = ['gate', 'restEnd', 'more10', 'games'];
 async function ownerGet(db) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('devOwner').first(); try { return JSON.parse(r && r.v || 'null'); } catch (e) { return null; } }
@@ -135,7 +153,16 @@ async function svcRoute(path, req, env, db, b, now) {
     return { status: 'ok', id };
   }
   if (path === '/v1/req/cancel') { if (devId) await db.prepare("UPDATE req SET state = 'cancel' WHERE id = ? AND dev = ? AND state = 'wait'").bind(clip(b.id, 32), devId).run(); return { status: 'ok' }; }
+  if (path === '/v1/parent/check') { // 아이 기기: 부모님 암호가 맞는지(probe:1 = 암호가 정해졌는지만)
+    if (b.probe) { const r0 = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(); let P = null; try { P = JSON.parse(r0 && r0.v || 'null'); } catch (e) {} return { status: 'ok', set: !!(P && P.h) }; }
+    const bad = await parentOk(db, req, b.pw, now); return bad || { status: 'ok' }; }
   const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad;
+  if (path === '/v1/admin/parentpw') { // 개발자 모드: 부모님 암호 정하기(parent 비우면 지움)
+    const np = String(b.parent == null ? '' : b.parent);
+    if (!np) { await db.prepare("DELETE FROM svc WHERE k = 'parentPw'").run(); return { status: 'ok', set: false }; }
+    if (!PARENT_RE.test(np)) return { err: 'fmt' };
+    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('parentPw', JSON.stringify({ h: await sha('kjh-parent|' + np), at: now, by: clip(b.name, 40) })).run();
+    return { status: 'ok', set: true }; }
   if (path === '/v1/admin/check') { // claim: 이 기기를 하나뿐인 개발자 기기로
     if (b.claim && devId) await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('devOwner', JSON.stringify({ dev: devId, name: clip(b.name, 40), at: now })).run();
     return { status: 'ok' }; }
@@ -169,12 +196,12 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 5, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 6, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
   let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
-  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
+  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req') || path.startsWith('/v1/parent/')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
     if (!r) return out(req, 404, { err: 'path' }); return out(req, r.err ? (r.err === 'nosecret' ? 500 : 403) : 200, r); }
   const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
   if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });

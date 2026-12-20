@@ -32,7 +32,7 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 5); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 6); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
   // v5 접속 통계: 지금 접속 2대 · 누적은 visit 보낸 만큼 · 프로필 = 기기마다 알려 준 수의 합(같은 기기는 마지막 값)
@@ -106,6 +106,19 @@ const H = 3600e3;
     assert.equal((await P.V.adminGet('secret-77')).pending.length, 3, '전달 대기');
     d = await K.V.check(false); assert.deepEqual(d.cmds.map(c => c.kind), ['restEnd', 'more10', 'games']); assert.equal((await P.V.check(true)).cmds.length, 0, '다른 기기 명령은 안 옴');
     console.log('원격 보호자 OK'); }
+  // ── 부모님 암호(v6): 개발자 모드가 정하고 아이 기기는 맞는지만 묻는다 ──
+  { const P = dev(), K = dev(); ip = '4.4.4.4';
+    let r = await K.V.parentProbe(); assert.deepEqual([r.status, r.set], ['ok', false], '처음엔 암호 없음'); assert.equal((await K.V.parentCheck('1234')).err, 'unset', '없으면 확인 불가(보호자 확인 문제로)');
+    assert.equal((await K.V.adminParentPw('wrong', 'abcd1234')).err, 'pw', '관리자 암호 없이 못 정함'); assert.equal((await K.V.parentProbe()).set, false);
+    for (const bad of ['abc', 'a b c d', 'x'.repeat(21)]) assert.equal((await P.V.adminParentPw('secret-77', bad)).err, 'fmt', '4~20자 공백 없이: ' + bad);
+    assert.equal((await P.V.adminParentPw('secret-77', 'mom-4821')).status, 'ok'); assert.equal((await K.V.parentProbe()).set, true);
+    const raw = JSON.stringify(sq.prepare("SELECT v FROM svc WHERE k = 'parentPw'").get()); assert(!raw.includes('mom-4821'), '암호는 해시로만 저장');
+    assert.equal((await K.V.parentCheck('mom-4821')).status, 'ok'); r = await K.V.parentCheck('0000'); assert.deepEqual([r.err, r.left], ['pw', 4]);
+    assert.equal((await K.V.parentCheck('mom-4821')).status, 'ok', '맞으면 실패 횟수 초기화');
+    for (let i = 0; i < 4; i++) assert.equal((await K.V.parentCheck('nope' + i)).err, 'pw'); assert.equal((await K.V.parentCheck('nope9')).err, 'locked'); assert.equal((await K.V.parentCheck('mom-4821')).err, 'locked', '잠기면 맞는 암호도 안 됨');
+    ip = '5.5.5.5'; assert.equal((await K.V.parentCheck('mom-4821')).status, 'ok', '다른 IP는 그대로');
+    assert.equal((await P.V.adminParentPw('secret-77', '')).status, 'ok'); assert.equal((await K.V.parentProbe()).set, false, '지우면 다시 없음');
+    console.log('부모님 암호 OK'); }
   // 코드에 옛 개발자 암호·해시가 남지 않음
   const app = fs.readFileSync(path.join(__dirname, '../src/ui/app.js'), 'utf8'); assert(!/DEV_HASH|2723530448|022181/.test(app), '암호가 코드에 없음');
   console.log('서비스 중단·재개 OK');
