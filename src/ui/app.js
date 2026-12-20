@@ -944,18 +944,20 @@ RTS.mount = function (root, opts = {}) {
   const lqKey = G => G.mapId + '|' + (app.settings.lowSpec ? 1 : 0);
   function lqEstimate(G) { const h = lqHist()[lqKey(G)]; if (h) return h; const B = RTS.LOADQ.base; return Math.round((app.settings.lowSpec ? B.low : B.normal) * G.w * G.h / 6400); }
   function lqRecord(G, ms) { const H = lqHist(), k = lqKey(G); H[k] = H[k] ? Math.round(H[k] * .5 + ms * .5) : Math.round(ms); store.set('loadHist', JSON.stringify(H)); }
-  const lqPeerWait = () => { const N = app.net; return !!(N && N.match && (N.peerLoad || (N.waitMs || 0) > 2500) && !N.away); };
+  // 둘이 하기에서 문제 창을 띄우는 때(2026-12 고침): 상대가 '화면 준비 중'을 알렸거나 입력을 LQ_PEER_MS 넘게 기다릴 때만. 짧게 자주 끊기는 저사양 기기에서 창이 계속 뜨던 것을 줄이려고 기다림 기준을 6초로, 창이 닫힌 뒤에는 LQ_COOL ms 동안 다시 띄우지 않는다
+  const LQ_PEER_MS = 6000, LQ_COOL = 120000;
+  const lqPeerWait = () => { const N = app.net; return !!(N && N.match && (N.peerLoad || (N.waitMs || 0) > LQ_PEER_MS) && !N.away); };
   function lqFrame(G) { if (!R.terrainState) return; const ts = R.terrainState(), now = performance.now();
     if (LQ.G !== G) { lqClose(true); Object.assign(LQ, { G, t0: now, est: lqEstimate(G), asked: false, rec: false, n: 0, ok: 0 }); }
     if (!ts.busy && !LQ.rec) { LQ.rec = true; if (!(RTS.lastTerrain && RTS.lastTerrain.cached) && now - LQ.t0 > 400) lqRecord(G, now - LQ.t0); }
     const peer = lqPeerWait(), loading = ts.busy || peer; LQ.loading = loading;
     if (peer && !LQ.peerT) LQ.peerT = now; if (!peer) LQ.peerT = 0;
-    if (loading && !LQ.el && lqOn() && now - LQ.t0 > 1200 && !G.over) { const left = lqLeft(); if (RTS.loadTier(left).id !== 'none') lqOpen(); }
+    if (loading && !LQ.el && lqOn() && now - LQ.t0 > 1200 && !G.over && (ts.busy || !app.net || now >= (LQ.cool || 0))) { const left = lqLeft(); if (RTS.loadTier(left).id !== 'none') lqOpen(); }
     if (LQ.el) lqTick(); }
   // 남은 예상 시간: 내 지형 굽기면 예상 - 지난 시간, 상대 기기 준비면 20초에서 지난 시간을 뺀다. 예상보다 오래 걸리면 최소 '번개' 길이
   const lqLeft = () => { const now = performance.now(); if (R.terrainState().busy) return Math.max(LQ.est - (now - LQ.t0), 5000); if (lqPeerWait()) return Math.max(20000 - (now - (LQ.peerT || now)), 5000); return 0; };
   function lqOpen() { const el = document.createElement('div'); el.className = 'k-lq'; el.id = 'k-lq'; $('k-stage').appendChild(el); LQ.el = el; LQ.done = false; if (!app.net) app.lqHold = true; unlock(); lqNext(); }
-  function lqClose(silent) { clearTimeout(LQ.nt); if (LQ.el) LQ.el.remove(); LQ.el = null; app.lqHold = false;
+  function lqClose(silent) { clearTimeout(LQ.nt); if (LQ.el) { LQ.el.remove(); if (app.net) LQ.cool = performance.now() + LQ_COOL; } LQ.el = null; app.lqHold = false;
     if (!silent && LQ.n) { const g = growLoad(); g.lq = g.lq || { n: 0, ok: 0 }; g.lq.n += LQ.n; g.lq.ok += LQ.ok; growSave(g); notice(`${RTS.STORY.loadName} ${LQ.ok}/${LQ.n}${LQ.ok ? ` · 앎의 빛 +${LQ.ok}` : ''}`, 'ok', 4000); LQ.n = LQ.ok = 0; } }
   function lqNext() { const G = LQ.G, st = G && G.camp ? learnStepOf(G.camp.id, G.camp.level) : 0, ex = { seen: learnSeenKeys(), review: learnReviewKeys() };
     const U = RTS.loadQuestion(learnLv(), lqLeft(), null, st, ex) || RTS.loadQuestion(learnLv(), 6000, null, st, ex); learnSeenAdd(U.key);
@@ -965,7 +967,7 @@ RTS.mount = function (root, opts = {}) {
   function lqTick() { const el = LQ.el; if (!el) return; const bar = el.querySelector('.lq-bar i'), hd = el.querySelector('.lq-state'), now = performance.now();
     if (bar) bar.style.width = Math.min(100, (now - LQ.t0) / Math.max(1, LQ.est) * 100) + '%';
     if (hd) hd.textContent = LQ.loading ? `화면 준비 중 · ${Math.round((now - LQ.t0) / 1000)}초` : '준비 끝! 출격할 수 있어요';
-    if (!LQ.loading && !LQ.done) { LQ.done = true; lqDraw(); if ((LQ.pick !== undefined && !lqMore()) || !LQ.Q) lqClose(); else if (app.net) LQ.nt = setTimeout(() => { if (LQ.el && LQ.pick === undefined) lqClose(); }, 8000); } }
+    if (!LQ.loading && !LQ.done) { LQ.done = true; if (app.net) { lqClose(); return; } /* 둘이 하기: 기다림이 끝나면 풀던 문제도 바로 닫는다(정답 낸 것은 기록됨) */ lqDraw(); if ((LQ.pick !== undefined && !lqMore()) || !LQ.Q) lqClose(); } }
   function lqDraw() { const el = LQ.el, Q = LQ.Q; if (!el || !Q) return; const p = LQ.pick, ok = p === Q.ans;
     el.innerHTML = `<div class="lq-head"><b>📡 ${esc(RTS.STORY.loadName)}</b><span>${esc(Q.tier.name)} · ${esc(Q.name)}${LQ.parts && LQ.parts.length > 1 ? ` · 지문 ${LQ.pi + 1}/${LQ.parts.length}` : ''}</span><button class="lq-x" title="닫기">✕</button></div>
       <div class="lq-bar"><i></i></div><p class="lq-state"></p>
@@ -1607,7 +1609,7 @@ RTS.mount = function (root, opts = {}) {
   function showRestDone() { const el = $('k-restp'); $('k-rest').hidden = false; if (el.dataset.mode === 'done' && el.innerHTML) return; el.dataset.mode = 'done';
     el.innerHTML = `<h1>쉬는 시간 끝!</h1><p class="k-sub">잘 쉬었어요. 다시 놀려면 <b>부모님께 확인</b>을 받아야 해요.</p><p class="k-sub k-small">부모님이 확인 문제를 풀면 다시 ${app.settings.playMin}분 놀 수 있어요.</p>
       <div class="k-go"><button id="r-ok" class="k-primary">부모님 확인하고 다시 놀기</button></div>`;
-    el.querySelector('#r-ok').onclick = () => parentGate(() => { endRest(0); notice('부모님이 확인했어요. 다시 놀 수 있어요', 'ok'); }, '쉬는 시간이 끝났어요. 다시 놀게 하려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
+    el.querySelector('#r-ok').onclick = () => restGate(() => { endRest(0); notice('부모님이 확인했어요. 다시 놀 수 있어요', 'ok'); }, '쉬는 시간이 끝났어요. 다시 놀게 하려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
   // 보호자: 10분 더(쉬는 중이면 쉬는 시간을 끝내고 10분, 노는 중이면 남은 시간 +10분) · 쉬는 시간 끝내기. 원격 명령(more10·restEnd)도 같은 함수를 쓴다
   function restMore(who) { const k = dayKey(Date.now()); if (play.why === 'day' || !play.restUntil) play.dayExt[k] = (play.dayExt[k] || 0) + 600;
     if (play.restUntil) endRest(600); else { play.used = Math.max(0, play.used - 600); play.warned = 0; playSave(); } notice(`${who || '보호자'}가 10분 연장했습니다`, 'ok', 6000); }
@@ -1619,8 +1621,8 @@ RTS.mount = function (root, opts = {}) {
       el.innerHTML = `<h1>쉬는 시간</h1><p class="k-sub">${day ? `오늘 놀 수 있는 시간(${S.dayMax}분)을 다 썼어요. 내일 다시 만나요.` : `${S.playMin}분 놀았으니 ${S.restMin}분 쉬어요. 눈을 쉬게 하고 몸을 움직여 보세요.`}</p>
         <div class="r-left" id="r-left"></div><p class="k-sub k-small">${day ? '내일 0시에 다시 열립니다.' : restNeedOK() ? '쉬는 시간이 끝나면 부모님 확인을 받고 다시 놀 수 있어요.' : '쉬는 시간이 끝나면 다시 놀 수 있어요.'} 하던 게임은 저장되어 있어요(혼자 하기는 <b>이어하기</b>, 둘이 하기는 <b>대전 다시 접속</b>).</p>
         <div class="k-go"><button id="r-more">보호자: 10분 더 하기</button><button id="r-end">보호자: 쉬는 시간 끝내기</button></div>`;
-      el.querySelector('#r-more').onclick = () => parentGate(() => restMore(), '10분 더 하려면 보호자 확인 문제를 푸세요.', { kind: 'more10' });
-      el.querySelector('#r-end').onclick = () => parentGate(() => restEndNow(), '쉬는 시간을 끝내려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
+      el.querySelector('#r-more').onclick = () => restGate(() => restMore(), '10분 더 하려면 보호자 확인 문제를 푸세요.', { kind: 'more10' });
+      el.querySelector('#r-end').onclick = () => restGate(() => restEndNow(), '쉬는 시간을 끝내려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
     const t = el.querySelector('#r-left'); if (t) t.textContent = left > 3600 ? `${Math.floor(left / 3600)}시간 ${Math.floor(left % 3600 / 60)}분` : mmss(left); }
   // 세는 조건(게임을 안 하는 시간은 빼기): 화면이 보이고(visibilityState), 이 창에 초점이 있고(다른 앱·창으로 가면 멈춤),
   // 마지막 터치·키 입력 뒤 PLAY_IDLE초 안(게임 중 PLAY_IDLE_GAME초), 그리고 타이머가 끊기지 않았을 때(직전 확인과 3초 넘게 벌어지면 기기가 잠들었던 것으로 보고 그 사이는 세지 않음)
@@ -1700,6 +1702,11 @@ RTS.mount = function (root, opts = {}) {
       <p class="k-sub k-small" id="g-pick">한 학습을 누르세요.</p><div class="k-go"><button class="k-primary" id="g-done" disabled>스스로 학습 다 했어요</button><button id="g-back">뒤로</button></div>`;
     el.querySelectorAll('.g-miss button').forEach(b => b.onclick = () => { pick = SELF_STUDY[+b.dataset.i]; el.querySelectorAll('.g-miss button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#g-pick').textContent = `「${pick}」 다 했으면 아래 버튼을 누르세요.`; el.querySelector('#g-done').disabled = false; app.sfx('click'); });
     el.querySelector('#g-back').onclick = () => gamesBlock(go); el.querySelector('#g-done').onclick = () => { if (pick) gamesApply('스스로 학습(' + pick + ')', 1, go, false, 'self'); }; }
+  // 쉬는 시간 해소(2026-12): 부모님 암호가 정해져 있으면 '계산 문제'와 '부모님 암호' 중 고르게 하고, 없거나 서버를 쓸 수 없으면 계산 문제로 바로 간다
+  async function restGate(done, sub, o) { const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
+    if (r.status !== 'ok' || !r.set) { parentGate(done, sub, o); return; }
+    el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub.replace('보호자 확인 문제를 푸세요', '확인 방법을 고르세요'))}</p><div class="k-go"><button class="k-primary" id="rg-math">🧮 계산 문제 풀기</button><button class="k-primary" id="rg-pw">🔑 부모님 암호 넣기</button><button id="rg-x">취소</button></div>`;
+    el.querySelector('#rg-math').onclick = () => parentGate(done, sub, o); el.querySelector('#rg-pw').onclick = () => pwGate(done, sub.replace('보호자 확인 문제를 푸세요', '부모님 암호를 넣으세요'), o); el.querySelector('#rg-x').onclick = () => { $('k-learn').hidden = true; }; }
   // 부모님 암호 확인(2026-12): 서버(Worker)에 정해진 암호가 있으면 암호를 받는다(기기에는 암호를 저장하지 않는다). 아직 없거나 서버를 쓸 수 없으면(주소 없음·옛 Worker) 보호자 확인 문제로, 인터넷이 끊겼으면 안내하고 보호자 확인 문제를 고를 수 있다
   async function pwGate(done, sub, o) { const mathSub = sub.replace('부모님 암호를 넣으세요', '보호자 확인 문제를 푸세요'); const el = $('k-learnp'); $('k-learn').hidden = false; gateRemote = { done, text: (o && o.text) || sub, o: o || {} };
     el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
@@ -1707,7 +1714,8 @@ RTS.mount = function (root, opts = {}) {
       el.querySelector('#pw-retry').onclick = () => pwGate(done, sub, o); el.querySelector('#pw-math').onclick = () => parentGate(done, mathSub, o); el.querySelector('#pw-cancel').onclick = () => { $('k-learn').hidden = true; }; return; }
     if (r.status !== 'ok' || !r.set) { parentGate(done, mathSub, o); return; } // 암호가 아직 없음(개발자 모드에서 정함) · 서버 없음 · 옛 Worker
     const draw = (msg, lock) => { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub)}</p><div class="k-netjoin p-pin"><input class="k-in" id="pw-in" type="password" autocomplete="off" maxlength="20" placeholder="부모님 암호" ${lock ? 'disabled' : ''}><button class="k-primary" id="pw-ok" ${lock ? 'disabled' : ''}>확인</button></div><p class="l-res no" id="pw-msg">${esc(msg || '')}</p>
-        <div class="k-go">${RTS.SYNC_URL ? '<button id="pw-remote">📱 부모님 기기에 요청</button>' : ''}<button id="pw-cancel">취소</button></div>`;
+        <div class="k-go"><button id="pw-math2">🧮 계산 문제로 확인</button>${RTS.SYNC_URL ? '<button id="pw-remote">📱 부모님 기기에 요청</button>' : ''}<button id="pw-cancel">취소</button></div>`;
+      el.querySelector('#pw-math2').onclick = () => parentGate(done, mathSub, o);
       const inp = el.querySelector('#pw-in'), ok = el.querySelector('#pw-ok'); setTimeout(() => inp.focus(), 50);
       el.querySelector('#pw-cancel').onclick = () => { $('k-learn').hidden = true; }; const rb = el.querySelector('#pw-remote'); if (rb) rb.onclick = () => remoteAsk(gateRemote);
       const go = async () => { const pw = inp.value.trim(); if (!pw || ok.disabled) return; ok.disabled = true; el.querySelector('#pw-msg').textContent = '확인하는 중…'; const c = await app.svc.parentCheck(pw);
