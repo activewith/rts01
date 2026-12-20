@@ -1,4 +1,4 @@
-// 특별 작전 「광맥 깨기」: 판 만들기, 공·벽·받침대 튕김, 벽돌 깨짐·결정·낙석, 캡슐(넓은·셋·관통·느린·빛줄·하트), 공 놓침·하트, 두더지왕, 자동 조종으로 장 깨기, 별·장 열림. node test/brk.js
+// 특별 작전 「광맥 깨기」: 판 만들기, 공·벽·받침대 튕김, 벽돌 깨짐·결정·낙석, 캡슐(넓은·셋·관통·느린·빛줄·하트), 공 놓침·하트, 굴착기, 자동 조종으로 장 깨기, 별·장 열림. node test/brk.js
 const fs = require('fs'), path = require('path'), assert = require('assert'); global.RTS = global.RTS || {};
 (0, eval)(fs.readFileSync(path.join(__dirname, '../src/engine/brk.js'), 'utf8'));
 const BK = RTS.BK; let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -8,7 +8,7 @@ const run = (S, maxT = 900) => { let t = 0; while (t < maxT && !['won', 'dead'].
 const clear = S => { S.br.forEach(r => r.fill(null)); S.left = 0; };
 const CH = BK.CHAPTERS.pioneers;
 ok(CH.length === 3 && CH.every(c => c.rounds.length === 2 && c.say.length && c.win), '개척단 3장 · 장마다 2판');
-ok(CH[2].rounds[1].boss && CH[2].clue, '3장 마지막 판은 두더지왕, 단서');
+ok(CH[2].rounds[1].boss && CH[2].clue, '3장 마지막 판은 굴착기, 단서');
 ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS && /^[.123gc]+$/.test(row)))), '벽돌 모양은 9칸, 허용한 글자만');
 
 // 1. 판 만들기
@@ -60,7 +60,7 @@ ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS 
   // 빛줄: 위쪽 벽돌을 깬다
   const Lg = mk({}); clear(Lg); Lg.br[0][3] = { t: '1', hp: 1, max: 1 }; Lg.br[0][1] = { t: '1', hp: 1, max: 1 }; Lg.left = 2; Lg.tm.light = 10; Lg.px = BK.MX + 4 * BK.BW + BK.BW / 2; for (let i = 0; i < 90 && Lg.left === 2; i++) BK.step(Lg, { x: Lg.px }, dt); ok(Lg.left < 2, '빛줄이 벽돌을 깬다'); }
 
-// 6. 두더지왕
+// 6. 굴착기
 { const S = mk({ ch: 2 }); BK.round(S, 1); S.state = 'play'; ok(S.boss && S.boss.hp === BK.BOSS_HP && S.by0 > 100, '보스 판'); ok(mk({ ch: 2, level: 'easy' }).boss === null, '1판엔 보스가 없다'); const e = mk({ ch: 2, level: 'easy' }); BK.round(e, 1); ok(e.boss.hp < BK.BOSS_HP, '쉬움은 보스 체력이 적다');
   const bs = S.boss, x0 = bs.x; for (let i = 0; i < 120; i++) BK.step(S, { x: S.px }, dt); ok(bs.x !== x0, '보스는 좌우로 움직인다'); ok(S.rocks.length >= 1 || bs.rockT < 4, '보스가 낙석을 던진다');
   S.rocks = []; S.br.forEach(r => r.fill(null)); S.balls.forEach(b => { b.att = false; Object.assign(b, { x: bs.x, y: bs.y + bs.h + 18, vx: 0, vy: -250 }); }); const h0 = bs.hp; for (let i = 0; i < 20; i++) BK.step(S, { x: S.px }, dt); ok(bs.hp === h0 - 1 && S.balls[0].vy > 0, '공이 맞으면 보스 체력 −1, 공은 튕김');
@@ -69,7 +69,7 @@ ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS 
 // 7. 자동 조종으로 장 깨기
 { const T = []; for (const [lv, chs] of [['easy', [0, 1, 2]], ['normal', [0, 1, 2]], ['hard', [0, 1]]]) for (const ch of chs) { const S = BK.create({ ch, level: lv }); S.state = 'play'; const t = run(S); T.push(`${lv}${ch + 1}:${S.state}/${Math.round(t)}s/♥${S.hearts}`); ok(S.state === 'won', `자동 조종 ${lv} ${ch + 1}장 클리어 (${S.state}, ${Math.round(t)}초, 판 ${S.ri + 1}, 남은 벽 ${S.left})`); } console.log('  ' + T.join('  ')); }
 // 긴 화면(필드 높이 640)에서도 같은 규칙으로 깬다
-{ const S = BK.create({ ch: 1, level: 'normal', h: 640 }); S.state = 'play'; ok(S.H === 640 && S.PY === 640 - 56, '필드 높이 640'); ok(BK.create({ h: 300 }).H === 480 && BK.create({ h: 9999 }).H === 640, '필드 높이는 480~640'); run(S); ok(S.state === 'won', '높이 640에서 자동 조종 클리어'); }
+{ const S = BK.create({ ch: 1, level: 'normal', h: 640 }); S.state = 'play'; ok(S.H === 640 && S.PY === 640 - BK.FOOT, '필드 높이 640'); ok(BK.create({ h: 300 }).H === 480 && BK.create({ h: 9999 }).H === 640, '필드 높이는 480~640'); run(S); ok(S.state === 'won', '높이 640에서 자동 조종 클리어'); }
 // 판을 깨는 데 걸리는 시간이 현실적인가(2분~6분)
 { const S = BK.create({ ch: 0, level: 'normal' }); S.state = 'play'; const t = run(S); ok(t > 20 && t < 400, '1장 걸린 시간 ' + Math.round(t) + '초'); }
 
