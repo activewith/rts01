@@ -9,46 +9,15 @@ RTS.SETTINGS = [
     { id: 'randomStart', label: '시작 위치 무작위', desc: '맵마다 시작 위치 후보 4곳 이상 중에서 무작위로 고릅니다. 끄면 예전처럼 맵의 기본 두 자리(대각 대치)', type: 'toggle', def: true, startOnly: true },
     { id: 'mathLevel', label: '부족 수학 문제 수준', desc: '잿빛 부족 외교 미션의 문제. 1~2학년: 두 자리 덧셈·뺄셈, 2~5단, 자릿값 / 3~4학년: 세 자리, 구구단, 나눗셈 / 5~6학년: 혼합 계산, 분수', min: 1, max: 3, step: 1, def: 1, labels: ['1~2학년', '3~4학년', '5~6학년'] },
   ] },
-  { group: '시장 뉴스', items: [
+  // 경제(2026-12-21 간추림): 체크하지 않으면 새 판마다 무작위, 체크하면 아래 여섯 가지를 직접 정한다. 세부 값(RTS.ECON)은 묶음 배율로 조절한다
+  { group: '경제', econ: true, items: [
+    { id: 'econOn', label: '경제 설정 직접 하기', desc: '끄면 새 게임마다 경제 값을 무작위로 정합니다(캠페인은 표준 값).', type: 'toggle', def: false, startOnly: true },
     { id: 'newsEvery', label: '뉴스 평균 간격', desc: '실제 간격은 이 값의 ±33%에서 무작위로 정해집니다', min: 0, max: 180, step: 10, def: 60, unit: '초', zero: '뉴스 없음' },
-    { id: 'newsImpact', label: '뉴스 영향 강도', desc: '뉴스가 주가와 실적을 바꾸는 폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-  ] },
-  { group: '주식시장', items: [
     { id: 'volatility', label: '주가 변동성', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'divSec', label: '배당 주기', min: 10, max: 120, step: 5, def: 30, unit: '초' },
     { id: 'divRate', label: '배당 규모', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'impact', label: '주당 매매 충격', desc: '한 주를 사고팔 때 주가가 움직이는 폭', min: 0, max: 3, step: .1, def: .8, unit: '%' },
-    { id: 'fee', label: '매도 수수료', min: 0, max: 20, step: 1, def: 3, unit: '%' },
-  ] },
-  { group: '경영권', items: [
     { id: 'control', label: '인수에 필요한 주식', desc: '회사당 총 100주', min: 51, max: 90, step: 1, def: 51, unit: '주' },
-    { id: 'ctrlBonus', label: '지배 주주 배당', min: 100, max: 300, step: 10, def: 150, unit: '%' },
-    { id: 'minority', label: '소수 주주 배당', min: 0, max: 100, step: 10, def: 50, unit: '%' },
-  ] },
-  { group: '기지 전투 피해', note: '기지의 건물과 일꾼이 맞을 때마다 피해액을 계산합니다. 피해액은 잃은 가치에 기지 등급과 자원 가중을 곱한 값입니다.', items: [
-    { id: 'warMain', label: '본진 피해 배수', min: 0, max: 300, step: 10, def: 150, unit: '%' },
-    { id: 'warSat', label: '위성 기지 피해 배수', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warRes', label: '자원 많은 기지 가중', desc: '주변 자원이 풍부할수록 피해액 증가', min: 0, max: 200, step: 10, def: 50, unit: '%' },
-    { id: 'warEff', label: '채취 효율 손실', desc: '피해 기지의 자원 수입 감소폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warRecover', label: '효율 1% 회복 시간', desc: '교전 10초 후부터 회복', min: 1, max: 10, step: 1, def: 1, unit: '초' },
-    { id: 'warCredit', label: '신용 하락', desc: '진영 신용만큼 내 배당이 줄어듭니다', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warMarket', label: '증시 반응', desc: '피해액에 비례해 전 종목 하락', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warSupply', label: '공급 차질 특수', desc: '자원 기지가 맞으면 해당 자원 회사 실적 상승', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warLoot', label: '공격자 약탈', desc: '입힌 피해액 중 광석으로 얻는 비율', min: 0, max: 50, step: 5, def: 10, unit: '%' },
-  ] },
-  { group: '사령부 전부 상실', note: '남은 사령부가 하나도 없게 될 때 한 번 발동합니다. 다른 건물이 남아 있으면 게임은 계속됩니다.', items: [
-    { id: 'warCrash', label: '본진 함락 시 증시 하락', desc: '전 종목에 즉시 적용', min: 0, max: 60, step: 5, def: 15, unit: '%' },
-    { id: 'warSell', label: '패전 진영 지분 강제 매각', desc: '보유 주식 중 시장에 풀리는 비율', min: 0, max: 100, step: 10, def: 50, unit: '%' },
-    { id: 'warHaircut', label: '강제 매각 할인', desc: '시세에서 깎이고 남은 금액만 받습니다', min: 0, max: 100, step: 10, def: 40, unit: '%' },
-    { id: 'warRebuild', label: '재건 특수', desc: '광석 회사 실적 상승', min: 0, max: 100, step: 5, def: 15, unit: '%' },
-    { id: 'warAlly', label: '패전 진영 동맹 해제', desc: '자유상단 동맹과 출자금이 사라집니다', type: 'toggle', def: true },
-    { id: 'siteImpact', label: '거점 피격 주가 영향', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'siteDown', label: '거점 가동 중단 시간', min: 10, max: 120, step: 5, def: 40, unit: '초' },
-  ] },
-  { group: '자유상단', items: [
-    { id: 'firstBonus', label: '최초 발견 수락 확률 보너스', min: 0, max: 40, step: 5, def: 15, unit: '%' },
-    { id: 'rejectLoss', label: '거절 시 동맹금 손실', min: 0, max: 100, step: 10, def: 100, unit: '%' },
-    { id: 'stakeYield', label: '출자금 수익률', desc: '30초당', min: 0, max: 20, step: 1, def: 6, unit: '%' },
+    { id: 'warScale', label: '전투의 경제 타격', desc: '기지가 맞을 때 주가·신용·효율·보급·약탈 피해의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
+    { id: 'hqScale', label: '사령부 전부 상실 충격', desc: '주가 폭락·강제 매도·손실·재건 비용의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
   ] },
   { group: '보호자 · 놀이 시간 · 학습 미션', parent: true, note: '이 묶음은 보호자 확인(사칙연산·괄호 계산 문제)으로 잠깁니다. 놀이 시간은 이 기기의 화면이 보이는 동안(메뉴 포함) 셉니다.', items: [
     { id: 'playLimit', label: '놀이 시간 제한', desc: '정한 시간만큼 놀면 게임을 저장하고 쉬는 화면으로 바꿉니다. 쉬는 동안은 게임을 할 수 없고, 보호자 확인 문제로만 연장·해제합니다. 5분·1분 전에 알립니다', type: 'toggle', def: true, client: true, parent: true },
@@ -71,6 +40,8 @@ RTS.SETTINGS = [
     { id: 'loadQuiz', label: '로딩 시간 학습', desc: '게임 화면을 준비하는 동안(지형 그리기, 둘이 하기에서 상대 기기를 기다릴 때) 문제를 냅니다. 예상 시간이 짧으면 쉬운 수학 한 문제, 길면 지문 읽기·마음(인성) 문제까지. 혼자 하기에서는 문제 창이 떠 있는 동안 게임이 멈춥니다', type: 'toggle', def: true, client: true, parent: true },
   ] },
   { group: '화면과 소리', items: [
+    { id: 'gfx', label: '그래픽 단계', desc: '1 최저사양(효과 없음) · 2 저사양 · 3 보통 · 4 고사양 · 5 최고사양(모두 켬).', min: 1, max: 5, step: 1, def: 5, labels: ['1 최저사양', '2 저사양', '3 보통', '4 고사양', '5 최고사양'], client: true },
+    { id: 'gfxAuto', label: '자동 감지', desc: '원활한 프레임(45fps 이상)에 맞춰 단계를 자동으로 정합니다. 단계를 직접 바꾸면 꺼집니다.', type: 'toggle', def: true, client: true },
     { id: 'volume', label: '효과음 크기', min: 0, max: 200, step: 10, def: 100, unit: '%', client: true },
     { id: 'music', label: '배경음악 크기', min: 0, max: 100, step: 10, def: 50, unit: '%', zero: '끔', client: true },
     { id: 'speech', label: '캐릭터 음성 크기', desc: '이야기 대사와 유닛 대답(합성 음성·기기 음성·녹음 파일)', min: 0, max: 200, step: 10, def: 100, unit: '%', zero: '끔', client: true },
@@ -81,25 +52,65 @@ RTS.SETTINGS = [
     { id: 'fullscreen', label: '게임 중 전체화면', desc: '게임 중 화면을 누르면 전체화면으로 바꿉니다(브라우저는 탭 없이 전체화면을 허락하지 않습니다). 주소창·탭이 가려져 잘못 눌러 나가는 일이 줄어듭니다. 홈 화면 앱으로 설치해 열면 처음부터 전체화면입니다', type: 'toggle', def: true, client: true },
     { id: 'exitGuard', label: '나가기 확인', desc: '게임 중 뒤로가기(태블릿 버튼·제스처·브라우저 버튼)나 탭 닫기를 하면 먼저 확인합니다. PC 전체화면에서는 Esc를 길게 눌러야 풀립니다', type: 'toggle', def: true, client: true },
     { id: 'edgeScroll', label: '화면 가장자리 스크롤', type: 'toggle', def: true, client: true },
-    { id: 'lowSpec', label: '저사양 모드', desc: '느린 태블릿용. 고급 그래픽·화려한 효과·날씨를 끄고 지형과 건물을 가볍게 그립니다. 처음 실행할 때와 첫 게임에서 느리면 자동으로 켜집니다', type: 'toggle', def: false, client: true },
     { id: 'touchBar', label: '터치 보조 버튼', desc: '터치 기기에서 게임 중 오른쪽에 더하기·예약·전체 병력·본진·부대 1~4 버튼을 보입니다', type: 'toggle', def: true, client: true },
     { id: 'fps', label: '프레임 수 표시', desc: '화면 왼쪽 아래에 초당 프레임 수를 보입니다', type: 'toggle', def: false, client: true },
-    { id: 'gl', label: '고급 그래픽', desc: 'WebGL 조명·불빛·빛 번짐·부드러운 안개. 지원하지 않는 기기에서는 자동으로 꺼집니다', type: 'toggle', def: true, client: true },
-    { id: 'clouds', label: '구름 그림자', desc: '고급 그래픽에서 구름 그림자가 지나갑니다', type: 'toggle', def: true, client: true },
-    { id: 'weather', label: '날씨 입자', desc: '눈·먼지·포자가 날립니다(화려한 특수 효과가 켜져 있을 때)', type: 'toggle', def: true, client: true },
-    { id: 'liveParts', label: '유닛 부품 움직임', desc: '개척단 보병·공병의 무기·팔이 매 프레임 부드럽게 움직입니다. 끄면 6단계 그림으로 돌아갑니다(저사양 모드에서는 자동으로 꺼집니다)', type: 'toggle', def: true, client: true },
-    { id: 'depth', label: '입체감', desc: '건물 높이·그림자, 유닛 명암', type: 'toggle', def: true, client: true },
-    { id: 'fxRich', label: '화려한 특수 효과', desc: '파편·불씨·포탄 연기. 느린 기기에서는 끈다', type: 'toggle', def: true, client: true },
-    { id: 'shake', label: '폭발 화면 흔들림', type: 'toggle', def: true, client: true },
   ] },
 ];
-RTS.PRESETS = {
-  기본: {},
-  안정: { newsEvery: 120, newsImpact: 50, volatility: 50, warCrash: 5, warSell: 20, warHaircut: 10, warEff: 50, warCredit: 50, warMarket: 30, warLoot: 5 },
-  투기장: { newsEvery: 30, newsImpact: 200, volatility: 250, impact: 1.5, divRate: 150 },
-  총력전: { warMain: 200, warEff: 200, warCredit: 200, warMarket: 200, warLoot: 25, warCrash: 40, warSell: 100, warHaircut: 70, warRebuild: 40, siteImpact: 250, siteDown: 80 },
-};
-RTS.defaultSettings = () => { const o = {}; for (const g of RTS.SETTINGS) for (const s of g.items) o[s.id] = s.def; return o; };
+// 화면에 따로 내놓지 않는 경제 세부 값(시뮬레이션이 읽는다)
+RTS.ECON = [
+  { id: 'newsImpact', label: '뉴스 영향 강도', desc: '뉴스가 주가와 실적을 바꾸는 폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'divSec', label: '배당 주기', min: 10, max: 120, step: 5, def: 30, unit: '초' },
+  { id: 'impact', label: '주당 매매 충격', desc: '한 주를 사고팔 때 주가가 움직이는 폭', min: 0, max: 3, step: .1, def: .8, unit: '%' },
+  { id: 'fee', label: '매도 수수료', min: 0, max: 20, step: 1, def: 3, unit: '%' },
+  { id: 'ctrlBonus', label: '지배 주주 배당', min: 100, max: 300, step: 10, def: 150, unit: '%' },
+  { id: 'minority', label: '소수 주주 배당', min: 0, max: 100, step: 10, def: 50, unit: '%' },
+  { id: 'warMain', label: '본진 피해 배수', min: 0, max: 300, step: 10, def: 150, unit: '%' },
+  { id: 'warSat', label: '위성 기지 피해 배수', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warRes', label: '자원 많은 기지 가중', desc: '주변 자원이 풍부할수록 피해액 증가', min: 0, max: 200, step: 10, def: 50, unit: '%' },
+  { id: 'warEff', label: '채취 효율 손실', desc: '피해 기지의 자원 수입 감소폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warRecover', label: '효율 1% 회복 시간', desc: '교전 10초 후부터 회복', min: 1, max: 10, step: 1, def: 1, unit: '초' },
+  { id: 'warCredit', label: '신용 하락', desc: '진영 신용만큼 내 배당이 줄어듭니다', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warMarket', label: '증시 반응', desc: '피해액에 비례해 전 종목 하락', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warSupply', label: '공급 차질 특수', desc: '자원 기지가 맞으면 해당 자원 회사 실적 상승', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warLoot', label: '공격자 약탈', desc: '입힌 피해액 중 광석으로 얻는 비율', min: 0, max: 50, step: 5, def: 10, unit: '%' },
+  { id: 'warCrash', label: '본진 함락 시 증시 하락', desc: '전 종목에 즉시 적용', min: 0, max: 60, step: 5, def: 15, unit: '%' },
+  { id: 'warSell', label: '패전 진영 지분 강제 매각', desc: '보유 주식 중 시장에 풀리는 비율', min: 0, max: 100, step: 10, def: 50, unit: '%' },
+  { id: 'warHaircut', label: '강제 매각 할인', desc: '시세에서 깎이고 남은 금액만 받습니다', min: 0, max: 100, step: 10, def: 40, unit: '%' },
+  { id: 'warRebuild', label: '재건 특수', desc: '광석 회사 실적 상승', min: 0, max: 100, step: 5, def: 15, unit: '%' },
+  { id: 'warAlly', label: '패전 진영 동맹 해제', desc: '자유상단 동맹과 출자금이 사라집니다', type: 'toggle', def: true },
+  { id: 'siteImpact', label: '거점 피격 주가 영향', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'siteDown', label: '거점 가동 중단 시간', min: 10, max: 120, step: 5, def: 40, unit: '초' },
+  { id: 'firstBonus', label: '최초 발견 수락 확률 보너스', min: 0, max: 40, step: 5, def: 15, unit: '%' },
+  { id: 'rejectLoss', label: '거절 시 동맹금 손실', min: 0, max: 100, step: 10, def: 100, unit: '%' },
+  { id: 'stakeYield', label: '출자금 수익률', desc: '30초당', min: 0, max: 20, step: 1, def: 6, unit: '%' },
+];
+RTS.ECON_WAR = ['warMain', 'warSat', 'warRes', 'warEff', 'warRecover', 'warCredit', 'warMarket', 'warSupply', 'warLoot'];
+RTS.ECON_HQ = ['warCrash', 'warSell', 'warHaircut', 'warRebuild', 'siteImpact', 'siteDown'];
+RTS.econItem = id => RTS.ECON.find(x => x.id === id) || RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === id);
+// 새 판에 쓸 설정. mode: 'random'(자유 전투·둘이 하기) | 'std'(캠페인). '직접 하기'를 켜면 둘 다 고른 값을 쓴다. 원본은 바꾸지 않는다
+RTS.econSettings = function (set, mode, rnd = Math.random) {
+  const o = Object.assign({}, set), roll = (lo, hi, step) => Math.round((lo + rnd() * (hi - lo)) / step) * step;
+  let V = { newsEvery: o.newsEvery, volatility: o.volatility, divRate: o.divRate, control: o.control, warScale: o.warScale, hqScale: o.hqScale };
+  if (!set.econOn) { const d = id => RTS.econItem(id).def;
+    V = mode === 'random' ? { newsEvery: roll(40, 100, 5), volatility: roll(60, 160, 10), divRate: roll(60, 150, 10), control: roll(45, 60, 1), warScale: roll(50, 150, 10), hqScale: roll(50, 150, 10) }
+      : { newsEvery: d('newsEvery'), volatility: d('volatility'), divRate: d('divRate'), control: d('control'), warScale: 100, hqScale: 100 }; }
+  Object.assign(o, V);
+  for (const s of RTS.ECON) o[s.id] = s.def;
+  const scale = (ids, k) => { for (const id of ids) { const s = RTS.econItem(id); if (s.type === 'toggle' || id === 'warRecover') continue; o[id] = Math.max(s.min, Math.min(s.max, Math.round(s.def * k / 100 / s.step) * s.step)); } };
+  scale(RTS.ECON_WAR, o.warScale); scale(RTS.ECON_HQ, o.hqScale);
+  return o; };
+// ── 그래픽 5단계(2026-12-21): 효과 켜고 끄기는 이 표 하나로. 1 = 모두 끔, 5 = 모두 켬 ──
+RTS.GFX_KEYS = ['lowSpec', 'gl', 'clouds', 'weather', 'liveParts', 'depth', 'fxRich', 'shake'];
+RTS.GFX_ON = [[], ['shake', 'depth'], ['shake', 'depth', 'liveParts'], ['shake', 'depth', 'liveParts', 'fxRich', 'weather'], ['shake', 'depth', 'liveParts', 'fxRich', 'weather', 'gl', 'clouds']]; // 1~2단계는 저사양 그리기(lowSpec)
+RTS.gfxApply = function (set) { const n = set.gfx = Math.max(1, Math.min(5, Math.round(+set.gfx || 5))), on = RTS.GFX_ON[n - 1];
+  for (const k of RTS.GFX_KEYS) set[k] = k === 'lowSpec' ? n <= 2 : on.includes(k); return set; };
+// 자동 감지: 원활한 기준 프레임. 게임 중에는 내리기만, 올리기는 판이 끝난 뒤 한 단계씩(한 번 떨어진 단계는 같은 버전에서 다시 올리지 않는다: gfxCap)
+RTS.GFX_TARGET = 45;
+RTS.gfxAutoStep = function (set, stat, when) { const n = set.gfx, cap = set.gfxCap || 5;
+  if (stat.fps < RTS.GFX_TARGET && n > 1 && !(stat.simBound)) return { gfx: n - 1, gfxCap: n - 1 };
+  if (when === 'end' && stat.fps >= 57 && stat.fpsLow >= RTS.GFX_TARGET && n < Math.min(5, cap)) return { gfx: n + 1, gfxCap: cap };
+  return null; };
+RTS.defaultSettings = () => { const o = {}; for (const g of RTS.SETTINGS) for (const s of g.items) o[s.id] = s.def; for (const s of RTS.ECON) o[s.id] = s.def; return RTS.gfxApply(o); };
 // 2인 대전 핸디캡 단계. 방장이 팀마다 고른다. towers는 [최소,최대] 완공 방어탑, income은 채취 수입 배율.
 RTS.HANDICAPS = {
   none:  { id: 'none',  name: '없음', blurb: '같은 조건' },

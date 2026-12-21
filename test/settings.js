@@ -4,7 +4,15 @@ for (const f of ['engine/core','engine/map','engine/sim','engine/upgrade', 'engi
 const mk = settings => RTS.createGame({ map: 'ridge', seed: 3, settings, players: [{ faction: 'pioneers' }, { faction: 'ironclad' }] });
 // 기본값은 설정 도입 전 수치와 같아야 한다
 for (const g of RTS.SETTINGS) for (const s of g.items) if (s.type !== 'toggle') { assert(s.def >= s.min && s.def <= s.max, s.id); }
-for (const p of Object.values(RTS.PRESETS)) for (const k of Object.keys(p)) assert(k in RTS.defaultSettings(), k);
+for (const k of [...RTS.ECON_WAR, ...RTS.ECON_HQ]) assert(k in RTS.defaultSettings(), k);
+// 경제: 표준 = 기본값과 같고, 무작위 = 범위 안, 직접 = 고른 값과 배율
+{ const d = RTS.defaultSettings(), std = RTS.econSettings(d, 'std'); for (const s of RTS.ECON) assert.equal(std[s.id], s.def, s.id); assert.equal(std.newsEvery, 60);
+  for (let i = 0; i < 200; i++) { const r = RTS.econSettings(d, 'random'); for (const s of RTS.ECON) if (s.type !== 'toggle') assert(r[s.id] >= s.min && r[s.id] <= s.max, s.id); assert(r.newsEvery >= 40 && r.newsEvery <= 100 && r.control >= 51 - 6); assert(r.control >= 45); }
+  const c = RTS.econSettings(Object.assign({}, d, { econOn: true, volatility: 200, warScale: 0, hqScale: 200 }), 'random'); assert.equal(c.volatility, 200); assert.equal(c.warMain, 0); assert.equal(c.warCrash, 30); assert.equal(d.warMain, 150); }
+// 그래픽 5단계와 자동 감지
+{ const s = n => RTS.gfxApply({ gfx: n }); assert(RTS.GFX_KEYS.every(k => s(1)[k] === (k === 'lowSpec'))); assert(RTS.GFX_KEYS.every(k => s(5)[k] === (k !== 'lowSpec')));
+  assert.equal(RTS.gfxAutoStep(s(3), { fps: 30 }, 'live').gfx, 2); assert.equal(RTS.gfxAutoStep(s(1), { fps: 20 }, 'live'), null); assert.equal(RTS.gfxAutoStep(s(3), { fps: 30, simBound: true }, 'live'), null);
+  assert.equal(RTS.gfxAutoStep(s(2), { fps: 60, fpsLow: 55 }, 'live'), null); assert.equal(RTS.gfxAutoStep(s(2), { fps: 60, fpsLow: 55 }, 'end').gfx, 3); assert.equal(RTS.gfxAutoStep(Object.assign(s(2), { gfxCap: 2 }), { fps: 60, fpsLow: 55 }, 'end'), null); }
 const count = cfg => { const G = mk(cfg); let n = 0; RTS.on(G, 'notice', d => { if (d.kind === 'market' && d.team === 0) n++; }); for (let i = 0; i < 20 * 600; i++) RTS.step(G); return n; };
 const a = count({ newsEvery: 30 }), b = count({ newsEvery: 120 }), c = count({ newsEvery: 0 });
 console.log('10분간 뉴스 30초:', a, '120초:', b, '없음:', c); assert(a > b * 2 && b > 0 && c === 0);

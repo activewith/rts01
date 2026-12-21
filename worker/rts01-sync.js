@@ -30,7 +30,8 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS seen (dev TEXT PRIMARY KEY, name TEXT, acct TEXT, at INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS req (id TEXT PRIMARY KEY, dev TEXT, name TEXT, acct TEXT, prof TEXT, kind TEXT, text TEXT, choices TEXT, at INTEGER, state TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS prof (dev TEXT PRIMARY KEY, np INTEGER NOT NULL DEFAULT 0, at INTEGER)`), // v5 전체 프로필 수: 기기마다 마지막 값. 지우지 않는다(버전·기기 목록 정리와 무관하게 누적)
-    db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`)
+    db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS perf (id TEXT PRIMARY KEY, dev TEXT, at INTEGER, got INTEGER, data TEXT)`) // v7 성능 기록: 기기마다 30건, 전체 500건, 30일
   ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
     .catch(e => { ready = null; throw e; });
   return ready;
@@ -141,7 +142,21 @@ async function svcRoute(path, req, env, db, b, now) {
     const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
     if (b.reqId) { const q = await db.prepare('SELECT state, at FROM req WHERE id = ? AND dev = ?').bind(clip(b.reqId, 32), devId).first(); o.reqState = q ? (q.at < now - REQ_TTL ? 'old' : q.state) : 'none'; }
     if (own && own.dev === devId) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
+    o.devOnline = false; // v7: 개발자 기기가 접속 중이면 다른 기기가 성능 기록을 보낸다
+    if (own && own.dev !== devId) { const s = await db.prepare('SELECT at FROM seen WHERE dev = ?').bind(own.dev).first(); o.devOnline = !!(s && s.at > now - STAT_ON); }
+    if (own && own.dev === devId) { const n = await db.prepare('SELECT COUNT(*) AS n FROM perf WHERE got > ?').bind(Math.max(0, +b.perfSeen || 0)).first(); o.perfNew = n ? n.n : 0; }
     return o;
+  }
+  if (path === '/v1/perf') { // v7 성능 기록 받기. 개발자 기기가 접속 중일 때만, 한 번에 5건, 한 건 8000자까지
+    if (!devId) return { err: 'dev' };
+    const own = await ownerGet(db), s = own ? await db.prepare('SELECT at FROM seen WHERE dev = ?').bind(own.dev).first() : null;
+    if (!s || s.at <= now - STAT_ON) return { status: 'ok', saved: 0, offline: true };
+    let saved = 0; for (const r of Array.isArray(b.records) ? b.records.slice(0, 5) : []) { const at = Math.floor(+(r && r.at) || 0), data = JSON.stringify(r); if (!at || data.length > 8000) continue;
+      await db.prepare('INSERT OR REPLACE INTO perf (id, dev, at, got, data) VALUES (?, ?, ?, ?, ?)').bind(devId + ':' + at, devId, at, now, data).run(); saved++; }
+    await db.prepare('DELETE FROM perf WHERE got < ?').bind(now - 30 * 86400e3).run();
+    await db.prepare('DELETE FROM perf WHERE dev = ? AND id NOT IN (SELECT id FROM perf WHERE dev = ? ORDER BY at DESC LIMIT 30)').bind(devId, devId).run();
+    await db.prepare('DELETE FROM perf WHERE id NOT IN (SELECT id FROM perf ORDER BY got DESC LIMIT 500)').run();
+    return { status: 'ok', saved };
   }
   if (path === '/v1/req') { // 아이 기기의 원격 승인 요청. 기기마다 기다리는 요청은 하나(새로 보내면 앞의 것은 취소)
     if (!devId) return { err: 'dev' };
@@ -178,13 +193,15 @@ async function svcRoute(path, req, env, db, b, now) {
     return { status: 'ok', id }; }
   if (path === '/v1/admin/get') {
     await db.prepare('DELETE FROM seen WHERE at < ?').bind(now - 60 * 86400e3).run();
-    const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at, st FROM seen ORDER BY at DESC LIMIT 100').all();
+    const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at, st, np FROM seen ORDER BY at DESC LIMIT 100').all();
     const R = await db.prepare("SELECT id, dev, name, acct, prof, kind, text, choices, at FROM req WHERE state = 'wait' AND at > ? ORDER BY at DESC").bind(now - REQ_TTL).all();
     const P = await db.prepare('SELECT dev, kind, val, at FROM cmd WHERE done = 0 AND at > ?').bind(now - CMD_TTL).all();
     const js = t => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
     return { status: 'ok', state: await svcGet(db), owner: await ownerGet(db), accts: A.results || [], devs: (D.results || []).map(d => Object.assign(d, { st: js(d.st) })),
       reqs: (R.results || []).map(r => Object.assign(r, { choices: js(r.choices) || [] })), pending: P.results || [], now };
   }
+  if (path === '/v1/admin/perf') { const R = await db.prepare('SELECT dev, at, got, data FROM perf ORDER BY got DESC, at DESC LIMIT 100').all();
+    return { status: 'ok', list: (R.results || []).map(x => { let r = null; try { r = JSON.parse(x.data); } catch (e) {} return { dev: x.dev, at: x.at, got: x.got, r }; }).filter(x => x.r), now }; }
   if (path === '/v1/admin/set') {
     const S = svcClean(b.state && typeof b.state === 'object' ? b.state : {}, await svcGet(db)); S.at = now; S.by = clip(b.name, 40);
     await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('state', JSON.stringify(S)).run();
@@ -196,12 +213,12 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 6, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 7, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
   let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
-  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req') || path.startsWith('/v1/parent/')) { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
+  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req') || path.startsWith('/v1/parent/') || path === '/v1/perf') { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
     if (!r) return out(req, 404, { err: 'path' }); return out(req, r.err ? (r.err === 'nosecret' ? 500 : 403) : 200, r); }
   const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
   if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });

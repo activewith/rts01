@@ -81,7 +81,12 @@ RTS.mount = function (root, opts = {}) {
   const nlogAgo = t => t ? ((performance.now() - t) / 1000).toFixed(1) + '초 전' : '없음';
   const app = { G: null, team: -1, sel: [], groups: {}, mode: null, menu: 'main', box: null, frame: 0, speed: 1, paused: false, demo: true, mouse: { x: 0, y: 0, wx: 0, wy: 0, inside: false }, boxTouch: false, cfg: JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }, settings: Object.assign(RTS.defaultSettings(), JSON.parse(store.get('settings') || '{}')) };
   app.store = store; app.saveSettings = () => store.set('settings', JSON.stringify(app.settings));
-  if (!store.get('lowChecked')) { store.set('lowChecked', '1'); if (RTS.lowSpecGuess && RTS.lowSpecGuess()) { app.settings.lowSpec = true; app.saveSettings(); app.lowAutoMsg = '느린 기기로 판단해 저사양 모드를 켰습니다. 설정에서 끌 수 있습니다'; } } // 처음 한 번 기기 성능 추정
+  // ── 그래픽 단계(2026-12-21): 새 기기는 성능 추정으로 1 또는 5에서 시작하고 '자동 감지'가 조절한다. GPU·계산 측정값은 한 번 재서 남긴다(성능 기록용)
+  { let D = null, had = {}; try { D = JSON.parse(store.get('devInfo') || 'null'); had = JSON.parse(store.get('settings') || '{}'); } catch (e) {}
+    if (!D) { const slow = !!(RTS.lowSpecGuess && RTS.lowSpecGuess()); D = { slow, gpu: RTS.gpuName || '', cpu: RTS.cpuBench || 0 }; store.set('devInfo', JSON.stringify(D)); } else { RTS.gpuName = D.gpu; RTS.cpuBench = D.cpu; }
+    if (had.gfx === undefined) { app.settings.gfx = had.lowSpec || D.slow ? 1 : 5; if (app.settings.gfx === 1) app.lowAutoMsg = '느린 기기로 판단해 그래픽 1단계(최저사양)로 시작합니다. 설정에서 바꿀 수 있습니다'; }
+    if (store.get('gfxVer') !== RTS.BUILD) { app.settings.gfxCap = 5; store.set('gfxVer', RTS.BUILD); } // 새 버전이면 올려 보기를 다시 허용
+    RTS.gfxApply(app.settings); app.saveSettings(); }
   const R = app.R = RTS.Renderer(view, app), cam = R.cam;
   // 내 입력: 혼자 할 때는 바로 큐에, 둘이 할 때는 lockstep을 거쳐 두 기기에 같은 턴에 들어간다
   const send = c => { if (!app.G) return; if (app.net && (app.net.L || app.net.match)) { if (app.net.L) app.net.L.local(c); } else RTS.command(app.G, app.team, c); };
@@ -130,8 +135,9 @@ RTS.mount = function (root, opts = {}) {
     for (let i = 0; i < 20 * 100; i++) RTS.step(G); // 메뉴 뒤 배경이 이미 진행 중인 기지가 되도록 미리 돌린다
     bind(G); cam.z = 1; root.querySelector('.k-game').classList.add('demo'); layout(); const base = G.ents.find(e => e.team === 0 && RTS.defOf(e).dropoff) || { x: G.w / 2, y: G.h / 2 }; centerOn(base.x - (view.width > 900 ? 5 : 0), base.y); }
   app.start = function (cfg) { gameCount(); Object.assign(app.cfg, cfg || {}); const f = Object.keys(RTS.defs.factions).filter(x => x !== app.cfg.faction), foe = RTS.defs.factions[app.cfg.foe] ? app.cfg.foe : f[Math.floor(Math.random() * f.length)]; /* 상대 AI 진영: 고른 진영(같은 진영도 됨), 무작위면 남은 진영 중 */ app.demo = false; app.team = 0; app.speed = 1; app.paused = false;
-    const G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: app.settings, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
-    showGame(G); fogWarn(G); };
+    const set = RTS.econSettings(app.settings, 'random'), G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: set, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
+    showGame(G); fogWarn(G); if (!app.settings.econOn) notice(econText(set), 'ok', 7000); };
+  const econText = o => `이번 판 경제(무작위): 뉴스 ${o.newsEvery}초 · 주가 변동 ${o.volatility}% · 배당 ${o.divRate}% · 인수 ${o.control}주 · 전투 타격 ${o.warScale}% · 함락 충격 ${o.hqScale}%`;
   // 전장의 안개 설정이 꺼져 있으면 맵 전체가 보인다. 막지는 않고 알리기만 한다(왕초보 난이도·핸디캡 맵 공개는 의도된 것이라 제외).
   const FOG_OFF_MSG = host => '전장의 안개가 꺼져 있어 맵 전체가 보입니다. ' + (host ? '설정 → 게임 → 전장의 안개에서 켜면 다음 판부터 적용됩니다.' : '방장 기기의 설정 → 게임 → 전장의 안개에서 켤 수 있습니다.');
   function fogWarn(G) { if (G && G.cfg && G.cfg.fog === false) notice(FOG_OFF_MSG(!app.net || app.net.role === 'host'), 'warn', 9000); }
@@ -569,13 +575,18 @@ RTS.mount = function (root, opts = {}) {
   // ── 설정 메뉴: RTS.SETTINGS를 읽어 자동 생성한다. 게임 중에는 일시정지되고 바로 적용된다 ──
   const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.dg && app.dg.live()) || !!(app.bk && app.bk.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
   const fmtSet = (s, v) => s.type === 'toggle' ? (v ? '켬' : '끔') : s.labels ? s.labels[v - s.min] : s.zero && v === 0 ? s.zero : v + (s.unit || '');
-  function setValue(s, v) { app.settings[s.id] = v; store.set('settings', JSON.stringify(app.settings)); if (s.id === 'music') applyMusic(); if (s.id === 'voiceVol') $('k-voiceout').volume = v / 100; if (liveGame() && !app.net && !s.client && !s.startOnly) RTS.cfg(app.G)[s.id] = v; }
-  function renderSettings() { const el = $('k-set'), live = liveGame(), src = id => live && !RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === id).client ? (RTS.cfg(app.G)[id] ?? app.settings[id]) : app.settings[id];
-    el.innerHTML = `<div class="s-panel"><div class="s-head"><h2>설정</h2><button id="s-close">닫기</button></div><p class="s-note">${live && app.net ? '둘이 대전 중에는 게임 규칙을 바꿀 수 없습니다. 화면과 소리만 바꿀 수 있고, 게임은 계속 진행됩니다.' : live ? '게임이 멈춰 있습니다. 바꾼 값은 이번 판에 바로 적용되며, 새 게임 전용 항목은 다음 판부터 적용됩니다.' : '여기서 고른 값은 이 브라우저에 저장되고 나와 AI에게 똑같이 적용됩니다.'}</p><div class="s-presets"><span>묶음 설정</span>${Object.keys(RTS.PRESETS).map(k => `<button data-preset="${k}">${k}</button>`).join('')}</div>` +
-      RTS.SETTINGS.map(g => `<section${g.parent ? ' class="s-parent"' : ''}><h3>${g.group}${g.parent ? (app.parentOK ? ' <small>· 잠금 풀림</small>' : ' <small>· 잠김</small>') : ''}</h3>${g.note ? `<p class="s-note">${g.note}</p>` : ''}${g.parent ? parentBar() : ''}${g.items.map(s => { const locked = s.parent && !app.parentOK, off = locked || (live && (s.startOnly || (app.net && !s.client))), v = src(s.id), id = 's-' + s.id;
-        return `<div class="s-row${off ? ' off' : ''}"><label for="${id}"><b>${s.label}</b>${s.desc ? `<small>${s.desc}</small>` : ''}${off && !locked ? '<small>다음 판부터 적용</small>' : ''}</label>` + (s.type === 'toggle' ? `<input type="checkbox" id="${id}" data-s="${s.id}" ${v ? 'checked' : ''} ${off ? 'disabled' : ''}>` : `<input type="range" id="${id}" data-s="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" ${off ? 'disabled' : ''}>`) + `<output id="${id}-v">${fmtSet(s, v)}</output></div>`; }).join('')}</section>`).join('') + perfHTML() + `<div class="s-foot"><button id="s-reset">기본값으로 되돌리기</button></div></div>`;
-    el.querySelectorAll('[data-s]').forEach(i => { const s = RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === i.dataset.s); i.oninput = () => { const v = s.type === 'toggle' ? i.checked : +i.value; setValue(s, v); $('s-' + s.id + '-v').textContent = fmtSet(s, v); }; });
-    el.querySelectorAll('[data-preset]').forEach(b => { if (live && app.net) b.disabled = true; b.onclick = () => applySettings(Object.assign(RTS.defaultSettings(), RTS.PRESETS[b.dataset.preset]), true); });
+  const ECON_KEYS = () => ['newsEvery', 'volatility', 'divRate', 'control', 'warScale', 'hqScale', ...RTS.ECON.map(x => x.id)], allItems = () => RTS.SETTINGS.flatMap(g => g.items);
+  function setValue(s, v) { app.settings[s.id] = v;
+    if (s.id === 'gfx') { app.settings.gfxAuto = false; RTS.gfxApply(app.settings); } if (s.id === 'gfxAuto' && v) app.settings.gfxCap = 5;
+    store.set('settings', JSON.stringify(app.settings)); if (s.id === 'music') applyMusic(); if (s.id === 'voiceVol') $('k-voiceout').volume = v / 100;
+    if (liveGame() && !app.net && !s.client && !s.startOnly) { const cfg = RTS.cfg(app.G); if (!ECON_KEYS().includes(s.id)) cfg[s.id] = v; else if (app.settings.econOn) { const o = RTS.econSettings(app.settings, 'std'); for (const k of ECON_KEYS()) cfg[k] = o[k]; } } }
+  function renderSettings() { const el = $('k-set'), live = liveGame(), src = id => live && !allItems().find(x => x.id === id).client ? (RTS.cfg(app.G)[id] ?? app.settings[id]) : app.settings[id];
+    const groups = RTS.SETTINGS.filter(g => !g.parent || app.parentOK), shown = g => g.econ && !app.settings.econOn ? g.items.slice(0, 1) : g.items; // 보호자 묶음은 잠금을 풀었을 때만, 경제 세부는 '직접 하기'일 때만
+    el.innerHTML = `<div class="s-panel"><div class="s-head"><h2>설정</h2><button id="s-close">닫기</button></div><p class="s-note">${live && app.net ? '둘이 대전 중에는 게임 규칙을 바꿀 수 없습니다. 화면과 소리만 바꿀 수 있고, 게임은 계속 진행됩니다.' : live ? '게임이 멈춰 있습니다. 바꾼 값은 이번 판에 바로 적용되며, 새 게임 전용 항목은 다음 판부터 적용됩니다.' : '여기서 고른 값은 이 브라우저에 저장되고 나와 AI에게 똑같이 적용됩니다.'}</p>` +
+      groups.map(g => `<section${g.parent ? ' class="s-parent"' : ''}><h3>${g.group}${g.parent ? ' <small>· 잠금 풀림</small>' : ''}</h3>${g.note ? `<p class="s-note">${g.note}</p>` : ''}${g.parent ? parentBar() : ''}${shown(g).map(s => { const locked = s.parent && !app.parentOK, off = locked || (live && (s.startOnly || (app.net && !s.client))), v = src(s.id), id = 's-' + s.id;
+        return `<div class="s-row${off ? ' off' : ''}"><label for="${id}"><b>${s.label}</b>${s.desc ? `<small>${s.desc}</small>` : ''}${off && !locked ? '<small>다음 판부터 적용</small>' : ''}</label>` + (s.type === 'toggle' ? `<input type="checkbox" id="${id}" data-s="${s.id}" ${v ? 'checked' : ''} ${off ? 'disabled' : ''}>` : `<input type="range" id="${id}" data-s="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" ${off ? 'disabled' : ''}>`) + `<output id="${id}-v">${fmtSet(s, v)}</output></div>` + (s.id === 'gfxAuto' && v && app.settings.gfx < 5 ? `<div class="k-go"><button id="s-gfxup">▲ 한 단계 올려 고정 (${app.settings.gfx + 1}단계)</button></div>` : ''); }).join('')}</section>`).join('') + perfHTML() + `<div class="s-foot">${app.parentOK ? '' : '<button id="s-unlock">🔒 보호자 설정 (놀이 시간·학습 미션)</button> '}<button id="s-reset">기본값으로 되돌리기</button></div></div>`;
+    el.querySelectorAll('[data-s]').forEach(i => { const s = RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === i.dataset.s); i.oninput = () => { const v = s.type === 'toggle' ? i.checked : +i.value; setValue(s, v); $('s-' + s.id + '-v').textContent = fmtSet(s, v); if (s.id === 'econOn' || s.id === 'gfxAuto') renderSettings(); else if (s.id === 'gfx') { const c = $('s-gfxAuto'); if (c && c.checked) { c.checked = false; $('s-gfxAuto-v').textContent = '끔'; const u = el.querySelector('#s-gfxup'); if (u) u.parentNode.remove(); } } }; });
+    const up = el.querySelector('#s-gfxup'); if (up) up.onclick = () => { setValue(allItems().find(x => x.id === 'gfx'), app.settings.gfx + 1); renderSettings(); };
     perfBind(el);
     if (live && app.net) $('s-reset').disabled = true; $('s-reset').onclick = () => applySettings(RTS.defaultSettings(), false); $('s-close').onclick = toggleSettings;
     const un = el.querySelector('#s-unlock'); if (un) un.onclick = () => parentGate(() => { app.parentOK = true; renderSettings(); });
@@ -678,7 +689,7 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'voice') { notice(m.on ? peerName() + ' 님이 마이크를 켰습니다' + (voice.stream ? '' : ' · 음성 켜기로 내 마이크도 켤 수 있습니다') : peerName() + ' 님이 마이크를 껐습니다', 'ok'); return; }
     if (m.t === 'bye') { nlog('상대가 나감(bye)'); if (N.match && app.G && !app.G.over) netAway('상대가 대전 화면을 나갔습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대가 나갔습니다.', true); } } }
   function netBegin() { const N = app.net; if (!gamesLeftNum()) { gamesBlock(() => netBegin()); return; } if (N.peerLeft === 0) { notice('상대 기기의 오늘 놀이 횟수가 끝났습니다. 상대 기기에서 부모님 미션으로 풀어야 합니다', 'warn'); return; } const lb = lobbyOf(); if (lb.camp) { const o = RTS.campGameOpts(lb.camp.id, lb.camp.level, 1 + Math.floor(Math.random() * 99999), app.settings, campLoad().carry, { duo: true, factions: lb.factions, names: lb.names }); netSend({ t: 'start', opts: o }); netStart(o, 0); return; }
-    const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: app.settings, factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
+    const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: RTS.econSettings(app.settings, lb.camp ? 'std' : 'random'), factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
     netSend({ t: 'start', opts }); netStart(opts, 0); }
   function netStart(opts, team) { const N = app.net, o = JSON.parse(JSON.stringify(opts)); // 두 기기가 똑같은 값으로 만들도록 방장도 같은 직렬화를 거친다
     app.demo = false; app.team = team; app.speed = 1; app.paused = false; N.waitMs = 0;
@@ -1072,8 +1083,8 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
-        ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p>' : ''}
-        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ` <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button> <button class="h-dev" id="h-ppw">🔑 부모님 암호</button> <button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button>` : ''}</p></div>`;
+        <p class="h-ver">${esc($('k-ver').textContent)}${devOn() ? '' : ' <button class="h-dev" id="h-dev">🛠 개발자 모드</button>'}</p>
+        ${devOn() ? `<section class="h-devbox"><h3>🛠 개발자 모드 <small>켜짐</small></h3><p class="h-devon">모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p><div class="h-devbtns"><button class="h-dev" id="h-devs">📶 접속 기기</button><button class="h-dev" id="h-perf">📋 성능 보고서${perfNew ? ' (' + perfNew + ')' : ''}</button><button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button><button class="h-dev" id="h-ppw">🔑 부모님 암호</button><button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button><button class="h-dev" id="h-dev">개발자 모드 끄기</button></div></section>` : ''}</div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
@@ -1084,6 +1095,7 @@ RTS.mount = function (root, opts = {}) {
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
+    const dvb = el.querySelector('#h-devs'); if (dvb) dvb.onclick = () => { unlock(); devListOpen(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
     const svb = el.querySelector('#h-svc'); if (svb) svb.onclick = () => { unlock(); svcAdmin(); };
     const ppb = el.querySelector('#h-ppw'); if (ppb) ppb.onclick = () => { unlock(); parentPwOpen(); };
@@ -1124,8 +1136,9 @@ RTS.mount = function (root, opts = {}) {
       if (first) { if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.dg) app.dg.stop(); if (app.bk) app.bk.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
+  let perfNew = 0;
   async function svcRun(manual) { if (svcBusy) return; svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
-    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
+    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, perfSeen: +store.get('perfSrvSeen') || 0, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
     if (d.net) svcVisit = true; statShow(d.stats);
     if (d.net) { cmdAck = cmdAck.filter(x => !ack.includes(x)); remoteAfter(d); }
     svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
@@ -1139,8 +1152,10 @@ RTS.mount = function (root, opts = {}) {
     const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
-  const remoteState = () => { try { const g = gamesLoad(); return { rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
+  const remoteState = () => { try { const g = gamesLoad(); return { v: RTS.BUILD, m: RTS.PERF.device().model, g: app.settings.gfx, rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
   function remoteAfter(d) {
+    app.devOnline = !!d.devOnline; if (app.devOnline) perfUpload();
+    if (devOn() && (d.perfNew || 0) !== perfNew) { if (d.perfNew > perfNew) notice(`📋 새 성능 기록 ${d.perfNew}건 — '성능 보고서 → 서버에서 받기'`, 'ok', 7000); perfNew = d.perfNew || 0; if (!liveGame()) renderMenu(); }
     if (devOn() && d.devOwn === false) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice(`다른 기기${d.ownerName ? '(' + d.ownerName + ')' : ''}에서 개발자 모드를 켜 이 기기의 개발자 모드가 꺼졌습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); }
     const done = cmdDone();
     for (const c of d.cmds || []) { if (!done.includes(c.id)) { remoteExec(c); done.push(c.id); } if (!cmdAck.includes(c.id)) cmdAck.push(c.id); }
@@ -1210,6 +1225,13 @@ RTS.mount = function (root, opts = {}) {
     Q('sv-all').onclick = () => { read(); S.stop = !S.stop; save(); }; Q('sv-save').onclick = save;
     Q('sv-add').onclick = () => { read(); const id = Q('sv-addid').value.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(id)) { Q('sv-err').textContent = '아이디는 영문 소문자·숫자·한글·_- 2~16자'; return; } S.ids[id] = { msg: '' }; svcAdminDraw(S, r); }; }
   // 원격 보호자 화면(개발자 기기): 기다리는 요청 승인·거절, 기기마다 쉬는 시간 끝내기·10분 더·놀이 횟수 풀기
+  // 접속 기기 목록(개발자 모드): 지금 접속(200초 안) · 최근 7일
+  function devListOpen() { adminAsk(async () => { moveBox('<b>📶 접속 기기</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
+    if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>📶 접속 기기</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; }
+    const now = r.now || Date.now(), me = app.sync.dev, card = d => { const st = d.st || {}; return `<div class="rm-card"><b>${esc(st.prof || '(프로필 이름 없음)')}${d.dev === me ? ' (이 기기)' : ''}</b> <small>${esc(ago(d.at))}</small><p>${esc(d.name || d.dev)}${st.m ? ' · ' + esc(st.m) : ''}${d.acct ? ' · ☁ ' + esc(d.acct) : ''}${d.np ? ` · 프로필 ${d.np}개` : ''}<br>버전 ${esc(st.v || '?')}${st.v && st.v !== RTS.BUILD ? ' (다름)' : ''}${st.g ? ` · 그래픽 ${st.g}단계` : ''}${st.game ? ' · 게임 중' : ''}</p></div>`; };
+    const on = (r.devs || []).filter(d => now - d.at < 200e3), rest = (r.devs || []).filter(d => now - d.at >= 200e3 && now - d.at < 7 * 86400e3);
+    moveBox(`<div id="rm-box"><b>📶 접속 기기</b><h3 class="sv-h">지금 접속 ${on.length}대</h3>${on.map(card).join('') || '<p class="k-small">없습니다.</p>'}<h3 class="sv-h">최근 7일 ${rest.length}대</h3>${rest.map(card).join('') || '<p class="k-small">없습니다.</p>'}<div class="k-go"><button id="dl-re">새로고침</button></div></div>`);
+    Q('dl-re').onclick = () => devListOpen(); }); }
   function remoteOpen() { adminAsk(async () => { moveBox('<b>📱 원격 보호자</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
     if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>📱 원격 보호자</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; } remoteDraw(r); }); }
   const stText = st => { if (!st) return ''; const now = Date.now(), L = []; if (st.prof) L.push('👤 ' + st.prof);
@@ -1404,7 +1426,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
-    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
+    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
     if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
@@ -1881,32 +1903,48 @@ RTS.mount = function (root, opts = {}) {
   if (!RTS.step.__perf) { const st0 = RTS.step; RTS.step = function () { const t0 = performance.now(); try { return st0.apply(this, arguments); } finally { PERF.simAcc += performance.now() - t0; } }; RTS.step.__perf = true; }
   const perfSet = () => Object.fromEntries(PERF.SET_KEYS.map(k => [k, app.settings[k] !== false && (k !== 'lowSpec' || !!app.settings.lowSpec)]));
   const perfList = () => { try { return JSON.parse(store.get('perf') || '[]'); } catch (e) { return []; } };
-  function perfStart(G) { const U = R.ucache; perfT = PERF.Tracker({ ver: RTS.BUILD, set: perfSet(), what: G.camp ? '캠페인 ' + G.camp.id : app.net ? (G.coop ? '둘이 협동' : '둘이 대전') : '혼자 하기', map: G.mapId, duo: !!app.net, dev: PERF.device() });
-    perfT.G = G; perfT.setKey = JSON.stringify(perfT.info.set); perfT.h0 = U.hits; perfT.m0 = U.miss; perfU = -1; }
-  function perfCommit() { const T = perfT; perfT = null; if (!T) return; const U = R.ucache, h = U.hits - T.h0, m = U.miss - T.m0; T.cache = { hit: h + m ? Math.round(h / (h + m) * 1000) / 1000 : 1, mb: Math.round(U.px * 4 / 1e6) };
-    if (R.gl === false && app.settings.gl !== false && !app.settings.lowSpec) T.note('WebGL 꺼짐'); const rec = T.record(); if (!rec) return;
+  function perfStart(G) { const U = R.ucache; perfT = PERF.Tracker({ ver: RTS.BUILD, set: perfSet(), what: G.camp ? '캠페인 ' + G.camp.id : app.net ? (G.coop ? '둘이 협동' : '둘이 대전') : '혼자 하기', map: G.mapId, duo: !!app.net, dev: PERF.device(), gfx: app.settings.gfx, auto: !!app.settings.gfxAuto, canvas: view.width + '×' + view.height, netType: (navigator.connection && navigator.connection.effectiveType) || '', diff: G.camp ? '' : app.cfg.difficulty, faction: G.teams[app.team] ? G.teams[app.team].faction : '', seed: G.seed, econ: (c => `뉴스 ${c.newsEvery} 변동 ${c.volatility} 배당 ${c.divRate} 인수 ${c.control} 타격 ${c.warScale} 함락 ${c.hqScale}`)(RTS.cfg(G)) });
+    perfT.G = G; perfT.setKey = JSON.stringify(perfT.info.set); perfT.h0 = U.hits; perfT.m0 = U.miss; perfT.lt0 = longT.slice(); perfT.e0 = errN; perfT.entsMax = 0; perfT.fxMax = 0; perfU = -1; }
+  // 자동 감지: 게임 중 20초마다 프레임을 보고 낮으면 한 단계 내린다(올리기는 판이 끝난 뒤). 지형을 굽는 동안과 판 시작 10초는 세지 않는다
+  let gw = { G: null, skip: 0, ms: 0, n: 0, sim: 0, draw: 0 }, work = null, autoMs = 0, missPrev = 0, longT = [0, 0], errN = 0, errLast = '';
+  try { if (typeof PerformanceObserver !== 'undefined') new PerformanceObserver(l => { for (const e of l.getEntries()) { longT[0]++; longT[1] += Math.round(e.duration); } }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  function gfxAuto(stat, when) { if (!app.settings.gfxAuto) return; const r = RTS.gfxAutoStep(app.settings, stat, when); if (!r) return; const down = r.gfx < app.settings.gfx; Object.assign(app.settings, r); RTS.gfxApply(app.settings); app.saveSettings();
+    notice(`${down ? '프레임이 낮아' : '여유가 있어'} 그래픽을 ${r.gfx}단계로 ${down ? '낮췄습니다' : '올렸습니다'}(자동 감지)`, 'ok', 6000); }
+  function gfxWatch(G, gap, sim, draw) { if (gw.G !== G) gw = { G, skip: 10000, ms: 0, n: 0, sim: 0, draw: 0 }; if (gap > 1000 || (R.terrainState && R.terrainState().busy)) return; if (gw.skip > 0) { gw.skip -= gap; return; }
+    gw.ms += gap; gw.n++; gw.sim += sim; gw.draw += draw; if (gw.ms < 20000) return; const simAvg = gw.sim / gw.n, stat = { fps: gw.n / gw.ms * 1000, simBound: simAvg >= 8 && simAvg > gw.draw / gw.n }; gw.ms = gw.n = gw.sim = gw.draw = 0; gfxAuto(stat, 'live'); }
+  function perfCommit(keepGfx) { const T = perfT; perfT = null; if (!T) return; const U = R.ucache, h = U.hits - T.h0, m = U.miss - T.m0; T.cache = { hit: h + m ? Math.round(h / (h + m) * 1000) / 1000 : 1, mb: Math.round(U.px * 4 / 1e6) };
+    if (R.gl === false && app.settings.gl !== false && !app.settings.lowSpec) T.note('WebGL 꺼짐'); const rec = T.record({ entsMax: T.entsMax, fxMax: T.fxMax, heap: T.heap || 0, longTasks: [longT[0] - T.lt0[0], longT[1] - T.lt0[1]], errs: errN - T.e0, errLast: errN > T.e0 ? errLast : '' }); if (!rec) return;
     const L = perfList(); L.push(rec); while (L.length > PERF.GAMES) L.shift(); store.set('perf', JSON.stringify(L)); if (app.net) setTimeout(perfPeerSend, 500); // 둘이 하기: 판이 끝나면 상대 기기에 보고서를 보낸다
+    if (app.devOnline) perfUpload(); if (!keepGfx) gfxAuto({ fps: rec.fps, fpsLow: rec.fpsLow, simBound: rec.sim[1] >= 10 && rec.sim[1] > rec.draw[1] }, 'end');
     const adv = PERF.advise(PERF.merge(PERF.pick(L, perfSet(), RTS.BUILD)), perfSet()).filter(a => a.kind === 'set' || a.kind === 'dev' || a.kind === 'tip'), seen = store.get('perfSeen') || '', ids = adv.map(a => a.id).join(',');
     if (adv.length && ids !== seen) { store.set('perfSeen', ids); setTimeout(() => notice('성능 권고가 있습니다 · 설정 → 성능 기록에서 확인하세요', 'ok', 9000), 1500); } }
-  function perfFrame(G, gap, sim, draw, loopMs) { if (perfT && (perfT.G !== G || app.demo || G.over)) perfCommit(); if (app.demo || G.over || app.paused || app.setOpen || document.visibilityState !== 'visible') return;
-    if (!perfT) perfStart(G); if (app.frame % 60 === 0 && JSON.stringify(perfSet()) !== perfT.setKey) { perfCommit(); perfStart(G); } // 화면 설정을 바꾸면 새 기록으로
+  function perfFrame(G, gap, sim, draw, loopMs) { const last = work, miss = R.ucache.miss; work = { sim, draw, loop: loopMs, auto: autoMs, terrain: R.terrainSlice || 0, miss: miss - missPrev }; autoMs = 0; R.terrainSlice = 0; missPrev = miss;
+    if (perfT && (perfT.G !== G || app.demo || G.over)) perfCommit(); if (app.demo || G.over || app.paused || app.setOpen || document.visibilityState !== 'visible') { work = null; return; }
+    if (!perfT) perfStart(G); if (app.frame % 60 === 0 && JSON.stringify(perfSet()) !== perfT.setKey) { perfCommit(true); perfStart(G); } // 화면 설정을 바꾸면 새 기록으로
     if (app.frame % 30 === 0 || perfU < 0) { let n = 0; for (const e of G.ents) if (!e.dead && e.team >= 0 && RTS.defOf(e).kind === 'unit') n++; perfU = n; }
-    perfT.frame(gap, sim, draw, perfU, !!(app.net && app.net.waitMs > 0), loopMs); }
+    if (app.frame % 120 === 0) { perfT.entsMax = Math.max(perfT.entsMax, G.ents.length); perfT.fxMax = Math.max(perfT.fxMax, (R.fx || []).length); const m = performance.memory; if (m) perfT.heap = Math.max(perfT.heap || 0, Math.round(m.usedJSHeapSize / 1e6)); }
+    perfT.frame(gap, sim, draw, perfU, !!(app.net && app.net.waitMs > 0), loopMs, last); gfxWatch(G, gap, sim, draw); }
   app.perfCommit = perfCommit;
   function perfHTML() { const L = perfList(), set = perfSet(), m = PERF.merge(PERF.pick(L, set, RTS.BUILD)), adv = PERF.advise(m, set), tag = { ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '모으는 중' };
     const rows = L.slice(-5).reverse().map(r => `<tr><td>${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.what || '')}</td><td>${r.min}분</td><td>${r.fps}<small>/${r.fpsLow}</small></td><td>${r.sim[1]}</td><td>${r.draw[1]}</td><td>${r.unitsMax}</td></tr>`).join('');
-    return `<section id="s-perf"><h3>성능 기록</h3><p class="s-note">게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. 자동으로 바꾸지 않으니 권고를 보고 <b>적용</b>을 누르세요. <b>보고서 보내기</b>로 카카오톡·Claude 앱 등에 보내 개발자(Claude)에게 붙여 넣으세요. 둘이 하기로 연결된 기기끼리는 보고서를 서로 주고받아, 어느 기기에서 보내도 두 기기 보고서가 함께 갑니다.</p>`
+    return `<section id="s-perf"${devOn() ? ' class="s-parent"' : ''}><details${app.perfOpen ? ' open' : ''}><summary>성능 기록${devOn() ? ' · 개발자' : ''}</summary><p class="s-note">개발자 기기가 접속해 있으면 판 기록(기기·프로필 이름 포함)을 자동으로 보냅니다. 게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. '자동 감지'를 끈 경우에는 권고의 <b>적용</b>을 누를 수 있습니다. <b>보고서 보내기</b>로 카카오톡·Claude 앱 등에 보내 개발자(Claude)에게 붙여 넣으세요. 둘이 하기로 연결된 기기끼리는 보고서를 서로 주고받아, 어느 기기에서 보내도 두 기기 보고서가 함께 갑니다.</p>`
       + (m ? `<p class="s-note">묶은 기록 ${m.games}판 ${m.min}분 · 평균 <b>${m.fps}fps</b> · 느린 순간(하위 10%) ${m.fpsLow}fps · 계산 ${m.sim90}ms · 그리기 ${m.draw90}ms(상위 10%, 60fps 예산 16.7ms)</p>` : '')
-      + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
+      + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set && !app.settings.gfxAuto ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
       + (rows ? `<table class="k-small" style="width:100%;margin:6px 0;text-align:right"><tr><th style="text-align:left">시각</th><th>방식</th><th>시간</th><th>fps/하위</th><th>계산</th><th>그리기</th><th>유닛</th></tr>${rows}</table>` : '<p class="s-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>')
       + perfPeerHTML()
       + `<div class="s-row"><label>보고서 메모(선택)<small>언제·어디서 느렸는지 적으면 분석에 도움이 됩니다.</small></label><input id="s-perfmemo" type="text" maxlength="300" placeholder="예: 최종장 보스 나올 때 끊김" style="flex:1;min-width:10em"></div>`
-      + `<div class="k-go"><button id="s-perfshare">보고서 보내기</button><button id="s-perfclear">기록 지우기</button></div></section>`; }
+      + `<div class="k-go"><button id="s-perfshare">보고서 보내기</button><button id="s-perfclear">기록 지우기</button></div></details></section>`; }
   // ── 보고서 보내기·주고받기: 둘이 하기로 연결되면 두 기기가 서로 성능 보고서를 보낸다(대기실 연결 때, 대전 판이 끝날 때). 받은 보고서는 kjh-rts:perfPeer(기기마다 최신 1개, 최대 6기기).
   //    '보고서 보내기'는 이 기기 보고서 + 받은 보고서를 안드로이드 공유 창(카카오톡·Claude 앱 등)으로 보낸다. 공유 창이 없으면 복사한다.
   const PEER_MAX = 4000; // 한 메시지 글자 수(PeerJS JSON 메시지 16,300바이트 제한, 한글 3바이트)
   const perfPeers = () => { try { const a = JSON.parse(store.get('perfPeer') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const perfMine = () => PERF.report(perfList(), perfSet(), RTS.BUILD, PERF.device());
+  // ── 자동 전송(2026-12-21): 개발자 기기가 접속 중일 때 아직 안 보낸 판 기록을 서버로(한 번에 5건) ──
+  let upBusy = false;
+  async function perfUpload() { if (upBusy || devOn()) return; const from = +store.get('perfUp') || 0, send = perfList().filter(r => r.at > from).slice(0, 5); if (!send.length) return; upBusy = true;
+    try { const r = await app.svc.perfUp(send.map(x => Object.assign({ name: (store.get('name') || '') + ' · ' + app.sync.devName() }, x))); if (r.status === 'ok' && !r.offline) store.set('perfUp', String(send[send.length - 1].at)); } finally { upBusy = false; } }
+  let srvPerf = []; // 개발자 모드: 서버에서 받은 자동 기록
+  async function perfFetch() { const r = await app.svc.adminPerf(adminPw); if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; notice(adminErr(r), 'warn'); return false; } srvPerf = r.list || []; store.set('perfSrvSeen', String(r.now || Date.now())); perfNew = 0; return true; }
   function perfPeerSend() { if (!app.net || !app.net.conn || !app.net.conn.open || !perfList().length) return; const d = PERF.device();
     netSend({ t: 'perf', name: myName(), dev: d.model || '', ver: RTS.BUILD, at: Date.now(), text: perfMine().slice(0, PEER_MAX) }); }
   function perfPeerRecv(m) { const r = { name: String(m.name || '상대').slice(0, 12), dev: String(m.dev || '').slice(0, 40), ver: String(m.ver || '').slice(0, 12), at: +m.at || Date.now(), got: Date.now(), text: String(m.text || '').slice(0, PEER_MAX) };
@@ -1919,8 +1957,9 @@ RTS.mount = function (root, opts = {}) {
     const text = parts.join('\n\n────────\n\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('보고서를 복사했습니다', 'ok'), () => notice('보내지 못했습니다. 화면을 찍어 주세요', 'warn'));
     if (navigator.share) return navigator.share({ title: '커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
     return copy(); }
-  function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), items = RTS.SETTINGS.flatMap(g => g.items);
-    el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf]; for (const [k, v] of Object.entries(a.set)) { const s = items.find(x => x.id === k); if (s) setValue(s, v); } notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
+  function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), gfx = allItems().find(x => x.id === 'gfx');
+    el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf].set; setValue(gfx, a.depth === false || a.liveParts === false ? 1 : a.lowSpec ? 2 : 3); notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
+    const dt = el.querySelector('#s-perf details'); if (dt) dt.ontoggle = () => { app.perfOpen = dt.open; };
     const sh = el.querySelector('#s-perfshare'); if (sh) sh.onclick = () => { const mi = el.querySelector('#s-perfmemo'); perfShare(mi ? mi.value.trim() : ''); };
     const cl = el.querySelector('#s-perfclear'); if (cl) cl.onclick = () => { store.del('perf'); store.del('perfSeen'); renderSettings(); }; }
   // ── 개발자 모드 → 📋 성능 보고서(2026-12): 종합·한 판 기록·받은 기록을 목록으로 보고, 하나씩 또는 골라서 한꺼번에 Claude 앱 등으로 보낸다 ──
@@ -1932,6 +1971,7 @@ RTS.mount = function (root, opts = {}) {
     if (L.length) out.push({ key: '', kind: '종합', title: `이 기기 종합 · ${me}`, sub: `지금 버전·설정과 같은 최근 ${PERF.RECENT}판 묶음 + 권고`, text: perfMine() });
     for (const r of L.slice().reverse()) out.push({ key: 'g' + r.at, kind: '한 판', title: `${new Date(r.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${r.what || '?'} · ${r.min}분`,
       sub: `${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim[1]} · 그리기 ${r.draw[1]}ms · 유닛 최대 ${r.unitsMax}${r.ver !== RTS.BUILD ? ` · 예전 버전 ${r.ver}` : ''}`, text: `[이 기기 · ${me}]\n` + PERF.one(r, RTS.BUILD) });
+    for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
     for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
     return out; }
   function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
@@ -1954,6 +1994,7 @@ RTS.mount = function (root, opts = {}) {
           <div class="pl-act"><button data-pv="${i}">보기</button><button class="k-primary" data-ps="${i}">보내기</button></div></div>`).join('')
         : '<p class="pl-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>'}
         <input class="pl-memo" type="text" maxlength="300" placeholder="메모(선택) 예: 아들 A7 Lite, 최종장에서 끊김">
+        <div class="k-go pl-go"><button data-pa="srv">서버에서 받기 (자동 전송분)</button></div>
         <div class="k-go pl-go"><button data-pa="new">안 보낸 것만</button><button data-pa="all">전체</button><button data-pa="none">선택 해제</button></div>
         <div class="k-go pl-go"><button class="k-primary" data-pa="send" ${n ? '' : 'disabled'}>한꺼번에 보내기 (${n})</button><button data-pa="save" ${n ? '' : 'disabled'}>파일 저장</button><button data-pa="close">닫기</button></div></div>`;
       const memo = () => { const m = box.querySelector('.pl-memo'); return m ? m.value.trim() : ''; };
@@ -1964,12 +2005,13 @@ RTS.mount = function (root, opts = {}) {
       const chosen = () => items.filter(it => pick.has(it.key || 'sum')), bundle = () => { const m = memo(); return PERF.bundle(chosen(), `보낸 기기: ${myName()} · ${PERF.device().model || '?'} · 지금 버전 ${RTS.BUILD}${m ? `\n메모: ${m}` : ''}`); };
       box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa, m = memo();
         if (a === 'close') return box.remove();
+        if (a === 'srv') return adminAsk(async () => { if (await perfFetch()) { for (const x of srvPerf) { const k = 's' + x.dev + x.at; if (!perfSent()[k]) pick.add(k); } draw(); notice(`자동 전송 기록 ${srvPerf.length}건`, 'ok'); renderMenu(); } });
         if (a === 'send') return perfSend('커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
         if (a === 'save') { perfSave(bundle()); perfMark(chosen().map(it => it.key)); return draw(); }
         pick.clear(); if (a === 'all') items.forEach(it => pick.add(it.key || 'sum')); if (a === 'new') items.forEach(it => { if (it.key && !S[it.key]) pick.add(it.key); }); draw(); box.querySelector('.pl-memo').value = m; }); };
     draw(); }
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
+  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); autoMs = performance.now() - s0; } if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }
@@ -1988,7 +2030,7 @@ RTS.mount = function (root, opts = {}) {
     const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G && !LQ.el) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (!app.demo && app.frame % 6 === 0) { lqFrame(G); s3Frame(G); } if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
   // ── 진단 ── 태블릿처럼 개발자 도구가 없는 기기에서도 원인을 알 수 있게 기록한다.
   // ① 코드 오류: 화면 알림 + 저장(lastErr) ② 게임 중 탭이 강제로 다시 열림(메모리 부족 등): 게임 중이면 5초마다 표식(alive)을 남기고, 정상으로 끝나거나 직접 닫으면 지운다. 다음에 열 때 표식이 남아 있으면 시작 화면에 알린다
-  const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
+  const errRec = (msg, src, stack) => { errN++; errLast = String(msg || '').slice(0, 120) + (src ? ' (' + src + ')' : ''); const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
   const onErr = e => errRec(e.message || (e.error && e.error.message), (e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0), e.error && e.error.stack);
   const onRej = e => { const r = e.reason; errRec('처리 안 된 오류: ' + (r && r.message || r), '', r && r.stack); };
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onRej);

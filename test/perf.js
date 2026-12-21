@@ -35,6 +35,8 @@ a = P.advise(P.merge([other]), SET); ok(kinds(a).includes('other'), '그 밖 느
 // 멈춤·둘이 하기 기다림
 const stall = game(60 * 60 * 3, i => [i % 1800 === 0 ? 400 : 16.7, 2, 3, 30, i % 10 === 0], { duo: true });
 a = P.advise(P.merge([stall]), SET); ok(kinds(a).includes('stall'), '멈춤 ' + stall.stallPerMin); ok(kinds(a).includes('wait'), '상대 기다림 ' + stall.waitPct);
+// 멈춤 원인 기록
+{ const t = P.Tracker({ ver: 'v1', set: SET }); for (let i = 0; i < 2000; i++) t.frame(i === 100 ? 400 : i === 200 ? 500 : 16.7, 2, 3, 30, false, 5, i === 100 ? { terrain: 60 } : i === 200 ? { auto: 300 } : null); const r = t.record(); ok(r.stallBy.terrain === 1 && r.stallBy.autosave === 1 && r.stalls.length === 2, '멈춤 원인 ' + JSON.stringify(r.stallBy)); ok(/지형 굽기/.test(P.one(r, 'v1')), '원인 문구'); }
 // 2초 넘는 간격(잠듦)은 빼고 센다
 const sleep = game(60 * 60, i => [i === 100 ? 60000 : 16.7, 2, 3, 30]); ok(sleep.min < 1.1 && sleep.stallPerMin === 0, '잠든 간격 제외');
 // 묶기: 게임 시간 가중
