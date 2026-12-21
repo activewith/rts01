@@ -44,7 +44,7 @@
         const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },
@@ -57,6 +57,9 @@
       req: o => call('/v1/req', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId(), prof: store.get('name') || '' }, o)),
       reqCancel: id => call('/v1/req/cancel', { devId: sync.dev, id }),
       adminGet: pw => call('/v1/admin/get', { pw }),
+      // 성능 기록 자동 전송(v7): 개발자 기기가 접속 중일 때만 보낸다. 개발자 기기는 암호로 받아 본다
+      perfUp: records => call('/v1/perf', { devId: sync.dev, records }),
+      adminPerf: pw => call('/v1/admin/perf', { pw }),
       // 부모님 암호(v6): 아이 기기는 맞는지만 묻고(암호는 기기에 저장하지 않는다), 개발자 모드 기기가 정한다(빈 값 = 지움)
       parentProbe: () => call('/v1/parent/check', { probe: 1 }),
       parentCheck: pw => call('/v1/parent/check', { pw }),

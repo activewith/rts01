@@ -32,7 +32,7 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 6); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 7); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
   // v5 접속 통계: 지금 접속 2대 · 누적은 visit 보낸 만큼 · 프로필 = 기기마다 알려 준 수의 합(같은 기기는 마지막 값)
@@ -119,6 +119,17 @@ const H = 3600e3;
     ip = '5.5.5.5'; assert.equal((await K.V.parentCheck('mom-4821')).status, 'ok', '다른 IP는 그대로');
     assert.equal((await P.V.adminParentPw('secret-77', '')).status, 'ok'); assert.equal((await K.V.parentProbe()).set, false, '지우면 다시 없음');
     console.log('부모님 암호 OK'); }
+  // ── 성능 기록 자동 전송(v7): 개발자 기기가 접속 중일 때만 받는다 ──
+  { ip = '7.7.7.7'; const D = dev(), K = dev(), rec = { at: 1000, ver: 'test', name: '아이', fps: 50 };
+    sq.exec("DELETE FROM svc WHERE k = 'devOwner'"); assert.equal((await K.V.perfUp([rec])).saved, 0, '개발자 기기가 없으면 안 받음');
+    await D.V.adminCheck('secret-77', true); await D.V.check(true);
+    let d = await K.V.check(false); assert.equal(d.devOnline, true); assert.equal((await D.V.check(true)).devOnline, false, '자기 자신은 해당 없음');
+    assert.equal((await K.V.perfUp([rec, rec])).saved, 2); assert.equal((await K.V.perfUp([{ at: 2, big: 'x'.repeat(9000) }])).saved, 0, '너무 큰 기록은 버림');
+    assert.equal((await D.V.check(true, { perfSeen: 0 })).perfNew, 1, '같은 판은 한 건');
+    assert.equal((await K.V.adminPerf('nope')).err, 'pw'); const L = await D.V.adminPerf('secret-77'); assert.equal(L.list.length, 1); assert.equal(L.list[0].r.fps, 50);
+    for (let i = 0; i < 40; i += 5) await K.V.perfUp([0, 1, 2, 3, 4].map(j => Object.assign({}, rec, { at: 2000 + i + j }))); assert.equal((await D.V.adminPerf('secret-77')).list.length, 30, '기기마다 30건');
+    sq.exec('UPDATE seen SET at = 0'); assert.equal((await K.V.check(false)).devOnline, false); assert.equal((await K.V.perfUp([rec])).offline, true);
+    console.log('성능 자동 전송 OK'); }
   // 코드에 옛 개발자 암호·해시가 남지 않음
   const app = fs.readFileSync(path.join(__dirname, '../src/ui/app.js'), 'utf8'); assert(!/DEV_HASH|2723530448|022181/.test(app), '암호가 코드에 없음');
   console.log('서비스 중단·재개 OK');

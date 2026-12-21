@@ -185,8 +185,9 @@ RTS.Renderer = function (canvas, app) {
     bakeKey = key; bake = RTS.bakeTerrainQuick(G, th); R.terrainBusy = true;
     tjob = { key, gen: terrainJob(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow, key), t0: performance.now() };
   }
-  function stepTerrain() { const j = tjob, end = performance.now() + (app.settings.lowSpec ? 200 : 50); let r; // 한 프레임에 쓰는 시간: 느린 기기는 화면 그리기 자체가 무거워 조금씩만 하면 몇 분이 걸린다. 200ms면 잠깐 끊겨 보이지만 생존 신호(2초마다)는 계속 간다
+  function stepTerrain() { const j = tjob, t0 = performance.now(), end = t0 + (app.settings.lowSpec ? 60 : 50); let r; // 한 프레임에 쓰는 시간. 저사양 200ms → 60ms(2026-12-21): 250ms 넘는 멈춤을 만들지 않는다
     try { do { r = j.gen.next(); } while (!r.done && performance.now() < end); } catch (e) { tjob = null; R.terrainBusy = false; return; }
+    R.terrainSlice = performance.now() - t0;
     if (!r.done) return; tjob = null; R.terrainBusy = false; if (j.key === bakeKey && r.value) { bake = r.value; R.terrainMs = Math.round(performance.now() - j.t0); RTS.lastTerrain = { ms: R.terrainMs, cached: !!j.hit, over: bake.over.length, w: bake.width }; } }
   function* terrainJob(G, th, tid, low, key) {
     let hit; tcGet(key).then(v => { hit = v || false; }, () => { hit = false; }); while (hit === undefined) yield;
@@ -285,14 +286,11 @@ RTS.Renderer = function (canvas, app) {
   RTS.onScreenPx = (x, y) => R.onScreen(x, y);
   R.onScreen = (x, y) => { const c = R.cam, w = canvas.width / c.z, h = canvas.height / c.z, px = x * TS, py = y * TS; return px > c.x - 64 && py > c.y - 64 && px < c.x + w + 64 && py < c.y + h + 64; };
 
-  // 프레임 수: 표시(설정 '프레임 수 표시')와 첫 게임 자동 저사양 판단. 시작 3초 뒤부터 15초 동안 평균이 32fps보다 낮으면 한 번만 저사양 모드를 켠다.
+  // 프레임 수 표시(설정 '프레임 수 표시'). 그래픽 단계 자동 조절은 app.js(성능 기록)에서 한다.
   const PF = { last: 0, fps: 60, g: null, t0: 0, n: 0 };
   function perf(G, now, o, W, H) { const dt = PF.last ? now - PF.last : 16; PF.last = now; if (dt > 0 && dt < 500) PF.fps += (1000 / dt - PF.fps) * .05; R.fps = PF.fps;
     if (G !== PF.g) { PF.g = G; PF.t0 = now; PF.n = 0; }
     if (app.lowAutoMsg && !app.demo) { app.notice && app.notice(app.lowAutoMsg); app.lowAutoMsg = null; }
-    const st = app.store; if (st && !app.demo && !app.paused && !G.over && !app.settings.lowSpec && !st.get('lowRun')) { const e = now - PF.t0;
-      if (e > 3000 && dt < 500) PF.n++; if (e > 18000) { const avg = PF.n / 15; st.set('lowRun', '1'); if (avg < 32) { app.settings.lowSpec = true; app.saveSettings && app.saveSettings();
-          app.notice && app.notice(`평균 ${Math.round(avg)}프레임이라 저사양 모드를 켰습니다. 설정에서 끌 수 있습니다`); } } }
     // 그림 저장소 감시(5초마다): 적중률·메모리를 기록하고, 저사양에서 3/4 건물 그림을 버렸다 다시 그리는 일이 잦으면 배율 상한을 한 단계 내린다
     if (!PF.cw || now - PF.cw.t > 5000) { const h = B3.hits + UCACHE.hits, m = B3.miss + UCACHE.miss, p0 = PF.cw || { h, m, b3m: B3.miss, t: now };
       const dh = h - p0.h, dm = m - p0.m, b3m = B3.miss - p0.b3m; PF.hit = dh + dm ? dh / (dh + dm) : 1; PF.cw = { h, m, b3m: B3.miss, t: now };

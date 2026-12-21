@@ -19,6 +19,13 @@
   const put = (h, ms) => { h[Math.max(0, Math.min(P.BUCKET, Math.round(ms)))]++; };
   P.pct = (h, p) => { let n = 0; for (const v of h) n += v; if (!n) return 0; let k = 0; const want = n * p; for (let i = 0; i < h.length; i++) { k += h[i]; if (k >= want) return i; } return h.length - 1; };
   const total = h => { let n = 0; for (const v of h) n += v; return n; };
+  // 멈춤 원인: 직전 프레임에서 오래 걸린 일. 'outside' = 게임 코드 밖(브라우저 칠하기·메모리 정리·다른 앱)
+  P.CAUSE = { autosave: '자동 저장', terrain: '지형 굽기', art: '그림 새로 만들기', sim: '게임 계산', draw: '그리기', ui: '화면 정보', outside: '게임 코드 밖' };
+  P.cause = w => !w ? 'outside' : w.auto >= 50 ? 'autosave' : w.terrain >= 40 ? 'terrain' : w.miss >= 20 ? 'art' : w.sim >= 100 ? 'sim' : w.draw >= 100 ? 'draw' : w.loop >= 150 ? 'ui' : 'outside';
+  const extraLines = r => { const L = []; if (r.gfx) L.push(`그래픽 ${r.gfx}단계(${r.auto ? '자동' : '직접'}) · 캔버스 ${r.canvas || '?'} · 난이도 ${r.diff || '-'} · 진영 ${r.faction || '-'} · 통신 ${r.netType || '?'}`);
+    if (r.stalls && r.stalls.length) L.push('멈춤 원인: ' + Object.entries(r.stallBy).map(([k, n]) => `${P.CAUSE[k] || k} ${n}`).join(' · ') + ' / 시각(초):길이(ms) ' + r.stalls.map(x => `${x[0]}:${x[1]} ${P.CAUSE[x[2]] || x[2]}`).join(', '));
+    if (r.heap || r.entsMax || r.longTasks) L.push(`메모리(JS) ${r.heap || '?'}MB · 최대 개체 ${r.entsMax || '?'} · 최대 효과 ${r.fxMax || 0} · 긴 작업 ${r.longTasks ? r.longTasks[0] + '회 ' + r.longTasks[1] + 'ms' : '-'}${r.errs ? ` · 오류 ${r.errs}: ${r.errLast}` : ''}`);
+    if (r.econ) L.push('경제: ' + r.econ); return L; };
   P.device = function () { const n = typeof navigator !== 'undefined' ? navigator : {}, s = typeof screen !== 'undefined' ? screen : {};
     const ua = String(n.userAgent || ''), m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/\(([^;)]+)/);
     return { model: m ? m[1].trim().slice(0, 40) : '', cores: n.hardwareConcurrency || 0, mem: n.deviceMemory || 0, gpu: String(RTS.gpuName || '').slice(0, 60), cpu: RTS.cpuBench ? Math.round(RTS.cpuBench) : 0,
@@ -26,10 +33,12 @@
 
   // 한 판 기록기. frame()은 매 프레임(게임 중, 멈춤·설정 창·화면 가려짐 제외) 부른다.
   P.Tracker = function (info) {
-    const t = { info, frames: 0, gap: hist(), sim: hist(), draw: hist(), other: hist(), ui: hist(), long: 0, stall: 0, ms: 0, wait: 0, band: P.BANDS.map(() => ({ n: 0, ms: 0 })), maxU: 0, sumU: 0, nU: 0, cache: null, notes: [] };
-    t.frame = (gap, sim, draw, units, waiting, loop) => { if (!(loop >= 0)) loop = sim + draw; if (!(gap > 0) || gap > 2000) return; // 2초 넘는 간격은 기기가 잠든 것으로 보고 뺀다
+    const t = { info, frames: 0, gap: hist(), sim: hist(), draw: hist(), other: hist(), ui: hist(), long: 0, stall: 0, ms: 0, wait: 0, band: P.BANDS.map(() => ({ n: 0, ms: 0 })), maxU: 0, sumU: 0, nU: 0, cache: null, notes: [], stalls: [], stallBy: {} };
+    // work = 직전 프레임에 한 일(멈춤 원인 판정)
+    t.frame = (gap, sim, draw, units, waiting, loop, work) => { if (!(loop >= 0)) loop = sim + draw; if (!(gap > 0) || gap > 2000) return; // 2초 넘는 간격은 기기가 잠든 것으로 보고 뺀다
       t.frames++; t.ms += gap; put(t.gap, gap); put(t.sim, sim); put(t.draw, draw); put(t.ui, Math.max(0, loop - sim - draw)); put(t.other, Math.max(0, gap - Math.max(1000 / 60, loop))); // 화면 정보 = 루프 안 나머지(HUD·미니맵·소리), 그 밖 = 16.7ms를 넘긴 시간 중 게임 코드 밖(브라우저가 칠하기·메모리 정리·다른 앱)
-      if (gap > P.LONG) t.long++; if (gap > P.STALL) t.stall++; if (waiting) t.wait += gap;
+      if (gap > P.LONG) t.long++; if (waiting) t.wait += gap;
+      if (gap > P.STALL) { t.stall++; const c = P.cause(work); t.stallBy[c] = (t.stallBy[c] || 0) + 1; if (t.stalls.length < 20) t.stalls.push([Math.round(t.ms / 1000), Math.round(gap), c]); }
       if (units >= 0) { t.sumU += units; t.nU++; if (units > t.maxU) t.maxU = units; let b = 0; while (b + 1 < P.BANDS.length && units >= P.BANDS[b + 1]) b++; t.band[b].n++; t.band[b].ms += gap; } };
     t.note = s => { if (!t.notes.includes(s)) t.notes.push(s); };
     t.record = function (extra) { if (t.ms < 30000) return null; // 30초 미만은 버린다
@@ -40,7 +49,7 @@
         other: [P.pct(t.other, .5), P.pct(t.other, .9)], ui: [P.pct(t.ui, .5), P.pct(t.ui, .9)],
         longPerMin: Math.round(t.long / (t.ms / 60000) * 10) / 10, stallPerMin: Math.round(t.stall / (t.ms / 60000) * 10) / 10, waitPct: Math.round(t.wait / t.ms * 1000) / 10,
         unitsAvg: t.nU ? Math.round(t.sumU / t.nU) : 0, unitsMax: t.maxU, bands: t.band.map((b, i) => b.n > 60 ? { from: P.BANDS[i], fps: Math.round(b.n / (b.ms / 1000)), min: Math.round(b.ms / 6000) / 10 } : null).filter(Boolean),
-        cache: t.cache, notes: t.notes, fpsMid: fps(t.gap) }, t.info, extra || {}); };
+        cache: t.cache, notes: t.notes, stalls: t.stalls, stallBy: t.stallBy, fpsMid: fps(t.gap) }, t.info, extra || {}); };
     return t; };
 
   // 최근 기록 묶기: 지금 버전·지금 설정과 같은 판 중 최근 RECENT판(게임 시간 가중)
@@ -84,6 +93,7 @@
       L.push(`프레임 상위 10% ${m.gap90}ms · 계산 ${m.sim90}ms(중앙 ${m.sim50}) · 그리기 ${m.draw90}ms(중앙 ${m.draw50}) · 화면 정보 ${m.ui90}ms · 그 밖 ${m.other90}ms · 그림 저장소 적중 ${m.hit ?? '-'}% · 최대 유닛 ${m.unitsMax}${m.duo ? ` · 상대 기다림 ${m.waitPct}%` : ''}`);
       if (m.bands.length) L.push('유닛 수별 fps: ' + m.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · ')); }
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
+    if (rs.length) L.push(...extraLines(rs[rs.length - 1]).map(x => '마지막 판 ' + x));
     L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
 
@@ -99,6 +109,7 @@
     L.push(`유닛 평균 ${r.unitsAvg} · 최대 ${r.unitsMax}${r.cache ? ` · 그림 저장소 적중 ${Math.round(r.cache.hit * 100)}% ${r.cache.mb}MB` : ''}${r.duo ? ` · 둘이 하기 · 상대 기다림 ${r.waitPct}%` : ''}`);
     if (r.bands && r.bands.length) L.push('유닛 수별 fps: ' + r.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · '));
     if (r.notes && r.notes.length) L.push('메모: ' + r.notes.join(', '));
+    L.push(...extraLines(r));
     L.push('권고(이 한 판 기준):'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     return L.join('\n'); };
   // items: [{ title, text }] → 붙여 넣을 한 글. 머리에 건수·보낸 기기·메모

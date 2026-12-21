@@ -230,7 +230,8 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 .h-note{margin:0;font-size:13px;color:var(--dim)}.h-note.warn{color:var(--warn)}
 .h-story summary{cursor:pointer;color:#c9a35a;font-size:13px}.h-story p{margin:6px 0;font-size:14px;line-height:1.65;color:#d8d0bf;max-width:58ch}
 .h-ver{margin:0;font:12px var(--num);color:#6d7d98}
-.h-dev{margin-left:8px;padding:3px 9px;min-height:0;font-size:12px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:#8a9ab4}.h-devon{margin:6px 0;color:#ff9a8a;font-size:13px;font-weight:700}
+.h-dev{margin-left:8px;padding:3px 9px;min-height:0;font-size:12px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:#8a9ab4}.h-devbox{border:1px solid var(--brass,#e0b85a);border-radius:8px;padding:8px 10px;margin:8px 0;text-align:left}.h-devbox h3{margin:0;font-size:13px;color:var(--brass,#e0b85a)}.h-devbox h3 small{font-weight:400;color:#8a9ab4}.h-devbtns{display:flex;flex-wrap:wrap;gap:6px}.h-devbtns .h-dev{margin:0;min-height:36px;font-size:13px;color:#dbe4f2}#s-perf summary{cursor:pointer;font-size:12px;letter-spacing:.14em;color:var(--brass);font-weight:600}
+.h-devon{margin:6px 0;color:#ff9a8a;font-size:13px;font-weight:700}
 .k-plist{align-items:flex-start;overflow:auto;padding:12px 0}.pl-box{max-width:640px;width:94%;max-height:none}.pl-note{font-size:13px;color:#a9b6cc;margin:4px 0 8px}.pl-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.pl-box .pl-chk input{width:22px;height:22px;margin:2px 0;padding:0}.pl-main{flex:1;min-width:0}.pl-main b{display:block;font-size:14px}.pl-main small{display:block;color:#8a9ab4;font-size:12px}.pl-kind{font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(255,217,104,.15);color:#ffd968;margin-right:4px}.pl-sent{display:inline-block;font-size:11px;color:#7fd99a;margin-top:2px}.pl-text{white-space:pre-wrap;font-size:11px;background:#0b111c;padding:8px;border-radius:6px;max-height:40vh;overflow:auto;margin:6px 0 0}.pl-act{display:flex;flex-direction:column;gap:4px}.pl-box .pl-act button{min-height:34px;padding:4px 12px;font-size:13px}.pl-box .pl-memo{width:100%;box-sizing:border-box;margin:10px 0 4px;padding:8px;font-size:14px;letter-spacing:normal;text-align:left}.pl-go{flex-wrap:wrap}.pl-box .pl-go button{font-size:14px;min-height:38px}
 .k-dev{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.7)}.k-devbox{background:#141c2c;border:1px solid #ffd968;border-radius:12px;padding:16px 18px;max-width:360px;width:90%}.k-devbox h3{margin:0 0 6px;color:#ffd968}.k-devbox input{width:100%;font-size:22px;letter-spacing:.3em;text-align:center;padding:8px;margin:6px 0;box-sizing:border-box}.k-deverr{color:#ff8a8a;margin:4px 0}
 .sp-heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}.sp-hero{display:flex;gap:12px;align-items:flex-end;padding:10px;border-radius:12px;border:1px solid rgba(255,217,104,.35);background:radial-gradient(ellipse at 30% 90%,#24406a,#0a1020 75%)}.sp-hpic{flex:0 0 auto;height:min(34vh,260px);display:flex;align-items:flex-end}.sp-hpic img{height:100%;width:auto;display:block;transform-origin:50% 100%;animation:spBreath 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}.sp-noimg{font-size:64px}.sp-hinfo{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}.sp-hinfo b{font-size:18px}.sp-hinfo small{opacity:.85;line-height:1.5}.sp-role{align-self:flex-start;font-size:12px;font-weight:700;background:#ffd968;color:#16110a;border-radius:20px;padding:2px 10px}.sp-mind{color:#b8ff9a}@keyframes spBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}.low .sp-hpic img{animation:none}
@@ -371,7 +372,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '71d7acc';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '3debb6e';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -4168,46 +4169,15 @@ RTS.SETTINGS = [
     { id: 'randomStart', label: '시작 위치 무작위', desc: '맵마다 시작 위치 후보 4곳 이상 중에서 무작위로 고릅니다. 끄면 예전처럼 맵의 기본 두 자리(대각 대치)', type: 'toggle', def: true, startOnly: true },
     { id: 'mathLevel', label: '부족 수학 문제 수준', desc: '잿빛 부족 외교 미션의 문제. 1~2학년: 두 자리 덧셈·뺄셈, 2~5단, 자릿값 / 3~4학년: 세 자리, 구구단, 나눗셈 / 5~6학년: 혼합 계산, 분수', min: 1, max: 3, step: 1, def: 1, labels: ['1~2학년', '3~4학년', '5~6학년'] },
   ] },
-  { group: '시장 뉴스', items: [
+  // 경제(2026-12-21 간추림): 체크하지 않으면 새 판마다 무작위, 체크하면 아래 여섯 가지를 직접 정한다. 세부 값(RTS.ECON)은 묶음 배율로 조절한다
+  { group: '경제', econ: true, items: [
+    { id: 'econOn', label: '경제 설정 직접 하기', desc: '끄면 새 게임마다 경제 값을 무작위로 정합니다(캠페인은 표준 값).', type: 'toggle', def: false, startOnly: true },
     { id: 'newsEvery', label: '뉴스 평균 간격', desc: '실제 간격은 이 값의 ±33%에서 무작위로 정해집니다', min: 0, max: 180, step: 10, def: 60, unit: '초', zero: '뉴스 없음' },
-    { id: 'newsImpact', label: '뉴스 영향 강도', desc: '뉴스가 주가와 실적을 바꾸는 폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-  ] },
-  { group: '주식시장', items: [
     { id: 'volatility', label: '주가 변동성', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'divSec', label: '배당 주기', min: 10, max: 120, step: 5, def: 30, unit: '초' },
     { id: 'divRate', label: '배당 규모', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'impact', label: '주당 매매 충격', desc: '한 주를 사고팔 때 주가가 움직이는 폭', min: 0, max: 3, step: .1, def: .8, unit: '%' },
-    { id: 'fee', label: '매도 수수료', min: 0, max: 20, step: 1, def: 3, unit: '%' },
-  ] },
-  { group: '경영권', items: [
     { id: 'control', label: '인수에 필요한 주식', desc: '회사당 총 100주', min: 51, max: 90, step: 1, def: 51, unit: '주' },
-    { id: 'ctrlBonus', label: '지배 주주 배당', min: 100, max: 300, step: 10, def: 150, unit: '%' },
-    { id: 'minority', label: '소수 주주 배당', min: 0, max: 100, step: 10, def: 50, unit: '%' },
-  ] },
-  { group: '기지 전투 피해', note: '기지의 건물과 일꾼이 맞을 때마다 피해액을 계산합니다. 피해액은 잃은 가치에 기지 등급과 자원 가중을 곱한 값입니다.', items: [
-    { id: 'warMain', label: '본진 피해 배수', min: 0, max: 300, step: 10, def: 150, unit: '%' },
-    { id: 'warSat', label: '위성 기지 피해 배수', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warRes', label: '자원 많은 기지 가중', desc: '주변 자원이 풍부할수록 피해액 증가', min: 0, max: 200, step: 10, def: 50, unit: '%' },
-    { id: 'warEff', label: '채취 효율 손실', desc: '피해 기지의 자원 수입 감소폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warRecover', label: '효율 1% 회복 시간', desc: '교전 10초 후부터 회복', min: 1, max: 10, step: 1, def: 1, unit: '초' },
-    { id: 'warCredit', label: '신용 하락', desc: '진영 신용만큼 내 배당이 줄어듭니다', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warMarket', label: '증시 반응', desc: '피해액에 비례해 전 종목 하락', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warSupply', label: '공급 차질 특수', desc: '자원 기지가 맞으면 해당 자원 회사 실적 상승', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'warLoot', label: '공격자 약탈', desc: '입힌 피해액 중 광석으로 얻는 비율', min: 0, max: 50, step: 5, def: 10, unit: '%' },
-  ] },
-  { group: '사령부 전부 상실', note: '남은 사령부가 하나도 없게 될 때 한 번 발동합니다. 다른 건물이 남아 있으면 게임은 계속됩니다.', items: [
-    { id: 'warCrash', label: '본진 함락 시 증시 하락', desc: '전 종목에 즉시 적용', min: 0, max: 60, step: 5, def: 15, unit: '%' },
-    { id: 'warSell', label: '패전 진영 지분 강제 매각', desc: '보유 주식 중 시장에 풀리는 비율', min: 0, max: 100, step: 10, def: 50, unit: '%' },
-    { id: 'warHaircut', label: '강제 매각 할인', desc: '시세에서 깎이고 남은 금액만 받습니다', min: 0, max: 100, step: 10, def: 40, unit: '%' },
-    { id: 'warRebuild', label: '재건 특수', desc: '광석 회사 실적 상승', min: 0, max: 100, step: 5, def: 15, unit: '%' },
-    { id: 'warAlly', label: '패전 진영 동맹 해제', desc: '자유상단 동맹과 출자금이 사라집니다', type: 'toggle', def: true },
-    { id: 'siteImpact', label: '거점 피격 주가 영향', min: 0, max: 300, step: 10, def: 100, unit: '%' },
-    { id: 'siteDown', label: '거점 가동 중단 시간', min: 10, max: 120, step: 5, def: 40, unit: '초' },
-  ] },
-  { group: '자유상단', items: [
-    { id: 'firstBonus', label: '최초 발견 수락 확률 보너스', min: 0, max: 40, step: 5, def: 15, unit: '%' },
-    { id: 'rejectLoss', label: '거절 시 동맹금 손실', min: 0, max: 100, step: 10, def: 100, unit: '%' },
-    { id: 'stakeYield', label: '출자금 수익률', desc: '30초당', min: 0, max: 20, step: 1, def: 6, unit: '%' },
+    { id: 'warScale', label: '전투의 경제 타격', desc: '기지가 맞을 때 주가·신용·효율·보급·약탈 피해의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
+    { id: 'hqScale', label: '사령부 전부 상실 충격', desc: '주가 폭락·강제 매도·손실·재건 비용의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
   ] },
   { group: '보호자 · 놀이 시간 · 학습 미션', parent: true, note: '이 묶음은 보호자 확인(사칙연산·괄호 계산 문제)으로 잠깁니다. 놀이 시간은 이 기기의 화면이 보이는 동안(메뉴 포함) 셉니다.', items: [
     { id: 'playLimit', label: '놀이 시간 제한', desc: '정한 시간만큼 놀면 게임을 저장하고 쉬는 화면으로 바꿉니다. 쉬는 동안은 게임을 할 수 없고, 보호자 확인 문제로만 연장·해제합니다. 5분·1분 전에 알립니다', type: 'toggle', def: true, client: true, parent: true },
@@ -4230,6 +4200,8 @@ RTS.SETTINGS = [
     { id: 'loadQuiz', label: '로딩 시간 학습', desc: '게임 화면을 준비하는 동안(지형 그리기, 둘이 하기에서 상대 기기를 기다릴 때) 문제를 냅니다. 예상 시간이 짧으면 쉬운 수학 한 문제, 길면 지문 읽기·마음(인성) 문제까지. 혼자 하기에서는 문제 창이 떠 있는 동안 게임이 멈춥니다', type: 'toggle', def: true, client: true, parent: true },
   ] },
   { group: '화면과 소리', items: [
+    { id: 'gfx', label: '그래픽 단계', desc: '1 최저사양(효과 없음) · 2 저사양 · 3 보통 · 4 고사양 · 5 최고사양(모두 켬).', min: 1, max: 5, step: 1, def: 5, labels: ['1 최저사양', '2 저사양', '3 보통', '4 고사양', '5 최고사양'], client: true },
+    { id: 'gfxAuto', label: '자동 감지', desc: '원활한 프레임(45fps 이상)에 맞춰 단계를 자동으로 정합니다. 단계를 직접 바꾸면 꺼집니다.', type: 'toggle', def: true, client: true },
     { id: 'volume', label: '효과음 크기', min: 0, max: 200, step: 10, def: 100, unit: '%', client: true },
     { id: 'music', label: '배경음악 크기', min: 0, max: 100, step: 10, def: 50, unit: '%', zero: '끔', client: true },
     { id: 'speech', label: '캐릭터 음성 크기', desc: '이야기 대사와 유닛 대답(합성 음성·기기 음성·녹음 파일)', min: 0, max: 200, step: 10, def: 100, unit: '%', zero: '끔', client: true },
@@ -4240,25 +4212,65 @@ RTS.SETTINGS = [
     { id: 'fullscreen', label: '게임 중 전체화면', desc: '게임 중 화면을 누르면 전체화면으로 바꿉니다(브라우저는 탭 없이 전체화면을 허락하지 않습니다). 주소창·탭이 가려져 잘못 눌러 나가는 일이 줄어듭니다. 홈 화면 앱으로 설치해 열면 처음부터 전체화면입니다', type: 'toggle', def: true, client: true },
     { id: 'exitGuard', label: '나가기 확인', desc: '게임 중 뒤로가기(태블릿 버튼·제스처·브라우저 버튼)나 탭 닫기를 하면 먼저 확인합니다. PC 전체화면에서는 Esc를 길게 눌러야 풀립니다', type: 'toggle', def: true, client: true },
     { id: 'edgeScroll', label: '화면 가장자리 스크롤', type: 'toggle', def: true, client: true },
-    { id: 'lowSpec', label: '저사양 모드', desc: '느린 태블릿용. 고급 그래픽·화려한 효과·날씨를 끄고 지형과 건물을 가볍게 그립니다. 처음 실행할 때와 첫 게임에서 느리면 자동으로 켜집니다', type: 'toggle', def: false, client: true },
     { id: 'touchBar', label: '터치 보조 버튼', desc: '터치 기기에서 게임 중 오른쪽에 더하기·예약·전체 병력·본진·부대 1~4 버튼을 보입니다', type: 'toggle', def: true, client: true },
     { id: 'fps', label: '프레임 수 표시', desc: '화면 왼쪽 아래에 초당 프레임 수를 보입니다', type: 'toggle', def: false, client: true },
-    { id: 'gl', label: '고급 그래픽', desc: 'WebGL 조명·불빛·빛 번짐·부드러운 안개. 지원하지 않는 기기에서는 자동으로 꺼집니다', type: 'toggle', def: true, client: true },
-    { id: 'clouds', label: '구름 그림자', desc: '고급 그래픽에서 구름 그림자가 지나갑니다', type: 'toggle', def: true, client: true },
-    { id: 'weather', label: '날씨 입자', desc: '눈·먼지·포자가 날립니다(화려한 특수 효과가 켜져 있을 때)', type: 'toggle', def: true, client: true },
-    { id: 'liveParts', label: '유닛 부품 움직임', desc: '개척단 보병·공병의 무기·팔이 매 프레임 부드럽게 움직입니다. 끄면 6단계 그림으로 돌아갑니다(저사양 모드에서는 자동으로 꺼집니다)', type: 'toggle', def: true, client: true },
-    { id: 'depth', label: '입체감', desc: '건물 높이·그림자, 유닛 명암', type: 'toggle', def: true, client: true },
-    { id: 'fxRich', label: '화려한 특수 효과', desc: '파편·불씨·포탄 연기. 느린 기기에서는 끈다', type: 'toggle', def: true, client: true },
-    { id: 'shake', label: '폭발 화면 흔들림', type: 'toggle', def: true, client: true },
   ] },
 ];
-RTS.PRESETS = {
-  기본: {},
-  안정: { newsEvery: 120, newsImpact: 50, volatility: 50, warCrash: 5, warSell: 20, warHaircut: 10, warEff: 50, warCredit: 50, warMarket: 30, warLoot: 5 },
-  투기장: { newsEvery: 30, newsImpact: 200, volatility: 250, impact: 1.5, divRate: 150 },
-  총력전: { warMain: 200, warEff: 200, warCredit: 200, warMarket: 200, warLoot: 25, warCrash: 40, warSell: 100, warHaircut: 70, warRebuild: 40, siteImpact: 250, siteDown: 80 },
-};
-RTS.defaultSettings = () => { const o = {}; for (const g of RTS.SETTINGS) for (const s of g.items) o[s.id] = s.def; return o; };
+// 화면에 따로 내놓지 않는 경제 세부 값(시뮬레이션이 읽는다)
+RTS.ECON = [
+  { id: 'newsImpact', label: '뉴스 영향 강도', desc: '뉴스가 주가와 실적을 바꾸는 폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'divSec', label: '배당 주기', min: 10, max: 120, step: 5, def: 30, unit: '초' },
+  { id: 'impact', label: '주당 매매 충격', desc: '한 주를 사고팔 때 주가가 움직이는 폭', min: 0, max: 3, step: .1, def: .8, unit: '%' },
+  { id: 'fee', label: '매도 수수료', min: 0, max: 20, step: 1, def: 3, unit: '%' },
+  { id: 'ctrlBonus', label: '지배 주주 배당', min: 100, max: 300, step: 10, def: 150, unit: '%' },
+  { id: 'minority', label: '소수 주주 배당', min: 0, max: 100, step: 10, def: 50, unit: '%' },
+  { id: 'warMain', label: '본진 피해 배수', min: 0, max: 300, step: 10, def: 150, unit: '%' },
+  { id: 'warSat', label: '위성 기지 피해 배수', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warRes', label: '자원 많은 기지 가중', desc: '주변 자원이 풍부할수록 피해액 증가', min: 0, max: 200, step: 10, def: 50, unit: '%' },
+  { id: 'warEff', label: '채취 효율 손실', desc: '피해 기지의 자원 수입 감소폭', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warRecover', label: '효율 1% 회복 시간', desc: '교전 10초 후부터 회복', min: 1, max: 10, step: 1, def: 1, unit: '초' },
+  { id: 'warCredit', label: '신용 하락', desc: '진영 신용만큼 내 배당이 줄어듭니다', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warMarket', label: '증시 반응', desc: '피해액에 비례해 전 종목 하락', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warSupply', label: '공급 차질 특수', desc: '자원 기지가 맞으면 해당 자원 회사 실적 상승', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'warLoot', label: '공격자 약탈', desc: '입힌 피해액 중 광석으로 얻는 비율', min: 0, max: 50, step: 5, def: 10, unit: '%' },
+  { id: 'warCrash', label: '본진 함락 시 증시 하락', desc: '전 종목에 즉시 적용', min: 0, max: 60, step: 5, def: 15, unit: '%' },
+  { id: 'warSell', label: '패전 진영 지분 강제 매각', desc: '보유 주식 중 시장에 풀리는 비율', min: 0, max: 100, step: 10, def: 50, unit: '%' },
+  { id: 'warHaircut', label: '강제 매각 할인', desc: '시세에서 깎이고 남은 금액만 받습니다', min: 0, max: 100, step: 10, def: 40, unit: '%' },
+  { id: 'warRebuild', label: '재건 특수', desc: '광석 회사 실적 상승', min: 0, max: 100, step: 5, def: 15, unit: '%' },
+  { id: 'warAlly', label: '패전 진영 동맹 해제', desc: '자유상단 동맹과 출자금이 사라집니다', type: 'toggle', def: true },
+  { id: 'siteImpact', label: '거점 피격 주가 영향', min: 0, max: 300, step: 10, def: 100, unit: '%' },
+  { id: 'siteDown', label: '거점 가동 중단 시간', min: 10, max: 120, step: 5, def: 40, unit: '초' },
+  { id: 'firstBonus', label: '최초 발견 수락 확률 보너스', min: 0, max: 40, step: 5, def: 15, unit: '%' },
+  { id: 'rejectLoss', label: '거절 시 동맹금 손실', min: 0, max: 100, step: 10, def: 100, unit: '%' },
+  { id: 'stakeYield', label: '출자금 수익률', desc: '30초당', min: 0, max: 20, step: 1, def: 6, unit: '%' },
+];
+RTS.ECON_WAR = ['warMain', 'warSat', 'warRes', 'warEff', 'warRecover', 'warCredit', 'warMarket', 'warSupply', 'warLoot'];
+RTS.ECON_HQ = ['warCrash', 'warSell', 'warHaircut', 'warRebuild', 'siteImpact', 'siteDown'];
+RTS.econItem = id => RTS.ECON.find(x => x.id === id) || RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === id);
+// 새 판에 쓸 설정. mode: 'random'(자유 전투·둘이 하기) | 'std'(캠페인). '직접 하기'를 켜면 둘 다 고른 값을 쓴다. 원본은 바꾸지 않는다
+RTS.econSettings = function (set, mode, rnd = Math.random) {
+  const o = Object.assign({}, set), roll = (lo, hi, step) => Math.round((lo + rnd() * (hi - lo)) / step) * step;
+  let V = { newsEvery: o.newsEvery, volatility: o.volatility, divRate: o.divRate, control: o.control, warScale: o.warScale, hqScale: o.hqScale };
+  if (!set.econOn) { const d = id => RTS.econItem(id).def;
+    V = mode === 'random' ? { newsEvery: roll(40, 100, 5), volatility: roll(60, 160, 10), divRate: roll(60, 150, 10), control: roll(45, 60, 1), warScale: roll(50, 150, 10), hqScale: roll(50, 150, 10) }
+      : { newsEvery: d('newsEvery'), volatility: d('volatility'), divRate: d('divRate'), control: d('control'), warScale: 100, hqScale: 100 }; }
+  Object.assign(o, V);
+  for (const s of RTS.ECON) o[s.id] = s.def;
+  const scale = (ids, k) => { for (const id of ids) { const s = RTS.econItem(id); if (s.type === 'toggle' || id === 'warRecover') continue; o[id] = Math.max(s.min, Math.min(s.max, Math.round(s.def * k / 100 / s.step) * s.step)); } };
+  scale(RTS.ECON_WAR, o.warScale); scale(RTS.ECON_HQ, o.hqScale);
+  return o; };
+// ── 그래픽 5단계(2026-12-21): 효과 켜고 끄기는 이 표 하나로. 1 = 모두 끔, 5 = 모두 켬 ──
+RTS.GFX_KEYS = ['lowSpec', 'gl', 'clouds', 'weather', 'liveParts', 'depth', 'fxRich', 'shake'];
+RTS.GFX_ON = [[], ['shake', 'depth'], ['shake', 'depth', 'liveParts'], ['shake', 'depth', 'liveParts', 'fxRich', 'weather'], ['shake', 'depth', 'liveParts', 'fxRich', 'weather', 'gl', 'clouds']]; // 1~2단계는 저사양 그리기(lowSpec)
+RTS.gfxApply = function (set) { const n = set.gfx = Math.max(1, Math.min(5, Math.round(+set.gfx || 5))), on = RTS.GFX_ON[n - 1];
+  for (const k of RTS.GFX_KEYS) set[k] = k === 'lowSpec' ? n <= 2 : on.includes(k); return set; };
+// 자동 감지: 원활한 기준 프레임. 게임 중에는 내리기만, 올리기는 판이 끝난 뒤 한 단계씩(한 번 떨어진 단계는 같은 버전에서 다시 올리지 않는다: gfxCap)
+RTS.GFX_TARGET = 45;
+RTS.gfxAutoStep = function (set, stat, when) { const n = set.gfx, cap = set.gfxCap || 5;
+  if (stat.fps < RTS.GFX_TARGET && n > 1 && !(stat.simBound)) return { gfx: n - 1, gfxCap: n - 1 };
+  if (when === 'end' && stat.fps >= 57 && stat.fpsLow >= RTS.GFX_TARGET && n < Math.min(5, cap)) return { gfx: n + 1, gfxCap: cap };
+  return null; };
+RTS.defaultSettings = () => { const o = {}; for (const g of RTS.SETTINGS) for (const s of g.items) o[s.id] = s.def; for (const s of RTS.ECON) o[s.id] = s.def; return RTS.gfxApply(o); };
 // 2인 대전 핸디캡 단계. 방장이 팀마다 고른다. towers는 [최소,최대] 완공 방어탑, income은 채취 수입 배율.
 RTS.HANDICAPS = {
   none:  { id: 'none',  name: '없음', blurb: '같은 조건' },
@@ -8058,8 +8070,9 @@ RTS.Renderer = function (canvas, app) {
     bakeKey = key; bake = RTS.bakeTerrainQuick(G, th); R.terrainBusy = true;
     tjob = { key, gen: terrainJob(G, th, RTS.THEMES[tid] ? tid : 'dusk', bakeLow, key), t0: performance.now() };
   }
-  function stepTerrain() { const j = tjob, end = performance.now() + (app.settings.lowSpec ? 200 : 50); let r; // 한 프레임에 쓰는 시간: 느린 기기는 화면 그리기 자체가 무거워 조금씩만 하면 몇 분이 걸린다. 200ms면 잠깐 끊겨 보이지만 생존 신호(2초마다)는 계속 간다
+  function stepTerrain() { const j = tjob, t0 = performance.now(), end = t0 + (app.settings.lowSpec ? 60 : 50); let r; // 한 프레임에 쓰는 시간. 저사양 200ms → 60ms(2026-12-21): 250ms 넘는 멈춤을 만들지 않는다
     try { do { r = j.gen.next(); } while (!r.done && performance.now() < end); } catch (e) { tjob = null; R.terrainBusy = false; return; }
+    R.terrainSlice = performance.now() - t0;
     if (!r.done) return; tjob = null; R.terrainBusy = false; if (j.key === bakeKey && r.value) { bake = r.value; R.terrainMs = Math.round(performance.now() - j.t0); RTS.lastTerrain = { ms: R.terrainMs, cached: !!j.hit, over: bake.over.length, w: bake.width }; } }
   function* terrainJob(G, th, tid, low, key) {
     let hit; tcGet(key).then(v => { hit = v || false; }, () => { hit = false; }); while (hit === undefined) yield;
@@ -8158,14 +8171,11 @@ RTS.Renderer = function (canvas, app) {
   RTS.onScreenPx = (x, y) => R.onScreen(x, y);
   R.onScreen = (x, y) => { const c = R.cam, w = canvas.width / c.z, h = canvas.height / c.z, px = x * TS, py = y * TS; return px > c.x - 64 && py > c.y - 64 && px < c.x + w + 64 && py < c.y + h + 64; };
 
-  // 프레임 수: 표시(설정 '프레임 수 표시')와 첫 게임 자동 저사양 판단. 시작 3초 뒤부터 15초 동안 평균이 32fps보다 낮으면 한 번만 저사양 모드를 켠다.
+  // 프레임 수 표시(설정 '프레임 수 표시'). 그래픽 단계 자동 조절은 app.js(성능 기록)에서 한다.
   const PF = { last: 0, fps: 60, g: null, t0: 0, n: 0 };
   function perf(G, now, o, W, H) { const dt = PF.last ? now - PF.last : 16; PF.last = now; if (dt > 0 && dt < 500) PF.fps += (1000 / dt - PF.fps) * .05; R.fps = PF.fps;
     if (G !== PF.g) { PF.g = G; PF.t0 = now; PF.n = 0; }
     if (app.lowAutoMsg && !app.demo) { app.notice && app.notice(app.lowAutoMsg); app.lowAutoMsg = null; }
-    const st = app.store; if (st && !app.demo && !app.paused && !G.over && !app.settings.lowSpec && !st.get('lowRun')) { const e = now - PF.t0;
-      if (e > 3000 && dt < 500) PF.n++; if (e > 18000) { const avg = PF.n / 15; st.set('lowRun', '1'); if (avg < 32) { app.settings.lowSpec = true; app.saveSettings && app.saveSettings();
-          app.notice && app.notice(`평균 ${Math.round(avg)}프레임이라 저사양 모드를 켰습니다. 설정에서 끌 수 있습니다`); } } }
     // 그림 저장소 감시(5초마다): 적중률·메모리를 기록하고, 저사양에서 3/4 건물 그림을 버렸다 다시 그리는 일이 잦으면 배율 상한을 한 단계 내린다
     if (!PF.cw || now - PF.cw.t > 5000) { const h = B3.hits + UCACHE.hits, m = B3.miss + UCACHE.miss, p0 = PF.cw || { h, m, b3m: B3.miss, t: now };
       const dh = h - p0.h, dm = m - p0.m, b3m = B3.miss - p0.b3m; PF.hit = dh + dm ? dh / (dh + dm) : 1; PF.cw = { h, m, b3m: B3.miss, t: now };
@@ -9612,9 +9622,9 @@ RTS.GLFX = function (stage, before) {
 
 // 처음 실행 때 한 번: 느린 기기인지 추정한다. 램 2GB 이하, 하급 GPU 이름, 짧은 계산 시간 측정 중 하나라도 걸리면 저사양.
 RTS.lowSpecGuess = function () {
-  try { const mem = navigator.deviceMemory; if (mem && mem <= 2) return true; } catch (e) {}
+  let low = false; try { const mem = navigator.deviceMemory; if (mem && mem <= 2) low = true; } catch (e) {}
   let r = ''; try { const g = document.createElement('canvas').getContext('webgl'); if (!g) return true; const x = g.getExtension('WEBGL_debug_renderer_info'); r = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (e) {}
-  RTS.gpuName = r; if (/PowerVR|Mali-(400|450|T6|T7|T8|G31|G51|G52)|Adreno \(TM\) (3\d\d|4\d\d|50\d|51\d)/i.test(r)) return true;
+  RTS.gpuName = r; if (low) return true; if (/PowerVR|Mali-(400|450|T6|T7|T8|G31|G51|G52)|Adreno \(TM\) (3\d\d|4\d\d|50\d|51\d)/i.test(r)) return true;
   const t0 = performance.now(); let s = 0; for (let i = 0; i < 2e6; i++) s += Math.sqrt(i + s % 7); RTS.cpuBench = performance.now() - t0; return RTS.cpuBench > 80 && s > 0;
 };
 
@@ -9904,6 +9914,13 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
   const put = (h, ms) => { h[Math.max(0, Math.min(P.BUCKET, Math.round(ms)))]++; };
   P.pct = (h, p) => { let n = 0; for (const v of h) n += v; if (!n) return 0; let k = 0; const want = n * p; for (let i = 0; i < h.length; i++) { k += h[i]; if (k >= want) return i; } return h.length - 1; };
   const total = h => { let n = 0; for (const v of h) n += v; return n; };
+  // 멈춤 원인: 직전 프레임에서 오래 걸린 일. 'outside' = 게임 코드 밖(브라우저 칠하기·메모리 정리·다른 앱)
+  P.CAUSE = { autosave: '자동 저장', terrain: '지형 굽기', art: '그림 새로 만들기', sim: '게임 계산', draw: '그리기', ui: '화면 정보', outside: '게임 코드 밖' };
+  P.cause = w => !w ? 'outside' : w.auto >= 50 ? 'autosave' : w.terrain >= 40 ? 'terrain' : w.miss >= 20 ? 'art' : w.sim >= 100 ? 'sim' : w.draw >= 100 ? 'draw' : w.loop >= 150 ? 'ui' : 'outside';
+  const extraLines = r => { const L = []; if (r.gfx) L.push(`그래픽 ${r.gfx}단계(${r.auto ? '자동' : '직접'}) · 캔버스 ${r.canvas || '?'} · 난이도 ${r.diff || '-'} · 진영 ${r.faction || '-'} · 통신 ${r.netType || '?'}`);
+    if (r.stalls && r.stalls.length) L.push('멈춤 원인: ' + Object.entries(r.stallBy).map(([k, n]) => `${P.CAUSE[k] || k} ${n}`).join(' · ') + ' / 시각(초):길이(ms) ' + r.stalls.map(x => `${x[0]}:${x[1]} ${P.CAUSE[x[2]] || x[2]}`).join(', '));
+    if (r.heap || r.entsMax || r.longTasks) L.push(`메모리(JS) ${r.heap || '?'}MB · 최대 개체 ${r.entsMax || '?'} · 최대 효과 ${r.fxMax || 0} · 긴 작업 ${r.longTasks ? r.longTasks[0] + '회 ' + r.longTasks[1] + 'ms' : '-'}${r.errs ? ` · 오류 ${r.errs}: ${r.errLast}` : ''}`);
+    if (r.econ) L.push('경제: ' + r.econ); return L; };
   P.device = function () { const n = typeof navigator !== 'undefined' ? navigator : {}, s = typeof screen !== 'undefined' ? screen : {};
     const ua = String(n.userAgent || ''), m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/\(([^;)]+)/);
     return { model: m ? m[1].trim().slice(0, 40) : '', cores: n.hardwareConcurrency || 0, mem: n.deviceMemory || 0, gpu: String(RTS.gpuName || '').slice(0, 60), cpu: RTS.cpuBench ? Math.round(RTS.cpuBench) : 0,
@@ -9911,10 +9928,12 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
 
   // 한 판 기록기. frame()은 매 프레임(게임 중, 멈춤·설정 창·화면 가려짐 제외) 부른다.
   P.Tracker = function (info) {
-    const t = { info, frames: 0, gap: hist(), sim: hist(), draw: hist(), other: hist(), ui: hist(), long: 0, stall: 0, ms: 0, wait: 0, band: P.BANDS.map(() => ({ n: 0, ms: 0 })), maxU: 0, sumU: 0, nU: 0, cache: null, notes: [] };
-    t.frame = (gap, sim, draw, units, waiting, loop) => { if (!(loop >= 0)) loop = sim + draw; if (!(gap > 0) || gap > 2000) return; // 2초 넘는 간격은 기기가 잠든 것으로 보고 뺀다
+    const t = { info, frames: 0, gap: hist(), sim: hist(), draw: hist(), other: hist(), ui: hist(), long: 0, stall: 0, ms: 0, wait: 0, band: P.BANDS.map(() => ({ n: 0, ms: 0 })), maxU: 0, sumU: 0, nU: 0, cache: null, notes: [], stalls: [], stallBy: {} };
+    // work = 직전 프레임에 한 일(멈춤 원인 판정)
+    t.frame = (gap, sim, draw, units, waiting, loop, work) => { if (!(loop >= 0)) loop = sim + draw; if (!(gap > 0) || gap > 2000) return; // 2초 넘는 간격은 기기가 잠든 것으로 보고 뺀다
       t.frames++; t.ms += gap; put(t.gap, gap); put(t.sim, sim); put(t.draw, draw); put(t.ui, Math.max(0, loop - sim - draw)); put(t.other, Math.max(0, gap - Math.max(1000 / 60, loop))); // 화면 정보 = 루프 안 나머지(HUD·미니맵·소리), 그 밖 = 16.7ms를 넘긴 시간 중 게임 코드 밖(브라우저가 칠하기·메모리 정리·다른 앱)
-      if (gap > P.LONG) t.long++; if (gap > P.STALL) t.stall++; if (waiting) t.wait += gap;
+      if (gap > P.LONG) t.long++; if (waiting) t.wait += gap;
+      if (gap > P.STALL) { t.stall++; const c = P.cause(work); t.stallBy[c] = (t.stallBy[c] || 0) + 1; if (t.stalls.length < 20) t.stalls.push([Math.round(t.ms / 1000), Math.round(gap), c]); }
       if (units >= 0) { t.sumU += units; t.nU++; if (units > t.maxU) t.maxU = units; let b = 0; while (b + 1 < P.BANDS.length && units >= P.BANDS[b + 1]) b++; t.band[b].n++; t.band[b].ms += gap; } };
     t.note = s => { if (!t.notes.includes(s)) t.notes.push(s); };
     t.record = function (extra) { if (t.ms < 30000) return null; // 30초 미만은 버린다
@@ -9925,7 +9944,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         other: [P.pct(t.other, .5), P.pct(t.other, .9)], ui: [P.pct(t.ui, .5), P.pct(t.ui, .9)],
         longPerMin: Math.round(t.long / (t.ms / 60000) * 10) / 10, stallPerMin: Math.round(t.stall / (t.ms / 60000) * 10) / 10, waitPct: Math.round(t.wait / t.ms * 1000) / 10,
         unitsAvg: t.nU ? Math.round(t.sumU / t.nU) : 0, unitsMax: t.maxU, bands: t.band.map((b, i) => b.n > 60 ? { from: P.BANDS[i], fps: Math.round(b.n / (b.ms / 1000)), min: Math.round(b.ms / 6000) / 10 } : null).filter(Boolean),
-        cache: t.cache, notes: t.notes, fpsMid: fps(t.gap) }, t.info, extra || {}); };
+        cache: t.cache, notes: t.notes, stalls: t.stalls, stallBy: t.stallBy, fpsMid: fps(t.gap) }, t.info, extra || {}); };
     return t; };
 
   // 최근 기록 묶기: 지금 버전·지금 설정과 같은 판 중 최근 RECENT판(게임 시간 가중)
@@ -9969,6 +9988,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
       L.push(`프레임 상위 10% ${m.gap90}ms · 계산 ${m.sim90}ms(중앙 ${m.sim50}) · 그리기 ${m.draw90}ms(중앙 ${m.draw50}) · 화면 정보 ${m.ui90}ms · 그 밖 ${m.other90}ms · 그림 저장소 적중 ${m.hit ?? '-'}% · 최대 유닛 ${m.unitsMax}${m.duo ? ` · 상대 기다림 ${m.waitPct}%` : ''}`);
       if (m.bands.length) L.push('유닛 수별 fps: ' + m.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · ')); }
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
+    if (rs.length) L.push(...extraLines(rs[rs.length - 1]).map(x => '마지막 판 ' + x));
     L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
 
@@ -9984,6 +10004,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
     L.push(`유닛 평균 ${r.unitsAvg} · 최대 ${r.unitsMax}${r.cache ? ` · 그림 저장소 적중 ${Math.round(r.cache.hit * 100)}% ${r.cache.mb}MB` : ''}${r.duo ? ` · 둘이 하기 · 상대 기다림 ${r.waitPct}%` : ''}`);
     if (r.bands && r.bands.length) L.push('유닛 수별 fps: ' + r.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · '));
     if (r.notes && r.notes.length) L.push('메모: ' + r.notes.join(', '));
+    L.push(...extraLines(r));
     L.push('권고(이 한 판 기준):'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     return L.join('\n'); };
   // items: [{ title, text }] → 붙여 넣을 한 글. 머리에 건수·보낸 기기·메모
@@ -10189,7 +10210,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },
@@ -10202,6 +10223,9 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
       req: o => call('/v1/req', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId(), prof: store.get('name') || '' }, o)),
       reqCancel: id => call('/v1/req/cancel', { devId: sync.dev, id }),
       adminGet: pw => call('/v1/admin/get', { pw }),
+      // 성능 기록 자동 전송(v7): 개발자 기기가 접속 중일 때만 보낸다. 개발자 기기는 암호로 받아 본다
+      perfUp: records => call('/v1/perf', { devId: sync.dev, records }),
+      adminPerf: pw => call('/v1/admin/perf', { pw }),
       // 부모님 암호(v6): 아이 기기는 맞는지만 묻고(암호는 기기에 저장하지 않는다), 개발자 모드 기기가 정한다(빈 값 = 지움)
       parentProbe: () => call('/v1/parent/check', { probe: 1 }),
       parentCheck: pw => call('/v1/parent/check', { pw }),
@@ -10296,7 +10320,12 @@ RTS.mount = function (root, opts = {}) {
   const nlogAgo = t => t ? ((performance.now() - t) / 1000).toFixed(1) + '초 전' : '없음';
   const app = { G: null, team: -1, sel: [], groups: {}, mode: null, menu: 'main', box: null, frame: 0, speed: 1, paused: false, demo: true, mouse: { x: 0, y: 0, wx: 0, wy: 0, inside: false }, boxTouch: false, cfg: JSON.parse(store.get('cfg') || 'null') || { faction: 'pioneers', map: 'ridge', difficulty: 'normal' }, settings: Object.assign(RTS.defaultSettings(), JSON.parse(store.get('settings') || '{}')) };
   app.store = store; app.saveSettings = () => store.set('settings', JSON.stringify(app.settings));
-  if (!store.get('lowChecked')) { store.set('lowChecked', '1'); if (RTS.lowSpecGuess && RTS.lowSpecGuess()) { app.settings.lowSpec = true; app.saveSettings(); app.lowAutoMsg = '느린 기기로 판단해 저사양 모드를 켰습니다. 설정에서 끌 수 있습니다'; } } // 처음 한 번 기기 성능 추정
+  // ── 그래픽 단계(2026-12-21): 새 기기는 성능 추정으로 1 또는 5에서 시작하고 '자동 감지'가 조절한다. GPU·계산 측정값은 한 번 재서 남긴다(성능 기록용)
+  { let D = null, had = {}; try { D = JSON.parse(store.get('devInfo') || 'null'); had = JSON.parse(store.get('settings') || '{}'); } catch (e) {}
+    if (!D) { const slow = !!(RTS.lowSpecGuess && RTS.lowSpecGuess()); D = { slow, gpu: RTS.gpuName || '', cpu: RTS.cpuBench || 0 }; store.set('devInfo', JSON.stringify(D)); } else { RTS.gpuName = D.gpu; RTS.cpuBench = D.cpu; }
+    if (had.gfx === undefined) { app.settings.gfx = had.lowSpec || D.slow ? 1 : 5; if (app.settings.gfx === 1) app.lowAutoMsg = '느린 기기로 판단해 그래픽 1단계(최저사양)로 시작합니다. 설정에서 바꿀 수 있습니다'; }
+    if (store.get('gfxVer') !== RTS.BUILD) { app.settings.gfxCap = 5; store.set('gfxVer', RTS.BUILD); } // 새 버전이면 올려 보기를 다시 허용
+    RTS.gfxApply(app.settings); app.saveSettings(); }
   const R = app.R = RTS.Renderer(view, app), cam = R.cam;
   // 내 입력: 혼자 할 때는 바로 큐에, 둘이 할 때는 lockstep을 거쳐 두 기기에 같은 턴에 들어간다
   const send = c => { if (!app.G) return; if (app.net && (app.net.L || app.net.match)) { if (app.net.L) app.net.L.local(c); } else RTS.command(app.G, app.team, c); };
@@ -10345,8 +10374,9 @@ RTS.mount = function (root, opts = {}) {
     for (let i = 0; i < 20 * 100; i++) RTS.step(G); // 메뉴 뒤 배경이 이미 진행 중인 기지가 되도록 미리 돌린다
     bind(G); cam.z = 1; root.querySelector('.k-game').classList.add('demo'); layout(); const base = G.ents.find(e => e.team === 0 && RTS.defOf(e).dropoff) || { x: G.w / 2, y: G.h / 2 }; centerOn(base.x - (view.width > 900 ? 5 : 0), base.y); }
   app.start = function (cfg) { gameCount(); Object.assign(app.cfg, cfg || {}); const f = Object.keys(RTS.defs.factions).filter(x => x !== app.cfg.faction), foe = RTS.defs.factions[app.cfg.foe] ? app.cfg.foe : f[Math.floor(Math.random() * f.length)]; /* 상대 AI 진영: 고른 진영(같은 진영도 됨), 무작위면 남은 진영 중 */ app.demo = false; app.team = 0; app.speed = 1; app.paused = false;
-    const G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: app.settings, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
-    showGame(G); fogWarn(G); };
+    const set = RTS.econSettings(app.settings, 'random'), G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: set, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
+    showGame(G); fogWarn(G); if (!app.settings.econOn) notice(econText(set), 'ok', 7000); };
+  const econText = o => `이번 판 경제(무작위): 뉴스 ${o.newsEvery}초 · 주가 변동 ${o.volatility}% · 배당 ${o.divRate}% · 인수 ${o.control}주 · 전투 타격 ${o.warScale}% · 함락 충격 ${o.hqScale}%`;
   // 전장의 안개 설정이 꺼져 있으면 맵 전체가 보인다. 막지는 않고 알리기만 한다(왕초보 난이도·핸디캡 맵 공개는 의도된 것이라 제외).
   const FOG_OFF_MSG = host => '전장의 안개가 꺼져 있어 맵 전체가 보입니다. ' + (host ? '설정 → 게임 → 전장의 안개에서 켜면 다음 판부터 적용됩니다.' : '방장 기기의 설정 → 게임 → 전장의 안개에서 켤 수 있습니다.');
   function fogWarn(G) { if (G && G.cfg && G.cfg.fog === false) notice(FOG_OFF_MSG(!app.net || app.net.role === 'host'), 'warn', 9000); }
@@ -10784,13 +10814,18 @@ RTS.mount = function (root, opts = {}) {
   // ── 설정 메뉴: RTS.SETTINGS를 읽어 자동 생성한다. 게임 중에는 일시정지되고 바로 적용된다 ──
   const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.dg && app.dg.live()) || !!(app.bk && app.bk.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
   const fmtSet = (s, v) => s.type === 'toggle' ? (v ? '켬' : '끔') : s.labels ? s.labels[v - s.min] : s.zero && v === 0 ? s.zero : v + (s.unit || '');
-  function setValue(s, v) { app.settings[s.id] = v; store.set('settings', JSON.stringify(app.settings)); if (s.id === 'music') applyMusic(); if (s.id === 'voiceVol') $('k-voiceout').volume = v / 100; if (liveGame() && !app.net && !s.client && !s.startOnly) RTS.cfg(app.G)[s.id] = v; }
-  function renderSettings() { const el = $('k-set'), live = liveGame(), src = id => live && !RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === id).client ? (RTS.cfg(app.G)[id] ?? app.settings[id]) : app.settings[id];
-    el.innerHTML = `<div class="s-panel"><div class="s-head"><h2>설정</h2><button id="s-close">닫기</button></div><p class="s-note">${live && app.net ? '둘이 대전 중에는 게임 규칙을 바꿀 수 없습니다. 화면과 소리만 바꿀 수 있고, 게임은 계속 진행됩니다.' : live ? '게임이 멈춰 있습니다. 바꾼 값은 이번 판에 바로 적용되며, 새 게임 전용 항목은 다음 판부터 적용됩니다.' : '여기서 고른 값은 이 브라우저에 저장되고 나와 AI에게 똑같이 적용됩니다.'}</p><div class="s-presets"><span>묶음 설정</span>${Object.keys(RTS.PRESETS).map(k => `<button data-preset="${k}">${k}</button>`).join('')}</div>` +
-      RTS.SETTINGS.map(g => `<section${g.parent ? ' class="s-parent"' : ''}><h3>${g.group}${g.parent ? (app.parentOK ? ' <small>· 잠금 풀림</small>' : ' <small>· 잠김</small>') : ''}</h3>${g.note ? `<p class="s-note">${g.note}</p>` : ''}${g.parent ? parentBar() : ''}${g.items.map(s => { const locked = s.parent && !app.parentOK, off = locked || (live && (s.startOnly || (app.net && !s.client))), v = src(s.id), id = 's-' + s.id;
-        return `<div class="s-row${off ? ' off' : ''}"><label for="${id}"><b>${s.label}</b>${s.desc ? `<small>${s.desc}</small>` : ''}${off && !locked ? '<small>다음 판부터 적용</small>' : ''}</label>` + (s.type === 'toggle' ? `<input type="checkbox" id="${id}" data-s="${s.id}" ${v ? 'checked' : ''} ${off ? 'disabled' : ''}>` : `<input type="range" id="${id}" data-s="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" ${off ? 'disabled' : ''}>`) + `<output id="${id}-v">${fmtSet(s, v)}</output></div>`; }).join('')}</section>`).join('') + perfHTML() + `<div class="s-foot"><button id="s-reset">기본값으로 되돌리기</button></div></div>`;
-    el.querySelectorAll('[data-s]').forEach(i => { const s = RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === i.dataset.s); i.oninput = () => { const v = s.type === 'toggle' ? i.checked : +i.value; setValue(s, v); $('s-' + s.id + '-v').textContent = fmtSet(s, v); }; });
-    el.querySelectorAll('[data-preset]').forEach(b => { if (live && app.net) b.disabled = true; b.onclick = () => applySettings(Object.assign(RTS.defaultSettings(), RTS.PRESETS[b.dataset.preset]), true); });
+  const ECON_KEYS = () => ['newsEvery', 'volatility', 'divRate', 'control', 'warScale', 'hqScale', ...RTS.ECON.map(x => x.id)], allItems = () => RTS.SETTINGS.flatMap(g => g.items);
+  function setValue(s, v) { app.settings[s.id] = v;
+    if (s.id === 'gfx') { app.settings.gfxAuto = false; RTS.gfxApply(app.settings); } if (s.id === 'gfxAuto' && v) app.settings.gfxCap = 5;
+    store.set('settings', JSON.stringify(app.settings)); if (s.id === 'music') applyMusic(); if (s.id === 'voiceVol') $('k-voiceout').volume = v / 100;
+    if (liveGame() && !app.net && !s.client && !s.startOnly) { const cfg = RTS.cfg(app.G); if (!ECON_KEYS().includes(s.id)) cfg[s.id] = v; else if (app.settings.econOn) { const o = RTS.econSettings(app.settings, 'std'); for (const k of ECON_KEYS()) cfg[k] = o[k]; } } }
+  function renderSettings() { const el = $('k-set'), live = liveGame(), src = id => live && !allItems().find(x => x.id === id).client ? (RTS.cfg(app.G)[id] ?? app.settings[id]) : app.settings[id];
+    const groups = RTS.SETTINGS.filter(g => !g.parent || app.parentOK), shown = g => g.econ && !app.settings.econOn ? g.items.slice(0, 1) : g.items; // 보호자 묶음은 잠금을 풀었을 때만, 경제 세부는 '직접 하기'일 때만
+    el.innerHTML = `<div class="s-panel"><div class="s-head"><h2>설정</h2><button id="s-close">닫기</button></div><p class="s-note">${live && app.net ? '둘이 대전 중에는 게임 규칙을 바꿀 수 없습니다. 화면과 소리만 바꿀 수 있고, 게임은 계속 진행됩니다.' : live ? '게임이 멈춰 있습니다. 바꾼 값은 이번 판에 바로 적용되며, 새 게임 전용 항목은 다음 판부터 적용됩니다.' : '여기서 고른 값은 이 브라우저에 저장되고 나와 AI에게 똑같이 적용됩니다.'}</p>` +
+      groups.map(g => `<section${g.parent ? ' class="s-parent"' : ''}><h3>${g.group}${g.parent ? ' <small>· 잠금 풀림</small>' : ''}</h3>${g.note ? `<p class="s-note">${g.note}</p>` : ''}${g.parent ? parentBar() : ''}${shown(g).map(s => { const locked = s.parent && !app.parentOK, off = locked || (live && (s.startOnly || (app.net && !s.client))), v = src(s.id), id = 's-' + s.id;
+        return `<div class="s-row${off ? ' off' : ''}"><label for="${id}"><b>${s.label}</b>${s.desc ? `<small>${s.desc}</small>` : ''}${off && !locked ? '<small>다음 판부터 적용</small>' : ''}</label>` + (s.type === 'toggle' ? `<input type="checkbox" id="${id}" data-s="${s.id}" ${v ? 'checked' : ''} ${off ? 'disabled' : ''}>` : `<input type="range" id="${id}" data-s="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}" ${off ? 'disabled' : ''}>`) + `<output id="${id}-v">${fmtSet(s, v)}</output></div>` + (s.id === 'gfxAuto' && v && app.settings.gfx < 5 ? `<div class="k-go"><button id="s-gfxup">▲ 한 단계 올려 고정 (${app.settings.gfx + 1}단계)</button></div>` : ''); }).join('')}</section>`).join('') + perfHTML() + `<div class="s-foot">${app.parentOK ? '' : '<button id="s-unlock">🔒 보호자 설정 (놀이 시간·학습 미션)</button> '}<button id="s-reset">기본값으로 되돌리기</button></div></div>`;
+    el.querySelectorAll('[data-s]').forEach(i => { const s = RTS.SETTINGS.flatMap(g => g.items).find(x => x.id === i.dataset.s); i.oninput = () => { const v = s.type === 'toggle' ? i.checked : +i.value; setValue(s, v); $('s-' + s.id + '-v').textContent = fmtSet(s, v); if (s.id === 'econOn' || s.id === 'gfxAuto') renderSettings(); else if (s.id === 'gfx') { const c = $('s-gfxAuto'); if (c && c.checked) { c.checked = false; $('s-gfxAuto-v').textContent = '끔'; const u = el.querySelector('#s-gfxup'); if (u) u.parentNode.remove(); } } }; });
+    const up = el.querySelector('#s-gfxup'); if (up) up.onclick = () => { setValue(allItems().find(x => x.id === 'gfx'), app.settings.gfx + 1); renderSettings(); };
     perfBind(el);
     if (live && app.net) $('s-reset').disabled = true; $('s-reset').onclick = () => applySettings(RTS.defaultSettings(), false); $('s-close').onclick = toggleSettings;
     const un = el.querySelector('#s-unlock'); if (un) un.onclick = () => parentGate(() => { app.parentOK = true; renderSettings(); });
@@ -10893,7 +10928,7 @@ RTS.mount = function (root, opts = {}) {
     if (m.t === 'voice') { notice(m.on ? peerName() + ' 님이 마이크를 켰습니다' + (voice.stream ? '' : ' · 음성 켜기로 내 마이크도 켤 수 있습니다') : peerName() + ' 님이 마이크를 껐습니다', 'ok'); return; }
     if (m.t === 'bye') { nlog('상대가 나감(bye)'); if (N.match && app.G && !app.G.over) netAway('상대가 대전 화면을 나갔습니다'); else { N.conn = null; N.stage = N.role === 'host' ? 'host' : 'choose'; netStatus('상대가 나갔습니다.', true); } } }
   function netBegin() { const N = app.net; if (!gamesLeftNum()) { gamesBlock(() => netBegin()); return; } if (N.peerLeft === 0) { notice('상대 기기의 오늘 놀이 횟수가 끝났습니다. 상대 기기에서 부모님 미션으로 풀어야 합니다', 'warn'); return; } const lb = lobbyOf(); if (lb.camp) { const o = RTS.campGameOpts(lb.camp.id, lb.camp.level, 1 + Math.floor(Math.random() * 99999), app.settings, campLoad().carry, { duo: true, factions: lb.factions, names: lb.names }); netSend({ t: 'start', opts: o }); netStart(o, 0); return; }
-    const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: app.settings, factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
+    const opts = RTS.netGameOpts({ map: lb.map, seed: 1 + Math.floor(Math.random() * 99999), settings: RTS.econSettings(app.settings, lb.camp ? 'std' : 'random'), factions: lb.factions, names: lb.names, hc: lb.hc, coop: lb.coop, duel: lb.duel, enemy: lb.enemy, boost: lb.boost, level: lb.level });
     netSend({ t: 'start', opts }); netStart(opts, 0); }
   function netStart(opts, team) { const N = app.net, o = JSON.parse(JSON.stringify(opts)); // 두 기기가 똑같은 값으로 만들도록 방장도 같은 직렬화를 거친다
     app.demo = false; app.team = team; app.speed = 1; app.paused = false; N.waitMs = 0;
@@ -11287,8 +11322,8 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button><button data-px="k-moveopen">기기 옮기기</button>${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
-        ${devOn() ? '<p class="h-devon">🛠 개발자 모드 켜짐 — 모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p>' : ''}
-        <p class="h-ver">${esc($('k-ver').textContent)} <button class="h-dev" id="h-dev">${devOn() ? '🛠 개발자 모드 끄기' : '🛠 개발자 모드'}</button>${devOn() ? ` <button class="h-dev" id="h-perf">📋 성능 보고서</button> <button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button> <button class="h-dev" id="h-ppw">🔑 부모님 암호</button> <button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button>` : ''}</p></div>`;
+        <p class="h-ver">${esc($('k-ver').textContent)}${devOn() ? '' : ' <button class="h-dev" id="h-dev">🛠 개발자 모드</button>'}</p>
+        ${devOn() ? `<section class="h-devbox"><h3>🛠 개발자 모드 <small>켜짐</small></h3><p class="h-devon">모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. 놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다</p><div class="h-devbtns"><button class="h-dev" id="h-devs">📶 접속 기기</button><button class="h-dev" id="h-perf">📋 성능 보고서${perfNew ? ' (' + perfNew + ')' : ''}</button><button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button><button class="h-dev" id="h-ppw">🔑 부모님 암호</button><button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button><button class="h-dev" id="h-dev">개발자 모드 끄기</button></div></section>` : ''}</div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
@@ -11299,6 +11334,7 @@ RTS.mount = function (root, opts = {}) {
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
+    const dvb = el.querySelector('#h-devs'); if (dvb) dvb.onclick = () => { unlock(); devListOpen(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
     const svb = el.querySelector('#h-svc'); if (svb) svb.onclick = () => { unlock(); svcAdmin(); };
     const ppb = el.querySelector('#h-ppw'); if (ppb) ppb.onclick = () => { unlock(); parentPwOpen(); };
@@ -11339,8 +11375,9 @@ RTS.mount = function (root, opts = {}) {
       if (first) { if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.dg) app.dg.stop(); if (app.bk) app.bk.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
+  let perfNew = 0;
   async function svcRun(manual) { if (svcBusy) return; svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
-    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
+    try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, perfSeen: +store.get('perfSrvSeen') || 0, visit: svcVisit ? undefined : 1 }); } finally { svcBusy = false; }
     if (d.net) svcVisit = true; statShow(d.stats);
     if (d.net) { cmdAck = cmdAck.filter(x => !ack.includes(x)); remoteAfter(d); }
     svcApply(d); if (manual && d.stop) notice('아직 열리지 않았어요', 'warn'); return d; }
@@ -11354,8 +11391,10 @@ RTS.mount = function (root, opts = {}) {
     const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
-  const remoteState = () => { try { const g = gamesLoad(); return { rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
+  const remoteState = () => { try { const g = gamesLoad(); return { v: RTS.BUILD, m: RTS.PERF.device().model, g: app.settings.gfx, rest: play.restUntil || 0, why: play.why || '', ok: play.restUntil && Date.now() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: app.settings.playLimit ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
   function remoteAfter(d) {
+    app.devOnline = !!d.devOnline; if (app.devOnline) perfUpload();
+    if (devOn() && (d.perfNew || 0) !== perfNew) { if (d.perfNew > perfNew) notice(`📋 새 성능 기록 ${d.perfNew}건 — '성능 보고서 → 서버에서 받기'`, 'ok', 7000); perfNew = d.perfNew || 0; if (!liveGame()) renderMenu(); }
     if (devOn() && d.devOwn === false) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice(`다른 기기${d.ownerName ? '(' + d.ownerName + ')' : ''}에서 개발자 모드를 켜 이 기기의 개발자 모드가 꺼졌습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); }
     const done = cmdDone();
     for (const c of d.cmds || []) { if (!done.includes(c.id)) { remoteExec(c); done.push(c.id); } if (!cmdAck.includes(c.id)) cmdAck.push(c.id); }
@@ -11425,6 +11464,13 @@ RTS.mount = function (root, opts = {}) {
     Q('sv-all').onclick = () => { read(); S.stop = !S.stop; save(); }; Q('sv-save').onclick = save;
     Q('sv-add').onclick = () => { read(); const id = Q('sv-addid').value.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(id)) { Q('sv-err').textContent = '아이디는 영문 소문자·숫자·한글·_- 2~16자'; return; } S.ids[id] = { msg: '' }; svcAdminDraw(S, r); }; }
   // 원격 보호자 화면(개발자 기기): 기다리는 요청 승인·거절, 기기마다 쉬는 시간 끝내기·10분 더·놀이 횟수 풀기
+  // 접속 기기 목록(개발자 모드): 지금 접속(200초 안) · 최근 7일
+  function devListOpen() { adminAsk(async () => { moveBox('<b>📶 접속 기기</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
+    if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>📶 접속 기기</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; }
+    const now = r.now || Date.now(), me = app.sync.dev, card = d => { const st = d.st || {}; return `<div class="rm-card"><b>${esc(st.prof || '(프로필 이름 없음)')}${d.dev === me ? ' (이 기기)' : ''}</b> <small>${esc(ago(d.at))}</small><p>${esc(d.name || d.dev)}${st.m ? ' · ' + esc(st.m) : ''}${d.acct ? ' · ☁ ' + esc(d.acct) : ''}${d.np ? ` · 프로필 ${d.np}개` : ''}<br>버전 ${esc(st.v || '?')}${st.v && st.v !== RTS.BUILD ? ' (다름)' : ''}${st.g ? ` · 그래픽 ${st.g}단계` : ''}${st.game ? ' · 게임 중' : ''}</p></div>`; };
+    const on = (r.devs || []).filter(d => now - d.at < 200e3), rest = (r.devs || []).filter(d => now - d.at >= 200e3 && now - d.at < 7 * 86400e3);
+    moveBox(`<div id="rm-box"><b>📶 접속 기기</b><h3 class="sv-h">지금 접속 ${on.length}대</h3>${on.map(card).join('') || '<p class="k-small">없습니다.</p>'}<h3 class="sv-h">최근 7일 ${rest.length}대</h3>${rest.map(card).join('') || '<p class="k-small">없습니다.</p>'}<div class="k-go"><button id="dl-re">새로고침</button></div></div>`);
+    Q('dl-re').onclick = () => devListOpen(); }); }
   function remoteOpen() { adminAsk(async () => { moveBox('<b>📱 원격 보호자</b><p class="k-small">불러오는 중…</p>'); const r = await app.svc.adminGet(adminPw);
     if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>📱 원격 보호자</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; } remoteDraw(r); }); }
   const stText = st => { if (!st) return ''; const now = Date.now(), L = []; if (st.prof) L.push('👤 ' + st.prof);
@@ -11619,7 +11665,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
-    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, app.settings, p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
+    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, M.players === 2 ? { factions: [p.fac] } : {}));
     if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
@@ -12096,32 +12142,48 @@ RTS.mount = function (root, opts = {}) {
   if (!RTS.step.__perf) { const st0 = RTS.step; RTS.step = function () { const t0 = performance.now(); try { return st0.apply(this, arguments); } finally { PERF.simAcc += performance.now() - t0; } }; RTS.step.__perf = true; }
   const perfSet = () => Object.fromEntries(PERF.SET_KEYS.map(k => [k, app.settings[k] !== false && (k !== 'lowSpec' || !!app.settings.lowSpec)]));
   const perfList = () => { try { return JSON.parse(store.get('perf') || '[]'); } catch (e) { return []; } };
-  function perfStart(G) { const U = R.ucache; perfT = PERF.Tracker({ ver: RTS.BUILD, set: perfSet(), what: G.camp ? '캠페인 ' + G.camp.id : app.net ? (G.coop ? '둘이 협동' : '둘이 대전') : '혼자 하기', map: G.mapId, duo: !!app.net, dev: PERF.device() });
-    perfT.G = G; perfT.setKey = JSON.stringify(perfT.info.set); perfT.h0 = U.hits; perfT.m0 = U.miss; perfU = -1; }
-  function perfCommit() { const T = perfT; perfT = null; if (!T) return; const U = R.ucache, h = U.hits - T.h0, m = U.miss - T.m0; T.cache = { hit: h + m ? Math.round(h / (h + m) * 1000) / 1000 : 1, mb: Math.round(U.px * 4 / 1e6) };
-    if (R.gl === false && app.settings.gl !== false && !app.settings.lowSpec) T.note('WebGL 꺼짐'); const rec = T.record(); if (!rec) return;
+  function perfStart(G) { const U = R.ucache; perfT = PERF.Tracker({ ver: RTS.BUILD, set: perfSet(), what: G.camp ? '캠페인 ' + G.camp.id : app.net ? (G.coop ? '둘이 협동' : '둘이 대전') : '혼자 하기', map: G.mapId, duo: !!app.net, dev: PERF.device(), gfx: app.settings.gfx, auto: !!app.settings.gfxAuto, canvas: view.width + '×' + view.height, netType: (navigator.connection && navigator.connection.effectiveType) || '', diff: G.camp ? '' : app.cfg.difficulty, faction: G.teams[app.team] ? G.teams[app.team].faction : '', seed: G.seed, econ: (c => `뉴스 ${c.newsEvery} 변동 ${c.volatility} 배당 ${c.divRate} 인수 ${c.control} 타격 ${c.warScale} 함락 ${c.hqScale}`)(RTS.cfg(G)) });
+    perfT.G = G; perfT.setKey = JSON.stringify(perfT.info.set); perfT.h0 = U.hits; perfT.m0 = U.miss; perfT.lt0 = longT.slice(); perfT.e0 = errN; perfT.entsMax = 0; perfT.fxMax = 0; perfU = -1; }
+  // 자동 감지: 게임 중 20초마다 프레임을 보고 낮으면 한 단계 내린다(올리기는 판이 끝난 뒤). 지형을 굽는 동안과 판 시작 10초는 세지 않는다
+  let gw = { G: null, skip: 0, ms: 0, n: 0, sim: 0, draw: 0 }, work = null, autoMs = 0, missPrev = 0, longT = [0, 0], errN = 0, errLast = '';
+  try { if (typeof PerformanceObserver !== 'undefined') new PerformanceObserver(l => { for (const e of l.getEntries()) { longT[0]++; longT[1] += Math.round(e.duration); } }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  function gfxAuto(stat, when) { if (!app.settings.gfxAuto) return; const r = RTS.gfxAutoStep(app.settings, stat, when); if (!r) return; const down = r.gfx < app.settings.gfx; Object.assign(app.settings, r); RTS.gfxApply(app.settings); app.saveSettings();
+    notice(`${down ? '프레임이 낮아' : '여유가 있어'} 그래픽을 ${r.gfx}단계로 ${down ? '낮췄습니다' : '올렸습니다'}(자동 감지)`, 'ok', 6000); }
+  function gfxWatch(G, gap, sim, draw) { if (gw.G !== G) gw = { G, skip: 10000, ms: 0, n: 0, sim: 0, draw: 0 }; if (gap > 1000 || (R.terrainState && R.terrainState().busy)) return; if (gw.skip > 0) { gw.skip -= gap; return; }
+    gw.ms += gap; gw.n++; gw.sim += sim; gw.draw += draw; if (gw.ms < 20000) return; const simAvg = gw.sim / gw.n, stat = { fps: gw.n / gw.ms * 1000, simBound: simAvg >= 8 && simAvg > gw.draw / gw.n }; gw.ms = gw.n = gw.sim = gw.draw = 0; gfxAuto(stat, 'live'); }
+  function perfCommit(keepGfx) { const T = perfT; perfT = null; if (!T) return; const U = R.ucache, h = U.hits - T.h0, m = U.miss - T.m0; T.cache = { hit: h + m ? Math.round(h / (h + m) * 1000) / 1000 : 1, mb: Math.round(U.px * 4 / 1e6) };
+    if (R.gl === false && app.settings.gl !== false && !app.settings.lowSpec) T.note('WebGL 꺼짐'); const rec = T.record({ entsMax: T.entsMax, fxMax: T.fxMax, heap: T.heap || 0, longTasks: [longT[0] - T.lt0[0], longT[1] - T.lt0[1]], errs: errN - T.e0, errLast: errN > T.e0 ? errLast : '' }); if (!rec) return;
     const L = perfList(); L.push(rec); while (L.length > PERF.GAMES) L.shift(); store.set('perf', JSON.stringify(L)); if (app.net) setTimeout(perfPeerSend, 500); // 둘이 하기: 판이 끝나면 상대 기기에 보고서를 보낸다
+    if (app.devOnline) perfUpload(); if (!keepGfx) gfxAuto({ fps: rec.fps, fpsLow: rec.fpsLow, simBound: rec.sim[1] >= 10 && rec.sim[1] > rec.draw[1] }, 'end');
     const adv = PERF.advise(PERF.merge(PERF.pick(L, perfSet(), RTS.BUILD)), perfSet()).filter(a => a.kind === 'set' || a.kind === 'dev' || a.kind === 'tip'), seen = store.get('perfSeen') || '', ids = adv.map(a => a.id).join(',');
     if (adv.length && ids !== seen) { store.set('perfSeen', ids); setTimeout(() => notice('성능 권고가 있습니다 · 설정 → 성능 기록에서 확인하세요', 'ok', 9000), 1500); } }
-  function perfFrame(G, gap, sim, draw, loopMs) { if (perfT && (perfT.G !== G || app.demo || G.over)) perfCommit(); if (app.demo || G.over || app.paused || app.setOpen || document.visibilityState !== 'visible') return;
-    if (!perfT) perfStart(G); if (app.frame % 60 === 0 && JSON.stringify(perfSet()) !== perfT.setKey) { perfCommit(); perfStart(G); } // 화면 설정을 바꾸면 새 기록으로
+  function perfFrame(G, gap, sim, draw, loopMs) { const last = work, miss = R.ucache.miss; work = { sim, draw, loop: loopMs, auto: autoMs, terrain: R.terrainSlice || 0, miss: miss - missPrev }; autoMs = 0; R.terrainSlice = 0; missPrev = miss;
+    if (perfT && (perfT.G !== G || app.demo || G.over)) perfCommit(); if (app.demo || G.over || app.paused || app.setOpen || document.visibilityState !== 'visible') { work = null; return; }
+    if (!perfT) perfStart(G); if (app.frame % 60 === 0 && JSON.stringify(perfSet()) !== perfT.setKey) { perfCommit(true); perfStart(G); } // 화면 설정을 바꾸면 새 기록으로
     if (app.frame % 30 === 0 || perfU < 0) { let n = 0; for (const e of G.ents) if (!e.dead && e.team >= 0 && RTS.defOf(e).kind === 'unit') n++; perfU = n; }
-    perfT.frame(gap, sim, draw, perfU, !!(app.net && app.net.waitMs > 0), loopMs); }
+    if (app.frame % 120 === 0) { perfT.entsMax = Math.max(perfT.entsMax, G.ents.length); perfT.fxMax = Math.max(perfT.fxMax, (R.fx || []).length); const m = performance.memory; if (m) perfT.heap = Math.max(perfT.heap || 0, Math.round(m.usedJSHeapSize / 1e6)); }
+    perfT.frame(gap, sim, draw, perfU, !!(app.net && app.net.waitMs > 0), loopMs, last); gfxWatch(G, gap, sim, draw); }
   app.perfCommit = perfCommit;
   function perfHTML() { const L = perfList(), set = perfSet(), m = PERF.merge(PERF.pick(L, set, RTS.BUILD)), adv = PERF.advise(m, set), tag = { ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '모으는 중' };
     const rows = L.slice(-5).reverse().map(r => `<tr><td>${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.what || '')}</td><td>${r.min}분</td><td>${r.fps}<small>/${r.fpsLow}</small></td><td>${r.sim[1]}</td><td>${r.draw[1]}</td><td>${r.unitsMax}</td></tr>`).join('');
-    return `<section id="s-perf"><h3>성능 기록</h3><p class="s-note">게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. 자동으로 바꾸지 않으니 권고를 보고 <b>적용</b>을 누르세요. <b>보고서 보내기</b>로 카카오톡·Claude 앱 등에 보내 개발자(Claude)에게 붙여 넣으세요. 둘이 하기로 연결된 기기끼리는 보고서를 서로 주고받아, 어느 기기에서 보내도 두 기기 보고서가 함께 갑니다.</p>`
+    return `<section id="s-perf"${devOn() ? ' class="s-parent"' : ''}><details${app.perfOpen ? ' open' : ''}><summary>성능 기록${devOn() ? ' · 개발자' : ''}</summary><p class="s-note">개발자 기기가 접속해 있으면 판 기록(기기·프로필 이름 포함)을 자동으로 보냅니다. 게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. '자동 감지'를 끈 경우에는 권고의 <b>적용</b>을 누를 수 있습니다. <b>보고서 보내기</b>로 카카오톡·Claude 앱 등에 보내 개발자(Claude)에게 붙여 넣으세요. 둘이 하기로 연결된 기기끼리는 보고서를 서로 주고받아, 어느 기기에서 보내도 두 기기 보고서가 함께 갑니다.</p>`
       + (m ? `<p class="s-note">묶은 기록 ${m.games}판 ${m.min}분 · 평균 <b>${m.fps}fps</b> · 느린 순간(하위 10%) ${m.fpsLow}fps · 계산 ${m.sim90}ms · 그리기 ${m.draw90}ms(상위 10%, 60fps 예산 16.7ms)</p>` : '')
-      + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
+      + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set && !app.settings.gfxAuto ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
       + (rows ? `<table class="k-small" style="width:100%;margin:6px 0;text-align:right"><tr><th style="text-align:left">시각</th><th>방식</th><th>시간</th><th>fps/하위</th><th>계산</th><th>그리기</th><th>유닛</th></tr>${rows}</table>` : '<p class="s-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>')
       + perfPeerHTML()
       + `<div class="s-row"><label>보고서 메모(선택)<small>언제·어디서 느렸는지 적으면 분석에 도움이 됩니다.</small></label><input id="s-perfmemo" type="text" maxlength="300" placeholder="예: 최종장 보스 나올 때 끊김" style="flex:1;min-width:10em"></div>`
-      + `<div class="k-go"><button id="s-perfshare">보고서 보내기</button><button id="s-perfclear">기록 지우기</button></div></section>`; }
+      + `<div class="k-go"><button id="s-perfshare">보고서 보내기</button><button id="s-perfclear">기록 지우기</button></div></details></section>`; }
   // ── 보고서 보내기·주고받기: 둘이 하기로 연결되면 두 기기가 서로 성능 보고서를 보낸다(대기실 연결 때, 대전 판이 끝날 때). 받은 보고서는 kjh-rts:perfPeer(기기마다 최신 1개, 최대 6기기).
   //    '보고서 보내기'는 이 기기 보고서 + 받은 보고서를 안드로이드 공유 창(카카오톡·Claude 앱 등)으로 보낸다. 공유 창이 없으면 복사한다.
   const PEER_MAX = 4000; // 한 메시지 글자 수(PeerJS JSON 메시지 16,300바이트 제한, 한글 3바이트)
   const perfPeers = () => { try { const a = JSON.parse(store.get('perfPeer') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const perfMine = () => PERF.report(perfList(), perfSet(), RTS.BUILD, PERF.device());
+  // ── 자동 전송(2026-12-21): 개발자 기기가 접속 중일 때 아직 안 보낸 판 기록을 서버로(한 번에 5건) ──
+  let upBusy = false;
+  async function perfUpload() { if (upBusy || devOn()) return; const from = +store.get('perfUp') || 0, send = perfList().filter(r => r.at > from).slice(0, 5); if (!send.length) return; upBusy = true;
+    try { const r = await app.svc.perfUp(send.map(x => Object.assign({ name: (store.get('name') || '') + ' · ' + app.sync.devName() }, x))); if (r.status === 'ok' && !r.offline) store.set('perfUp', String(send[send.length - 1].at)); } finally { upBusy = false; } }
+  let srvPerf = []; // 개발자 모드: 서버에서 받은 자동 기록
+  async function perfFetch() { const r = await app.svc.adminPerf(adminPw); if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; notice(adminErr(r), 'warn'); return false; } srvPerf = r.list || []; store.set('perfSrvSeen', String(r.now || Date.now())); perfNew = 0; return true; }
   function perfPeerSend() { if (!app.net || !app.net.conn || !app.net.conn.open || !perfList().length) return; const d = PERF.device();
     netSend({ t: 'perf', name: myName(), dev: d.model || '', ver: RTS.BUILD, at: Date.now(), text: perfMine().slice(0, PEER_MAX) }); }
   function perfPeerRecv(m) { const r = { name: String(m.name || '상대').slice(0, 12), dev: String(m.dev || '').slice(0, 40), ver: String(m.ver || '').slice(0, 12), at: +m.at || Date.now(), got: Date.now(), text: String(m.text || '').slice(0, PEER_MAX) };
@@ -12134,8 +12196,9 @@ RTS.mount = function (root, opts = {}) {
     const text = parts.join('\n\n────────\n\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('보고서를 복사했습니다', 'ok'), () => notice('보내지 못했습니다. 화면을 찍어 주세요', 'warn'));
     if (navigator.share) return navigator.share({ title: '커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
     return copy(); }
-  function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), items = RTS.SETTINGS.flatMap(g => g.items);
-    el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf]; for (const [k, v] of Object.entries(a.set)) { const s = items.find(x => x.id === k); if (s) setValue(s, v); } notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
+  function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), gfx = allItems().find(x => x.id === 'gfx');
+    el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf].set; setValue(gfx, a.depth === false || a.liveParts === false ? 1 : a.lowSpec ? 2 : 3); notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
+    const dt = el.querySelector('#s-perf details'); if (dt) dt.ontoggle = () => { app.perfOpen = dt.open; };
     const sh = el.querySelector('#s-perfshare'); if (sh) sh.onclick = () => { const mi = el.querySelector('#s-perfmemo'); perfShare(mi ? mi.value.trim() : ''); };
     const cl = el.querySelector('#s-perfclear'); if (cl) cl.onclick = () => { store.del('perf'); store.del('perfSeen'); renderSettings(); }; }
   // ── 개발자 모드 → 📋 성능 보고서(2026-12): 종합·한 판 기록·받은 기록을 목록으로 보고, 하나씩 또는 골라서 한꺼번에 Claude 앱 등으로 보낸다 ──
@@ -12147,6 +12210,7 @@ RTS.mount = function (root, opts = {}) {
     if (L.length) out.push({ key: '', kind: '종합', title: `이 기기 종합 · ${me}`, sub: `지금 버전·설정과 같은 최근 ${PERF.RECENT}판 묶음 + 권고`, text: perfMine() });
     for (const r of L.slice().reverse()) out.push({ key: 'g' + r.at, kind: '한 판', title: `${new Date(r.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${r.what || '?'} · ${r.min}분`,
       sub: `${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim[1]} · 그리기 ${r.draw[1]}ms · 유닛 최대 ${r.unitsMax}${r.ver !== RTS.BUILD ? ` · 예전 버전 ${r.ver}` : ''}`, text: `[이 기기 · ${me}]\n` + PERF.one(r, RTS.BUILD) });
+    for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
     for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
     return out; }
   function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
@@ -12169,6 +12233,7 @@ RTS.mount = function (root, opts = {}) {
           <div class="pl-act"><button data-pv="${i}">보기</button><button class="k-primary" data-ps="${i}">보내기</button></div></div>`).join('')
         : '<p class="pl-note">아직 기록이 없습니다. 30초 이상 한 게임부터 남습니다.</p>'}
         <input class="pl-memo" type="text" maxlength="300" placeholder="메모(선택) 예: 아들 A7 Lite, 최종장에서 끊김">
+        <div class="k-go pl-go"><button data-pa="srv">서버에서 받기 (자동 전송분)</button></div>
         <div class="k-go pl-go"><button data-pa="new">안 보낸 것만</button><button data-pa="all">전체</button><button data-pa="none">선택 해제</button></div>
         <div class="k-go pl-go"><button class="k-primary" data-pa="send" ${n ? '' : 'disabled'}>한꺼번에 보내기 (${n})</button><button data-pa="save" ${n ? '' : 'disabled'}>파일 저장</button><button data-pa="close">닫기</button></div></div>`;
       const memo = () => { const m = box.querySelector('.pl-memo'); return m ? m.value.trim() : ''; };
@@ -12179,12 +12244,13 @@ RTS.mount = function (root, opts = {}) {
       const chosen = () => items.filter(it => pick.has(it.key || 'sum')), bundle = () => { const m = memo(); return PERF.bundle(chosen(), `보낸 기기: ${myName()} · ${PERF.device().model || '?'} · 지금 버전 ${RTS.BUILD}${m ? `\n메모: ${m}` : ''}`); };
       box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa, m = memo();
         if (a === 'close') return box.remove();
+        if (a === 'srv') return adminAsk(async () => { if (await perfFetch()) { for (const x of srvPerf) { const k = 's' + x.dev + x.at; if (!perfSent()[k]) pick.add(k); } draw(); notice(`자동 전송 기록 ${srvPerf.length}건`, 'ok'); renderMenu(); } });
         if (a === 'send') return perfSend('커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
         if (a === 'save') { perfSave(bundle()); perfMark(chosen().map(it => it.key)); return draw(); }
         pick.clear(); if (a === 'all') items.forEach(it => pick.add(it.key || 'sum')); if (a === 'new') items.forEach(it => { if (it.key && !S[it.key]) pick.add(it.key); }); draw(); box.querySelector('.pl-memo').value = m; }); };
     draw(); }
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) autoSave(); if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
+  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); autoMs = performance.now() - s0; } if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }
@@ -12203,7 +12269,7 @@ RTS.mount = function (root, opts = {}) {
     const simMs = PERF.simAcc; PERF.simAcc = 0; const d0 = performance.now(); R.draw(Math.min(1, acc / (1000 / RTS.HZ))); const drawMs = performance.now() - d0; if (R.terrainState && app.frame % 30 === 0) { const ts = R.terrainState(); if (ts.busy && app.terrainNote !== G && !LQ.el) { app.terrainNote = G; notice('지형을 그리는 중입니다. 잠시 거친 바닥으로 보이고 화면이 조금 끊길 수 있습니다', 'ok', 6000); } } if (!app.demo && app.frame % 6 === 0) { lqFrame(G); s3Frame(G); } if (app.net && app.net.loadSent) { app.net.loadSent = false; netSend({ t: 'ready' }); } perfFrame(G, gapRaw, simMs, drawMs, performance.now() - L0); } // 첫 화면(지형 굽기 포함)을 다 그렸다: 상대에게 기다림을 끝내게 한다
   // ── 진단 ── 태블릿처럼 개발자 도구가 없는 기기에서도 원인을 알 수 있게 기록한다.
   // ① 코드 오류: 화면 알림 + 저장(lastErr) ② 게임 중 탭이 강제로 다시 열림(메모리 부족 등): 게임 중이면 5초마다 표식(alive)을 남기고, 정상으로 끝나거나 직접 닫으면 지운다. 다음에 열 때 표식이 남아 있으면 시작 화면에 알린다
-  const errRec = (msg, src, stack) => { const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
+  const errRec = (msg, src, stack) => { errN++; errLast = String(msg || '').slice(0, 120) + (src ? ' (' + src + ')' : ''); const r = { at: Date.now(), msg: String(msg || '알 수 없는 오류').slice(0, 160), src: src || '', stack: String(stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400), game: app.G && !app.demo ? diagWhat() : '' }; store.set('lastErr', JSON.stringify(r)); if (app.net) nlog('코드 오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : '')); try { notice('오류: ' + r.msg + (r.src ? ' (' + r.src + ')' : ''), 'warn'); } catch (e) {} };
   const onErr = e => errRec(e.message || (e.error && e.error.message), (e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0), e.error && e.error.stack);
   const onRej = e => { const r = e.reason; errRec('처리 안 된 오류: ' + (r && r.message || r), '', r && r.stack); };
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onRej);
