@@ -2,14 +2,14 @@
 const fs = require('fs'), path = require('path'), assert = require('assert'); global.RTS = global.RTS || {};
 (0, eval)(fs.readFileSync(path.join(__dirname, '../src/engine/brk.js'), 'utf8'));
 const BK = RTS.BK; let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
-const mk = o => { const S = BK.create(Object.assign({ ch: 0, level: 'normal' }, o)); S.state = 'play'; return S; };
+const mk = o => { const S = BK.create(Object.assign({ ch: 0, level: 'normal' }, o)); S.state = 'play'; S.pl.list = ['flat']; return S; }; // 판 모양은 7번에서 따로 검사
 const dt = 1 / 60;
 const run = (S, maxT = 900) => { let t = 0; while (t < maxT && !['won', 'dead'].includes(S.state)) { if (S.state === 'clear') { BK.next(S); continue; } BK.step(S, BK.bot(S), dt); S.ev.length = 0; t += dt; } return t; };
 const clear = S => { S.br.forEach(r => r.fill(null)); S.left = 0; };
 const CH = BK.CHAPTERS.pioneers;
 ok(CH.length === 3 && CH.every(c => c.rounds.length === 2 && c.say.length && c.win), '개척단 3장 · 장마다 2판');
 ok(CH[2].rounds[1].boss && CH[2].clue, '3장 마지막 판은 굴착기, 단서');
-ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS && /^[.123gc]+$/.test(row)))), '벽돌 모양은 9칸, 허용한 글자만');
+ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS && /^[.123gce]+$/.test(row)))), '벽돌 모양은 9칸, 허용한 글자만');
 
 // 1. 판 만들기
 { const a = mk({}), b = mk({}); ok(JSON.stringify(a.br) === JSON.stringify(b.br), '같은 장이면 같은 벽'); ok(a.left === a.br.flat().filter(Boolean).length && a.left > 20, '벽돌 수');
@@ -65,6 +65,19 @@ ok(CH.every(c => c.rounds.every(r => r.rows.every(row => row.length === BK.COLS 
   const bs = S.boss, x0 = bs.x; for (let i = 0; i < 120; i++) BK.step(S, { x: S.px }, dt); ok(bs.x !== x0, '보스는 좌우로 움직인다'); ok(S.rocks.length >= 1 || bs.rockT < 4, '보스가 낙석을 던진다');
   S.rocks = []; S.br.forEach(r => r.fill(null)); S.balls.forEach(b => { b.att = false; Object.assign(b, { x: bs.x, y: bs.y + bs.h + 18, vx: 0, vy: -250 }); }); const h0 = bs.hp; for (let i = 0; i < 20; i++) BK.step(S, { x: S.px }, dt); ok(bs.hp === h0 - 1 && S.balls[0].vy > 0, '공이 맞으면 보스 체력 −1, 공은 튕김');
   bs.hp = 1; S.balls[0].bt = -9; Object.assign(S.balls[0], { att: false, x: bs.x, y: bs.y + bs.h + 18, vx: 0, vy: -250 }); for (let i = 0; i < 20 && S.state === 'play'; i++) BK.step(S, { x: S.px }, dt); ok(S.state === 'won', '보스를 쓰러뜨리면 장 끝'); }
+
+// 6-2. 빛 판 모양·장애물·불꽃 수정·벽화
+{ const at = (k, off) => { const T = mk({}); clear(T); T.left = 1; T.br[0][0] = { t: '1', hp: 1, max: 1 }; T.pl.from = T.pl.to = k; T.px = 180; const b = T.balls[0]; Object.assign(b, { att: false, x: 180 + off * BK.pw(T) / 2, y: BK.PY - 24, vx: 0, vy: 250 }); for (let i = 0; i < 9; i++) BK.step(T, { x: 180 }, dt); ok(b.vy < 0, k + ' 판에서 튕김'); return b.vx; };
+  const f = at('flat', .5); ok(at('dome', .5) > f + 20, '볼록하면 더 퍼진다'); ok(at('dish', .5) < f - 20, '오목하면 모인다'); ok(at('left', 0) < -20 && at('right', 0) > 20, '기운 쪽으로 튄다');
+  for (const k in BK.PLATE) for (let u = -1; u <= 1; u += .1) { const h = BK.PLATE[k].h(u); assert.ok(h >= -.01 && h <= 7.01, k + ' 높이 ' + h); }
+  const S = BK.create({ ch: 2 }); S.state = 'play'; let ch = 0, warn = 0, bad = 0; for (let i = 0; i < 60 * 60 && S.state === 'play'; i++) { S.hearts = 4; BK.step(S, BK.bot(S), dt); for (const e of S.ev) { if (e.k === 'plateWarn') warn++; if (e.k === 'plate') { ch++; if (S.balls.some(b => !b.att && b.vy > 0 && b.y > S.PY - 140)) bad++; } } S.ev.length = 0; } ok(ch >= 3 && warn >= ch && !bad, '판 모양이 알린 뒤 바뀌고, 공이 다가올 때는 안 바뀐다 ' + ch);
+  const B = mk({}); clear(B); B.left = 1; B.br[0][0] = { t: '1', hp: 1, max: 1 }; B.obs = [{ k: 'bump', x: 180, x0: 180, y: 250, r: 13, amp: 0, ph: 0, hit: 0 }]; Object.assign(B.balls[0], { att: false, x: 180, y: 300, vx: 0, vy: -250 }); for (let i = 0; i < 12; i++) BK.step(B, {}, dt); ok(B.balls[0].vy > 0 && B.obs.length === 1, '튕김 수정');
+  B.obs = [{ k: 'cart', x: 180, y: 250, w: 50, h: 24, dir: 1, hp: 3, rest: 0, hit: 0 }]; for (let n = 0; n < 3; n++) { B.obs[0].hit = 0; Object.assign(B.balls[0], { x: B.obs[0].x, y: 290, vx: 0, vy: -250 }); for (let i = 0; i < 12; i++) BK.step(B, {}, dt); } ok(B.obs[0].rest > 0 && B.caps.length === 1, '광차는 3번 맞으면 캡슐을 쏟는다');
+  B.obs = [{ k: 'gate', x: 180, y: 250, r: 15, hit: 0 }, { k: 'gate', x: 60, y: 200, r: 15, hit: 0 }]; Object.assign(B.balls[0], { x: 180, y: 290, vx: 0, vy: -250, gt: 0 }); for (let i = 0; i < 9; i++) BK.step(B, {}, dt); ok(Math.abs(B.balls[0].x - 60) < 5 && B.balls[0].vy < 0, '빛 문을 지나 짝에서 나온다');
+  const E = mk({}); clear(E); for (let c = 0; c < 9; c++) { E.br[0][c] = { t: '1', hp: 1, max: 1 }; E.left++; } E.br[0][4] = { t: 'e', hp: 1, max: 1 }; E.br[0][5] = { t: 'e', hp: 1, max: 1 }; Object.assign(E.balls[0], { att: false, x: BK.MX + 4.5 * BK.BW, y: E.by0 + 50, vx: 0, vy: -250 }); for (let i = 0; i < 12; i++) BK.step(E, {}, dt); ok(E.left === 5, '불꽃 수정은 둘레를 깨고 이어 터진다 ' + E.left);
+  const A = mk({}); clear(A); A.br[0][0] = { t: '1', hp: 1, max: 1 }; A.br[0][8] = { t: '1', hp: 1, max: 1 }; A.left = 2; A.idle = 14; A.balls[0].att = false; Object.assign(A.balls[0], { x: 180, y: 300, vx: 0, vy: -250 }); BK.step(A, {}, dt); ok(A.left === 1, '마지막 벽돌 도움');
+  ok(CH.every(c => c.rounds.every(r => BK.MURALS[r.mur])) && new Set(CH.flatMap(c => c.rounds.map(r => r.mur))).size === 6, '판마다 다른 벽화 6개');
+  ok(CH.every(c => c.rounds.every(r => (r.obs || []).filter(o => o[0] === 'gate').length % 2 === 0)), '빛 문은 짝으로'); }
 
 // 7. 자동 조종으로 장 깨기
 { const T = []; for (const [lv, chs] of [['easy', [0, 1, 2]], ['normal', [0, 1, 2]], ['hard', [0, 1]]]) for (const ch of chs) { const S = BK.create({ ch, level: lv }); S.state = 'play'; const t = run(S); T.push(`${lv}${ch + 1}:${S.state}/${Math.round(t)}s/♥${S.hearts}`); ok(S.state === 'won', `자동 조종 ${lv} ${ch + 1}장 클리어 (${S.state}, ${Math.round(t)}초, 판 ${S.ri + 1}, 남은 벽 ${S.left})`); } console.log('  ' + T.join('  ')); }
