@@ -18,6 +18,7 @@ RTS.VOICE_CAST = {
   '족장 바루': { base: 'tribe' }, '지휘관 벨카': { base: 'ironclad', pitch: 82, rate: 8.5 }, '연산핵 오르도': { base: 'ironclad', pitch: 130, range: 0, rate: 11, robot: 110, formant: 1 },
   '여왕 세라': { base: 'swarm', pitch: 260, range: 90, rate: 10, noise: .6, warble: 12, formant: 1.2 }, '감응체 울림': { base: 'swarm', pitch: 470, rate: 14 },
   '잿빛 심장': { base: 'heart' }, '???': { base: 'heart', pitch: 70 },
+  '견습 지휘관': { base: 'pioneers', pitch: 230, rate: 12, formant: 1.2 }, '정비봇 너트': { base: 'ironclad', pitch: 260, range: 40, rate: 14 }, '양육충 보미': { base: 'swarm', pitch: 520, rate: 14 }, '그림자 대장': { base: 'pioneers', pitch: 96, echo: true }, '숲의 노래': { base: 'swarm', pitch: 330, range: 120, rate: 7, warble: 8 }, '맏형 파수꾼': { base: 'heart', pitch: 62 }, '귀 막은 파수꾼': { base: 'heart', pitch: 78 }, '첫 기록': { base: 'heart', pitch: 66 }, '파수꾼': { base: 'ironclad', pitch: 64, rate: 6 }, '고쳐진 파수꾼': { base: 'ironclad', pitch: 74, rate: 7 },
   '철갑회 통신': { base: 'ironclad', radio: true }, '개척단 통신': { base: 'pioneers', pitch: 140, radio: true },
 };
 RTS.voiceOf = function (who, faction) {

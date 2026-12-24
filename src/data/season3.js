@@ -15,34 +15,67 @@
 
   // ════════════ 유닛·건물 ════════════
   const guard = o => Object.assign({ kind: 'unit', supply: 0, cost: { ore: 0 }, time: 1, tags: ['mech'], sight: 8 }, o);
+  // 빛지기: 공격하지 않고 둘레 RTS.S3.lampR칸을 밝히며(움직이는 빛) 6칸 안 동료가 받는 피해를 25% 줄인다(super.js의 수호 오라)
+  const lamp = o => Object.assign({ kind: 'unit', abbr: '등', key: 'L', r: .42, sight: 9, supply: 1, cost: { ore: 75, gas: 25 }, time: 18, passive: true, aura: true, lamp: true, campOnly: 's3light', desc: '싸우지 않고 빛으로 돕는다. 둘레 4칸을 밝히고(잿빛 웅덩이도 서 있는 동안 밝아진다), 6칸 안 동료가 받는 피해를 25% 줄인다(시즌 3)' }, o);
+  // 견습 지휘관(플레이어 자신): 쓰러져도 실패가 아니다. 20초 뒤 본진(없으면 부대 곁)으로 돌아온다. 기술은 장을 깰수록 늘어난다(u.s3lv)
+  const cadet = o => Object.assign({ kind: 'unit', name: '견습 지휘관', abbr: '견', r: .55, hp: 420, armor: 2, speed: 3.1, sight: 10, supply: 0, cost: { ore: 0 }, time: 1, hero: true, cadet: true, abilities: ['s3flare', 's3cheer', 's3guard'], desc: '이 부대의 지휘관, 바로 너. 쓰러지면 20초 뒤에 다시 돌아온다' }, o);
+  const lvNeed = (u, n) => (u.s3lv || 0) >= n ? '' : `개척단 이야기 ${n}장에서 배운다`;
+  const allies = (G, u, r, f) => RTS.query(G, u.x, u.y, r, o => { if (!o.dead && !o.inside && RTS.defs.entities[o.def].kind === 'unit' && (o.team === u.team || RTS.ally(G, o.team, u.team)) && Math.hypot(o.x - u.x, o.y - u.y) <= r) f(o); });
+  RTS.mod({ abilities: {
+    s3flare: { short: '빛', name: '빛 조명탄', key: 'Q', target: 'self', cooldown: 30, desc: '서 있는 자리를 25초 동안 밝히고(5칸), 둘레 6칸 동료의 체력을 15% 채운다', need: (G, u) => lvNeed(u, 1),
+      use(G, u) { const F = G.camp && G.camp.flags; if (F) (F.flares = F.flares || []).push({ x: u.x, y: u.y, until: G.tick + 25 * RTS.HZ }); allies(G, u, 6, o => { const m = RTS.stat(G, o, 'hp'); o.hp = Math.min(m, o.hp + m * .15); }); RTS.emit(G, 'shield', { e: u }); }, ai(G, u) { if (u.hp < RTS.stat(G, u, 'hp') * .6) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 's3flare' }); } },
+    s3cheer: { short: '응원', name: '힘내라!', key: 'E', target: 'self', cooldown: 25, desc: '둘레 7칸 동료가 8초 동안 25% 빠르게 움직이고 공격한다', need: (G, u) => lvNeed(u, 2),
+      use(G, u) { allies(G, u, 7, o => RTS.addBuff(G, o, 's3cheer', 8, { speed: 1.25, cooldown: .8 })); }, ai(G, u) { if (RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 's3cheer' }); } },
+    s3guard: { short: '방패', name: '빛의 방패', key: 'R', target: 'self', cooldown: 40, desc: '6초 동안 둘레 5칸 동료가 받는 피해를 절반으로 줄인다', need: (G, u) => lvNeed(u, 4),
+      use(G, u) { u.shieldUntil = G.tick + 6 * RTS.HZ; G._shT = -1; RTS.emit(G, 'shield', { e: u }); }, ai(G, u) { if (u.hp < RTS.stat(G, u, 'hp') * .7 && RTS.scan(G, u, RTS.weapon(u), 7)) RTS.commands.ability(G, u.team, { ids: [u.id], ability: 's3guard' }); } } } });
   RTS.mod({ entities: {
-    p_ltower: { kind: 'building', name: '빛 탑', abbr: '빛', key: 'Q', art: 'p_ltower', size: [2, 2], hp: 520, armor: 1, sight: 9, cost: { ore: 100 }, time: 20, campOnly: 's3light',
+    p_ltower: { kind: 'building', name: '빛 탑', abbr: '빛', key: 'Q', art: 'p_ltower', size: [2, 2], hp: 520, armor: 1, sight: 9, cost: { ore: 100 }, time: 20, campOnly: 's3light', ltower: true,
       desc: '견습 지휘관이 한별에게서 받은 빛을 심는 탑. 둘레 7칸의 잿빛 땅을 밝힌다. 밝힌 잿빛 웅덩이에서는 파수꾼이 더 나오지 않는다(시즌 3)' },
+    i_ltower: { kind: 'building', name: '빛 송신탑', abbr: '빛', key: 'Q', art: 'i_ltower', size: [2, 2], hp: 520, armor: 1, sight: 9, cost: { ore: 100 }, time: 20, campOnly: 's3light', ltower: true, desc: '한별의 빛을 받아 퍼뜨리는 철갑회 탑. 둘레 7칸의 잿빛 땅을 밝힌다. 밝힌 자리에서는 잠든 봇이 깨어난다(시즌 3)' },
+    s_ltower: { kind: 'building', name: '빛 꽃', abbr: '빛', key: 'Q', art: 's_ltower', size: [2, 2], hp: 480, armor: 0, sight: 9, cost: { ore: 100 }, time: 20, campOnly: 's3light', ltower: true, desc: '한별의 빛을 머금고 피는 꽃. 둘레 7칸의 잿빛 땅을 밝힌다. 노래가 다시 들리게 한다(시즌 3)' },
+    p_lamp: lamp({ name: '빛지기', art: 'lamp', hp: 90, speed: 2.8, tags: ['bio'], requires: ['p_barracks'] }), i_lamp: lamp({ name: '등불봇', art: 'lamp_i', hp: 110, speed: 2.7, tags: ['mech'], requires: ['i_forge'] }), s_lamp: lamp({ name: '반딧충', art: 'lamp_s', hp: 80, speed: 3, tags: ['bio'], requires: ['s_pool'] }),
+    p_cadet: cadet({ art: 'cadet', bill: 'hero_cadet', glow: '#9ff0ff', tags: ['bio'], weapon: { damage: 13, range: 6, cooldown: .75, speed: 26, art: 'tracer' } }),
+    i_cadet: cadet({ name: '견습 기사', abbr: '견', art: 'cadet_i3', bill: 'hero_ironcadet', glow: '#8fe6ff', tags: ['mech'], weapon: { damage: 14, range: 5.5, cooldown: .8, speed: 28, art: 'tracer' } }),
+    s_cadet: cadet({ name: '견습 감응체', abbr: '견', art: 'cadet_s3', bill: 'hero_sporecadet', glow: '#f0a8ff', tags: ['bio'], weapon: { damage: 13, range: 5.5, cooldown: .75, speed: 20, art: 'tracer' } }),
     g_sentry: guard({ name: '파수꾼', abbr: '파', art: 'g_sentry', r: .6, hp: 125, armor: 1, speed: 2.5, weapon: { damage: 8, range: 4.5, cooldown: 1.2, speed: 18, art: 'tracer' }, desc: '옛 기록을 지키는 돌 기계. 눈의 룬에서 빛줄기를 쏜다' }),
     g_warden: guard({ name: '수호 파수꾼', abbr: '수', art: 'g_warden', r: 1.1, hp: 650, armor: 3, speed: 2.1, sight: 9, weapon: { damage: 26, range: .9, cooldown: 1.5, splash: .9, air: false }, desc: '커다란 돌 방패를 든 파수꾼. 가까이 붙어 내려친다' }),
     g_first: guard({ name: FIRST, abbr: '첫', art: 'g_first', r: 1.9, hp: 6400, armor: 5, speed: 1.4, sight: 11, boss: true, weapon: { damage: 58, range: 6, cooldown: 1.9, splash: 1.5, speed: 12, art: 'shell' }, desc: '가장 오래된 파수꾼. 행성의 첫 기억을 지킨다. 둘레의 잿빛 웅덩이가 밝혀지기 전에는 부서져도 다시 맞춰진다' }),
   } });
-  for (const id of ['p_ltower', 'g_sentry', 'g_warden', 'g_first']) delete E[id].id;
-  if (E.p_worker && !E.p_worker.builds.includes('p_ltower')) E.p_worker.builds.push('p_ltower');
+  for (const id of ['p_ltower', 'i_ltower', 's_ltower', 'p_cadet', 'i_cadet', 's_cadet', 'g_sentry', 'g_warden', 'g_first']) delete E[id].id;
+  for (const [w, t, b, l] of [['p_worker', 'p_ltower', 'p_barracks', 'p_lamp'], ['i_worker', 'i_ltower', 'i_forge', 'i_lamp'], ['s_drone', 's_ltower', 's_pool', 's_lamp']]) { if (!E[w].builds.includes(t)) E[w].builds.push(t); if (!E[b].trains.includes(l)) E[b].trains.push(l); }
 
   // ════════════ 도구 ════════════
-  RTS.S3 = { title: '커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7,
+  RTS.S3 = { title: '커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
     replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 다시 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(app.js s3SpReplay)
     story: ['여왕의 옛 둥지 밑에서 찾은 청록 룬의 돌, 「기억의 열쇠」. 견습 지휘관은 그 돌을 품고 회색 대지로 돌아왔다.', '대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
   const res = (G, ore, gas) => { G.teams[me].res.ore += ore; G.teams[me].res.gas += gas || 0; };
   const npc = G => C().npc(G);
-  const supply = (G, n) => { const h = C().hq(G, me); if (!h) return; for (let i = 0; i < n; i++) C().building(G, me, 'p_depot', h.x - 4 + i * 3, h.y + 6); };
-  const towers = G => G.ents.filter(e => e.team === me && !e.dead && e.def === 'p_ltower' && RTS.complete(e));
-  const litAt = (G, x, y) => { const R = RTS.S3.lightR; return towers(G).some(t => (t.x - x) ** 2 + (t.y - y) ** 2 <= R * R); };
+  const fac = G => G.teams[me].faction, FD = G => RTS.defs.factions[fac(G)], AIDE3 = { pioneers: MIR, ironclad: '정비봇 너트', swarm: '양육충 보미' }, TOWER = { pioneers: 'p_ltower', ironclad: 'i_ltower', swarm: 's_ltower' }, CADET = { pioneers: 'p_cadet', ironclad: 'i_cadet', swarm: 's_cadet' };
+  const aide = G => AIDE3[fac(G)];
+  const supply = (G, n) => { const h = C().hq(G, me); if (!h) return; for (let i = 0; i < n; i++) C().building(G, me, FD(G).supply, h.x - 4 + i * 3, h.y + 6); };
+  const towers = G => G.ents.filter(e => e.team === me && !e.dead && E[e.def].ltower && RTS.complete(e));
+  // 밝은 곳: 빛 탑 둘레 7칸, 빛지기 둘레 4칸(움직이는 빛), 빛 조명탄 5칸(25초)
+  const lights = G => { const S = RTS.S3, out = []; for (const e of G.ents) if (e.team === me && !e.dead && !e.inside) { const d = E[e.def]; if (d.ltower ? RTS.complete(e) : d.lamp) out.push([e.x, e.y, d.ltower ? S.lightR : S.lampR]); } for (const f of G.camp.flags.flares || []) if (f.until > G.tick) out.push([f.x, f.y, S.flareR]); return out; };
+  const litAt = (G, x, y, L) => (L || lights(G)).some(t => (t[0] - x) ** 2 + (t[1] - y) ** 2 <= t[2] * t[2]);
+  // 견습 지휘관과 함께 나온 지도자(벨카·세라): 쓰러지면 20초 뒤 돌아온다. flags.lead = [{ def, id, back }]
+  const addLead = (G, def, x, y, rank) => { const u = mk(G, me, def, x, y, rank || 0, !!rank); if (!u) return null; if (E[def].cadet) u.s3lv = G.camp.flags.cadetLv || 0; (G.camp.flags.lead = G.camp.flags.lead || []).push({ def, id: u.id, rank: rank || 0, back: 0 }); return u; };
+  const leadTick = G => { for (const L of G.camp.flags.lead || []) { const u = G.byId[L.id]; if (u && !u.dead) continue; if (!L.back) { L.back = G.tick + RTS.S3.backSec * RTS.HZ; RTS.campSay(G, aide(G), `${E[L.def].name}이(가) 잠깐 쉬러 갔어요. 20초 뒤에 돌아와요!`); continue; }
+      if (G.tick < L.back) continue; const h = C().hq(G, me) || G.ents.find(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !e.inside); if (!h) continue; const n = mk(G, me, L.def, h.x + 3, h.y + 3, L.rank, !!L.rank); if (!n) continue; if (E[L.def].cadet) n.s3lv = G.camp.flags.cadetLv || 0; L.id = n.id; L.back = 0; } };
+  // 보스의 내려찍기: 12초마다 가까운 우리 편 자리에 붉은 원을 2초 보여 준 뒤 친다(피할 수 있다). flags.slam = { x, y, at, r }
+  const slamTick = (G, b, o) => { const F = G.camp.flags, S = F.slam; if (S) { if (G.tick < S.at) return; for (const e of G.ents) if (!e.dead && !e.inside && e.team === me && (e.x - S.x) ** 2 + (e.y - S.y) ** 2 <= S.r * S.r) RTS.damage(G, e, o.dmg, b); F.slamHit = { x: S.x, y: S.y, r: S.r, at: G.tick }; F.slam = null; F.slamNext = G.tick + (o.every || 12) * RTS.HZ; return; }
+    if (!b || b.dead || G.tick < (F.slamNext || 0)) return; let t = null, bd = 11 * 11; for (const e of G.ents) if (!e.dead && !e.inside && e.team === me && E[e.def].kind === 'unit') { const q = (e.x - b.x) ** 2 + (e.y - b.y) ** 2; if (q < bd) { bd = q; t = e; } } if (t) F.slam = { x: t.x, y: t.y, r: 2.6, at: G.tick + 2 * RTS.HZ }; };
+  (function () { const dmg0 = RTS.damage; RTS.damage = function (G, t, dmg, src) { return dmg0(G, t, t.s3ward ? dmg * t.s3ward : dmg, src); }; })(); // 보스의 막: 받는 피해 배율
   // 잿빛 웅덩이: flags.ash = [[x, y, 밝힘(0/1)]]. 0.5초마다 다시 센다(탑이 부서지면 다시 어두워진다)
-  const ashTick = G => { const F = G.camp.flags; for (const a of F.ash || []) { const was = a[2]; a[2] = litAt(G, a[0], a[1]) ? 1 : 0; if (a[2] && !was && !F.litSaid) { F.litSaid = 1; RTS.campSay(G, MIR, '웅덩이가 밝아졌어요! 이제 거기서는 파수꾼이 안 나와요.'); } } };
+  const ashTick = G => { const F = G.camp.flags, L = lights(G); for (const [i, a] of (F.ash || []).entries()) { const was = a[2]; a[2] = litAt(G, a[0], a[1], L) && !(F.ashSeq && i && !F.ash[i - 1][2]) ? 1 : 0; if (a[2] && !was && !F.litSaid) { F.litSaid = 1; RTS.campSay(G, aide(G), '웅덩이가 밝아졌어요! 이제 거기서는 파수꾼이 안 나와요.'); } } };
   const litN = G => (G.camp.flags.ash || []).filter(a => a[2]).length;
-  const ashMarks = G => (G.camp.flags.ash || []).map(a => ({ x: a[0], y: a[1], r: 3, label: a[2] ? '밝힌 땅' : '잿빛 웅덩이', done: !!a[2] }));
+  const ashMarks = G => (G.camp.flags.ash || []).map(a => ({ x: a[0], y: a[1], r: 3, label: a[3] ? (a[2] ? `${a[3]} ✓` : a[3]) : a[2] ? '밝힌 땅' : '잿빛 웅덩이', done: !!a[2] }));
   const towerMarks = G => towers(G).map(t => ({ x: t.x, y: t.y, r: RTS.S3.lightR, label: '', done: true }));
   const lightGoal = (need, text) => ({ text: G => `${text} (${litN(G)}/${typeof need === 'function' ? need(G) : need})`, brief: text, prog: G => [litN(G), typeof need === 'function' ? need(G) : need] });
   const haveTower = n => ({ text: G => `빛 탑 ${n}채 세우기 (지금 ${towers(G).length})`, brief: `빛 탑 ${n}채 세우기`, prog: G => [Math.min(n, towers(G).length), n] });
   // 어두운 웅덩이에서 파수꾼이 나와 가장 가까운 내 건물로(밝힌 웅덩이에서는 나오지 않는다)
-  const ashSpawn = (G, n, list, max) => { const dark = (G.camp.flags.ash || []).filter(a => !a[2]); let k = 0;
+  // 한꺼번에 나와 있는 파수꾼 상한: 천천히 하는 플레이어 앞에 습격이 끝없이 쌓이지 않게 한다(가만히 서 있는 보스·수호대 포함 14기)
+  const crowd = G => { const q = npc(G); let k = 0; for (const e of G.ents) if (e.team === q && !e.dead && E[e.def].kind === 'unit') k++; return k >= 14; };
+  const ashSpawn = (G, n, list, max) => { if (crowd(G)) return; const dark = (G.camp.flags.ash || []).filter(a => !a[2]); let k = 0;
     for (const a of dark) { if (k >= (max || 2)) break; const tgt = C().nearest(G, me, { x: a[0], y: a[1] }); if (!tgt) continue; C().spawnAt(G, npc(G), Array.from({ length: C().n(G, list.length + Math.floor(n / 3)) }, (_, i) => list[i % list.length]), a[0], a[1], { x: tgt.x, y: tgt.y }); k++; } };
   // 옛 기록판(표식 + 목표). 해독은 명령 s3act로만 flags.tab_<id> = 1
   const tablet = (id, x, y, title, needLit) => ({ text: `옛 기록판 「${title}」 해독하기${needLit ? ' (먼저 빛으로 밝히기)' : ''}`, key: 'tab_' + id, at: [x, y, 3, '옛 기록판'], test: () => false, tablet: { id, x, y, r: 3.2, title, needLit } });
@@ -53,19 +86,21 @@
   const idMarks = (flag, label) => G => (G.camp.flags[flag] || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 3, label }));
   const both = (...fs) => G => fs.reduce((a, f) => a.concat(f(G) || []), []);
   const SOLO = (o) => Object.assign({ players: 1, tribe: false, s3: true }, o, {
-    setup(G, carry) { G.teams[me].camp = Object.assign({}, G.teams[me].camp, { s3light: 1 }); if (o.setup) o.setup(G, carry); } });
+    events: (o.events || []).filter(e => e.run !== ashTick).concat([{ every: .5, scale: false, run: G => { ashTick(G); leadTick(G); if (o.tick) o.tick(G); } }]),
+    setup(G, carry) { G.teams[me].camp = Object.assign({}, G.teams[me].camp, { s3light: 1 }); G.camp.flags.cadetLv = o.cadetLv || 4; if (o.setup) o.setup(G, carry); // 견습 지휘관: 본진 곁, 본진이 없으면 부대 곁
+      const h = C().hq(G, me), u = h || G.ents.find(e => e.team === me && !e.dead && E[e.def].kind === 'unit'); if (u) addLead(G, CADET[fac(G)], h ? h.x + 4 : u.x - 1, h ? h.y - 5 : u.y - 1); } });
   const teams = (base, npcName) => [{ role: 'me', faction: 'pioneers', base, noBase: base === null }, { role: 'foe', faction: 'ironclad', base: null, noBase: true, aiState: { hold: true, noTribe: true, noDip: true } }, { role: 'npc', faction: 'ironclad', name: npcName || '기록의 파수꾼' }];
 
   // 명령: 기록판 해독·지휘관 결정. 화면(app.js)이 보낸다. 지금 단계에 그 기록판 목표가 있을 때만, 결정은 물었을 때 한 번만 받는다
   RTS.commands.s3act = (G, team, c) => { if (!G.camp || team !== me) return; const M = RTS.campDef(G.camp.id), S = M && M.stages[G.camp.stage], F = G.camp.flags; if (!S) return;
     if (c.kind === 'tab') { const g = S.goals.find(x => x.tablet && x.tablet.id === c.id); if (!g || F[g.key]) return; if (g.tablet.needLit && !litAt(G, g.tablet.x, g.tablet.y)) return;
-      F[g.key] = 1; RTS.emit(G, 'campTablet', { id: c.id }); if (g.onRead) g.onRead(G); else RTS.campSay(G, MIR, `기록판 「${g.tablet.title}」 해독 완료!`); }
+      F[g.key] = 1; RTS.emit(G, 'campTablet', { id: c.id }); if (g.onRead) g.onRead(G); else RTS.campSay(G, aide(G), `기록판 「${g.tablet.title}」 해독 완료!`); }
     if (c.kind === 'choice' && F.ask && F.ask.id === c.ask && F['ch_' + c.ask] === undefined) { const v = Math.max(0, Math.min(F.ask.opts.length - 1, c.v | 0)); F['ch_' + c.ask] = v; F.ask = null; RTS.emit(G, 'campChoice', { id: c.ask, v }); } };
   // 화면이 물어볼 것: { kind: 'tab', id, title, x, y, r, needLit } 목록 + 결정 { kind: 'choice', id, q, opts }
   RTS.S3.prompts = G => { if (!G.camp) return []; const M = RTS.campDef(G.camp.id), S = M && M.s3 && M.stages[G.camp.stage]; if (!S) return []; const F = G.camp.flags, out = [];
     for (const g of S.goals) if (g.tablet && !F[g.key]) out.push(Object.assign({ kind: 'tab', lit: !g.tablet.needLit || litAt(G, g.tablet.x, g.tablet.y) }, g.tablet));
     if (F.ask) out.push(Object.assign({ kind: 'choice' }, F.ask)); return out; };
-  const ask = (G, id, q, opts) => { G.camp.flags.ask = { id, q, opts }; };
+  const ask = (G, id, q, opts, x) => { G.camp.flags.ask = Object.assign({ id, q, opts }, x); }; // x: { head, note } 창 제목·아래 글
   const chosen = id => ({ text: '지휘관 결정 내리기', key: 'chose_' + id, test: G => G.camp.flags['ch_' + id] !== undefined });
 
   // ════════════ 맵(회색 대지, dusk) ════════════
@@ -93,7 +128,7 @@
 
   // ════════════ 프롤로그 + 1인 · 개척단 「첫 지휘」 5장 ════════════
   const pro = [
-    SOLO({ id: 's3_0', title: '프롤로그 · 빛의 잠', map: 'l3_home', teams: teams(0),
+    SOLO({ id: 's3_0', cadetLv: 1, title: '프롤로그 · 빛의 잠', map: 'l3_home', teams: teams(0),
       brief: ['차원문을 지나 돌아온 회색 대지. 대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심으려 한다. 견습 지휘관의 품에는 옛 둥지에서 찾은 「기억의 열쇠」가 있다.', '공병으로 빛 탑(건설 → Q)을 지어 북쪽의 잿빛 웅덩이를 밝혀라. 빛 탑은 둘레 7칸을 밝힌다.', '그다음 한별의 마지막 명령을 들어라.'],
       setup(G) { const h = C().hq(G, me); supply(G, 2); res(G, 250, 0); if (h) { K.hero(G, h.x + 5, h.y - 5); C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_medic'], h.x + 7, h.y - 6); } G.camp.flags.ash = [[44, 30, 0]]; },
       stages: [
@@ -109,31 +144,31 @@
       win: [[MIR, '막아 냈어요! 그런데 저 기계들은 대체…'], [ME, '(첫 명령을 내린 손이 아직 떨린다.)'], ['', '— 견습 지휘관의 첫 지휘가 시작된다 —']] }),
   ];
   const solo = [
-    SOLO({ id: 's3_1', title: '1장 · 첫 지휘', map: 'l3_plain', teams: teams(0),
+    SOLO({ id: 's3_1', cadetLv: 1, title: '1장 · 첫 지휘', map: 'l3_plain', teams: teams(0),
       brief: ['한별이 잠든 뒤 처음 맞는 아침. 평원 곳곳의 잿빛 웅덩이에서 파수꾼이 기어 나온다.', '빛 탑으로 잿빛 웅덩이를 밝히면 거기서는 파수꾼이 더 나오지 않는다. 다섯 웅덩이 가운데 넷을 밝혀라.', '미르는 무전으로만 돕는다. 어디에 무엇을 지을지는 네가 정한다.'],
       setup(G) { supply(G, 2); res(G, 300, 50); const h = C().hq(G, me); if (h) { C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_medic'], h.x + 6, h.y - 6); C().building(G, me, 'p_turret', h.x + 8, h.y - 8); }
         G.camp.flags.ash = [[42, 66, 0], [30, 32, 0], [60, 20, 0], [82, 58, 0], [94, 36, 0]]; },
       stages: [
-        { say: [[MIR, '대장님 없이 하는 첫 작전이에요. 저는 무전으로만 도울게요.'], [MIR, '먼저 병영을 짓고, 가까운 웅덩이부터 밝혀요. 순서는 지휘관님이 정해요!']], marks: both(ashMarks, towerMarks),
+        { say: [[MIR, '대장님 없이 하는 첫 작전이에요. 저는 무전으로만 도울게요.'], [MIR, '이제 지휘관님도 직접 전장에 나가요. 「빛 조명탄」(Q)은 잠깐 땅을 밝히고 동료를 치료해요.'], [MIR, '병영에서는 「빛지기」도 나와요. 싸우진 않지만 빛으로 동료를 지켜 줘요.'], [MIR, '먼저 병영을 짓고, 가까운 웅덩이부터 밝혀요. 순서는 지휘관님이 정해요!']], marks: both(ashMarks, towerMarks),
           goals: [have('barracks', 1, '병영 짓기'), haveTower(2)] },
         { say: [[MIR, '빛 탑이 부서지면 웅덩이가 다시 어두워져요. 지킬 병력도 남겨 둬요.']], marks: both(ashMarks, towerMarks), goals: [lightGoal(4, '잿빛 웅덩이 밝히기')] }],
       events: [{ every: .5, scale: false, run: ashTick }, { every: 65, from: 110, run: (G, n) => ashSpawn(G, n, n < 4 ? ['g_sentry'] : ['g_sentry', 'g_sentry', 'g_warden'], n < 3 ? 1 : 2) }],
       win: [[MIR, '평원이 밝아졌어요! 지휘관님이 정한 순서대로 해냈어요.'], [ME, '(내가 정했다. 그리고 해냈다.)'], [MIR, '그런데… 북동쪽 골짜기 땅속에서 이상한 글씨가 빛나요.']] }),
 
-    SOLO({ id: 's3_2', title: '2장 · 깨어난 파수꾼', map: 'l3_ruins', teams: teams(0),
+    SOLO({ id: 's3_2', cadetLv: 2, title: '2장 · 깨어난 파수꾼', map: 'l3_ruins', teams: teams(0),
       brief: ['골짜기 땅속에서 「옛 기록판」이 드러났다. 북동쪽에서는 파수꾼이 계속 깨어난다.', '부대를 기록판에 보내면 기록을 해독할 수 있다(긴 지문 문제). 해독하면 파수꾼이 왜 싸우는지 알게 된다.', '해독한 뒤 골짜기를 막은 수호 파수꾼 둘을 쓰러뜨려라.'],
       setup(G) { supply(G, 2); res(G, 300, 100); const h = C().hq(G, me); if (h) { C().building(G, me, 'p_barracks', h.x + 7, h.y - 1); C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic'], h.x + 6, h.y - 6); C().building(G, me, 'p_turret', h.x + 8, h.y - 8); }
         G.camp.flags.ash = [[92, 58, 0], [70, 28, 0]]; G.camp.flags.wardens = C().spawnAt(G, npc(G), ['g_warden', 'g_warden'], 100, 16); C().spawnAt(G, npc(G), ['g_sentry', 'g_sentry'], 98, 20); },
       stages: [
-        Object.assign({ say: [[MIR, '기록판이에요! 부대를 보내 해독해요. 글씨가 길지만… 천천히 읽으면 돼요.'], [SENT, '…기억에… 손대지… 마라…']], marks: both(ashMarks, towerMarks) },
+        Object.assign({ say: [[MIR, '기록판이에요! 부대를 보내 해독해요. 글씨가 길지만… 천천히 읽으면 돼요.'], [SENT, '…기억에… 손대지… 마라…'], [MIR, '새 기술이에요! 「힘내라!」(E)를 쓰면 동료들이 빨라져요.']], marks: both(ashMarks, towerMarks) },
           { goals: [Object.assign(tablet('ruin', 70, 30, '파수꾼의 맹세'), { onRead: G => { RTS.campSay(G, MIR, '읽었어요! "우리는 행성의 기억을 지킨다. 빛을 훔치는 자는 기억을 훔치는 자다."'); RTS.campSay(G, MIR, '파수꾼들은 우리를 도둑으로 오해하고 있어요!'); RTS.campSay(G, MIR, '아래에 열쇠 모양 그림이 있어요. 지휘관님이 가진 「기억의 열쇠」랑 똑같아요…'); } })] }),
         { say: [[ME, '(오해라면… 풀어야 한다. 하지만 지금은 길부터 연다.)'], [MIR, '골짜기를 막은 수호 파수꾼 둘을 쓰러뜨려요!']], marks: both(ashMarks, towerMarks, idMarks('wardens', '수호 파수꾼')), goals: [killIds('wardens', '수호 파수꾼 쓰러뜨리기')] }],
       events: [{ every: .5, scale: false, run: ashTick }, { every: 65, from: 100, run: (G, n) => ashSpawn(G, n, n < 3 ? ['g_sentry'] : ['g_sentry', 'g_sentry', 'g_warden'], n < 3 ? 1 : 2) }],
       win: [[SENT, '…도둑이… 아닌가…'], [MIR, '쓰러지면서 그렇게 말했어요. 저 기계들도 사정이 있나 봐요.'], [MIR, '동쪽 능선 너머에서 신호가 와요. …그림자 개척단이에요!']] }),
 
-    SOLO({ id: 's3_3', title: '3장 · 그림자 부대', map: 'l3_ridge', teams: teams(null),
+    SOLO({ id: 's3_3', cadetLv: 3, title: '3장 · 그림자 부대', map: 'l3_ridge', teams: teams(null),
       brief: ['그림자 개척단이 견습 지휘관을 찾아왔다. "그림자는 빛 곁에 있어야 한다." — 첫 부하 부대다.', '본진 없이 그림자 부대를 이끌고 동쪽 끝까지 가라. 가운데 갈림길에서 지휘관 결정이 기다린다.', '고른 길에 따라 다음 장이 달라진다. 정답은 없다. 고른 것에 책임지면 된다.'],
-      setup(G) { res(G, 300, 100); const sh = mk(G, me, 'p_shadow', 9, 36, 2, true); if (sh) G.camp.flags.shadow = sh.id; C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic', 'p_worker'], 10, 38);
+      setup(G) { res(G, 300, 100); const sh = mk(G, me, 'p_shadow', 9, 36, 2, true); if (sh) G.camp.flags.shadow = sh.id; C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic', 'p_worker', 'p_lamp'], 10, 38);
         for (const [x, y] of [[48, 36], [72, 30], [100, 40]]) C().spawnAt(G, npc(G), ['g_sentry', 'g_sentry'].slice(0, C().n(G, 2)), x, y); G.camp.flags.camp3 = C().spawnAt(G, npc(G), ['g_sentry', 'g_sentry', 'g_sentry'], 64, 62); },
       stages: [
         { say: [[SHADOW, '견습 지휘관. 그림자 개척단이 너를 따른다. 명령해라.'], [MIR, '가운데 갈림길까지 가요!']], goals: [reach('fork', 60, 36, 5, '가운데 갈림길에 닿기', '갈림길')] },
@@ -146,19 +181,19 @@
       win: G => G.camp.flags.ch_fork === 0 ? [[SHADOW, '대원을 두고 가지 않는 지휘관이라… 그림자 개척단은 끝까지 따른다.'], [MIR, '시간은 걸렸지만 모두 함께예요.']] : [[SHADOW, '목표는 이뤘다. 남은 둘은… 기록관 근처에서 다시 찾자.'], [MIR, '빨리 왔으니 보급을 먼저 챙겼어요. 다음 기지에서 쓸 수 있어요.']],
       carryOut: G => ({ s3fork: G.camp.flags.ch_fork === 0 ? 'save' : 'rush' }) }),
 
-    SOLO({ id: 's3_4', title: '4장 · 무너진 기록관', map: 'l3_archive', teams: teams(0),
+    SOLO({ id: 's3_4', cadetLv: 4, title: '4장 · 무너진 기록관', map: 'l3_archive', teams: teams(0),
       brief: ['옛 기록관 터. 기록판 셋에 행성의 기억이 적혀 있다. 기록판 둘레는 잿빛으로 덮여 글씨가 보이지 않는다.', '기록판마다 둘레의 잿빛 웅덩이를 빛 탑으로 밝힌 뒤 해독하라. 파수꾼은 빛 탑을 부숴 다시 어둡게 만들려 한다.', '앞 장에서 내린 결정이 이번 장의 시작을 바꾼다.'],
       setup(G, carry) { supply(G, 2); const h = C().hq(G, me), save = carry && carry.s3fork === 'save'; res(G, save ? 250 : 550, save ? 50 : 150);
         if (h) { C().building(G, me, 'p_barracks', h.x + 7, h.y - 1); C().spawnAt(G, me, save ? ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_commando', 'p_gren', 'p_medic'] : ['p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_medic'], h.x + 6, h.y - 6); const sh = mk(G, me, 'p_shadow', h.x + 4, h.y - 8, 2, true); if (sh) G.camp.flags.shadow = sh.id; }
         G.camp.flags.ash = [[46, 38, 0], [74, 38, 0], [60, 22, 0]]; G.camp.flags.save = save ? 1 : 0;
         C().spawnAt(G, npc(G), ['g_warden', 'g_sentry', 'g_sentry'], 60, 34); },
       stages: [
-        { say: G => [[MIR, '기록판 셋이에요. 잿빛에 덮여서 먼저 밝혀야 글씨가 보여요.'], G.camp.flags.save ? [SHADOW, '골짜기에서 데려온 둘도 함께 싸운다.'] : [MIR, '앞 장에서 빨리 온 덕에 보급이 넉넉해요. 빛 탑을 많이 지을 수 있어요.']], marks: both(ashMarks, towerMarks),
+        { say: G => [[MIR, '기록판 셋이에요. 잿빛에 덮여서 먼저 밝혀야 글씨가 보여요.'], G.camp.flags.save ? [SHADOW, '골짜기에서 데려온 둘도 함께 싸운다.'] : [MIR, '앞 장에서 빨리 온 덕에 보급이 넉넉해요. 빛 탑을 많이 지을 수 있어요.'], [MIR, '새 기술 「빛의 방패」(R)! 큰 공격이 올 때 켜요.']], marks: both(ashMarks, towerMarks),
           goals: [tablet('a', 46, 38, '첫 광맥', true), tablet('b', 74, 38, '두 갈래 강', true), tablet('c', 60, 22, '잠든 문', true)] }],
       events: [{ every: .5, scale: false, run: ashTick }, { every: 45, from: 55, run: (G, n) => { const tgt = towers(G)[0] || C().nearest(G, me, { x: 60, y: 6 }); if (tgt) C().spawnAt(G, npc(G), n < 3 ? ['g_sentry', 'g_sentry'] : ['g_sentry', 'g_sentry', 'g_warden'], 60, 6, { x: tgt.x, y: tgt.y }); if (n === 1) RTS.campSay(G, MIR, '파수꾼이 빛 탑을 노려요!'); } }],
       win: [[MIR, '기록 셋을 다 읽었어요. 마지막 기록에 이렇게 적혀 있어요: "가장 오래된 파수꾼이 문을 지킨다."'], [SHADOW, '그 파수꾼을 설득하지 못하면 이 땅의 싸움은 끝나지 않는다.'], [ME, '(내가 가서 말하겠다.)']] }),
 
-    SOLO({ id: 's3_5', title: '5장 · 기록의 문', map: 'l3_gate', music: 'boss', teams: teams(0),
+    SOLO({ id: 's3_5', cadetLv: 5, title: '5장 · 기록의 문', map: 'l3_gate', music: 'boss', teams: teams(0),
       brief: ['가장 오래된 파수꾼 「첫 기록」이 문을 지킨다. 둘레의 잿빛 웅덩이 셋이 어두운 동안 첫 기록은 부서져도 다시 맞춰진다.', '빛 탑으로 웅덩이 셋을 밝혀 첫 기록의 힘을 끊고, 첫 기록을 멈춰라.', '마지막으로 문 앞의 기록판을 해독해 견습 지휘관의 말을 전하라.'],
       setup(G) { supply(G, 3); res(G, 500, 150); const h = C().hq(G, me); if (h) { C().building(G, me, 'p_barracks', h.x + 7, h.y - 1); C().building(G, me, 'p_lab', h.x + 7, h.y + 3); C().spawnAt(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic', 'p_medic'], h.x + 6, h.y - 6); const sh = mk(G, me, 'p_shadow', h.x + 4, h.y - 8, 2, true); if (sh) G.camp.flags.shadow = sh.id; }
         G.camp.flags.ash = [[56, 28, 0], [86, 28, 0], [70, 54, 0]]; G.camp.flags.boss = C().spawnAt(G, npc(G), ['g_first'], 70, 36); C().spawnAt(G, npc(G), ['g_warden', 'g_warden', 'g_sentry', 'g_sentry'], 70, 42); },
@@ -184,5 +219,5 @@
     s.visible = g => g.s3 ? open : v0(g);
     s.open = id => id === 's3_0' ? spDone : o0(id); // 프롤로그는 특별 작전 다시 하기(단서 찾기) 뒤에
     return s; };
-  RTS.S3K = { litAt, towers, ashTick, litN };
+  RTS.S3K = { crowd, litAt, lights, towers, ashTick, litN, fac, aide, res, npc, supply, addLead, slamTick, ashMarks, towerMarks, lightGoal, haveTower, ashSpawn, tablet, have, survive, reach, killIds, idMarks, both, SOLO, ask, chosen, guard, TOWER, ME, SENT, FIRST };
 })();
