@@ -42,7 +42,7 @@
   const SONG = ['♪ 땅이 처음 숨을 쉬던 날…', '♪ 작은 포자 하나 바람에 실려…', '♪ 비가 오면 함께 젖고…', '♪ 해가 뜨면 함께 피고…', '♪ 잊지 않으리, 너의 이름을…'];
   const songTick = G => { const f = F(G), n = litN(G); if (!n) return; for (const e of G.ents) if (e.team === me && !e.dead && E[e.def].kind === 'unit') { const m = RTS.stat(G, e, 'hp'); if (e.hp < m) e.hp = Math.min(m, e.hp + .4 * n); } if (n > (f.song || 0)) { f.song = n; RTS.campSay(G, '숲의 노래', SONG[(n - 1) % 5]); if (n === 1) RTS.campSay(G, BOMI, '노래가 들려요! 노래가 있는 동안 우리 모두 조금씩 나아요!'); } };
   const boss = G => (F(G).boss || []).map(i => G.byId[i]).find(b => b && !b.dead);
-  const wave = (G, n, x, y) => { if (K.crowd(G)) return; n = Math.min(n, 6); const t = C().nearest(G, me, { x, y }); if (t) foes(G, Array.from({ length: C().n(G, 2 + Math.floor(n / 2)) }, (_, i) => n > 2 && i % 4 === 2 ? 'g_warden' : 'g_sentry'), x, y, { x: t.x, y: t.y }); };
+  const wave = (G, n, x, y) => { if (K.crowd(G)) return; n = Math.min(n, 6); const t = C().nearest(G, me, { x, y }); if (t) K.raid(G, n, Array.from({ length: C().n(G, 2 + Math.floor(n / 2)) }, (_, i) => n > 2 && i % 4 === 2 ? 'g_warden' : 'g_sentry'), x, y, { x: t.x, y: t.y }); };
 
   // ════════════ 맵 ════════════ 철갑회 땅 = 붉은 녹의 땅(ochre), 포자 숲 = 이끼 숲(moss)
   const map = (name, w, h, theme, desc, o) => Object.assign({ name, gen: 'free', camp: true, w, h, theme, desc: '캠페인 · ' + desc, bases: [] }, o);

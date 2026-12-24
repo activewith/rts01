@@ -72,4 +72,6 @@ const cs = fork(0), cr = fork(1); ok(cs.s3fork === 'save' && cr.s3fork === 'rush
 { (0, eval)(fs.readFileSync(path.join(__dirname, '../src/engine/special.js'), 'utf8')); const SP = RTS.SP, Ch = SP.chapter(RTS.S3.replay.fac, RTS.S3.replay.ch);
   ok(Ch && Ch.id === 's3' && Ch === SP.CHAPTERS.swarm.slice(-1)[0] && SP.CLUES[Ch.clue] && SP.CLUES[Ch.clue].name === '기억의 열쇠', '마지막 장에 단서');
   ok(RTS.S3.story[0].includes('기억의 열쇠') && RTS.campDef('s3_0').brief[0].includes('기억의 열쇠') && RTS.campDef('s3_5').win.some(l => l[1].includes('기억의 열쇠')), '시즌 3 이야기에 단서'); }
+// 습격 완화(2026-12-24): 웅덩이를 하나도 못 밝힌 느린 플레이도 견딘다. 빛 탑 없이 병력을 더 뽑지 않는 자동 본진이 12분 버틴다
+for (const id of ['s3_1', 's3_2', 's3_5']) for (const [lv, live] of [['easy', 4], ['normal', 5]]) { const G = RTS.createGame(RTS.campGameOpts(id, lv, 7, RTS.defaultSettings(), {}, {})); G.teams[0].ai = 'beginner'; let mx = 0; for (let i = 0; i < 720 * RTS.HZ && !G.over; i++) { if (i % RTS.HZ === 0) { mx = Math.max(mx, (G.camp.flags.raid || []).filter(q => G.byId[q] && !G.byId[q].dead).length); if (G.ents.filter(e => e.team === 0 && !e.dead && RTS.defs.entities[e.def].kind === 'unit').length >= 22) G.teams[0].res.ore = Math.min(G.teams[0].res.ore, 40); } RTS.step(G); } ok(!G.over, `${id} ${lv} 12분 버팀`); ok(mx <= live, `${id} ${lv} 습격대 최대 ${mx}`); }
 console.log('시즌 3 검사 통과', n);
