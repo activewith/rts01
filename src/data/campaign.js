@@ -31,6 +31,7 @@
     const list = C().army(C().fac(G, f), tierOf(n), C().n(G, size + Math.floor(n * .6))); C().spawnAt(G, f, list, from.x, from.y, tgt);
     if (say !== false) RTS.campSay(G, aide(G, P(G)[0]), say || `${fn(G, f)} 부대 ${list.length}기가 다가옵니다!`); };
   const unhold = G => C().unhold(G);
+  const need2 = G => (P(G).length > 1 ? 90 : 60); // 두 거점 지키기(2인 2장): 혼자(AI 동료)면 한 사람이 두 곳을 맡으므로 짧게
   const AI_HOLD = { hold: true, noTribe: true, noDip: true };
   const solo = (faction, foe, base, foeBase, extra) => [Object.assign({ role: 'me', faction, base }, extra && extra.me), Object.assign({ role: 'foe', faction: foe, base: foeBase }, extra && extra.foe), { role: 'npc', faction: (extra && extra.npc) || foe }];
   const duo = (b0, b1, b2, extra) => [Object.assign({ role: 'me', faction: 'A', base: b0 }, extra && extra.me), Object.assign({ role: 'mate', faction: 'B', base: b1 }, extra && extra.mate), Object.assign({ role: 'foe', faction: 'C', base: b2 }, extra && extra.foe), { role: 'npc', faction: 'C' }];
@@ -255,9 +256,10 @@
 
     { id: 'd2', title: '2장 · 보급로', map: 'cm_frost', players: 2, tribe: false, teams: duo(0, 5, 1, { foe: { aiState: AI_HOLD } }),
       brief: ['서리 고개 양쪽의 보급 거점 두 곳을 지켜야 연합군이 북쪽으로 갈 수 있다.', '거점 둘레에 적이 없을 때만 시간이 쌓인다.', '보급로가 열리면 북쪽 홀린 세력 본진을 친다.'],
-      setup(G) { guards(G, 12, 56, 1, 3); guards(G, 60, 56, 1, 3); },
+      setup(G) { guards(G, 12, 56, 1, 3); guards(G, 60, 56, 1, 3);
+        if (P(G).length < 2) { const h = C().hq(G, 0); if (h) squad(G, 0, C().army(C().fac(G, 0), 1, 5), h.x, h.y + 4); } }, // 혼자면 지원 병력
       stages: [
-        { say: G => [[aide(G, 0), '서쪽과 동쪽 거점을 각각 1분 30초씩 지켜야 해요.'], [lead(G, 0), '한쪽씩 맡자.']], goals: [hold('hw', 12, 56, 90, '서쪽 보급 거점 지키기', '서쪽 거점'), hold('he', 60, 56, 90, '동쪽 보급 거점 지키기', '동쪽 거점')] },
+        { say: G => (P(G).length > 1 ? [[aide(G, 0), '서쪽과 동쪽 거점을 각각 1분 30초씩 지켜야 해요.'], [lead(G, 0), '한쪽씩 맡자.']] : [[aide(G, 0), '서쪽과 동쪽 거점을 각각 1분씩 지켜야 해요. 한 곳씩 차례로 해도 돼요.'], [lead(G, 1), '우리 부대 일부를 보낸다. 함께 써라.']]), goals: [hold('hw', 12, 56, need2, '서쪽 보급 거점 지키기', '서쪽 거점'), hold('he', 60, 56, need2, '동쪽 보급 거점 지키기', '동쪽 거점')] },
         { enter: unhold, say: G => [[lead(G, 1), '보급로가 열렸다. 북쪽으로!']], goals: [razeHq()] },
       ],
       events: [{ stage: 0, every: 50, from: 90, run: (G, n) => raid(G, n, n % 2 ? { x: 14, y: 30 } : { x: 58, y: 28 }, 2) }],

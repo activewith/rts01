@@ -53,6 +53,10 @@ for (const M of RTS.campAll()) { const G = mk(M.id, RTS.campLevels(M)[0], {}, M.
   C.spawnAt(G, 0, ['i_blade', 'i_blade'], 12, 56); C.spawnAt(G, 1, ['s_claw'], 60, 56); const f = C.spawnAt(G, C.foe(G), ['p_rifle'], 60, 58); for (const id of f) G.byId[id].order = { type: 'hold' };
   run(G, 10); assert(G.camp.flags.hw >= 9 && !(G.camp.flags.he > 0), '적이 있는 거점은 쌓이지 않음 ' + JSON.stringify(G.camp.flags)); RTS.kill(G, G.byId[f[0]], null, true);
   C.spawnAt(G, 1, ['s_claw', 's_claw'], 60, 56); G.camp.flags.hw = 89; G.camp.flags.he = 89; run(G, 2); assert.equal(G.camp.stage, 1, '두 거점 완료'); }
+// 2인 2장을 혼자(AI 동료) 하면: 거점 60초, 지원 병력, 대사가 다르다
+{ const G = mk('d2'), D2 = mk('d2', 'normal', {}, DUO); run(G, 1); run(D2, 1); assert.deepEqual([G, D2].map(g => RTS.campGoals(g)[0].need), [60, 90], '혼자 60초 · 둘이 90초'); assert(units(G, 0).length > units(D2, 0).length, '혼자면 지원 병력'); assert(G.lines.some(l => l.includes('차례로')) && D2.lines.some(l => l.includes('한쪽씩'))); }
+// 연합 전선은 혼자서도: 1인 5장 뒤 열리고, AI 동료로 1장 첫 목표를 넘긴다
+{ const G = mk('d1'); run(G, 1); moveAll(G, 0, 44, 32); run(G, 40); assert(G.camp.stage >= 1 && G.teams[1].ai, '혼자 1장 진행'); }
 // 2인 1장: 두 사람 부대가 모두 와야 한다(each). 한 사람만 오면 그대로
 { const G = mk('d1', 'normal', {}, DUO); run(G, 1); moveAll(G, 0, 44, 32); run(G, 2); assert.equal(G.camp.stage, 0, '한 사람만 도착'); moveAll(G, 1, 45, 33); run(G, 1); assert.equal(G.camp.stage, 1); assert(C.hq(G, 0) && C.hq(G, 1), '두 기지 착륙');
   // 한 사람이 전멸해도 다른 사람이 남으면 계속
