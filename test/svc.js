@@ -32,7 +32,7 @@ const H = 3600e3;
   RTS.SYNC_URL = 'https://sync.test'; RTS.BUILD = 'test';
   const dev = () => { const ls = memLS(), S = RTS.makeStore(ls), T = RTS.Sync(S, { busy: () => false }), V = RTS.Svc(S, T); return { S, T, V }; };
   const A = dev(), B = dev();
-  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 7); assert.equal(g.admin, true);
+  const g = await (await W.default.fetch(new Request('https://sync.test/v1'), env)).json(); assert.equal(g.v, 8); assert.equal(g.admin, true);
   // 처음: 운영 중, 기기 목록에 남음
   assert.equal((await A.V.check()).stop, false); assert.equal((await B.V.check()).stop, false);
   // v5 접속 통계: 지금 접속 2대 · 누적은 visit 보낸 만큼 · 프로필 = 기기마다 알려 준 수의 합(같은 기기는 마지막 값)
@@ -43,6 +43,22 @@ const H = 3600e3;
     const W2 = await import(path.join(__dirname, '../worker/rts01-sync.js') + '?v=next'); const r2 = await (await W2.default.fetch(new Request('https://sync.test/v1/status', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://rts01.activewith.net' }, body: JSON.stringify({ devId: A.T.dev, np: 1, visit: 1 }) }), env)).json();
     assert.equal(r2.stats.visits, 3, '새로 띄운 Worker(새 버전)에서도 누적이 이어진다'); assert.equal(r2.stats.profiles, 3);
     await B.V.check(false, { np: 2 }); console.log('접속 통계 OK'); }
+  // v8 아이·부모 지정
+  { const P = RTS.playRole; assert.equal(P(null, 'p0'), 'normal'); assert.equal(P({ dev: 'child', profs: { p0: 'parent' } }, 'p0'), 'child', '아이 기기에서는 부모 프로필도 아이');
+    assert.equal(P({ dev: 'parent', profs: {} }, 'p0'), 'free'); assert.equal(P({ dev: 'parent', profs: { p1: 'child' } }, 'p1'), 'child', '부모 기기의 아이 프로필'); assert.equal(P({ dev: 'parent', profs: { p1: 'child' } }, 'p0'), 'normal', '아이와 함께 쓰는 부모 기기는 지정한 부모 프로필만 자유'); assert.equal(P({ dev: 'parent', profs: { p1: 'child', p0: 'parent' } }, 'p0'), 'free'); assert.equal(P({ dev: '', profs: { p0: 'parent' } }, 'p0'), 'normal', '지정 안 된 기기의 부모 프로필은 자유가 아님');
+    const K = dev(), D = dev(), pw = 'secret-77', L = (acct) => [{ id: 'p0', name: '지홍', acct }], T0 = Date.now(), day = new Date(T0 + 9 * H).toISOString().slice(0, 10);
+    const pl = o => Object.assign({ day, n: 1, ext: 0, self: 0, bonus: 0, free: false, secs: 1200, rest: 0, why: '', used: 1200, open: true, act: T0, restMs: 18e5 }, o), st = (X, acct, play, pid) => X.V.check(false, { pid: pid || 'p0', profs: L(acct), play });
+    assert.equal((await K.V.adminRoles('x', {})).err, 'pw'); let d = await st(K, 'kid1', pl()); assert.deepEqual(d.roles, { dev: '', profs: {}, pw: false }); assert.equal(d.play, null, '아이로 지정하기 전에는 기록하지 않음');
+    let w = await K.V.adminRoles(pw, { devs: { [D.T.dev]: 'parent', 'BAD!': 'child' }, accts: { kid1: 'child' } }); assert.deepEqual(w.roles.devs, { [D.T.dev]: 'parent' });
+    d = await st(K, 'kid1', pl({ n: 2 })); assert.equal(d.roles.profs.p0, 'child'); assert.equal(d.play.n, 2); assert.equal(d.play.moved, false, '첫 기록은 옮김 아님');
+    d = await st(D, 'kid1', pl({ n: 0, used: 0, open: false, act: 0, secs: 0 })); assert(d.play.moved && d.play.n === 2 && d.play.used === 1200 && d.play.open, '아빠 기기에서 접속해도 횟수·쓴 시간이 이어진다');
+    d = await st(D, 'kid1', pl({ n: 1, used: 5, rest: T0 + 9e5, why: 'time', open: false })); assert.equal(d.play.n, 2, '횟수는 줄지 않는다'); assert.equal(d.play.moved, false);
+    d = await st(K, 'kid1', pl({ n: 2, used: 0, rest: 0 })); assert.equal(d.play.rest, T0 + 9e5, '쉬는 시간도 따라온다');
+    d = await st(D, '', null); assert.equal(d.roles.profs.p0, 'child', '계정 연결을 끊어도 아이');
+    w = await K.V.adminRoles(pw, { accts: { kid1: '' }, unk: 'block' }); assert.deepEqual(w.roles.profs, {}, '계정 지정을 풀면 남긴 표시도 지움');
+    d = await st(K, '', null); assert(d.stop && d.why === 'unk', '지정 안 된 기기 막기'); assert.equal((await st(D, '', null)).stop, false);
+    d = await K.V.adminGet(pw); assert.equal(d.devs.find(x => x.dev === K.T.dev).profs[0].name, '지홍');
+    await K.V.adminRoles(pw, { devs: { [D.T.dev]: '' }, unk: 'limit' }); assert.equal((await st(K, '', null)).stop, false); sq.exec("DELETE FROM seen WHERE dev IN ('" + K.T.dev + "','" + D.T.dev + "')"); sq.exec("DELETE FROM prof WHERE dev IN ('" + K.T.dev + "','" + D.T.dev + "')"); console.log('아이·부모 지정 OK'); }
   // 관리자 암호
   assert.equal((await A.V.adminCheck('nope')).err, 'pw'); assert.equal((await A.V.adminCheck('secret-77')).status, 'ok');
   let r = await A.V.adminGet('secret-77'); assert.equal(r.devs.length, 2, '본 기기 2대'); assert.equal(r.state.stop, false);

@@ -15,6 +15,8 @@
 //   요청 없이 보내는 명령도 있다: restEnd(쉬는 시간 끝내기) · more10(10분 더) · games(놀이 횟수 +1/+2/+3, -1 = 오늘 제한 풀기). 표 req, cmd. 기기 상태는 seen.st.
 // 부모님 암호(2026-12, v6): 하루 놀이 횟수를 미션으로 늘릴 때 부모님이 넣는 암호. 개발자 모드 기기가 /v1/admin/parentpw로 정하고(관리자 암호 필요, 빈 값이면 지움),
 //   아이 기기는 /v1/parent/check로 맞는지만 묻는다(암호는 해시로만 svc 'parentPw'에 있다, 기기에 저장하지 않는다). 5번 틀리면 그 IP는 10분 잠근다. probe:1이면 암호가 정해졌는지만 알려 준다.
+// 아이·부모 지정(2026-12, v8): svc 'roles' = { devs: { 기기: 'child'|'parent' }, accts: { 아이디: … }, profs: { '기기:프로필': { r, a } }, unk: 'limit'|'block' }. 개발자 모드 기기가 /v1/admin/roles로 바꾼다.
+//   /v1/status는 이 기기와 이 기기 프로필들의 지정(roles)을 돌려준다. 아이로 지정한 계정의 놀이 기록(횟수·쓴 시간·쉬는 시간)은 표 play에 모아 기기를 옮겨도 이어진다.
 //   개발자 기기는 한 대만(svc 'devOwner'): /v1/admin/check에 claim을 보내면 그 기기가 주인이 되고, 다른 기기는 /v1/status의 devOwn:false를 받고 개발자 모드를 끈다.
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
@@ -31,6 +33,8 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS req (id TEXT PRIMARY KEY, dev TEXT, name TEXT, acct TEXT, prof TEXT, kind TEXT, text TEXT, choices TEXT, at INTEGER, state TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS prof (dev TEXT PRIMARY KEY, np INTEGER NOT NULL DEFAULT 0, at INTEGER)`), // v5 전체 프로필 수: 기기마다 마지막 값. 지우지 않는다(버전·기기 목록 정리와 무관하게 누적)
     db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS pf (dev TEXT PRIMARY KEY, v TEXT)`), // v8 기기의 프로필 목록 [{ id, name, acct }]
+    db.prepare(`CREATE TABLE IF NOT EXISTS play (acct TEXT PRIMARY KEY, v TEXT)`), // v8 아이 계정의 오늘 놀이 기록
     db.prepare(`CREATE TABLE IF NOT EXISTS perf (id TEXT PRIMARY KEY, dev TEXT, at INTEGER, got INTEGER, data TEXT)`) // v7 성능 기록: 기기마다 30건, 전체 500건, 30일
   ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
     .catch(e => { ready = null; throw e; });
@@ -126,11 +130,43 @@ async function parentOk(db, req, pw, now) {
 const STAT_ON = 200 * 1000; // 게임은 90초마다 상태를 묻는다. 두 번 사이에 한 번이라도 물었으면 접속 중으로 센다
 const REQ_TTL = 30 * 60 * 1000, CMD_TTL = 24 * 3600 * 1000, CMD_KINDS = ['gate', 'restEnd', 'more10', 'games'];
 async function ownerGet(db) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('devOwner').first(); try { return JSON.parse(r && r.v || 'null'); } catch (e) { return null; } }
+// ── 아이·부모 지정(v8) ──
+const ROLE = ['child', 'parent'], PID_RE = /^p\d{1,3}$/, PKEY_RE = /^d[a-z0-9]{4,16}:p\d{1,3}$/;
+const js0 = t => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
+async function rolesGet(db) { const r = await db.prepare("SELECT v FROM svc WHERE k = 'roles'").first(); return Object.assign({ devs: {}, accts: {}, profs: {}, unk: 'limit' }, js0(r && r.v) || {}); }
+const rolesPut = (db, R) => db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('roles', JSON.stringify(R)).run();
+const profRole = (R, dev, p) => (p.acct && R.accts[p.acct]) || (R.profs[dev + ':' + p.id] || {}).r || '';
+const profsClean = L => (Array.isArray(L) ? L : []).slice(0, 20).filter(p => p && PID_RE.test(String(p.id))).map(p => ({ id: String(p.id), name: clip(p.name, 20), acct: ID_RE.test(String(p.acct || '').toLowerCase()) ? String(p.acct).toLowerCase() : '' }));
+// 바뀐 것만 받는다: devs·accts·profs { 키: 'child' | 'parent' | ''(지정 안 함) }, unk
+function rolesPatch(R, b) { const S = JSON.parse(JSON.stringify(R)), each = (o, re, f) => { for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 300)) if (re.test(k)) f(k, ROLE.includes(v) ? v : ''); };
+  each(b.devs, DEV_RE, (k, v) => { if (v) S.devs[k] = v; else delete S.devs[k]; });
+  each(b.accts, ID_RE, (k, v) => { if (v) S.accts[k] = v; else delete S.accts[k]; });
+  for (const [k, x] of Object.entries(S.profs)) if (x.a && S.accts[x.a] !== 'child') delete S.profs[k]; // 계정 지정을 풀면 그 계정 때문에 남긴 표시도 지운다
+  each(b.profs, PKEY_RE, (k, v) => { if (v) S.profs[k] = { r: v }; else delete S.profs[k]; });
+  if (b.unk === 'block' || b.unk === 'limit') S.unk = b.unk; return S; }
+// 아이 계정의 놀이 기록 합치기. 횟수는 큰 쪽(줄어들지 않는다). 기기가 바뀌었으면 쉬는 시간·쓴 시간도 엄한 쪽을 물려준다(moved). 날짜는 서버의 한국 날짜
+const kday = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+function playMerge(old, inc, dev, now) { const day = kday(now), num = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v || 0)));
+  const N = { day, dev, n: 0, ext: 0, self: 0, bonus: 0, secs: 0, free: false, rest: num(inc.rest, 9e15), why: clip(inc.why, 8), used: Math.max(-7200, Math.min(86400, Math.round(+inc.used || 0))), open: !!inc.open, act: num(inc.act, now), restMs: num(inc.restMs, 864e5) };
+  const today = [inc, old].filter(x => x && x.day === day); for (const x of today) { for (const k of ['n', 'ext', 'self', 'bonus']) N[k] = Math.max(N[k], num(x[k], 200)); N.secs = Math.max(N.secs, num(x.secs, 86400)); if (x.free) N.free = true; }
+  let moved = false; if (old && old.dev !== dev) { moved = true; const rested = now - (old.act || 0) >= (N.restMs || 18e5);
+    if (old.rest > N.rest) { N.rest = old.rest; N.why = old.why; } if (old.open || !rested) { N.used = Math.max(N.used, old.used); N.open = N.open || !!old.open; } N.act = Math.max(N.act, old.act || 0); }
+  return { N, moved }; }
 async function svcRoute(path, req, env, db, b, now) {
   const devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '', acct = ID_RE.test(String(b.acct || '').toLowerCase()) ? String(b.acct).toLowerCase() : '';
   if (path === '/v1/status') {
-    const S = await svcGet(db), own = await ownerGet(db), o = { status: 'ok', ...svcFor(S, devId, acct), now, devOwn: own ? own.dev === devId : null, ownerName: own ? own.name : '' };
+    const S = await svcGet(db), own = await ownerGet(db), R = await rolesGet(db), o = { status: 'ok', ...svcFor(S, devId, acct), now, devOwn: own ? own.dev === devId : null, ownerName: own ? own.name : '' };
     if (!devId) return o;
+    if (Array.isArray(b.profs)) { const L = profsClean(b.profs), cur = L.find(p => p.id === b.pid), v = JSON.stringify(L), was = await db.prepare('SELECT v FROM pf WHERE dev = ?').bind(devId).first();
+      if (!was || was.v !== v) await db.prepare('INSERT OR REPLACE INTO pf (dev, v) VALUES (?, ?)').bind(devId, v).run();
+      let latch = false; for (const p of L) if (p.acct && R.accts[p.acct] === 'child' && !R.profs[devId + ':' + p.id]) { R.profs[devId + ':' + p.id] = { r: 'child', a: p.acct }; latch = true; } // 계정 연결을 끊어도 이 기기의 그 프로필은 아이로 남는다
+      if (latch) await rolesPut(db, R);
+      const pw = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(), profs = {}; for (const p of L) { const r = profRole(R, devId, p); if (r) profs[p.id] = r; }
+      o.roles = { dev: R.devs[devId] || '', profs, pw: !!(js0(pw && pw.v) || {}).h };
+      const kid = !!cur && (o.roles.dev === 'child' || profs[cur.id] === 'child');
+      if (!o.stop && R.unk === 'block' && !R.devs[devId] && !kid) { o.stop = true; o.why = 'unk'; }
+      if (kid && cur.acct && b.play && typeof b.play === 'object') { const r0 = await db.prepare('SELECT v FROM play WHERE acct = ?').bind(cur.acct).first(), M = playMerge(js0(r0 && r0.v), b.play, devId, now);
+        await db.prepare('INSERT OR REPLACE INTO play (acct, v) VALUES (?, ?)').bind(cur.acct, JSON.stringify(M.N)).run(); o.play = Object.assign({ acct: cur.acct, moved: M.moved }, M.N); } }
     const np = Math.max(0, Math.min(50, Math.floor(+b.np || 0)));
     await db.prepare('INSERT OR REPLACE INTO seen (dev, name, acct, at, st, np) VALUES (?, ?, ?, ?, ?, ?)').bind(devId, clip(b.name, 40), acct, now, clip(b.st ? JSON.stringify(b.st) : '', 600), np).run();
     // v5 접속 통계(D1에 쌓이므로 Worker·게임 새 버전과 상관없이 이어진다. visits·prof는 지우는 곳이 없다): 지금 접속(최근 STAT_ON 안에 상태를 물은 기기) · 누적 접속(앱을 열 때 visit 1번) · 전체 프로필(기기마다 마지막으로 알려 준 프로필 수의 합)
@@ -191,13 +227,15 @@ async function svcRoute(path, req, env, db, b, now) {
     const id = token().slice(0, 12); await db.prepare('INSERT INTO cmd (id, dev, kind, val, req, at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, dev, kind, val, rid, now).run();
     await db.prepare('DELETE FROM cmd WHERE at < ?').bind(now - 7 * 86400e3).run();
     return { status: 'ok', id }; }
+  if (path === '/v1/admin/roles') { const R = rolesPatch(await rolesGet(db), b.roles && typeof b.roles === 'object' ? b.roles : {}); await rolesPut(db, R); return { status: 'ok', roles: R }; }
   if (path === '/v1/admin/get') {
     await db.prepare('DELETE FROM seen WHERE at < ?').bind(now - 60 * 86400e3).run();
     const A = await db.prepare('SELECT id, dev, at FROM acct ORDER BY at DESC LIMIT 100').all(), D = await db.prepare('SELECT dev, name, acct, at, st, np FROM seen ORDER BY at DESC LIMIT 100').all();
     const R = await db.prepare("SELECT id, dev, name, acct, prof, kind, text, choices, at FROM req WHERE state = 'wait' AND at > ? ORDER BY at DESC").bind(now - REQ_TTL).all();
     const P = await db.prepare('SELECT dev, kind, val, at FROM cmd WHERE done = 0 AND at > ?').bind(now - CMD_TTL).all();
+    const PF = await db.prepare('SELECT dev, v FROM pf').all(), pf = {}; for (const x of PF.results || []) pf[x.dev] = js0(x.v) || [];
     const js = t => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
-    return { status: 'ok', state: await svcGet(db), owner: await ownerGet(db), accts: A.results || [], devs: (D.results || []).map(d => Object.assign(d, { st: js(d.st) })),
+    return { status: 'ok', state: await svcGet(db), owner: await ownerGet(db), accts: A.results || [], devs: (D.results || []).map(d => Object.assign(d, { st: js(d.st), profs: pf[d.dev] || [] })), roles: await rolesGet(db),
       reqs: (R.results || []).map(r => Object.assign(r, { choices: js(r.choices) || [] })), pending: P.results || [], now };
   }
   if (path === '/v1/admin/perf') { const R = await db.prepare('SELECT dev, at, got, data FROM perf ORDER BY got DESC, at DESC LIMIT 100').all();
@@ -213,7 +251,7 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 7, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 8, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
