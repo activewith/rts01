@@ -917,7 +917,7 @@ RTS.mount = function (root, opts = {}) {
         : `<button class="k-primary" id="l-next" ${wl ? 'disabled' : ''}>${wl ? `${wl}초 뒤 다른 문제` : L.unitOk ? '다음 문제' : '다른 문제'}</button>`;
       el.innerHTML = `<h1>학습 미션</h1><p class="k-sub">${esc(o.title || '')}</p><p class="l-sub">${esc(Q.name)}${Q.kind === 'word' ? ' · 생각 문제' : ''} · ${esc(RTS.LEARN_LEVELS[learnLv()])} · 난이도 ${esc(RTS.learnStepName(o.step || 0))}${multi ? ` · 지문 문제 ${L.pi + 1}/${P.length} (${L.partNeed}개 이상 맞히면 통과)` : ''}${need > 1 ? ` · 연속 정답 ${L.streak}/${need}` : ''}${L.cut.length ? ' · 힌트: 보기 둘을 지웠어요' : ''}</p>
         ${learnBody(Object.assign({}, Q, { title: L.pi === 0 ? L.U.title : '' }))}${opts}${res}${setRes}
-        <div class="k-go">${btn}<button id="l-close">나중에</button></div>`;
+        <div class="k-go l-go">${btn}<button id="l-close">나중에</button></div>`;
       bindRead(el, Q);
       el.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => answer(+b.dataset.i); });
       el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { const k = b.dataset.k, v = el.querySelector('.l-numv');

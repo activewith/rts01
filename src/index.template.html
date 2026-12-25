@@ -21,7 +21,8 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);overflow:hidden}
-#kr-app{height:100%}
+/* 보이는 화면에 맞춘다(2026-12-25): 삼성 키즈 브라우저처럼 도구 막대 때문에 height:100%가 보이는 높이보다 길게 잡히면 아래가 잘리고 끝까지 스크롤되지 않는다 */
+#kr-app{position:fixed;inset:0}
 .k-game{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;font-size:14px}
 .k-game button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);cursor:pointer;padding:6px 10px;touch-action:manipulation}
 .k-game button:hover{border-color:var(--brass)}
@@ -160,6 +161,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .l-num{display:flex;align-items:baseline;gap:6px;margin:6px 0}.l-numv{min-width:120px;font-size:30px;font-weight:700;padding:6px 14px;border:2px solid var(--brass);border-radius:10px;background:var(--panel2);text-align:right;letter-spacing:2px}.l-unit{font-size:20px}
 .l-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px}.l-pad .k-opt{padding:10px 0;text-align:center}.l-pad .k-opt b{font-size:22px}.l-alt{margin:6px 0 0}
 .k-learn .l-choices .k-opt:disabled{opacity:.55}.k-learn .l-ok{border-color:#58e08a!important;background:rgba(88,224,138,.2)!important;opacity:1!important}.k-learn .l-no{border-color:#ee5545!important;background:rgba(238,85,69,.2)!important;opacity:1!important}
+.k-learn .l-go{position:sticky;bottom:0;z-index:1;background:var(--ink);padding:8px 0;margin-bottom:-8px}
 .k-learn .l-res{font-size:16px;line-height:1.6;margin:10px 0}.k-learn .l-res.ok{color:#7dffa8}.k-learn .l-res.no{color:#ffb3a8}
 .c-learn{border:1px solid var(--brass);background:rgba(240,190,90,.08);padding:10px 12px;margin:8px 0}.c-learn b{color:var(--brass)}.c-learn p{margin:4px 0 8px;font-size:14px}.c-pend{color:#ffd36b;font-style:normal;font-weight:600}
 @media (max-width:560px){.k-learn .l-choices{grid-template-columns:1fr}}
