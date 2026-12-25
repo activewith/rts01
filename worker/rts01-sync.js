@@ -18,6 +18,11 @@
 // 아이·부모 지정(2026-12, v8): svc 'roles' = { devs: { 기기: 'child'|'parent' }, accts: { 아이디: … }, profs: { '기기:프로필': { r, a } }, unk: 'limit'|'block' }. 개발자 모드 기기가 /v1/admin/roles로 바꾼다.
 //   /v1/status는 이 기기와 이 기기 프로필들의 지정(roles)을 돌려준다. 아이로 지정한 계정의 놀이 기록(횟수·쓴 시간·쉬는 시간)은 표 play에 모아 기기를 옮겨도 이어진다.
 //   개발자 기기는 한 대만(svc 'devOwner'): /v1/admin/check에 claim을 보내면 그 기기가 주인이 되고, 다른 기기는 /v1/status의 devOwn:false를 받고 개발자 모드를 끈다.
+// 아이디 방식(2026-12, v9): svc 'idm' = '1'이면 모든 기기가 아이디로 로그인해야 한다. 끄면 v8 방식 그대로. 켜기 전에 부모 아이디가 하나 이상 있어야 한다.
+//   acct.role 'child' | 'parent' | ''(안 정함: 아이디 방식에서는 로그인 못 함). 아이는 PIN(숫자 4~6), 부모는 긴 암호(8~40자, 숫자만은 안 됨, 소금값 해시).
+//   아이 세션은 acct.sess 하나(마지막 접속만). 부모 세션은 표 ses(여러 기기), 놀이는 한 번에 한 기기: 게임을 시작하면 /v1/claim으로 acct.sess를 자기 세션으로 바꾸고, 올리기는 그 세션만 받는다(그 세션이 끝났으면 누구나).
+//   아이가 로그인한 적 있는 기기(표 kdev)에서 부모가 로그인하면 30분 뒤 저절로 끊긴다(keep:1이면 유지).
+//   아이 아이디 만들기·PIN·아이별 규칙(acct.cfg)은 부모 세션으로만(/v1/family/*). 부모 아이디·지정·켜고 끄기는 관리자 암호로(/v1/admin/ids*).
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
 const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000, BAK_MAX = 3, BAK_GAP = 6 * 3600 * 1000;
@@ -35,8 +40,11 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS cmd (id TEXT PRIMARY KEY, dev TEXT, kind TEXT, val INTEGER, req TEXT, at INTEGER, done INTEGER NOT NULL DEFAULT 0)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS pf (dev TEXT PRIMARY KEY, v TEXT)`), // v8 기기의 프로필 목록 [{ id, name, acct }]
     db.prepare(`CREATE TABLE IF NOT EXISTS play (acct TEXT PRIMARY KEY, v TEXT)`), // v8 아이 계정의 오늘 놀이 기록
+    db.prepare(`CREATE TABLE IF NOT EXISTS ses (tok TEXT PRIMARY KEY, id TEXT NOT NULL, dev TEXT, devid TEXT, at INTEGER, exp INTEGER, short INTEGER NOT NULL DEFAULT 0)`), // v9 부모 아이디 세션
+    db.prepare(`CREATE TABLE IF NOT EXISTS kdev (dev TEXT PRIMARY KEY, at INTEGER)`), // v9 아이가 로그인한 적 있는 기기
     db.prepare(`CREATE TABLE IF NOT EXISTS perf (id TEXT PRIMARY KEY, dev TEXT, at INTEGER, got INTEGER, data TEXT)`) // v7 성능 기록: 기기마다 30건, 전체 500건, 30일
   ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
+    .then(() => db.prepare("ALTER TABLE acct ADD COLUMN role TEXT NOT NULL DEFAULT ''").run().catch(() => {})).then(() => db.prepare('ALTER TABLE acct ADD COLUMN cfg TEXT').run().catch(() => {})) // v9
     .catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -60,9 +68,58 @@ async function keep(db, row, now) { if (!row.data) return;
 function brief(data) { let P = null; try { P = JSON.parse(data || 'null'); } catch (e) {} const ls = (P && P.ls) || {}; let g = {}, c = {}; try { g = JSON.parse(ls.grow || '{}') || {}; } catch (e) {} try { c = JSON.parse(ls.camp2 || '{}') || {}; } catch (e) {}
   return { name: String(ls.name || ''), light: g.light || 0, done: Object.keys(c.done || {}).length }; }
 
+// ── 아이디 방식(v9) ──
+const PASS_RE = /^(?!\d+$)\S{8,40}$/, SES_MS = 180 * 86400e3, SHORT_MS = 30 * 60e3, KDEV_MS = 90 * 86400e3;
+async function passHash(pass, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return 'v2$' + salt + '$' + hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 5000 }, k, 256)); }
+const secretHash = (row, s) => String(row.pin).startsWith('v2$') ? passHash(s, row.pin.split('$')[1]) : pinHash(row.id, s);
+async function idmOn(db) { const r = await db.prepare("SELECT v FROM svc WHERE k = 'idm'").first(); return !!r && r.v === '1'; }
+// 이 세션이 유효한지. 부모는 표 ses(만료 확인), 아이·안 정한 아이디는 acct.sess. 아이디 방식을 켜기 전에는 부모로 정한 아이디의 옛 세션도 받는다
+async function sesOf(db, row, tok, now, on) { if (!row || !tok) return null;
+  if (row.role === 'parent') { const s = await db.prepare('SELECT * FROM ses WHERE tok = ? AND id = ?').bind(tok, row.id).first(); if (s) return s.exp > now ? s : null; return !on && row.sess === tok ? { tok, exp: 0, short: 0 } : null; }
+  if (on && row.role !== 'child') return null; return row.sess === tok ? { tok, exp: 0, short: 0 } : null; }
+// 부모 세션이면 그 아이디의 줄
+async function parentSes(db, b, now) { const id = String(b.acct || '').toLowerCase(), tok = String(b.tok || ''); if (!tok || !ID_RE.test(id)) return null;
+  const row = await db.prepare('SELECT id, role, sess FROM acct WHERE id = ?').bind(id).first(); return row && row.role === 'parent' && await sesOf(db, row, tok, now, true) ? row : null; }
+// 아이별 규칙: 숫자·참거짓만, 이름은 영문. 값 범위는 게임이 설정 정의로 다시 맞춘다
+function cfgClean(o) { const c = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 40)) if (/^[a-zA-Z]{2,20}$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v) && Math.abs(v) <= 1000))) c[k] = v; return JSON.stringify(c); }
+async function newKid(db, id, pin, now) { const x = await db.prepare("INSERT OR IGNORE INTO acct (id, pin, rev, data, at, made, role) VALUES (?, ?, 0, '', ?, ?, 'child')").bind(id, await pinHash(id, pin), now, now).run(); return !!(x.meta && x.meta.changes); }
+async function familyRoute(path, db, b, now) {
+  if (!await parentSes(db, b, now)) return { err: 'noparent' };
+  if (path === '/v1/family/list') { const A = await db.prepare("SELECT a.id, a.dev, a.at, a.data, a.cfg, a.lock, p.v AS play FROM acct a LEFT JOIN play p ON p.acct = a.id WHERE a.role = 'child' ORDER BY a.made").all();
+    const pw = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first();
+    return { status: 'ok', now, day: kday(now), pw: !!(js0(pw && pw.v) || {}).h, kids: (A.results || []).map(a => Object.assign({ id: a.id, dev: a.dev || '', at: a.at, locked: a.lock > now, cfg: js0(a.cfg), play: js0(a.play) }, brief(a.data))) }; }
+  const id = String(b.kid || '').trim().toLowerCase(); if (!ID_RE.test(id)) return { err: 'id' };
+  const pin = b.pin == null ? null : String(b.pin); if (pin != null && !PIN_RE.test(pin)) return { err: 'pinfmt' };
+  if (path === '/v1/family/new') { if (pin == null) return { err: 'pinfmt' }; return await newKid(db, id, pin, now) ? { status: 'ok' } : { err: 'exists' }; }
+  if (path === '/v1/family/kid') { const row = await db.prepare('SELECT id, role FROM acct WHERE id = ?').bind(id).first(); if (!row || row.role !== 'child') return { err: 'noacct' };
+    if (pin != null) await db.prepare('UPDATE acct SET pin = ?, sess = NULL, fail = 0, lock = 0 WHERE id = ?').bind(await pinHash(id, pin), id).run(); // PIN을 바꾸면 로그인된 기기도 끊는다
+    if (b.cfg) await db.prepare('UPDATE acct SET cfg = ? WHERE id = ?').bind(cfgClean(b.cfg), id).run();
+    return { status: 'ok' }; }
+  return null; }
+// 관리자: 아이디마다 부모·아이 지정, 켜고 끄기
+async function idsRoute(path, db, b, now) {
+  const list = async () => { const A = await db.prepare('SELECT id, role, dev, at, pin, data FROM acct ORDER BY at DESC LIMIT 200').all(), R = await rolesGet(db);
+    return { status: 'ok', on: await idmOn(db), now, accts: (A.results || []).map(a => Object.assign({ id: a.id, role: a.role || '', was: R.accts[a.id] || '', dev: a.dev || '', at: a.at, pass: String(a.pin).startsWith('v2$') }, brief(a.data))) }; };
+  if (path === '/v1/admin/ids') return list();
+  if (path === '/v1/admin/ids/set') {
+    if ('on' in b) { if (b.on && !(await db.prepare("SELECT id FROM acct WHERE role = 'parent' LIMIT 1").first())) return { err: 'needparent' };
+      await db.prepare("INSERT OR REPLACE INTO svc (k, v) VALUES ('idm', ?)").bind(b.on ? '1' : '0').run(); return list(); }
+    const id = String(b.id || '').trim().toLowerCase(), role = String(b.role || ''); if (!ID_RE.test(id)) return { err: 'id' }; if (!['', 'child', 'parent'].includes(role)) return { err: 'role' };
+    const row = await db.prepare('SELECT id, role, pin FROM acct WHERE id = ?').bind(id).first(), v2 = !!row && String(row.pin).startsWith('v2$');
+    if (row && row.role === 'parent' && role !== 'parent' && await idmOn(db) && !(await db.prepare("SELECT id FROM acct WHERE role = 'parent' AND id <> ? LIMIT 1").bind(id).first())) return { err: 'needparent' }; // 마지막 부모는 못 바꾼다
+    if (role === 'parent') { if (b.pass == null && !v2) return { err: 'passfmt' }; if (b.pass != null && !PASS_RE.test(String(b.pass))) return { err: 'passfmt' };
+      if (!row) await db.prepare("INSERT INTO acct (id, pin, rev, data, at, made, role) VALUES (?, '-', 0, '', ?, ?, '')").bind(id, now, now).run();
+      if (b.pass != null) { await db.prepare('UPDATE acct SET pin = ?, fail = 0, lock = 0 WHERE id = ?').bind(await passHash(String(b.pass), token()), id).run(); await db.prepare('DELETE FROM ses WHERE id = ?').bind(id).run(); }
+    } else { const pin = b.pin == null ? null : String(b.pin); if (pin != null ? !PIN_RE.test(pin) : (!row || v2)) return { err: 'pinfmt' };
+      if (!row) { if (!role) return { err: 'role' }; await newKid(db, id, pin, now); } else if (pin != null) await db.prepare('UPDATE acct SET pin = ?, sess = NULL, fail = 0, lock = 0 WHERE id = ?').bind(await pinHash(id, pin), id).run();
+      await db.prepare('DELETE FROM ses WHERE id = ?').bind(id).run(); }
+    await db.prepare('UPDATE acct SET role = ? WHERE id = ?').bind(role, id).run(); return list(); }
+  return null; }
+
 async function checkPin(db, row, pin, now) {
   if (row.lock > now) return { err: 'locked', wait: Math.ceil((row.lock - now) / 1000) };
-  if (row.pin !== await pinHash(row.id, pin)) {
+  if (row.pin !== await secretHash(row, pin)) {
     const fail = row.fail + 1, lock = fail >= MAX_FAIL ? now + LOCK_MS : 0;
     await db.prepare('UPDATE acct SET fail = ?, lock = ? WHERE id = ?').bind(lock ? 0 : fail, lock, row.id).run();
     return { err: lock ? 'locked' : 'pin', left: lock ? 0 : MAX_FAIL - fail, wait: lock ? LOCK_MS / 1000 : 0 };
@@ -149,22 +206,29 @@ const kday = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
 function playMerge(old, inc, dev, now) { const day = kday(now), num = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v || 0)));
   const N = { day, dev, n: 0, ext: 0, self: 0, bonus: 0, secs: 0, free: false, rest: num(inc.rest, 9e15), why: clip(inc.why, 8), used: Math.max(-7200, Math.min(86400, Math.round(+inc.used || 0))), open: !!inc.open, act: num(inc.act, now), restMs: num(inc.restMs, 864e5) };
   const today = [inc, old].filter(x => x && x.day === day); for (const x of today) { for (const k of ['n', 'ext', 'self', 'bonus']) N[k] = Math.max(N[k], num(x[k], 200)); N.secs = Math.max(N.secs, num(x.secs, 86400)); if (x.free) N.free = true; }
-  let moved = false; if (old && old.dev !== dev) { moved = true; const rested = now - (old.act || 0) >= (N.restMs || 18e5);
+  let moved = false; if (old && (old.dev !== dev || (!N.act && !N.used && old.act > 0))) { // 다른 기기이거나, 이 기기의 놀이 기록이 비어 있으면(기록을 지웠거나 프로필을 새로 만듦)
+    moved = true; const rested = now - (old.act || 0) >= (N.restMs || 18e5);
     if (old.rest > N.rest) { N.rest = old.rest; N.why = old.why; } if (old.open || !rested) { N.used = Math.max(N.used, old.used); N.open = N.open || !!old.open; } N.act = Math.max(N.act, old.act || 0); }
   return { N, moved }; }
 async function svcRoute(path, req, env, db, b, now) {
   const devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '', acct = ID_RE.test(String(b.acct || '').toLowerCase()) ? String(b.acct).toLowerCase() : '';
   if (path === '/v1/status') {
     const S = await svcGet(db), own = await ownerGet(db), R = await rolesGet(db), o = { status: 'ok', ...svcFor(S, devId, acct), now, devOwn: own ? own.dev === devId : null, ownerName: own ? own.name : '' };
+    const idm = await idmOn(db); o.idm = idm;
     if (!devId) return o;
+    let me = null; if (idm) { const row = acct ? await db.prepare('SELECT id, role, sess, cfg, dev FROM acct WHERE id = ?').bind(acct).first() : null, s = await sesOf(db, row, String(b.tok || ''), now, true);
+      if (s) { me = { id: row.id, role: row.role, exp: s.exp || 0, short: !!s.short, set: row.role === 'child' ? js0(row.cfg) : null }; if (s.exp && !s.short && s.exp < now + SES_MS - 30 * 86400e3) await db.prepare('UPDATE ses SET exp = ? WHERE tok = ?').bind(now + SES_MS, s.tok).run(); if (row.role === 'child') await db.prepare('INSERT OR REPLACE INTO kdev (dev, at) VALUES (?, ?)').bind(devId, now).run(); }
+      else { o.out = row && b.tok ? (row.role === 'child' ? 'other' : row.role === 'parent' ? 'exp' : 'norole') : ''; o.outDev = o.out === 'other' ? row.dev || '' : ''; if (!o.stop) { o.stop = true; o.why = 'login'; } }
+      o.me = me; }
     if (Array.isArray(b.profs)) { const L = profsClean(b.profs), cur = L.find(p => p.id === b.pid), v = JSON.stringify(L), was = await db.prepare('SELECT v FROM pf WHERE dev = ?').bind(devId).first();
       if (!was || was.v !== v) await db.prepare('INSERT OR REPLACE INTO pf (dev, v) VALUES (?, ?)').bind(devId, v).run();
-      let latch = false; for (const p of L) if (p.acct && R.accts[p.acct] === 'child' && !R.profs[devId + ':' + p.id]) { R.profs[devId + ':' + p.id] = { r: 'child', a: p.acct }; latch = true; } // 계정 연결을 끊어도 이 기기의 그 프로필은 아이로 남는다
+      let latch = false; if (!idm) for (const p of L) if (p.acct && R.accts[p.acct] === 'child' && !R.profs[devId + ':' + p.id]) { R.profs[devId + ':' + p.id] = { r: 'child', a: p.acct }; latch = true; } // 계정 연결을 끊어도 이 기기의 그 프로필은 아이로 남는다
       if (latch) await rolesPut(db, R);
       const pw = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(), profs = {}; for (const p of L) { const r = profRole(R, devId, p); if (r) profs[p.id] = r; }
       o.roles = { dev: R.devs[devId] || '', profs, pw: !!(js0(pw && pw.v) || {}).h };
-      const kid = !!cur && (o.roles.dev === 'child' || profs[cur.id] === 'child');
-      if (!o.stop && R.unk === 'block' && !R.devs[devId] && !kid) { o.stop = true; o.why = 'unk'; }
+      if (idm && cur) cur.acct = me ? me.id : ''; // 아이디 방식: 로그인한 아이디만 본다
+      const kid = idm ? !!me && me.role === 'child' : !!cur && (o.roles.dev === 'child' || profs[cur.id] === 'child');
+      if (!idm && !o.stop && R.unk === 'block' && !R.devs[devId] && !kid) { o.stop = true; o.why = 'unk'; }
       if (kid && cur.acct && b.play && typeof b.play === 'object') { const r0 = await db.prepare('SELECT v FROM play WHERE acct = ?').bind(cur.acct).first(), M = playMerge(js0(r0 && r0.v), b.play, devId, now);
         await db.prepare('INSERT OR REPLACE INTO play (acct, v) VALUES (?, ?)').bind(cur.acct, JSON.stringify(M.N)).run(); o.play = Object.assign({ acct: cur.acct, moved: M.moved }, M.N); } }
     const np = Math.max(0, Math.min(50, Math.floor(+b.np || 0)));
@@ -177,7 +241,7 @@ async function svcRoute(path, req, env, db, b, now) {
     const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20).map(x => clip(x, 32)) : []; for (const id of ack) await db.prepare('UPDATE cmd SET done = 1 WHERE id = ? AND dev = ?').bind(id, devId).run();
     const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
     if (b.reqId) { const q = await db.prepare('SELECT state, at FROM req WHERE id = ? AND dev = ?').bind(clip(b.reqId, 32), devId).first(); o.reqState = q ? (q.at < now - REQ_TTL ? 'old' : q.state) : 'none'; }
-    if (own && own.dev === devId) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
+    if ((own && own.dev === devId) || (me && me.role === 'parent')) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
     o.devOnline = false; // v7: 개발자 기기가 접속 중이면 다른 기기가 성능 기록을 보낸다
     if (own && own.dev !== devId) { const s = await db.prepare('SELECT at FROM seen WHERE dev = ?').bind(own.dev).first(); o.devOnline = !!(s && s.at > now - STAT_ON); }
     if (own && own.dev === devId) { const n = await db.prepare('SELECT COUNT(*) AS n FROM perf WHERE got > ?').bind(Math.max(0, +b.perfSeen || 0)).first(); o.perfNew = n ? n.n : 0; }
@@ -207,7 +271,10 @@ async function svcRoute(path, req, env, db, b, now) {
   if (path === '/v1/parent/check') { // 아이 기기: 부모님 암호가 맞는지(probe:1 = 암호가 정해졌는지만)
     if (b.probe) { const r0 = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(); let P = null; try { P = JSON.parse(r0 && r0.v || 'null'); } catch (e) {} return { status: 'ok', set: !!(P && P.h) }; }
     const bad = await parentOk(db, req, b.pw, now); return bad || { status: 'ok' }; }
-  const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad;
+  if (path.startsWith('/v1/family/')) return familyRoute(path, db, b, now);
+  if (!(['/v1/admin/cmd', '/v1/admin/get', '/v1/admin/parentpw'].includes(path) && !b.pw && await parentSes(db, b, now))) { // 원격 승인·부모님 암호는 부모 아이디로도
+    const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad; }
+  if (path.startsWith('/v1/admin/ids')) return idsRoute(path, db, b, now);
   if (path === '/v1/admin/parentpw') { // 개발자 모드: 부모님 암호 정하기(parent 비우면 지움)
     const np = String(b.parent == null ? '' : b.parent);
     if (!np) { await db.prepare("DELETE FROM svc WHERE k = 'parentPw'").run(); return { status: 'ok', set: false }; }
@@ -251,27 +318,33 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 8, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 9, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);
   let b; try { const text = await req.text(); if (text.length > MAX_DATA + 4000) return out(req, 413, { err: 'big' }); b = JSON.parse(text); } catch (e) { return out(req, 400, { err: 'json' }); }
-  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req') || path.startsWith('/v1/parent/') || path === '/v1/perf') { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
+  if (path === '/v1/status' || path.startsWith('/v1/admin/') || path.startsWith('/v1/req') || path.startsWith('/v1/parent/') || path.startsWith('/v1/family/') || path === '/v1/perf') { const r = await svcRoute(path, req, env, db, b || {}, Date.now());
     if (!r) return out(req, 404, { err: 'path' }); return out(req, r.err ? (r.err === 'nosecret' ? 500 : 403) : 200, r); }
   const id = String(b.id || '').trim().toLowerCase(), now = Date.now();
   if (!ID_RE.test(id)) return out(req, 400, { err: 'id' });
   const row = await db.prepare('SELECT * FROM acct WHERE id = ?').bind(id).first();
   const dev = String(b.dev || '').slice(0, 40);
 
-  if (path === '/v1/login') { // 있으면 PIN 확인 후 새 세션 + 기록, 없으면 new
-    if (!PIN_RE.test(String(b.pin || ''))) return out(req, 400, { err: 'pin' });
-    if (!row) return out(req, 200, { status: 'new' });
-    const bad = await checkPin(db, row, String(b.pin), now); if (bad) return out(req, 403, bad);
-    const sess = token();
-    await db.prepare('UPDATE acct SET sess = ?, dev = ?, fail = 0, lock = 0 WHERE id = ?').bind(sess, dev, id).run();
-    return out(req, 200, { status: 'ok', sess, rev: row.rev, data: row.data, at: row.at, prevDev: row.dev });
+  const on = await idmOn(db), par = !!row && row.role === 'parent' && String(row.pin).startsWith('v2$'), devId = DEV_RE.test(String(b.devId || '')) ? String(b.devId) : '';
+  if (path === '/v1/login') { // 있으면 PIN(부모는 암호) 확인 후 새 세션 + 기록, 없으면 new(아이디 방식에서는 noacct)
+    const sec = String(b.pin || ''); if (par ? !sec || sec.length > 40 : !PIN_RE.test(sec)) return out(req, 400, { err: 'pin' });
+    if (!row) return out(req, 200, on ? { err: 'noacct' } : { status: 'new' });
+    if (on && !row.role) return out(req, 403, { err: 'norole' });
+    const bad = await checkPin(db, row, sec, now); if (bad) return out(req, 403, bad);
+    const sess = token(); let exp = 0, short = false; await db.prepare('UPDATE acct SET fail = 0, lock = 0 WHERE id = ?').bind(id).run();
+    if (par) { const k = devId && !b.keep ? await db.prepare('SELECT at FROM kdev WHERE dev = ?').bind(devId).first() : null; short = on && !!k && k.at > now - KDEV_MS; exp = now + (short ? SHORT_MS : SES_MS);
+      await db.prepare('DELETE FROM ses WHERE exp < ? OR (id = ? AND devid = ? AND devid <> ?)').bind(now, id, devId, '').run();
+      await db.prepare('INSERT INTO ses (tok, id, dev, devid, at, exp, short) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(sess, id, dev, devId, now, exp, short ? 1 : 0).run(); }
+    else { await db.prepare('UPDATE acct SET sess = ?, dev = ? WHERE id = ?').bind(sess, dev, id).run(); if (on && devId) await db.prepare('INSERT OR REPLACE INTO kdev (dev, at) VALUES (?, ?)').bind(devId, now).run(); }
+    return out(req, 200, { status: 'ok', sess, rev: row.rev, data: row.data, at: row.at, prevDev: row.dev, role: row.role || '', exp, short });
   }
-  if (path === '/v1/create') { // 새 계정 + 첫 기록
+  if (path === '/v1/create') { // 새 계정 + 첫 기록. 아이디 방식에서는 부모가 만든 아이디만 쓴다
+    if (on) return out(req, 403, { err: 'closed' });
     if (!PIN_RE.test(String(b.pin || ''))) return out(req, 400, { err: 'pin' });
     if (row) return out(req, 409, { err: 'exists' });
     const data = typeof b.data === 'string' ? b.data : ''; if (data.length > MAX_DATA) return out(req, 413, { err: 'big' });
@@ -282,17 +355,18 @@ export async function handle(req, env) {
   }
   if (!row) return out(req, 404, { err: 'noacct' });
   const sess = String(b.sess || '');
-  if (!sess || sess !== row.sess) return out(req, 409, { err: 'other', dev: row.dev });
+  if (!await sesOf(db, row, sess, now, on)) return out(req, 409, { err: 'other', dev: row.role === 'parent' ? '' : row.dev });
+  if (path === '/v1/claim') { if (row.role === 'parent') await db.prepare('UPDATE acct SET sess = ? WHERE id = ?').bind(sess, id).run(); return out(req, 200, { status: 'ok', rev: row.rev }); } // 부모: 이 기기에서 게임 시작
 
   if (path === '/v1/pull') return out(req, 200, { status: 'ok', rev: row.rev, data: row.data, at: row.at });
-  if (path === '/v1/push') { // base = 이 기기가 마지막으로 맞춘 판(rev). 다르면 stale + 서버 기록
+  if (path === '/v1/push') { if (on && row.role === 'parent' && row.sess && row.sess !== sess && await db.prepare('SELECT tok FROM ses WHERE tok = ? AND exp > ?').bind(row.sess, now).first()) return out(req, 409, { err: 'held' }); // base = 이 기기가 마지막으로 맞춘 판(rev). 다르면 stale + 서버 기록
     const data = typeof b.data === 'string' ? b.data : null; if (data == null) return out(req, 400, { err: 'data' });
     if (data.length > MAX_DATA) return out(req, 413, { err: 'big' });
     if ((+b.base || 0) === row.rev && row.data) { const last = await db.prepare('SELECT MAX(at) AS at FROM bak WHERE id = ?').bind(id).first();
       if (b.bak || (row.dev && dev && row.dev !== dev) || !last || !last.at || now - last.at > BAK_GAP) await keep(db, row, now); }
-    const r = await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess = ? AND rev = ?').bind(data, now, dev || row.dev, id, sess, +b.base || 0).run();
+    const r = await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess IS ? AND rev = ?').bind(data, now, dev || row.dev, id, row.sess, +b.base || 0).run();
     if (!r.meta || !r.meta.changes) { const cur = await db.prepare('SELECT sess, rev, data, at, dev FROM acct WHERE id = ?').bind(id).first();
-      if (!cur || cur.sess !== sess) return out(req, 409, { err: 'other', dev: cur && cur.dev });
+      if (!cur || (row.role !== 'parent' && cur.sess !== sess)) return out(req, 409, { err: 'other', dev: cur && cur.dev });
       return out(req, 409, { err: 'stale', rev: cur.rev, data: cur.data, at: cur.at }); }
     return out(req, 200, { status: 'ok', rev: (+b.base || 0) + 1, at: now });
   }
@@ -301,12 +375,14 @@ export async function handle(req, env) {
   if (path === '/v1/restore') { // 고른 백업을 새 판으로 올린다. 지금 기록은 먼저 백업
     const bk = await db.prepare('SELECT * FROM bak WHERE id = ? AND at = ?').bind(id, +b.at || 0).first(); if (!bk) return out(req, 404, { err: 'nobak' });
     await keep(db, row, now);
-    await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ? AND sess = ?').bind(bk.data, now, dev || row.dev, id, sess).run();
+    await db.prepare('UPDATE acct SET data = ?, rev = rev + 1, at = ?, dev = ? WHERE id = ?').bind(bk.data, now, dev || row.dev, id).run();
     return out(req, 200, { status: 'ok', rev: row.rev + 1, at: now, data: bk.data }); }
-  if (path === '/v1/logout') { await db.prepare('UPDATE acct SET sess = NULL WHERE id = ? AND sess = ?').bind(id, sess).run(); return out(req, 200, { status: 'ok' }); }
-  if (path === '/v1/pin') { // PIN 바꾸기: 지금 세션 + 새 PIN
+  if (path === '/v1/logout') { await db.prepare('DELETE FROM ses WHERE tok = ?').bind(sess).run(); await db.prepare('UPDATE acct SET sess = NULL WHERE id = ? AND sess = ?').bind(id, sess).run(); return out(req, 200, { status: 'ok' }); }
+  if (path === '/v1/pin') { // PIN 바꾸기: 지금 세션 + 새 PIN. 부모는 지금 암호도 확인하고, 다른 기기의 로그인을 모두 끊는다
+    if (par) { if (!PASS_RE.test(String(b.newPin || ''))) return out(req, 400, { err: 'passfmt' }); const bad = await checkPin(db, row, String(b.pin || ''), now); if (bad) return out(req, 403, bad);
+      await db.prepare('UPDATE acct SET pin = ?, fail = 0, lock = 0 WHERE id = ?').bind(await passHash(String(b.newPin), token()), id).run(); await db.prepare('DELETE FROM ses WHERE id = ? AND tok <> ?').bind(id, sess).run(); return out(req, 200, { status: 'ok' }); }
     if (!PIN_RE.test(String(b.newPin || ''))) return out(req, 400, { err: 'pin' });
-    await db.prepare('UPDATE acct SET pin = ? WHERE id = ? AND sess = ?').bind(await pinHash(id, String(b.newPin)), id, sess).run(); return out(req, 200, { status: 'ok' });
+    if (on) return out(req, 403, { err: 'closed' }); await db.prepare('UPDATE acct SET pin = ? WHERE id = ? AND sess = ?').bind(await pinHash(id, String(b.newPin)), id, sess).run(); return out(req, 200, { status: 'ok' });
   }
   return out(req, 404, { err: 'path' });
 }
