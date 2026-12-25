@@ -24,6 +24,12 @@
     const left = (c ? c.okAt : 0) + graceH * 3600e3 - now;
     return left > 0 ? { stop: false, why: '', offline: true, left } : { stop: true, why: 'offline', mode };
   };
+  // ── 아이·부모 지정(2026-12, Worker v8) ── R = { dev: 이 기기 지정, profs: { 프로필 id: 지정 }, pw: 부모님 암호가 정해졌는지 }
+  //   'child' = 놀이 시간·하루 횟수가 무조건 걸린다(개발자 모드·설정으로 못 끔, 확인은 부모님 암호·원격 승인만). 기기나 프로필 중 하나만 아이여도 아이
+  //   'free' = 제한 없음. 부모 기기이고 프로필이 아이가 아닐 때. 단 아이 프로필이 함께 있는 기기에서는 부모로 지정한 프로필만
+  //   'normal' = 지정 안 됨: 보호자 설정대로 제한이 걸린다
+  RTS.playRole = function (R, pid) { if (!R) return 'normal'; const P = R.profs || {}, p = P[pid] || ''; if (R.dev === 'child' || p === 'child') return 'child';
+    return R.dev === 'parent' && (p === 'parent' || !Object.values(P).includes('child')) ? 'free' : 'normal'; };
   RTS.Svc = function (store, sync) {
     const url = () => (RTS.SYNC_URL || '').replace(/\/+$/, '');
     async function call(path, body) {
@@ -42,9 +48,9 @@
       async check(devMode, ex = {}) {
         if (!url()) return RTS.svcDecide('off', null, null, Date.now(), devMode);
         const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
-        if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree };
+        if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree, roles: r.roles || null };
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, now: r.now, roles: r.roles || null, play: r.play || null, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
         return RTS.svcDecide('down', null, cache(), now, devMode);
       },
@@ -53,6 +59,7 @@
       // 관리자
       adminCheck: (pw, claim) => call('/v1/admin/check', Object.assign({ pw }, claim ? { claim: 1, devId: sync.dev, name: sync.devName() } : {})),
       adminCmd: (pw, o) => call('/v1/admin/cmd', Object.assign({ pw }, o)),
+      adminRoles: (pw, roles) => call('/v1/admin/roles', { pw, roles }),
       // 아이 기기: 원격 승인 요청 { kind, text, choices: [{ v, label }] } → { id }
       req: o => call('/v1/req', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId(), prof: store.get('name') || '' }, o)),
       reqCancel: id => call('/v1/req/cancel', { devId: sync.dev, id }),
