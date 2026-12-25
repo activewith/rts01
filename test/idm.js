@@ -16,7 +16,8 @@ const memLS = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.g
   const tab = dev(), dad = dev(); tab.S.set('name', '지홍'); tab.S.set('camp2', '{"done":{"p1":1}}'); let r = await tab.T.login('jihong', '1234'); await tab.T.link('jihong', '1234', r);
   let d = await tab.st(); assert.equal(d.stop, false); assert.equal(tab.S.idm(), false);
   assert.equal((await dad.V.ids('x')).err, 'pw'); assert.equal((await dad.V.idsSet(pw, { on: 1 })).err, 'needparent', '부모 없이 못 켬');
-  for (const bad of ['12345678', 'short1', 'has space1']) assert.equal((await dad.V.idsSet(pw, { id: 'dad', role: 'parent', pass: bad })).err, 'passfmt', bad);
+  for (const bad of ['1234567', 'short1', 'has space1']) assert.equal((await dad.V.idsSet(pw, { id: 'dad', role: 'parent', pass: bad })).err, 'passfmt', bad);
+  assert.equal((await dad.V.idsSet(pw, { id: 'mom', role: 'parent', pass: '20481357' })).status, 'ok', '숫자만도 됨'); r = await dad.T.login('mom', '20481357'); assert.equal(r.role, 'parent'); assert.equal((await dad.T.login('mom', '1234')).err, 'pin'); sq.exec("DELETE FROM acct WHERE id='mom'"); sq.exec('DELETE FROM ses');
   assert.equal((await dad.V.idsSet(pw, { id: 'dad', role: 'parent', pass: PASS })).status, 'ok'); assert(!JSON.stringify(sq.prepare("SELECT pin FROM acct WHERE id='dad'").get()).includes(PASS), '해시로만');
   await dad.V.idsSet(pw, { id: 'jihong', role: 'child' }); assert.equal((await tab.T.push(true)).status, 'ok', '켜기 전에는 그대로 된다');
   tab.S.raw.set('play', '{"used":900}'); r = await dad.V.idsSet(pw, { on: 1 }); assert.equal(r.on, true);

@@ -1,6 +1,6 @@
 {
-  "name": "커맨더 Commander",
-  "short_name": "커맨더",
+  "name": "X Commander 엑스 커맨더",
+  "short_name": "X Commander",
   "description": "kjh월드 브라우저 RTS",
   "lang": "ko",
   "start_url": "./index.html",

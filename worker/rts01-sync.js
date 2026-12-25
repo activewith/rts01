@@ -19,7 +19,7 @@
 //   /v1/status는 이 기기와 이 기기 프로필들의 지정(roles)을 돌려준다. 아이로 지정한 계정의 놀이 기록(횟수·쓴 시간·쉬는 시간)은 표 play에 모아 기기를 옮겨도 이어진다.
 //   개발자 기기는 한 대만(svc 'devOwner'): /v1/admin/check에 claim을 보내면 그 기기가 주인이 되고, 다른 기기는 /v1/status의 devOwn:false를 받고 개발자 모드를 끈다.
 // 아이디 방식(2026-12, v9): svc 'idm' = '1'이면 모든 기기가 아이디로 로그인해야 한다. 끄면 v8 방식 그대로. 켜기 전에 부모 아이디가 하나 이상 있어야 한다.
-//   acct.role 'child' | 'parent' | ''(안 정함: 아이디 방식에서는 로그인 못 함). 아이는 PIN(숫자 4~6), 부모는 긴 암호(8~40자, 숫자만은 안 됨, 소금값 해시).
+//   acct.role 'child' | 'parent' | ''(안 정함: 아이디 방식에서는 로그인 못 함). 아이는 PIN(숫자 4~6), 부모는 긴 암호(8~40자, 숫자만도 됨, 소금값 해시).
 //   아이 세션은 acct.sess 하나(마지막 접속만). 부모 세션은 표 ses(여러 기기), 놀이는 한 번에 한 기기: 게임을 시작하면 /v1/claim으로 acct.sess를 자기 세션으로 바꾸고, 올리기는 그 세션만 받는다(그 세션이 끝났으면 누구나).
 //   아이가 로그인한 적 있는 기기(표 kdev)에서 부모가 로그인하면 30분 뒤 저절로 끊긴다(keep:1이면 유지).
 //   아이 아이디 만들기·PIN·아이별 규칙(acct.cfg)은 부모 세션으로만(/v1/family/*). 부모 아이디·지정·켜고 끄기는 관리자 암호로(/v1/admin/ids*).
@@ -69,7 +69,7 @@ function brief(data) { let P = null; try { P = JSON.parse(data || 'null'); } cat
   return { name: String(ls.name || ''), light: g.light || 0, done: Object.keys(c.done || {}).length }; }
 
 // ── 아이디 방식(v9) ──
-const PASS_RE = /^(?!\d+$)\S{8,40}$/, SES_MS = 180 * 86400e3, SHORT_MS = 30 * 60e3, KDEV_MS = 90 * 86400e3;
+const PASS_RE = /^\S{8,40}$/, SES_MS = 180 * 86400e3, SHORT_MS = 30 * 60e3, KDEV_MS = 90 * 86400e3;
 async function passHash(pass, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
   return 'v2$' + salt + '$' + hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 5000 }, k, 256)); }
 const secretHash = (row, s) => String(row.pin).startsWith('v2$') ? passHash(s, row.pin.split('$')[1]) : pinHash(row.id, s);
@@ -318,7 +318,7 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 9, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 10, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);

@@ -179,7 +179,7 @@
     events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 심장의 무덤에서 차원문이 열렸다 —'); } },
       { every: 60, from: 120, run: (G, n) => { const npc = C().npc(G), h = G.byId[(G.camp.flags.heart || [])[0]]; if (!h || h.dead) return; const tgt = C().nearest(G, undefined, h); if (!tgt) return;
         if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '잿빛 심장', '…가라, 나의 아이들아…'); } }],
-    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 커맨더 2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
+    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 엑스 커맨더 2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
 
   // ════════════ 차원 미로 5장 ════════════
   const mzSay = (a, b) => [[HERO, a], [AIDE, b]];
@@ -275,6 +275,6 @@
     s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
     return s; };
   // 시즌2 오프닝 화면 글(app.js)
-  RTS.S2 = { title: '커맨더 2', sub: '원시 지구', first: 's2_1',
+  RTS.S2 = { title: '엑스 커맨더 2', sub: '원시 지구', first: 's2_1',
     story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다. 철갑회와 포자군락도 뒤따랐다.', '끝없이 꼬인 차원 미로는 세 진영을 서로 다른 곳으로 흩어 놓았다. 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
 })();
