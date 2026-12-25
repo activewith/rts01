@@ -45,7 +45,7 @@
   for (const [w, t, b, l] of [['p_worker', 'p_ltower', 'p_barracks', 'p_lamp'], ['i_worker', 'i_ltower', 'i_forge', 'i_lamp'], ['s_drone', 's_ltower', 's_pool', 's_lamp']]) { if (!E[w].builds.includes(t)) E[w].builds.push(t); if (!E[b].trains.includes(l)) E[b].trains.push(l); }
 
   // ════════════ 도구 ════════════
-  RTS.S3 = { title: '커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
+  RTS.S3 = { title: '엑스 커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
     replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 다시 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(app.js s3SpReplay)
     story: ['여왕의 옛 둥지 밑에서 찾은 청록 룬의 돌, 「기억의 열쇠」. 견습 지휘관은 그 돌을 품고 회색 대지로 돌아왔다.', '대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
   const res = (G, ore, gas) => { G.teams[me].res.ore += ore; G.teams[me].res.gas += gas || 0; };

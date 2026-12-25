@@ -1125,7 +1125,7 @@ RTS.mount = function (root, opts = {}) {
   let adminPw = '', svcLast = null, svcBusy = false;
   app.svc = RTS.Svc(store, app.sync);
   const adminErr = r => r.err === 'pw' ? `암호가 맞지 않습니다${r.left != null ? ` (남은 기회 ${r.left}번)` : ''}` : r.err === 'locked' ? `암호를 여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'net' ? '서버에 닿지 않습니다. 인터넷 연결을 확인하세요' : r.err === 'nosecret' ? 'Worker에 관리자 암호(ADMIN_PW)가 아직 설정되지 않았습니다' : r.err === 'nourl' ? '서버 주소가 설정되지 않았습니다' : app.svc.unsupported(r) ? 'Worker가 옛 버전입니다. worker/rts01-sync.js를 다시 배포하세요' : '오류 ' + (r.err || r.http);
-  const SVC_WHY = { all: ['⛔ 점검 중', '지금은 커맨더를 쉬는 중이에요. 다시 열리면 바로 할 수 있어요.'], id: ['⛔ 이 아이디는 쉬는 중', '이 프로필의 아이디는 지금 게임을 할 수 없어요.'], dev: ['⛔ 이 기기는 쉬는 중', '이 기기에서는 지금 게임을 할 수 없어요.'],
+  const SVC_WHY = { all: ['⛔ 점검 중', '지금은 엑스 커맨더를 쉬는 중이에요. 다시 열리면 바로 할 수 있어요.'], id: ['⛔ 이 아이디는 쉬는 중', '이 프로필의 아이디는 지금 게임을 할 수 없어요.'], dev: ['⛔ 이 기기는 쉬는 중', '이 기기에서는 지금 게임을 할 수 없어요.'],
     unk: ['👨‍👦 부모님 확인이 필요한 기기예요', '아직 아이·부모로 지정되지 않은 기기예요. 부모님이 개발자 모드 기기에서 지정하면 열려요.'],
     anon: ['☁ 온라인 계정이 필요해요', '온라인 계정(아이디·PIN)에 연결된 프로필만 할 수 있어요. 👤 프로필에서 연결하세요.'], offline: ['📡 인터넷 연결이 필요해요', '서비스 상태를 확인하지 못했어요. 인터넷에 연결한 뒤 다시 확인하세요.'] };
   function svcShow(d) { if (d.why === 'login') { idLoginShow(); return; } const el = $('k-svcp'), [h, t] = SVC_WHY[d.why] || SVC_WHY.all; $('k-svc').hidden = false;
@@ -1176,7 +1176,7 @@ RTS.mount = function (root, opts = {}) {
     if (c.kind === 'games') gamesApply('원격 허락', c.val, null, true); }
   function remoteWaitEnd() { RQ = { id: '', g: null, at: 0 }; }
   function remoteWaitDraw(msg, end) { const el = $('k-learnp'); $('k-learn').hidden = false;
-    el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="k-sub">${esc(RQ.g ? RQ.g.text : '')}</p><p class="k-sub">${esc(msg)}</p>${end ? '' : '<p class="k-sub k-small">부모님 기기의 커맨더 개발자 모드에서 승인하면 바로 풀려요. 이 화면을 닫아도 요청은 30분 동안 남아요.</p>'}
+    el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="k-sub">${esc(RQ.g ? RQ.g.text : '')}</p><p class="k-sub">${esc(msg)}</p>${end ? '' : '<p class="k-sub k-small">부모님 기기의 엑스 커맨더 개발자 모드에서 승인하면 바로 풀려요. 이 화면을 닫아도 요청은 30분 동안 남아요.</p>'}
       <div class="k-go">${end ? '' : '<button id="rq-cancel">요청 취소</button>'}<button id="rq-close">닫기</button></div>`;
     const c = el.querySelector('#rq-cancel'); if (c) c.onclick = () => { if (RQ.id) app.svc.reqCancel(RQ.id); remoteWaitEnd(); $('k-learn').hidden = true; notice('요청을 취소했어요', 'ok'); };
     el.querySelector('#rq-close').onclick = () => { $('k-learn').hidden = true; }; }
@@ -1354,7 +1354,7 @@ RTS.mount = function (root, opts = {}) {
   // 부모가 정한 아이별 규칙을 이 기기 설정에 적용(설정 정의의 범위로 맞춘다)
   function famApply(set) { kidSet = set || null; if (!set || !kidOn()) return; let ch = false; for (const s of famItems()) { let v = set[s.id]; if (typeof v !== typeof s.def) continue; if (typeof v === 'number') v = Math.max(s.min, Math.min(s.max, v)); if (app.settings[s.id] !== v) { app.settings[s.id] = v; ch = true; } } if (ch) app.saveSettings(); }
   const famItems = () => (RTS.SETTINGS.find(g => g.parent) || { items: [] }).items.filter(s => s.id !== 'playLimit' && s.id !== 'gameLimit'); // 두 제한은 아이에게 늘 걸리므로 끄고 켜지 않는다
-  const ID_RULE = /^[a-z0-9가-힣_-]{2,16}$/, PASS_RULE = /^(?!\d+$)\S{8,40}$/, PASS_TXT = '부모 암호는 8~40자, 공백 없이, 숫자만은 안 됩니다';
+  const ID_RULE = /^[a-z0-9가-힣_-]{2,16}$/, PASS_RULE = /^\S{8,40}$/, PASS_TXT = '부모 암호는 8~40자(숫자만도 됨), 공백 없이 넣으세요';
   const idErr = r => ({ noacct: '없는 아이디입니다', norole: '아직 부모·아이가 정해지지 않은 아이디입니다. 관리자가 아이디 방식 화면에서 정해야 합니다', exists: '이미 있는 아이디입니다', pinfmt: '아이 PIN은 숫자 4~6자리입니다', passfmt: PASS_TXT, needparent: '부모 아이디가 하나 이상 있어야 합니다', noparent: '부모 아이디로 다시 로그인하세요', closed: '아이디는 부모가 만듭니다', id: '아이디는 영문 소문자·숫자·한글·_- 2~16자입니다' })[r.err]
     || (r.err === 'pin' && r.left != null ? `PIN 또는 암호가 맞지 않습니다 (남은 기회 ${r.left}번)` : r.err === 'locked' ? `여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'pin' ? '아이는 PIN(숫자 4~6자리), 부모는 암호를 넣으세요' : syncErr(r));
   function afterAcct() { play = playLoad(); playLast = 0; playEndAt = 0; app.parentOK = false; app.learnPass = {}; kidSet = null; $('k-restp').innerHTML = ''; $('k-restp').dataset.mode = ''; $('k-rest').hidden = true;
@@ -1465,13 +1465,13 @@ RTS.mount = function (root, opts = {}) {
   function storyFlash(who, text) { const el = $('k-growp'), d = document.createElement('div'); d.className = 'gr-say'; d.innerHTML = `<b>${esc(who)}</b><span>${esc(text)}</span>`; el.prepend(d); setTimeout(() => d.remove(), 5000); }
   // 보호자 화면: 성장 기록 보내기(지홍 성장프로젝트에 붙여 넣는 글). 학습 정답률·틀린 문제·로딩 학습·수련 기록
   function growReport() { const p = campLoad(), S = p.learnStat || {}, g = growLoad(), W = (p.learnWrong || []).slice(0, 15), now = Date.now(), r = RTS.growthRank(g.light);
-    const lines = [`[커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
+    const lines = [`[엑스 커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
       '과목별 정답(누적): ' + Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}(${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} -`).join(', '),
       `로딩 학습(누적): ${g.lq ? `${g.lq.ok}/${g.lq.n}` : '-'}`, '최근 14일 수련(부모님 확인):'];
     for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.GROWTH.missions.find(m => m.id === id) || { name: id }).name).join(', ')); }
     lines.push('최근 틀린 문제:'); for (const w of W) lines.push(`  ${dayKey(w.at)} [${RTS.LEARN_SUBJECTS[w.sub] || w.sub}] ${w.q} → 고른 답 「${w.pick}」, 정답 「${w.ans}」`);
     const text = lines.join('\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('성장 기록을 복사했습니다', 'ok'), () => notice('보내지 못했습니다', 'warn'));
-    if (navigator.share) return navigator.share({ title: '커맨더 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
+    if (navigator.share) return navigator.share({ title: '엑스 커맨더 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
   // ── 보호자 확인(2026-12) ── PIN·패턴 대신 사칙연산+괄호 계산 문제. 열 때마다 새 문제(외워서 못 푼다). 틀리면 새 문제, 3번 틀리면 60초 대기(찍기 방지)
   //   예전 기기 PIN(kjh-rts:pin)은 쓰지 않으므로 지운다(유출된 PIN 무효화)
   try { store.del('pin'); } catch (e) {}
@@ -2114,7 +2114,7 @@ RTS.mount = function (root, opts = {}) {
   function perfShare(memo) { const L = perfPeers(), d = PERF.device(), parts = [`[이 기기 · ${myName()} · ${d.model || '?'}]` + (memo ? `\n메모: ${memo}` : '') + '\n' + perfMine()];
     for (const r of L.slice().reverse()) parts.push(`[받은 보고서 · ${r.name} · ${r.dev || '?'} · 받은 시각 ${new Date(r.got).toLocaleString('ko-KR')}]\n${r.text}`);
     const text = parts.join('\n\n────────\n\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('보고서를 복사했습니다', 'ok'), () => notice('보내지 못했습니다. 화면을 찍어 주세요', 'warn'));
-    if (navigator.share) return navigator.share({ title: '커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
+    if (navigator.share) return navigator.share({ title: '엑스 커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
     return copy(); }
   function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), gfx = allItems().find(x => x.id === 'gfx');
     el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf].set; setValue(gfx, a.depth === false || a.liveParts === false ? 1 : a.lowSpec ? 2 : 3); notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
@@ -2133,14 +2133,14 @@ RTS.mount = function (root, opts = {}) {
     for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
     for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
     return out; }
-  function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
+  function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `엑스커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
     const done = how => { perfMark(keys); notice(how, 'ok'); if (after) after(); };
     const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done('복사했습니다. Claude에 붙여 넣으세요'), () => notice('보내지 못했습니다. 파일 저장을 쓰세요', 'warn'));
     let file = null; try { if (text.length > 3000 && typeof File !== 'undefined') file = new File([text], fname, { type: 'text/plain' }); } catch (e) { file = null; }
     if (navigator.share) { const data = file && navigator.canShare && navigator.canShare({ files: [file] }) ? { title, text: `${title} (첨부 파일)`, files: [file] } : { title, text };
       return navigator.share(data).then(() => done('보냈습니다'), e => { if (!e || e.name !== 'AbortError') return copy(); }); }
     return copy(); }
-  function perfSave(text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = u; a.download = '커맨더-성능보고서.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function perfSave(text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = u; a.download = '엑스커맨더-성능보고서.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
   function perfListOpen() { const old = document.querySelector('.k-plist'); if (old) old.remove();
     const box = document.createElement('div'); box.className = 'k-dev k-plist'; $('k-start').appendChild(box); const pick = new Set(); let first = true;
     const draw = () => { const items = perfItems(), S = perfSent(), mi0 = box.querySelector('.pl-memo'), keep = mi0 ? mi0.value : ''; if (first) { first = false; for (const it of items) if (it.key && !S[it.key]) pick.add(it.key); }
@@ -2160,12 +2160,12 @@ RTS.mount = function (root, opts = {}) {
       box.querySelector('.pl-memo').value = keep;
       box.querySelectorAll('[data-pk]').forEach(c => c.onchange = () => { const k = items[+c.dataset.pk].key || 'sum'; if (c.checked) pick.add(k); else pick.delete(k); const m = memo(); draw(); box.querySelector('.pl-memo').value = m; });
       box.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const t = box.querySelector(`[data-pt="${b.dataset.pv}"]`); t.hidden = !t.hidden; b.textContent = t.hidden ? '보기' : '접기'; });
-      box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ps], m = memo(); perfSend('커맨더 성능 보고서', (m ? `메모: ${m}\n` : '') + it.text, [it.key], draw); });
+      box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ps], m = memo(); perfSend('엑스 커맨더 성능 보고서', (m ? `메모: ${m}\n` : '') + it.text, [it.key], draw); });
       const chosen = () => items.filter(it => pick.has(it.key || 'sum')), bundle = () => { const m = memo(); return PERF.bundle(chosen(), `보낸 기기: ${myName()} · ${PERF.device().model || '?'} · 지금 버전 ${RTS.BUILD}${m ? `\n메모: ${m}` : ''}`); };
       box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa, m = memo();
         if (a === 'close') return box.remove();
         if (a === 'srv') return adminAsk(async () => { if (await perfFetch()) { for (const x of srvPerf) { const k = 's' + x.dev + x.at; if (!perfSent()[k]) pick.add(k); } draw(); notice(`자동 전송 기록 ${srvPerf.length}건`, 'ok'); renderMenu(); } });
-        if (a === 'send') return perfSend('커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
+        if (a === 'send') return perfSend('엑스 커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
         if (a === 'save') { perfSave(bundle()); perfMark(chosen().map(it => it.key)); return draw(); }
         pick.clear(); if (a === 'all') items.forEach(it => pick.add(it.key || 'sum')); if (a === 'new') items.forEach(it => { if (it.key && !S[it.key]) pick.add(it.key); }); draw(); box.querySelector('.pl-memo').value = m; }); };
     draw(); }

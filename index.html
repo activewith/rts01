@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Commander</title>
+<title>X Commander</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#10151f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -183,7 +183,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .h-wrap>*{min-width:0;max-width:100%}.h-logo h1{max-width:100%}
 .h-logo h1{margin:4px 0 0;display:flex;align-items:center;gap:14px;font:400 clamp(58px,11vw,104px)/1 var(--display);letter-spacing:.02em;background:linear-gradient(100deg,#fff4cf 0%,#ffcf5a 30%,#e09a2c 50%,#fff1c2 62%,#ffc94a 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(255,180,60,.28));animation:hShine 7s ease-in-out infinite}
 .h-logo p{margin:6px 0 0;font-size:17px;color:#d9c7a0;letter-spacing:.08em}
-.h-logo h1.h-t0,.h-logo h1.h-t1,.h-logo h1.h-t3{font-size:clamp(34px,6vw,72px);white-space:nowrap}
+.h-logo h1{font-size:clamp(34px,6vw,72px);white-space:nowrap}
 .h-tnext{margin:4px 0 0!important;font-size:13px!important;color:#c9a35a!important;opacity:.85}
 @keyframes hShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .h-gem{flex:none;width:.56em;height:.56em;transform:rotate(45deg);background:linear-gradient(135deg,#fff6d0,#ffc247 45%,#b06a10);box-shadow:0 0 22px rgba(255,194,71,.7),inset 0 0 8px rgba(255,255,255,.6);border-radius:3px;animation:hGem 3.2s ease-in-out infinite}
@@ -375,7 +375,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '5eb727e';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '4b07e47';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -4686,7 +4686,7 @@ RTS.HANDICAPS = {
     events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 심장의 무덤에서 차원문이 열렸다 —'); } },
       { every: 60, from: 120, run: (G, n) => { const npc = C().npc(G), h = G.byId[(G.camp.flags.heart || [])[0]]; if (!h || h.dead) return; const tgt = C().nearest(G, undefined, h); if (!tgt) return;
         if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '잿빛 심장', '…가라, 나의 아이들아…'); } }],
-    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 커맨더 2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
+    win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 엑스 커맨더 2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
 
   // ════════════ 차원 미로 5장 ════════════
   const mzSay = (a, b) => [[HERO, a], [AIDE, b]];
@@ -4782,7 +4782,7 @@ RTS.HANDICAPS = {
     s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
     return s; };
   // 시즌2 오프닝 화면 글(app.js)
-  RTS.S2 = { title: '커맨더 2', sub: '원시 지구', first: 's2_1',
+  RTS.S2 = { title: '엑스 커맨더 2', sub: '원시 지구', first: 's2_1',
     story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다. 철갑회와 포자군락도 뒤따랐다.', '끝없이 꼬인 차원 미로는 세 진영을 서로 다른 곳으로 흩어 놓았다. 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
 })();
 
@@ -5550,7 +5550,7 @@ RTS.HANDICAPS = {
     s.groupOpen = g => g.kind === 's2arc2' ? S.arc2 : g.kind === 's2arc3' ? S.arc3 : g0(g);
     return s; };
   // 시즌2 엔딩 화면 글(app.js showS2Intro)
-  RTS.S2END = { title: '커맨더 2', sub: '원시 지구 · 끝', tag: 'THE END',
+  RTS.S2END = { title: '엑스 커맨더 2', sub: '원시 지구 · 끝', tag: 'THE END',
     story: ['첫 빛이 연 차원문을 지나, 대장 한별과 특전사부대는 회색 대지로 돌아왔다. 지휘관 벨카와 여왕 세라, 그리고 그림자 개척단도 함께였다.', '원시 지구에는 평화가 남았다. 원시 여왕과 아이들은 푸른 바다에서 헤엄치고, 정찰대장 오르도-7은 화산 곁에서 그 땅을 지킨다.', '잿빛은 다툼과 조급함과 욕심을 먹고 자랐다. 그것을 이긴 것은 무기가 아니라, 서로를 아끼고 끝까지 배우는 마음 — 빛이었다.', '견습 지휘관이 모아 준 빛은, 이제 회색 대지를 밝히기 시작한다.'] };
   RTS.S2_ARC23 = { lightNeed, homeward, leader };
 })();
@@ -5602,7 +5602,7 @@ RTS.HANDICAPS = {
   for (const [w, t, b, l] of [['p_worker', 'p_ltower', 'p_barracks', 'p_lamp'], ['i_worker', 'i_ltower', 'i_forge', 'i_lamp'], ['s_drone', 's_ltower', 's_pool', 's_lamp']]) { if (!E[w].builds.includes(t)) E[w].builds.push(t); if (!E[b].trains.includes(l)) E[b].trains.push(l); }
 
   // ════════════ 도구 ════════════
-  RTS.S3 = { title: '커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
+  RTS.S3 = { title: '엑스 커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
     replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 다시 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(app.js s3SpReplay)
     story: ['여왕의 옛 둥지 밑에서 찾은 청록 룬의 돌, 「기억의 열쇠」. 견습 지휘관은 그 돌을 품고 회색 대지로 돌아왔다.', '대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
   const res = (G, ore, gas) => { G.teams[me].res.ore += ore; G.teams[me].res.gas += gas || 0; };
@@ -6711,13 +6711,13 @@ RTS.learnGate = M => M.learn || (RTS.campIndex(M.id) % 2 === 0 ? 'before' : 'aft
 RTS.LEARN_SUBJECTS.mind = '마음';
 
 // ── 세계관(화면 문구). 전체 이야기는 프로젝트 문서 「광맥전선-이야기.md」 ──
-// 게임 이름(2026-12-18, 「광맥전선」에서 바꿈): 계급이 오르면 첫 화면 제목도 자란다.
-//   리틀 커맨더(견습·정찰) → 영 커맨더(분대장·소대장) → 커맨더(중대장·지휘관) → 그랜드 커맨더(빛의 지휘관)
-RTS.BRAND = '커맨더';
-RTS.TITLES = [[0, 'Little Commander', '리틀 커맨더'], [2, 'Young Commander', '영 커맨더'], [4, 'Commander', '커맨더'], [6, 'Grand Commander', '그랜드 커맨더']];
+// 게임 이름 「X Commander(엑스 커맨더)」(2026-12-25, 「광맥전선」 → 「커맨더」에서 바꿈): X 자리가 계급에 따라 바뀐다(첫 화면 제목).
+//   리틀(견습·정찰) → 영(분대장·소대장) → 그랜드(중대장·지휘관) → 로얄(빛의 지휘관)
+RTS.BRAND = '엑스 커맨더';
+RTS.TITLES = [[0, 'Little Commander', '리틀 커맨더'], [2, 'Young Commander', '영 커맨더'], [4, 'Grand Commander', '그랜드 커맨더'], [6, 'Royal Commander', '로얄 커맨더']];
 RTS.titleOf = rankI => { const T = RTS.TITLES; let i = 0; while (i + 1 < T.length && rankI >= T[i + 1][0]) i++; return { i, en: T[i][1], ko: T[i][2], nextRank: T[i + 1] ? T[i + 1][0] : null }; };
 RTS.STORY = {
-  title: '커맨더',
+  title: '엑스 커맨더',
   tag: '빛을 모으는 견습 지휘관의 이야기',
   intro: [
     '회색 대지 깊은 곳의 광석과 에테르는 행성이 오래 쌓아 온 기억이 굳은 것이다.',
@@ -10295,7 +10295,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
 
   // 개발자(Claude)에게 붙여 넣을 보고서
   P.report = function (list, set, ver, dev) { const rs = P.pick(list, set, ver), m = P.merge(rs), adv = P.advise(m, set), L = [];
-    L.push(`커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
+    L.push(`엑스 커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
     L.push(`기기: ${dev.model || '?'} · 코어 ${dev.cores || '?'} · 메모리 ${dev.mem || '?'}GB · GPU ${dev.gpu || '?'} · 계산 측정 ${dev.cpu || '?'}ms · 화면 ${dev.scr} ×${dev.dpr}${dev.app ? ' · 홈 화면 앱' : ''}`);
     L.push(`설정: ` + P.SET_KEYS.map(k => `${k}=${set[k] === false ? '끔' : set[k] ? '켬' : '끔'}`).join(' '));
     if (m) { L.push(`묶은 기록: ${m.games}판 ${m.min}분 · 평균 ${m.fps}fps · 하위 10% ${m.fpsLow}fps · 긴 프레임(50ms+) 분당 ${m.longPerMin} · 멈춤(250ms+) 분당 ${m.stallPerMin}`);
@@ -10311,7 +10311,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
   const setLine = set => '설정: ' + P.SET_KEYS.map(k => `${k}=${set && set[k] ? '켬' : '끔'}`).join(' ');
   const when = t => new Date(t).toLocaleString('ko-KR');
   P.one = function (r, ver) { const m = P.merge([r]), adv = P.advise(m, r.set || {}), L = [];
-    L.push(`커맨더 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
+    L.push(`엑스 커맨더 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
     L.push(devLine(r.dev || {})); L.push(setLine(r.set));
     L.push(`판: ${r.what || '?'} · 맵 ${r.map || '?'} · ${r.min}분 · 평균 ${r.fps}fps · 하위 10% ${r.fpsLow}fps · 긴 프레임(50ms+) 분당 ${r.longPerMin} · 멈춤(250ms+) 분당 ${r.stallPerMin}`);
     L.push(`프레임 ${r.gap.join('/')}ms(중앙/상위10%/상위1%) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms`);
@@ -10322,7 +10322,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
     L.push('권고(이 한 판 기준):'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     return L.join('\n'); };
   // items: [{ title, text }] → 붙여 넣을 한 글. 머리에 건수·보낸 기기·메모
-  P.bundle = function (items, head) { const H = [`커맨더 성능 보고서 묶음 · ${items.length}건 · ${when(Date.now())}`]; if (head) H.push(head);
+  P.bundle = function (items, head) { const H = [`엑스 커맨더 성능 보고서 묶음 · ${items.length}건 · ${when(Date.now())}`]; if (head) H.push(head);
     return H.join('\n') + '\n\n' + items.map((it, i) => `■ ${i + 1}. ${it.title}\n${it.text}`).join('\n\n────────\n\n'); };
 })();
 
@@ -11728,7 +11728,7 @@ RTS.mount = function (root, opts = {}) {
   let adminPw = '', svcLast = null, svcBusy = false;
   app.svc = RTS.Svc(store, app.sync);
   const adminErr = r => r.err === 'pw' ? `암호가 맞지 않습니다${r.left != null ? ` (남은 기회 ${r.left}번)` : ''}` : r.err === 'locked' ? `암호를 여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'net' ? '서버에 닿지 않습니다. 인터넷 연결을 확인하세요' : r.err === 'nosecret' ? 'Worker에 관리자 암호(ADMIN_PW)가 아직 설정되지 않았습니다' : r.err === 'nourl' ? '서버 주소가 설정되지 않았습니다' : app.svc.unsupported(r) ? 'Worker가 옛 버전입니다. worker/rts01-sync.js를 다시 배포하세요' : '오류 ' + (r.err || r.http);
-  const SVC_WHY = { all: ['⛔ 점검 중', '지금은 커맨더를 쉬는 중이에요. 다시 열리면 바로 할 수 있어요.'], id: ['⛔ 이 아이디는 쉬는 중', '이 프로필의 아이디는 지금 게임을 할 수 없어요.'], dev: ['⛔ 이 기기는 쉬는 중', '이 기기에서는 지금 게임을 할 수 없어요.'],
+  const SVC_WHY = { all: ['⛔ 점검 중', '지금은 엑스 커맨더를 쉬는 중이에요. 다시 열리면 바로 할 수 있어요.'], id: ['⛔ 이 아이디는 쉬는 중', '이 프로필의 아이디는 지금 게임을 할 수 없어요.'], dev: ['⛔ 이 기기는 쉬는 중', '이 기기에서는 지금 게임을 할 수 없어요.'],
     unk: ['👨‍👦 부모님 확인이 필요한 기기예요', '아직 아이·부모로 지정되지 않은 기기예요. 부모님이 개발자 모드 기기에서 지정하면 열려요.'],
     anon: ['☁ 온라인 계정이 필요해요', '온라인 계정(아이디·PIN)에 연결된 프로필만 할 수 있어요. 👤 프로필에서 연결하세요.'], offline: ['📡 인터넷 연결이 필요해요', '서비스 상태를 확인하지 못했어요. 인터넷에 연결한 뒤 다시 확인하세요.'] };
   function svcShow(d) { if (d.why === 'login') { idLoginShow(); return; } const el = $('k-svcp'), [h, t] = SVC_WHY[d.why] || SVC_WHY.all; $('k-svc').hidden = false;
@@ -11779,7 +11779,7 @@ RTS.mount = function (root, opts = {}) {
     if (c.kind === 'games') gamesApply('원격 허락', c.val, null, true); }
   function remoteWaitEnd() { RQ = { id: '', g: null, at: 0 }; }
   function remoteWaitDraw(msg, end) { const el = $('k-learnp'); $('k-learn').hidden = false;
-    el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="k-sub">${esc(RQ.g ? RQ.g.text : '')}</p><p class="k-sub">${esc(msg)}</p>${end ? '' : '<p class="k-sub k-small">부모님 기기의 커맨더 개발자 모드에서 승인하면 바로 풀려요. 이 화면을 닫아도 요청은 30분 동안 남아요.</p>'}
+    el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="k-sub">${esc(RQ.g ? RQ.g.text : '')}</p><p class="k-sub">${esc(msg)}</p>${end ? '' : '<p class="k-sub k-small">부모님 기기의 엑스 커맨더 개발자 모드에서 승인하면 바로 풀려요. 이 화면을 닫아도 요청은 30분 동안 남아요.</p>'}
       <div class="k-go">${end ? '' : '<button id="rq-cancel">요청 취소</button>'}<button id="rq-close">닫기</button></div>`;
     const c = el.querySelector('#rq-cancel'); if (c) c.onclick = () => { if (RQ.id) app.svc.reqCancel(RQ.id); remoteWaitEnd(); $('k-learn').hidden = true; notice('요청을 취소했어요', 'ok'); };
     el.querySelector('#rq-close').onclick = () => { $('k-learn').hidden = true; }; }
@@ -11957,7 +11957,7 @@ RTS.mount = function (root, opts = {}) {
   // 부모가 정한 아이별 규칙을 이 기기 설정에 적용(설정 정의의 범위로 맞춘다)
   function famApply(set) { kidSet = set || null; if (!set || !kidOn()) return; let ch = false; for (const s of famItems()) { let v = set[s.id]; if (typeof v !== typeof s.def) continue; if (typeof v === 'number') v = Math.max(s.min, Math.min(s.max, v)); if (app.settings[s.id] !== v) { app.settings[s.id] = v; ch = true; } } if (ch) app.saveSettings(); }
   const famItems = () => (RTS.SETTINGS.find(g => g.parent) || { items: [] }).items.filter(s => s.id !== 'playLimit' && s.id !== 'gameLimit'); // 두 제한은 아이에게 늘 걸리므로 끄고 켜지 않는다
-  const ID_RULE = /^[a-z0-9가-힣_-]{2,16}$/, PASS_RULE = /^(?!\d+$)\S{8,40}$/, PASS_TXT = '부모 암호는 8~40자, 공백 없이, 숫자만은 안 됩니다';
+  const ID_RULE = /^[a-z0-9가-힣_-]{2,16}$/, PASS_RULE = /^\S{8,40}$/, PASS_TXT = '부모 암호는 8~40자(숫자만도 됨), 공백 없이 넣으세요';
   const idErr = r => ({ noacct: '없는 아이디입니다', norole: '아직 부모·아이가 정해지지 않은 아이디입니다. 관리자가 아이디 방식 화면에서 정해야 합니다', exists: '이미 있는 아이디입니다', pinfmt: '아이 PIN은 숫자 4~6자리입니다', passfmt: PASS_TXT, needparent: '부모 아이디가 하나 이상 있어야 합니다', noparent: '부모 아이디로 다시 로그인하세요', closed: '아이디는 부모가 만듭니다', id: '아이디는 영문 소문자·숫자·한글·_- 2~16자입니다' })[r.err]
     || (r.err === 'pin' && r.left != null ? `PIN 또는 암호가 맞지 않습니다 (남은 기회 ${r.left}번)` : r.err === 'locked' ? `여러 번 틀려 ${Math.ceil((r.wait || 600) / 60)}분 동안 잠겼습니다` : r.err === 'pin' ? '아이는 PIN(숫자 4~6자리), 부모는 암호를 넣으세요' : syncErr(r));
   function afterAcct() { play = playLoad(); playLast = 0; playEndAt = 0; app.parentOK = false; app.learnPass = {}; kidSet = null; $('k-restp').innerHTML = ''; $('k-restp').dataset.mode = ''; $('k-rest').hidden = true;
@@ -12068,13 +12068,13 @@ RTS.mount = function (root, opts = {}) {
   function storyFlash(who, text) { const el = $('k-growp'), d = document.createElement('div'); d.className = 'gr-say'; d.innerHTML = `<b>${esc(who)}</b><span>${esc(text)}</span>`; el.prepend(d); setTimeout(() => d.remove(), 5000); }
   // 보호자 화면: 성장 기록 보내기(지홍 성장프로젝트에 붙여 넣는 글). 학습 정답률·틀린 문제·로딩 학습·수련 기록
   function growReport() { const p = campLoad(), S = p.learnStat || {}, g = growLoad(), W = (p.learnWrong || []).slice(0, 15), now = Date.now(), r = RTS.growthRank(g.light);
-    const lines = [`[커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
+    const lines = [`[엑스 커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
       '과목별 정답(누적): ' + Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}(${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} -`).join(', '),
       `로딩 학습(누적): ${g.lq ? `${g.lq.ok}/${g.lq.n}` : '-'}`, '최근 14일 수련(부모님 확인):'];
     for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.GROWTH.missions.find(m => m.id === id) || { name: id }).name).join(', ')); }
     lines.push('최근 틀린 문제:'); for (const w of W) lines.push(`  ${dayKey(w.at)} [${RTS.LEARN_SUBJECTS[w.sub] || w.sub}] ${w.q} → 고른 답 「${w.pick}」, 정답 「${w.ans}」`);
     const text = lines.join('\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('성장 기록을 복사했습니다', 'ok'), () => notice('보내지 못했습니다', 'warn'));
-    if (navigator.share) return navigator.share({ title: '커맨더 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
+    if (navigator.share) return navigator.share({ title: '엑스 커맨더 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
   // ── 보호자 확인(2026-12) ── PIN·패턴 대신 사칙연산+괄호 계산 문제. 열 때마다 새 문제(외워서 못 푼다). 틀리면 새 문제, 3번 틀리면 60초 대기(찍기 방지)
   //   예전 기기 PIN(kjh-rts:pin)은 쓰지 않으므로 지운다(유출된 PIN 무효화)
   try { store.del('pin'); } catch (e) {}
@@ -12717,7 +12717,7 @@ RTS.mount = function (root, opts = {}) {
   function perfShare(memo) { const L = perfPeers(), d = PERF.device(), parts = [`[이 기기 · ${myName()} · ${d.model || '?'}]` + (memo ? `\n메모: ${memo}` : '') + '\n' + perfMine()];
     for (const r of L.slice().reverse()) parts.push(`[받은 보고서 · ${r.name} · ${r.dev || '?'} · 받은 시각 ${new Date(r.got).toLocaleString('ko-KR')}]\n${r.text}`);
     const text = parts.join('\n\n────────\n\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('보고서를 복사했습니다', 'ok'), () => notice('보내지 못했습니다. 화면을 찍어 주세요', 'warn'));
-    if (navigator.share) return navigator.share({ title: '커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
+    if (navigator.share) return navigator.share({ title: '엑스 커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
     return copy(); }
   function perfBind(el) { const L = perfList(), set = perfSet(), adv = PERF.advise(PERF.merge(PERF.pick(L, set, RTS.BUILD)), set), gfx = allItems().find(x => x.id === 'gfx');
     el.querySelectorAll('[data-perf]').forEach(b => b.onclick = () => { const a = adv[+b.dataset.perf].set; setValue(gfx, a.depth === false || a.liveParts === false ? 1 : a.lowSpec ? 2 : 3); notice('적용했습니다. 다음 게임부터 새 설정으로 기록합니다', 'ok'); renderSettings(); });
@@ -12736,14 +12736,14 @@ RTS.mount = function (root, opts = {}) {
     for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
     for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
     return out; }
-  function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
+  function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `엑스커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
     const done = how => { perfMark(keys); notice(how, 'ok'); if (after) after(); };
     const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => done('복사했습니다. Claude에 붙여 넣으세요'), () => notice('보내지 못했습니다. 파일 저장을 쓰세요', 'warn'));
     let file = null; try { if (text.length > 3000 && typeof File !== 'undefined') file = new File([text], fname, { type: 'text/plain' }); } catch (e) { file = null; }
     if (navigator.share) { const data = file && navigator.canShare && navigator.canShare({ files: [file] }) ? { title, text: `${title} (첨부 파일)`, files: [file] } : { title, text };
       return navigator.share(data).then(() => done('보냈습니다'), e => { if (!e || e.name !== 'AbortError') return copy(); }); }
     return copy(); }
-  function perfSave(text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = u; a.download = '커맨더-성능보고서.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function perfSave(text) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.href = u; a.download = '엑스커맨더-성능보고서.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
   function perfListOpen() { const old = document.querySelector('.k-plist'); if (old) old.remove();
     const box = document.createElement('div'); box.className = 'k-dev k-plist'; $('k-start').appendChild(box); const pick = new Set(); let first = true;
     const draw = () => { const items = perfItems(), S = perfSent(), mi0 = box.querySelector('.pl-memo'), keep = mi0 ? mi0.value : ''; if (first) { first = false; for (const it of items) if (it.key && !S[it.key]) pick.add(it.key); }
@@ -12763,12 +12763,12 @@ RTS.mount = function (root, opts = {}) {
       box.querySelector('.pl-memo').value = keep;
       box.querySelectorAll('[data-pk]').forEach(c => c.onchange = () => { const k = items[+c.dataset.pk].key || 'sum'; if (c.checked) pick.add(k); else pick.delete(k); const m = memo(); draw(); box.querySelector('.pl-memo').value = m; });
       box.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const t = box.querySelector(`[data-pt="${b.dataset.pv}"]`); t.hidden = !t.hidden; b.textContent = t.hidden ? '보기' : '접기'; });
-      box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ps], m = memo(); perfSend('커맨더 성능 보고서', (m ? `메모: ${m}\n` : '') + it.text, [it.key], draw); });
+      box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ps], m = memo(); perfSend('엑스 커맨더 성능 보고서', (m ? `메모: ${m}\n` : '') + it.text, [it.key], draw); });
       const chosen = () => items.filter(it => pick.has(it.key || 'sum')), bundle = () => { const m = memo(); return PERF.bundle(chosen(), `보낸 기기: ${myName()} · ${PERF.device().model || '?'} · 지금 버전 ${RTS.BUILD}${m ? `\n메모: ${m}` : ''}`); };
       box.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa, m = memo();
         if (a === 'close') return box.remove();
         if (a === 'srv') return adminAsk(async () => { if (await perfFetch()) { for (const x of srvPerf) { const k = 's' + x.dev + x.at; if (!perfSent()[k]) pick.add(k); } draw(); notice(`자동 전송 기록 ${srvPerf.length}건`, 'ok'); renderMenu(); } });
-        if (a === 'send') return perfSend('커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
+        if (a === 'send') return perfSend('엑스 커맨더 성능 보고서 묶음', bundle(), chosen().map(it => it.key), draw);
         if (a === 'save') { perfSave(bundle()); perfMark(chosen().map(it => it.key)); return draw(); }
         pick.clear(); if (a === 'all') items.forEach(it => pick.add(it.key || 'sum')); if (a === 'new') items.forEach(it => { if (it.key && !S[it.key]) pick.add(it.key); }); draw(); box.querySelector('.pl-memo').value = m; }); };
     draw(); }
