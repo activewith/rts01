@@ -55,12 +55,13 @@
   const supply = (G, n) => { const h = C().hq(G, me); if (!h) return; for (let i = 0; i < n; i++) C().building(G, me, FD(G).supply, h.x - 4 + i * 3, h.y + 6); };
   const towers = G => G.ents.filter(e => e.team === me && !e.dead && E[e.def].ltower && RTS.complete(e));
   // 밝은 곳: 빛 탑 둘레 7칸, 빛지기 둘레 4칸(움직이는 빛), 빛 조명탄 5칸(25초)
-  const lights = G => { const S = RTS.S3, out = []; for (const e of G.ents) if (e.team === me && !e.dead && !e.inside) { const d = E[e.def]; if (d.ltower ? RTS.complete(e) : d.lamp) out.push([e.x, e.y, d.ltower ? S.lightR : S.lampR]); } for (const f of G.camp.flags.flares || []) if (f.until > G.tick) out.push([f.x, f.y, S.flareR]); return out; };
+  const mine = (G, t) => t === me || (G.camp && G.camp.ps && G.camp.ps.includes(t)); // 둘이 하기(2026-12-25): 사람 동료(camp.ps)의 빛도 우리 빛이다. AI 동료는 ps에 없다
+  const lights = G => { const S = RTS.S3, out = []; for (const e of G.ents) if (mine(G, e.team) && !e.dead && !e.inside) { const d = E[e.def]; if (d.ltower ? RTS.complete(e) : d.lamp) out.push([e.x, e.y, d.ltower ? S.lightR : S.lampR]); } for (const f of G.camp.flags.flares || []) if (f.until > G.tick) out.push([f.x, f.y, S.flareR]); return out; };
   const litAt = (G, x, y, L) => (L || lights(G)).some(t => (t[0] - x) ** 2 + (t[1] - y) ** 2 <= t[2] * t[2]);
   // 견습 지휘관과 함께 나온 지도자(벨카·세라): 쓰러지면 20초 뒤 돌아온다. flags.lead = [{ def, id, back }]
-  const addLead = (G, def, x, y, rank) => { const u = mk(G, me, def, x, y, rank || 0, !!rank); if (!u) return null; if (E[def].cadet) u.s3lv = G.camp.flags.cadetLv || 0; (G.camp.flags.lead = G.camp.flags.lead || []).push({ def, id: u.id, rank: rank || 0, back: 0 }); return u; };
+  const addLead = (G, def, x, y, rank, team) => { const t = team === undefined ? me : team, u = mk(G, t, def, x, y, rank || 0, !!rank); if (!u) return null; if (E[def].cadet) u.s3lv = G.camp.flags.cadetLv || 0; (G.camp.flags.lead = G.camp.flags.lead || []).push({ def, id: u.id, rank: rank || 0, back: 0, team: t }); return u; };
   const leadTick = G => { for (const L of G.camp.flags.lead || []) { const u = G.byId[L.id]; if (u && !u.dead) continue; if (!L.back) { L.back = G.tick + RTS.S3.backSec * RTS.HZ; RTS.campSay(G, aide(G), `${E[L.def].name}이(가) 잠깐 쉬러 갔어요. 20초 뒤에 돌아와요!`); continue; }
-      if (G.tick < L.back) continue; const h = C().hq(G, me) || G.ents.find(e => e.team === me && !e.dead && E[e.def].kind === 'unit' && !e.inside); if (!h) continue; const n = mk(G, me, L.def, h.x + 3, h.y + 3, L.rank, !!L.rank); if (!n) continue; if (E[L.def].cadet) n.s3lv = G.camp.flags.cadetLv || 0; L.id = n.id; L.back = 0; } };
+      if (G.tick < L.back) continue; const lt = L.team === undefined ? me : L.team, h = C().hq(G, lt) || G.ents.find(e => e.team === lt && !e.dead && E[e.def].kind === 'unit' && !e.inside); if (!h) continue; const n = mk(G, lt, L.def, h.x + 3, h.y + 3, L.rank, !!L.rank); if (!n) continue; if (E[L.def].cadet) n.s3lv = G.camp.flags.cadetLv || 0; L.id = n.id; L.back = 0; } };
   // 보스의 내려찍기: 12초마다 가까운 우리 편 자리에 붉은 원을 2초 보여 준 뒤 친다(피할 수 있다). flags.slam = { x, y, at, r }
   const slamTick = (G, b, o) => { const F = G.camp.flags, S = F.slam; if (S) { if (G.tick < S.at) return; for (const e of G.ents) if (!e.dead && !e.inside && e.team === me && (e.x - S.x) ** 2 + (e.y - S.y) ** 2 <= S.r * S.r) RTS.damage(G, e, o.dmg, b); F.slamHit = { x: S.x, y: S.y, r: S.r, at: G.tick }; F.slam = null; F.slamNext = G.tick + (o.every || 12) * RTS.HZ; return; }
     if (!b || b.dead || G.tick < (F.slamNext || 0)) return; let t = null, bd = 11 * 11; for (const e of G.ents) if (!e.dead && !e.inside && e.team === me && E[e.def].kind === 'unit') { const q = (e.x - b.x) ** 2 + (e.y - b.y) ** 2; if (q < bd) { bd = q; t = e; } } if (t) F.slam = { x: t.x, y: t.y, r: 2.6, at: G.tick + 2 * RTS.HZ }; };
@@ -103,7 +104,7 @@
   const teams = (base, npcName) => [{ role: 'me', faction: 'pioneers', base, noBase: base === null }, { role: 'foe', faction: 'ironclad', base: null, noBase: true, aiState: { hold: true, noTribe: true, noDip: true } }, { role: 'npc', faction: 'ironclad', name: npcName || '기록의 파수꾼' }];
 
   // 명령: 기록판 해독·지휘관 결정. 화면(app.js)이 보낸다. 지금 단계에 그 기록판 목표가 있을 때만, 결정은 물었을 때 한 번만 받는다
-  RTS.commands.s3act = (G, team, c) => { if (!G.camp || team !== me) return; const M = RTS.campDef(G.camp.id), S = M && M.stages[G.camp.stage], F = G.camp.flags; if (!S) return;
+  RTS.commands.s3act = (G, team, c) => { if (!G.camp || !mine(G, team)) return; const M = RTS.campDef(G.camp.id), S = M && M.stages[G.camp.stage], F = G.camp.flags; if (!S) return;
     if (c.kind === 'tab') { const g = S.goals.find(x => x.tablet && x.tablet.id === c.id); if (!g || F[g.key]) return; if (g.tablet.needLit && !litAt(G, g.tablet.x, g.tablet.y)) return;
       F[g.key] = 1; RTS.emit(G, 'campTablet', { id: c.id }); if (g.onRead) g.onRead(G); else RTS.campSay(G, aide(G), `기록판 「${g.tablet.title}」 해독 완료!`); }
     if (c.kind === 'choice' && F.ask && F.ask.id === c.ask && F['ch_' + c.ask] === undefined) { const v = Math.max(0, Math.min(F.ask.opts.length - 1, c.v | 0)); F['ch_' + c.ask] = v; F.ask = null; RTS.emit(G, 'campChoice', { id: c.ask, v }); } };
@@ -230,5 +231,5 @@
     s.visible = g => g.s3 ? open : v0(g);
     s.open = id => id === 's3_0' ? spDone : o0(id); // 프롤로그는 특별 작전 다시 하기(단서 찾기) 뒤에
     return s; };
-  RTS.S3K = { crowd, raid, pace, litAt, lights, towers, ashTick, litN, fac, aide, res, npc, supply, addLead, slamTick, ashMarks, towerMarks, lightGoal, haveTower, ashSpawn, tablet, have, survive, reach, killIds, idMarks, both, SOLO, ask, chosen, guard, TOWER, ME, SENT, FIRST };
+  RTS.S3K = { mine, leadTick, helpTick, mk, E: E, aide3: AIDE3, CADET, crowd, raid, pace, litAt, lights, towers, ashTick, litN, fac, aide, res, npc, supply, addLead, slamTick, ashMarks, towerMarks, lightGoal, haveTower, ashSpawn, tablet, have, survive, reach, killIds, idMarks, both, SOLO, ask, chosen, guard, TOWER, ME, SENT, FIRST };
 })();

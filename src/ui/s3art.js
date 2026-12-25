@@ -24,6 +24,8 @@
     rr(c, 8, -11, 4.5, 22, 1.5, grad(c, 8, -11, 12, 11, STONE[0], STONE[1]), OUT, 1.2); // 방패
     c.save(); c.globalAlpha = .5 + .4 * f; c.strokeStyle = RUNE; c.lineWidth = 1.2; c.beginPath(); c.arc(10.2, 0, 4, 0, TAU); c.stroke(); c.restore(); };
   // 첫 기록: 가운데 큰 눈 돌을 여섯 돌판이 천천히 돌며 둘러싼다. 룬 고리가 맥동한다
+  // 빈 기록: 첫 기록 몸에 하얀 안개를 덮어 씌운 것(잊힌 것들). 안개는 천천히 일렁인다
+  U.g_blank = function (c, p, s) { U.g_first(c, p, s); const t = s.t || 0; c.save(); c.globalAlpha = .34 + .1 * Math.sin(t * .05); ell(c, 0, 0, 25, 25, '#f2f6ff', null); c.globalAlpha = .22; ell(c, Math.sin(t * .03) * 6, Math.cos(t * .04) * 5, 18, 14, '#ffffff', null); c.restore(); };
   U.g_first = function (c, p, s) { const t = s.t || 0, f = pulse(s, .07);
     c.save(); c.globalAlpha = .25 + .2 * f; ell(c, 0, 0, 26, 26, 'rgba(111,242,224,.25)', null); c.restore();
     for (let i = 0; i < 6; i++) { const a = t * .012 + i * TAU / 6, x = Math.cos(a) * 17, y = Math.sin(a) * 17; c.save(); c.translate(x, y); c.rotate(a); slab(c, 0, 0, 3.4, 6, grad(c, -3, -6, 3, 6, STONE[0], STONE[2])); dot(c, 0, 0, 1.1, RUNE); c.restore(); }
