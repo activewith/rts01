@@ -28,34 +28,40 @@
   //   'child' = 놀이 시간·하루 횟수가 무조건 걸린다(개발자 모드·설정으로 못 끔, 확인은 부모님 암호·원격 승인만). 기기나 프로필 중 하나만 아이여도 아이
   //   'free' = 제한 없음. 부모 기기이고 프로필이 아이가 아닐 때. 단 아이 프로필이 함께 있는 기기에서는 부모로 지정한 프로필만
   //   'normal' = 지정 안 됨: 보호자 설정대로 제한이 걸린다
-  RTS.playRole = function (R, pid) { if (!R) return 'normal'; const P = R.profs || {}, p = P[pid] || ''; if (R.dev === 'child' || p === 'child') return 'child';
+  //   아이디 방식(R.idm): 로그인한 아이디의 역할만 본다. 부모면 제한 없음, 그 밖에는 모두 아이로 본다
+  RTS.playRole = function (R, pid) { if (!R) return 'normal'; if (R.idm) return R.me === 'parent' ? 'free' : 'child'; const P = R.profs || {}, p = P[pid] || ''; if (R.dev === 'child' || p === 'child') return 'child';
     return R.dev === 'parent' && (p === 'parent' || !Object.values(P).includes('child')) ? 'free' : 'normal'; };
   RTS.Svc = function (store, sync) {
     const url = () => (RTS.SYNC_URL || '').replace(/\/+$/, '');
     async function call(path, body) {
       if (!url()) return { err: 'nourl', http: 0 };
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ctl && setTimeout(() => ctl.abort(), 10000);
-      try { const r = await fetch(url() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal });
+      try { const r = await fetch(url() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(sync.acct() ? { acct: acctId(), tok: sync.acct().sess } : {}, body)), signal: ctl && ctl.signal });
         let j = {}; try { j = await r.json(); } catch (e) {} j.http = r.status; return j;
       } catch (e) { return { err: 'net', http: 0 }; } finally { if (to) clearTimeout(to); }
     }
     const unsupported = r => (r.http === 400 && r.err === 'id') || (r.http === 404 && r.err === 'path'); // 옛 Worker
     const cache = () => { try { return JSON.parse(store.raw.get('svc') || 'null'); } catch (e) { return null; } };
     const acctId = () => { const m = store.meta(); return m && m.acct && m.acct.id ? m.acct.id : ''; };
+    // 아이디 방식인데 로그인이 안 되어 있거나 부모의 짧은 로그인이 끝났으면 막는다(인터넷이 끊겨도). now = 서버 시각으로 맞춘 시각
+    const needLogin = now => { if (!store.idm()) return null; const a = sync.acct(); if (a && a.exp && a.exp <= now) sync.drop(a.sess, ''); return sync.acct() ? null : { stop: true, why: 'login' }; };
+    const clock = () => Date.now() + (+store.raw.get('clkOff') || 0);
     const T = {
-      cache,
+      cache, needLogin: () => needLogin(clock()),
       // 지금 판정: 서버에 묻고 결과를 저장한다
       async check(devMode, ex = {}) {
         if (!url()) return RTS.svcDecide('off', null, null, Date.now(), devMode);
-        const r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
+        const tok = (sync.acct() || {}).sess || '', r = await call('/v1/status', Object.assign({ devId: sync.dev, name: sync.devName(), acct: acctId() }, ex)), now = Date.now();
+        if (((sync.acct() || {}).sess || '') !== tok) return Object.assign(T.cached(devMode), { retry: true }); // 묻는 사이 로그인이 바뀌었다
         if (r.status === 'ok') { const res = { stop: !!r.stop, why: r.why || '', msg: r.msg || '', offline: r.offline, graceH: r.graceH, devFree: !!r.devFree, roles: r.roles || null };
+          const idmNew = store.setIdm(!!r.idm); if (r.idm && tok) { if (r.me) sync.setAcct({ role: r.me.role, exp: r.me.exp, short: r.me.short }); else sync.drop(tok, r.outDev); }
           store.raw.set('svc', JSON.stringify({ res, okAt: now }));
-          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), { net: true, now: r.now, roles: r.roles || null, play: r.play || null, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
+          return Object.assign(RTS.svcDecide('ok', res, null, now, devMode), r.idm && !r.me && !(r.stop && r.why !== 'login') ? { stop: true, why: 'login', msg: '' } : {}, { net: true, idmNew, out: r.out || '', me: r.me || null, now: r.now, roles: r.roles || null, play: r.play || null, cmds: r.cmds || [], reqState: r.reqState, devOwn: r.devOwn, ownerName: r.ownerName || '', reqs: r.reqs || 0, stats: r.stats || null, devOnline: !!r.devOnline, perfNew: r.perfNew || 0 }); }
         if (unsupported(r)) return RTS.svcDecide('off', null, null, now, devMode);
-        return RTS.svcDecide('down', null, cache(), now, devMode);
+        return needLogin(clock()) || RTS.svcDecide('down', null, cache(), now, devMode);
       },
       // 서버에 묻지 않고 저장된 결과로만(켤 때 바로)
-      cached(devMode) { if (!url()) return { stop: false, why: '' }; const c = cache(); if (!c) return { stop: false, why: '' }; return RTS.svcDecide('down', null, c, Date.now(), devMode); },
+      cached(devMode) { if (!url()) return { stop: false, why: '' }; const nl = needLogin(clock()); if (nl) return nl; const c = cache(); if (!c) return { stop: false, why: '' }; return RTS.svcDecide('down', null, c, Date.now(), devMode); },
       // 관리자
       adminCheck: (pw, claim) => call('/v1/admin/check', Object.assign({ pw }, claim ? { claim: 1, devId: sync.dev, name: sync.devName() } : {})),
       adminCmd: (pw, o) => call('/v1/admin/cmd', Object.assign({ pw }, o)),
@@ -72,6 +78,9 @@
       parentCheck: pw => call('/v1/parent/check', { pw }),
       adminParentPw: (pw, parent) => call('/v1/admin/parentpw', { pw, parent, name: sync.devName() }),
       adminSet: (pw, state) => call('/v1/admin/set', { pw, state, name: sync.devName() }),
+      // 아이디 방식(v9): 관리자(ids*), 부모 아이디(family*)
+      ids: pw => call('/v1/admin/ids', { pw }), idsSet: (pw, o) => call('/v1/admin/ids/set', Object.assign({ pw }, o)),
+      famList: () => call('/v1/family/list', {}), famNew: (kid, pin) => call('/v1/family/new', { kid, pin }), famKid: (kid, o) => call('/v1/family/kid', Object.assign({ kid }, o)),
       unsupported
     };
     return T;
