@@ -130,22 +130,27 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
       D[i * 4 + ch] = v * k > 255 ? 255 : v * k; }
     D[i * 4 + 3] = 255; }
   const lo = document.createElement('canvas'); lo.width = W; lo.height = H; lo.getContext('2d').putImageData(img, 0, 0);
+  yield; // 큰 캔버스 작업(확대·질감)을 한 프레임에 몰지 않도록 나눈다
   const cv = document.createElement('canvas'); cv.width = G.w * TS * OUT; cv.height = G.h * TS * OUT; const x = cv.getContext('2d');
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(lo, 0, 0, cv.width, cv.height);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  const fc = document.createElement('canvas'); fc.width = fc.height = 1; const fx = fc.getContext('2d'), flush = () => { fx.drawImage(cv, 0, 0, 1, 1); }; // 쌓인 그리기를 미리 처리시킨다
+  { const BN = 4, sc = cv.height / H; // 확대는 가로 띠로 나눠 한 프레임에 몰리지 않게 한다. 위아래 2px는 보간 재료로만 쓰고 clip으로 띠 안쪽만 그린다
+    for (let b = 0; b < BN; b++) { const y0 = Math.round(H * b / BN), y1 = Math.round(H * (b + 1) / BN), s0 = Math.max(0, y0 - 2), s1 = Math.min(H, y1 + 2);
+      x.save(); x.beginPath(); x.rect(0, y0 * sc, cv.width, (y1 - y0) * sc); x.clip(); x.drawImage(lo, 0, s0, W, s1 - s0, 0, s0 * sc, cv.width, (s1 - s0) * sc); x.restore(); flush(); yield; } }
   // 고운 질감: 무작위 점 타일을 겹침 합성으로 덮는다
   const gr = document.createElement('canvas'); gr.width = gr.height = 128; const gx2 = gr.getContext('2d'), gi = gx2.createImageData(128, 128);
   for (let i = 0; i < 128 * 128; i++) { const v = 128 + (r() - .5) * 70; gi.data[i * 4] = gi.data[i * 4 + 1] = gi.data[i * 4 + 2] = v; gi.data[i * 4 + 3] = 255; }
-  gx2.putImageData(gi, 0, 0); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .32; x.fillStyle = x.createPattern(gr, 'repeat'); x.fillRect(0, 0, cv.width, cv.height);
+  gx2.putImageData(gi, 0, 0); x.globalCompositeOperation = 'overlay'; x.globalAlpha = .32; x.fillStyle = x.createPattern(gr, 'repeat'); x.fillRect(0, 0, cv.width, cv.height); flush(); yield; // 확대·질감 처리를 여기서 끝내 둔다
   x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.setTransform(OUT, 0, 0, OUT, 0, 0); const CW2 = G.w * TS, CH2 = G.h * TS; // 장식은 월드 px 좌표로
   // 장식: 자잘한 돌, 풀·얼음·덤불, 암벽 균열. 통행 판정과 무관하게 아주 작게만 그린다.
   const dec = RTS.TERRAIN_DECOR[themeId] || RTS.TERRAIN_DECOR.dusk, at = (px, py) => { const i = Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0)); return { ro: Math.max(cov[i], cliffV ? cliffV[i] : 0), tp: top[i], sa: sand[i] }; };
   const inWater = (px, py) => wat && wat[Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0))] > .1;
-  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || inWater(px, py)) continue;
+  for (let n = 0; n < G.w * G.h * (low ? .25 : .5); (++n & 127) || (yield, flush())) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || inWater(px, py)) continue;
     const z = 1 + r() * 2.2; x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(px + 1, py + 1, z * 1.2, z * .8, 0, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[0]; x.beginPath(); x.ellipse(px, py, z * 1.1, z * .75, r() * 3, 0, Math.PI * 2); x.fill();
     x.fillStyle = dec.pebble[1]; x.beginPath(); x.ellipse(px - z * .3, py - z * .3, z * .5, z * .32, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round';
-  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4) || inWater(px, py)) continue;
+  for (let n = 0; n < G.w * G.h * (low ? .16 : .32); (++n & 127) || (yield, flush())) { const px = r() * CW2, py = r() * CH2, q = at(px, py); if (q.ro > .05 || (dec.kind === 'grass' && q.sa > .4) || inWater(px, py)) continue;
     const c = dec.tuft[(r() * 3) | 0], m = 3 + (r() * 4 | 0);
     if (dec.kind === 'grass' || dec.kind === 'dry') { x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(px + 1.5, py + 1, 4, 1.6, 0, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = c; x.lineWidth = dec.kind === 'dry' ? 1 : 1.3; for (let j = 0; j < m; j++) { const a = -Math.PI / 2 + (r() - .5) * 1.6, l = 3 + r() * (dec.kind === 'dry' ? 6 : 5); x.beginPath(); x.moveTo(px + (r() - .5) * 3, py); x.quadraticCurveTo(px + Math.cos(a) * l * .5, py + Math.sin(a) * l * .6, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); } }
@@ -154,7 +159,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
       x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(px - 1, py - 2, 1, 1); } }
   // 땅 장식 더하기(2026-12-06): 정글은 덤불·고사리·꽃·쓰러진 나무, 차원 미로는 빛나는 결정 무리. 통행과 무관(작게, 길을 가리지 않게)
   if (themeId === 'jungle' || themeId === 'void') { const jg = themeId === 'jungle', open = (px, py) => { const q = at(px, py); return q.ro < .03 && !inWater(px, py) && q.sa < .3; };
-    for (let n = 0; n < G.w * G.h * (low ? .02 : .04); (++n & 31) || (yield)) { const px = r() * CW2, py = r() * CH2; if (!open(px, py)) continue;
+    for (let n = 0; n < G.w * G.h * (low ? .02 : .04); (++n & 31) || (yield, flush())) { const px = r() * CW2, py = r() * CH2; if (!open(px, py)) continue;
       const kind = r();
       if (jg && kind < .5) { const m = 3 + (r() * 4 | 0), R0 = 5 + r() * 5; x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(px + 4, py + 4, R0 * 1.5, R0, 0, 0, Math.PI * 2); x.fill(); // 덤불
         for (let j = 0; j < m; j++) { const a = r() * 6.28, d = r() * R0 * .8, bx = px + Math.cos(a) * d, by = py + Math.sin(a) * d * .7, rr0 = R0 * (.5 + r() * .4);
@@ -172,7 +177,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
   // 물가 장식(2026-12-06): 기슭 갈대·수정 조각, 얕은 물 연잎·빛 알갱이·물속 돌. 통행과 무관
   if (wat) { const wAt = (px, py) => { const i = Math.min(H - 1, Math.max(0, py / SC | 0)) * W + Math.min(W - 1, Math.max(0, px / SC | 0)); return [wat[i], deep[i], cov[i]]; };
     const jung = dec.kind === 'grass';
-    for (let n = 0; n < G.w * G.h * (low ? .5 : 1); (++n & 127) || (yield)) { const px = r() * CW2, py = r() * CH2, [w0, d0, ro] = wAt(px, py); if (ro > .05 || w0 < .06) continue;
+    for (let n = 0; n < G.w * G.h * (low ? .5 : 1); (++n & 127) || (yield, flush())) { const px = r() * CW2, py = r() * CH2, [w0, d0, ro] = wAt(px, py); if (ro > .05 || w0 < .06) continue;
       if (w0 < .42) { // 기슭: 갈대 묶음 / 수정 조각
         if (r() > .55) continue; const m = 3 + (r() * 5 | 0);
         x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(px + 2, py + 1.5, 5, 2, 0, 0, Math.PI * 2); x.fill();
@@ -186,7 +191,7 @@ RTS.bakeTerrainGen = function* (G, th, themeId, low) {
           if (r() < .25) { x.fillStyle = '#ffd0e6'; x.beginPath(); x.arc(px + z * .2, py - z * .2, 1.4, 0, Math.PI * 2); x.fill(); } }
         else { x.fillStyle = 'rgba(200,170,255,.55)'; x.beginPath(); x.arc(px, py, 1 + r() * 1.2, 0, Math.PI * 2); x.fill(); } } } }
   x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = 1; // 암벽 윗면 균열
-  for (let n = 0; n < G.w * G.h * .25; (++n & 127) || (yield)) { let px = r() * CW2, py = r() * CH2; if (at(px, py).tp < .9) continue; x.beginPath(); x.moveTo(px, py);
+  for (let n = 0; n < G.w * G.h * .25; (++n & 127) || (yield, flush())) { let px = r() * CW2, py = r() * CH2; if (at(px, py).tp < .9) continue; x.beginPath(); x.moveTo(px, py);
     for (let j = 0; j < 4; j++) { px += (r() - .5) * 14; py += (r() - .5) * 10; if (at(px, py).tp < .8) break; x.lineTo(px, py); } x.stroke(); }
   // 앞을 가리는 암벽 조각(cv.over): 윗면 가운데 북쪽 가장자리 띠(바닥 칸 위로 솟은 부분 + 그 아래 NB px)만 떼어 2×1칸 조각으로 저장한다.
   //   key = 그 조각 아래 암벽의 남쪽 끝(칸). render.js가 건물·유닛과 함께 위→아래 순서로 그려, 암벽 북쪽(뒤)에 선 것을 가린다.
