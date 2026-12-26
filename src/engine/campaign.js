@@ -22,27 +22,40 @@ RTS.campNext = id => { const M = RTS.campDef(id), g = M && RTS.campGroup(M.group
 RTS.CAMP_LEVELS = { easy: { name: '쉬움', ai: 'beginner', k: .7 }, normal: { name: '보통', ai: 'easy', k: 1 }, hard: { name: '어려움', ai: 'normal', k: 1.35 } };
 // 미션이 고를 수 있는 난이도. 미션의 levels가 없으면 세 단계 모두
 RTS.campLevels = M => M.levels || ['easy', 'normal', 'hard'];
-RTS.campK = G => (RTS.CAMP_LEVELS[G.camp.level] || RTS.CAMP_LEVELS.normal).k * (G.camp.duo ? 1.15 : 1); // 두 사람이면 스크립트 부대 1.15배
+// ── 도전 단계(2026-12-26) ── 고른 난이도 위에 얹는 -2~6. 캠페인을 이기면 +1, 지면 -1(기록 p.chal). 이길수록 어려워지고 막히면 저절로 쉬워진다.
+//   스크립트 부대 ×(1 + .12 × 단계), 적 AI 성능 ×(1 + .06 × 단계), 2·5단계에서 적 AI 등급이 하나씩 오른다. 게임 상태 G.camp.chal에 들어가므로 저장·둘이 하기에서도 같다.
+RTS.CHAL = { min: -2, max: 6, star: 3, k: .12, boost: .06, up: [2, 5], ai: ['beginner', 'easy', 'normal', 'hard'], start: 2, startPer: 5 };
+const chalClamp = c => Math.max(RTS.CHAL.min, Math.min(RTS.CHAL.max, Math.round(+c || 0)));
+// 지금 단계. 기록이 없으면 이미 깬 미션 5개마다 1단계(최대 2)에서 시작
+RTS.chalOf = p => typeof p.chal === 'number' ? chalClamp(p.chal) : Math.min(RTS.CHAL.start, Math.floor(Object.values(p.done || {}).filter(d => d && !d.sp).length / RTS.CHAL.startPer));
+RTS.chalAfter = (p, win) => chalClamp(RTS.chalOf(p) + (win ? 1 : -1));
+RTS.chalK = c => 1 + (c || 0) * RTS.CHAL.k;
+RTS.chalAi = (ai, c) => { const A = RTS.CHAL.ai, i = A.indexOf(ai); return i < 0 ? ai : A[Math.min(A.length - 1, i + RTS.CHAL.up.filter(u => (c || 0) >= u).length)]; };
+// 별 3개(비트): 1 승리 · 2 강한 적(도전 단계 3 이상 또는 어려움) · 4 지휘(내 손실이 처치의 절반 이하)
+RTS.CAMP_STARS = [[1, '승리', '미션 성공'], [2, '강한 적', '도전 단계 3 이상이나 어려움 난이도로 성공'], [4, '부대 지키기', '잃은 수가 처치한 수의 절반 이하로 성공']];
+RTS.campStars = (G, team) => { const C = G.camp; if (!C || !C.result || !C.result.win) return 0; const s = G.teams[team || 0].stats; return 1 | (C.level === 'hard' || (C.chal || 0) >= RTS.CHAL.star ? 2 : 0) | (s.kills > 0 && s.lost * 2 <= s.kills ? 4 : 0); };
+RTS.starN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
+RTS.campK = G => (RTS.CAMP_LEVELS[G.camp.level] || RTS.CAMP_LEVELS.normal).k * RTS.chalK(G.camp.chal) * (G.camp.duo ? 1.15 : 1); // 두 사람이면 스크립트 부대 1.15배
 
 // 미션 시작 옵션. mode: { duo(두 사람), factions: [A, B], names } — duo가 아니면 'mate'는 AI 동료
 RTS.campGameOpts = function (id, level, seed, settings, carry, mode) {
   const M = RTS.campDef(id), mo = mode || {}, lv = RTS.campLevels(M).includes(level) ? level : RTS.campLevels(M)[Math.min(1, RTS.campLevels(M).length - 1)], L = RTS.CAMP_LEVELS[lv];
   const fs = Object.keys(RTS.defs.factions), A = (mo.factions && mo.factions[0]) || M.faction || fs[0], B = (mo.factions && mo.factions[1] && mo.factions[1] !== A ? mo.factions[1] : fs.find(f => f !== A));
   const pick = f => f === 'A' ? A : f === 'B' ? B : f === 'C' ? fs.find(x => x !== A && x !== B) : f;
-  const duo = !!mo.duo && M.players !== 1;
+  const duo = !!mo.duo && M.players !== 1, chal = M.tut ? 0 : chalClamp(mo.chal);
   const players = [], starts = [];
   M.teams.forEach((T, i) => { const f = pick(T.faction), p = { faction: f, side: T.role === 'me' || T.role === 'mate' ? 0 : 1 };
     if (T.role === 'me') { p.name = (mo.names && mo.names[0]) || T.name || RTS.defs.factions[f].name; if (T.noBase) p.noBase = true; }
-    else if (T.role === 'mate') { if (duo) { p.name = (mo.names && mo.names[1]) || '동료'; if (T.noBase) p.noBase = true; } else { p.ai = T.allyAi || 'normal'; p.name = (T.name || RTS.defs.factions[f].name) + ' (AI 동료)'; } }
+    else if (T.role === 'mate') { if (duo) { p.name = (mo.names && mo.names[1]) || '동료'; if (T.noBase) p.noBase = true; } else { p.ai = T.allyAi || (chal < 0 ? 'normal' : L.ai === 'beginner' ? 'easy' : L.ai); /* 동료는 고른 난이도의 적과 같은 등급(최소 쉬움). 도전 단계가 내려가면 보통으로 돕는다 */ p.name = (T.name || RTS.defs.factions[f].name) + ' (AI 동료)'; } }
     else if (T.role === 'npc') { p.npc = true; p.name = T.name || '수비대'; }
-    else { p.ai = (T.ai && T.ai[lv]) || L.ai; p.boost = (T.boost && typeof T.boost === 'object' ? T.boost[lv] : T.boost) || 1; p.name = T.name || RTS.defs.factions[f].name; } // boost: 숫자 또는 난이도별 { normal, hard }
+    else { p.ai = RTS.chalAi((T.ai && T.ai[lv]) || L.ai, chal); p.boost = Math.round(((T.boost && typeof T.boost === 'object' ? T.boost[lv] : T.boost) || 1) * (1 + chal * RTS.CHAL.boost) * 100) / 100; p.name = T.name || RTS.defs.factions[f].name; } // boost: 숫자 또는 난이도별 { normal, hard }
     players.push(p); starts.push(T.base === undefined ? null : T.base); });
   return { map: M.map, seed, coop: true, net: !!mo.duo, starts, settings: Object.assign({}, settings, M.settings || {}),
-    camp: { id, level: lv, carry: carry || {}, duo }, players };
+    camp: { id, level: lv, carry: carry || {}, duo, chal }, players };
 };
 RTS.initCampaign = function (G, c) { const M = RTS.campDef(c.id); if (!M) return;
   const ps = M.teams.map((T, i) => (T.role === 'me' || (T.role === 'mate' && c.duo) ? i : -1)).filter(i => i >= 0);
-  G.camp = { id: c.id, level: c.level, duo: !!c.duo, ps, carry: c.carry || {}, stage: 0, t0: 0, flags: {}, ev: {}, result: null };
+  G.camp = { id: c.id, level: c.level, chal: c.chal || 0, duo: !!c.duo, ps, carry: c.carry || {}, stage: 0, t0: 0, flags: {}, ev: {}, result: null };
   M.teams.forEach((T, i) => { const t = G.teams[i]; if (t && t.ai) { Object.assign(t.aiState, T.aiState || {}); if (t.aiState.hold && T.role === 'foe') { t.inc0 = t.inc; t.inc *= RTS.CAMP_HOLD_INC; } } }); // 공격을 보류한 적은 그동안 수입을 줄인다(풀릴 때 RTS.camp.unhold로 되돌림)
   if (M.setup) M.setup(G, G.camp.carry);
   G.camp.stage = -1; }; // 첫 단계는 첫 틱에 연다(화면이 대사를 받을 수 있도록)
@@ -166,8 +179,9 @@ RTS.campStatus = function (p) {
 };
 // 미션을 깼을 때 기록에 넣는다(p를 고쳐서 돌려준다)
 // learnLater: 성공 뒤 학습 관문이 남았으면 true(이미 푼 적이 있으면 그대로 풀린 상태)
-RTS.campRecord = function (p, id, level, ticks, learnLater) { p.done = p.done || {}; const d = p.done[id];
+RTS.campRecord = function (p, id, level, ticks, learnLater, stars) { p.done = p.done || {}; const d = p.done[id];
   p.done[id] = { best: d && d.best && d.best < ticks ? d.best : ticks, level: d && levelRank(d.level) > levelRank(level) ? d.level : level, hard: !!(d && d.hard) || level === 'hard' };
+  const st = (d && d.st || 0) | (stars || 0); if (st) p.done[id].st = st;
   if (learnLater && !(d && d.learn !== false)) p.done[id].learn = false;
   return p; };
 RTS.campLearnDone = (p, id) => { if (p.done && p.done[id]) delete p.done[id].learn; return p; };

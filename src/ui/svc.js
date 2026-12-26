@@ -80,7 +80,7 @@
       adminSet: (pw, state) => call('/v1/admin/set', { pw, state, name: sync.devName() }),
       // 아이디 방식(v9): 관리자(ids*), 부모 아이디(family*)
       ids: pw => call('/v1/admin/ids', { pw }), idsSet: (pw, o) => call('/v1/admin/ids/set', Object.assign({ pw }, o)),
-      famList: () => call('/v1/family/list', {}), famNew: (kid, pin) => call('/v1/family/new', { kid, pin }), famKid: (kid, o) => call('/v1/family/kid', Object.assign({ kid }, o)),
+      famList: () => call('/v1/family/list', {}), famNew: (kid, pin) => call('/v1/family/new', { kid, pin }), famLink: (kid, par) => call('/v1/family/link', { kid, par }), famUnlink: (kid, par) => call('/v1/family/unlink', { kid, par }), famKid: (kid, o) => call('/v1/family/kid', Object.assign({ kid }, o)),
       unsupported
     };
     return T;

@@ -32,6 +32,7 @@ RTS.SETTINGS = [
     { id: 'gameSelfMax', label: '스스로 학습으로 늘릴 수 있는 횟수', desc: '기본 횟수를 다 쓰고도 더 놀고 싶을 때, 부모님과 미리 정한 학습(학습지·책 읽기·글쓰기 등)을 스스로 끝내고 아이가 직접 \'다 했어요\'를 누르면 1회 늘어납니다(부모님 확인 없음). 하루에 이 숫자만큼까지. 하루 최대 = 기본 + 스스로 학습 + 부모님 미션', min: 0, max: 5, step: 1, def: 1, unit: '회', zero: '쓰지 않음', client: true, parent: true },
     { id: 'dayMax', label: '하루 최대 놀이 시간', desc: '넘으면 다음 날 0시까지 쉽니다', min: 0, max: 300, step: 15, def: 0, unit: '분', zero: '제한 없음', client: true, parent: true },
 
+    { id: 'chal', label: '도전 단계 자동 조절', desc: '캠페인을 이기면 적이 한 단계 강해지고, 지면 한 단계 약해집니다(-2~6). 끄면 고른 난이도 그대로입니다', type: 'toggle', def: true, client: true, parent: true },
     { id: 'learn', label: '캠페인 학습 미션', desc: '캠페인 미션마다 수학·국어·통합교과 문제를 풉니다. 출발 전(통과하면 목표가 보이고 출발) 또는 성공 뒤(통과하면 다음 미션이 열림)에 나오고, 전투 중에는 나오지 않습니다', type: 'toggle', def: true, client: true, parent: true },
     { id: 'learnLevel', label: '학습 미션 수준', desc: '이 기기에서 푸는 문제의 수준. 둘이 하기에서는 기기마다 따로 정합니다', min: 0, max: 3, step: 1, def: 1, labels: ['7세(취학 전)', '1~2학년', '3~4학년', '5~6학년'], client: true, parent: true },
     { id: 'learnGuard', label: '찍기 방지', desc: '틀리면 대기: 틀린 뒤 정한 시간 동안 다음 문제를 못 받습니다. 연속 정답: 2문제를 연달아 맞혀야 통과합니다(틀리면 처음부터)', min: 0, max: 3, step: 1, def: 1, labels: ['끔', '틀리면 대기', '2문제 연속 정답', '둘 다'], client: true, parent: true },

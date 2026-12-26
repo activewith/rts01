@@ -11,7 +11,7 @@ for (const sub of ['ko', 'life']) for (const it of RTS.LEARN_BANK[sub]) { assert
 const subs = new Set(); for (let i = 0; i < 60; i++) subs.add(RTS.learnQuestion('any', 1, rnd).subject); assert.equal(subs.size, 3, '무작위 과목');
 assert.equal(RTS.learnGate(RTS.campDef('p1')), 'before'); assert.equal(RTS.learnGate(RTS.campDef('p2')), 'after');
 // 보호자 잠금 설정: 학습 설정은 모두 parent·client 항목이고 기본값은 학습 켬·찍기 방지(틀리면 대기)·대기 10초
-{ const G = RTS.SETTINGS.find(g => g.parent), ids = G.items.map(x => x.id); assert.deepEqual(ids, ['playLimit', 'playMin', 'restMin', 'restConfirm', 'playWhen', 'playGrace', 'gameLimit', 'gameMax', 'gameExtraMax', 'gameSelfMax', 'dayMax', 'learn', 'learnLevel', 'learnGuard', 'learnWait', 'learnHint', 'loadQuiz']); assert(G.items.every(x => x.parent && x.client));
+{ const G = RTS.SETTINGS.find(g => g.parent), ids = G.items.map(x => x.id); assert.deepEqual(ids, ['playLimit', 'playMin', 'restMin', 'restConfirm', 'playWhen', 'playGrace', 'gameLimit', 'gameMax', 'gameExtraMax', 'gameSelfMax', 'dayMax', 'chal', 'learn', 'learnLevel', 'learnGuard', 'learnWait', 'learnHint', 'loadQuiz']); assert(G.items.every(x => x.parent && x.client));
   const d = RTS.defaultSettings(); assert(d.learn === true && d.learnGuard === 1 && d.learnWait === 10 && d.learnLevel === 1 && d.learnHint === true);
   assert(!RTS.SETTINGS.filter(g => !g.parent).some(g => g.items.some(x => x.parent)), '보호자 항목은 보호자 묶음에만'); }
 // 학습 난이도 단계: 캠페인 진행·난이도에 따라 오른다. 단계가 달라도 보기 4개·정답 1개·겹침 없음
@@ -74,3 +74,11 @@ console.log('학습 문제 검사 통과', Object.entries(seen).map(([k, v]) => 
   assert(w / n > .5 && w / n < .72 && s / m > .25 && s / m < .45, `비율 문장제 ${(w / n).toFixed(2)} 세트 ${(s / m).toFixed(2)}`);
   for (let i = 0; i < 100; i++) assert.notEqual(RTS.loadQuestion(1, 8000, rnd).kind, 'set');
   console.log(`학습 개편: 문장제 틀 ${Object.values(RTS.LEARN_WORD).map(a => a.length).join('/')} (${nW}개 생성 검사), 지문 세트 ${RTS.LEARN_SETS.length}개, 관문 비율 문장제 ${(w / n).toFixed(2)} · 세트 ${(s / m).toFixed(2)}`); }
+
+// ── 학습 성취도(RTS.learnReport) ──
+{ const A = require('assert'), D = '2026-12-26', p = {}; for (let i = 0; i < 20; i++) { RTS.learnLogAdd(p, D, 1, 'math', i < 18, 1); RTS.learnLogAdd(p, '2026-12-15', 2, 'ko', i < 9, 1); RTS.learnLogAdd(p, '2026-12-15', 1, 'mind', true, 1); }
+  RTS.learnLogAdd(p, '2026-10-01', 3, 'math', true, 1); const r = RTS.learnReport({ log: p.learnLog, lv: 1 }, D);
+  A.equal(r.level, 1); A.equal(r.low, false); A.deepEqual(r.today, { ok: 18, n: 20 }); A.deepEqual(r.lvs[1], { ok: 18, n: 20 }, '마음 문항은 수준에 안 넣음'); A.equal(r.all.n, 60, '30일 밖은 뺀다'); A.equal(r.grade.id, 'B'); A.equal(r.advice, 'up'); A.equal(r.trend, 18);
+  const e = RTS.learnReport({ stat: { math: { ok: 3, n: 5 } } }, D); A.equal(e.level, null); A.equal(e.grade, null); A.equal(e.total.n, 5); A.equal(RTS.learnReport({ log: { [D]: { '1:math': [2, 20] } }, lv: 1 }, D).low, true); A.equal(RTS.learnReport({ log: { [D]: { '1:math': [2, 20] } }, lv: 1 }, D).advice, 'down');
+  for (let i = 0; i < 70; i++) RTS.learnLogAdd(p, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), 1, 'math', true, 1); A.equal(Object.keys(p.learnLog).length, 60);
+  for (let i = 0; i < 200; i++) { const Q = RTS.learnQuestion('mix', 1, null, 1); A([1, 2].includes(Q.lv), '낸 문제의 수준'); } console.log('학습 성취도 OK'); }
