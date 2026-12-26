@@ -941,8 +941,35 @@ RTS.mount = function (root, opts = {}) {
   function growAdd(g, n, kind) { const before = RTS.growthRank(g.light).i; g.light += n; g[kind] = (g[kind] || 0) + n; const r = RTS.growthRank(g.light); if (r.i > before) { const t0 = RTS.titleOf(before), t1 = RTS.titleOf(r.i); setTimeout(() => notice(t1.i > t0.i ? `계급이 올랐습니다: ${r.name}! 이제 게임 이름도 「${t1.en}」(${t1.ko})예요!` : `계급이 올랐습니다: ${r.name}!`, 'ok', t1.i > t0.i ? 9000 : 6000), 400); } }
   function growKnow(n) { const g = growLoad(); growAdd(g, n * RTS.GROWTH.knowLight, 'know'); growSave(g); }
   const growToday = () => growLoad().days[dayKey(Date.now())] || [];
-  const growBonus = () => { const B = RTS.GROWTH.bonus, light = growToday().reduce((a, id) => a + ((RTS.GROWTH.missions.find(m => m.id === id) || {}).light || 0), 0);
+  const growBonus = () => { const B = RTS.GROWTH.bonus, light = growToday().reduce((a, id) => a + ((RTS.growMission(id) || {}).light || 0), 0);
     return { light, ore: Math.min(B.maxOre, B.ore * light), gas: Math.min(B.maxGas, B.gas * light) }; };
+  // ── 오늘의 마음 임무(2026-12-26) ── 첫 화면·쉬는 화면·결과 창에 나온다. 아이가 '했어요'를 누르면 확인 대기(g.pend), 부모님 확인(쉬는 시간 끝·10분 더·암호·원격 어느 것이든)에서 한 번에 확인한다
+  const heartOn = () => !parentOn(), heartDay = () => dayKey(Date.now());
+  const heartNow = g => { const day = heartDay(), sw = g.hsw === day; return { day, sw, m: RTS.heartOf(day, sw), done: (g.hd || {})[day] || '', pend: (g.pend || []).some(x => x.day === day) }; };
+  const heartName = id => (RTS.growMission(id) || { name: '' }).name;
+  const heartWait = g => (g || growLoad()).pend || []; // 확인 기다리는 임무(어제 것 포함, 최대 3개)
+  function heartConfirm() { const g = growLoad(), h = heartNow(g), L = heartWait(g).length ? heartWait(g) : h.done ? [] : [{ day: h.day, id: h.m.id }]; if (!L.length) return; g.hd = g.hd || {}; const m0 = RTS.heartStat(g.hd, g.hn, h.day).medal; let n = 0;
+    for (const x of L) { if (g.hd[x.day]) continue; const m = RTS.growMission(x.id); if (!m) continue; g.hd[x.day] = x.id; g.hn = (g.hn || 0) + 1; (g.days[x.day] = g.days[x.day] || []).push(x.id); g.log.push({ at: Date.now(), id: m.id, name: m.name, cat: m.cat, light: m.light }); growAdd(g, m.light, 'heart'); n += m.light; }
+    g.pend = []; const ks = Object.keys(g.hd).sort(); while (ks.length > 120) delete g.hd[ks.shift()]; growSave(g); const s = RTS.heartStat(g.hd, g.hn, h.day); app.sfx('research');
+    notice(`❤ 마음의 빛 +${n}! ${g.hd[h.day] ? `오늘은 지원병 ${RTS.HEART.troops}기가 함께 출격해요` : ''}`, 'ok', 7000); if (s.medal && (!m0 || m0[0] !== s.medal[0])) setTimeout(() => notice(`🎖 마음 훈장 「${s.medal[1]}」을 받았어요!`, 'ok', 8000), 900); heartRedraw(); }
+  const heartRedraw = () => { document.querySelectorAll('.hm-box').forEach(heartMount); if (!liveGame() && !$('k-start').hidden && app.startView === 'home') renderHome(); };
+  // 이번 주 도장 7칸(월~일)
+  const heartWeek = g => { const t = new Date(), w = (t.getDay() + 6) % 7; return '월화수목금토일'.split('').map((c, i) => { const k = dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - w + i, 12).getTime()), ok = (g.hd || {})[k]; return `<i class="${ok ? 'on' : ''}${i === w ? ' now' : ''}" title="${esc(ok ? heartName(ok) : '')}">${ok ? '❤' : c}</i>`; }).join(''); };
+  function heartMount(el) { if (!el) return; if (!heartOn()) { el.hidden = true; el.innerHTML = ''; return; } el.hidden = false; const g = growLoad(), h = heartNow(g), m = h.done ? RTS.growMission(h.done) || h.m : h.m, c = RTS.GROWTH.cats[m.cat], s = RTS.heartStat(g.hd, g.hn, h.day), old = heartWait(g).filter(x => x.day !== h.day);
+    el.className = `hm-box${h.done ? ' done' : h.pend ? ' wait' : ''}`;
+    el.innerHTML = `<div class="hm-top"><b>❤ 오늘의 마음 임무</b><span class="hm-week">${heartWeek(g)}</span></div><div class="hm-name">${h.done ? '✓ ' : ''}${esc(m.name)}</div><p>${h.done ? `해냈어요! 오늘 혼자 하는 캠페인에 지원병 ${RTS.HEART.troops}기와 보급이 함께 가요.` : h.pend ? '잘했어요! 부모님이 확인하면 완성돼요. 쉬는 시간이 끝날 때 함께 확인받아도 돼요.' : `<b>${esc(c.lead)}</b> "${esc(m.ask)}"<br><small>${esc(m.how)}</small>`}</p>
+      <small class="hm-stat">마음 임무 ${s.n}일${s.streak > 1 ? ` · 🔥 ${s.streak}일 연속` : ''}${s.medal ? ` · 🎖 ${esc(s.medal[1])}` : ''}${s.next ? ` · 다음 훈장까지 ${s.next[0] - s.n}일` : ''}${old.length ? ` · 어제 임무도 확인 기다리는 중` : ''}</small>
+      ${h.done ? '' : `<div class="k-go">${h.pend ? `${RTS.SYNC_URL ? '<button class="k-primary" data-h="ask">📱 부모님께 알리기</button>' : ''}<button data-h="pw">🔑 부모님이 바로 확인</button><button data-h="undo">아직이에요</button>` : `<button class="k-primary" data-h="did">했어요!</button>${h.sw ? '' : '<button data-h="swap">다른 임무로</button>'}`}</div>`}`;
+    const on = (k, f) => { const b = el.querySelector(`[data-h="${k}"]`); if (b) b.onclick = () => { unlock(); f(); }; }, save = f => { const q = growLoad(); f(q); growSave(q); app.sfx('click'); heartRedraw(); };
+    on('did', () => save(q => { q.pend = heartWait(q).filter(x => x.day !== h.day).slice(-2).concat({ day: h.day, id: h.m.id }); })); on('undo', () => save(q => { q.pend = heartWait(q).filter(x => x.day !== h.day); })); on('swap', () => save(q => { q.hsw = h.day; }));
+    const text = `❤ 오늘의 마음 임무 「${m.name}」 했어요 (확인: ${m.how})`; on('ask', () => remoteAsk({ done: heartConfirm, text, o: { kind: 'heart', noHm: true } })); on('pw', () => restGate(heartConfirm, `${text}. 정말 했다면 보호자 확인 문제를 푸세요.`, { kind: 'heart', noHm: true, text })); }
+  // 결과 창 한 줄: 아직 안 한 날만
+  const heartRow = () => { if (!heartOn()) return ''; const h = heartNow(growLoad()); return h.done || h.pend ? '' : `<tr><td>❤ <b>${esc(RTS.GROWTH.cats[h.m.cat].lead)}</b>: 쉬는 시간에 「${esc(h.m.name)}」 해 볼래?<br><small>해내면 지원병 ${RTS.HEART.troops}기가 다음 출격에 함께 가요</small></td></tr>`; };
+  // 부모님 확인 창의 체크 칸. 부모님이 다른 확인(쉬는 시간 끝 등)을 하면서 함께 확인한다. 저절로 체크되지 않는다
+  let hmTick = false; $('k-learnp').addEventListener('change', e => { if (e.target.id === 'p-hm') hmTick = e.target.checked; });
+  const heartGate = o => { if ((o && o.noHm) || !heartOn()) return ''; const g = growLoad(), W = heartWait(g), h = heartNow(g); if (!W.length && h.done) return ''; const said = W.length > 0, t = said ? W.map(x => `「${heartName(x.id)}」`).join(', ') : `「${h.m.name}」`;
+    return `<label class="hm-gate"><input type="checkbox" id="p-hm" ${hmTick ? 'checked' : ''}><span>❤ 마음 임무 ${esc(t)} — ${said ? '<b>아이가 했다고 해요.</b> 맞으면 체크' : '아직 했다고 하지 않았어요. 했으면 체크'}<br><small>${esc(said ? (RTS.growMission(W[W.length - 1].id) || {}).how || '' : h.m.how)}</small></span></label>`; };
+  const heartWrap = (done, o) => { if (done.hm || (o && o.noHm)) return done; hmTick = false; const f = v => { if (hmTick) { hmTick = false; heartConfirm(); } done(v); }; f.hm = 1; return f; };
   const myRankName = () => RTS.growthRank(growLoad().light).name;
   // 학습 성취도 카드(2026-12-26): 부모 확인 화면(암호·계산 문제·원격 승인)과 가족 관리에 같이 쓴다. src = { log, stat, lv }(없으면 이 기기의 지금 기록), brief: 과목·수준별 줄을 접는다
   const learnSrc = () => { const p = campLoad(); return { log: p.learnLog, stat: p.learnStat, lv: learnLv() }; };
@@ -1088,6 +1115,7 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${esc(tt.ko)} · ${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
+        <div class="hm-box" id="h-heart" hidden></div>
         <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${bkShown(st) ? `<button class="h-season h-sp h-dg h-bk" id="h-bk"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「광맥 깨기」</b><span class="h-sb">시즌 1과 2 사이. 빛 공을 튕겨 벽을 깨면 숨은 옛 벽화가 빛으로 드러난다. 모양이 변하는 빛 판으로 공을 받아 잿빛 굴착기를 멈춰라!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
         ${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${reqSeen ? ' (요청 ' + reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
@@ -1099,7 +1127,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     fitTitle(el.querySelector('.h-logo h1'));
-    const dyb = el.querySelector('#h-daily'); if (dyb) dyb.onclick = () => { unlock(); campOpen(RTS.dailyToday(campLoad(), dayKey(Date.now()))); };
+    heartMount(el.querySelector('#h-heart')); const dyb = el.querySelector('#h-daily'); if (dyb) dyb.onclick = () => { unlock(); campOpen(RTS.dailyToday(campLoad(), dayKey(Date.now()))); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     const bkb = el.querySelector('#h-bk'); if (bkb) bkb.onclick = () => { unlock(); bkOpen(); };
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
@@ -1169,8 +1197,9 @@ RTS.mount = function (root, opts = {}) {
     if (!el) { el = document.createElement('div'); el.id = 'k-stat'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
     const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
+  const heartState = () => { if (!heartOn()) return undefined; const g = growLoad(), h = heartNow(g); return [heartName(h.done) || h.m.name, h.done ? 2 : h.pend ? 1 : 0]; };
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
-  const remoteState = () => { try { const g = gamesLoad(); return { v: RTS.BUILD, m: RTS.PERF.device().model, g: app.settings.gfx, role: playRole(), rest: playFree() ? 0 : play.restUntil || 0, why: play.why || '', ok: play.restUntil && pnow() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: limPlay() ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n }; } catch (e) { return {}; } };
+  const remoteState = () => { try { const g = gamesLoad(); return { v: RTS.BUILD, m: RTS.PERF.device().model, g: app.settings.gfx, role: playRole(), rest: playFree() ? 0 : play.restUntil || 0, why: play.why || '', ok: play.restUntil && pnow() >= play.restUntil ? 1 : 0, left: gamesLeftNum(), used: Math.round(play.used || 0), lim: limPlay() ? app.settings.playMin * 60 : 0, prof: store.get('name') || '', game: liveGame() ? 1 : 0, n: g.n, hm: heartState() }; } catch (e) { return {}; } };
   function remoteAfter(d) {
     app.devOnline = !!d.devOnline; if (app.devOnline) perfUpload();
     if (devOn() && (d.perfNew || 0) !== perfNew) { if (d.perfNew > perfNew) notice(`📋 새 성능 기록 ${d.perfNew}건 — '성능 보고서 → 서버에서 받기'`, 'ok', 7000); perfNew = d.perfNew || 0; if (!liveGame()) renderMenu(); }
@@ -1181,7 +1210,7 @@ RTS.mount = function (root, opts = {}) {
     if (RQ.id && d.reqState && d.reqState !== 'wait') { const st = d.reqState; if (st !== 'ok') { remoteWaitEnd(); if (st === 'no') { notice('부모님이 요청을 거절했어요', 'warn', 6000); if (RQ.g) remoteWaitDraw('부모님이 이번 요청은 거절했어요.', true); } } }
     if ((devOn() || parentOn()) && d.reqs !== undefined) { if (d.reqs > reqSeen) { notice(`📱 원격 승인 요청 ${d.reqs}건 — 첫 화면 '${parentOn() ? '👨‍👩‍👦 가족 관리' : '📱 원격 보호자'}'`, 'warn', 9000); } if (d.reqs !== reqSeen) { reqSeen = d.reqs; if (!liveGame()) renderMenu(); } } }
   function remoteExec(c) { const who = '부모님(원격)';
-    if (c.kind === 'gate') { if (RQ.id && c.req === RQ.id && RQ.g) { const g = RQ.g; remoteWaitEnd(); $('k-learn').hidden = true; app.sfx('ok'); notice('부모님이 원격으로 승인했어요', 'ok', 6000); g.done(g.o && g.o.choices && g.o.choices.length ? c.val : undefined); } return; }
+    if (c.kind === 'gate') { if (RQ.id && c.req === RQ.id && RQ.g) { const g = RQ.g; remoteWaitEnd(); $('k-learn').hidden = true; app.sfx('ok'); if (g.hm && c.val >= 100) { c.val -= 100; heartConfirm(); } notice('부모님이 원격으로 승인했어요', 'ok', 6000); g.done(g.o && g.o.choices && g.o.choices.length ? c.val : undefined); } return; }
     if (c.kind === 'restEnd') { if (!restEndNow(who)) notice('부모님이 쉬는 시간 끝내기를 보냈지만 지금은 쉬는 시간이 아닙니다', 'ok'); return; }
     if (c.kind === 'more10') { restMore(who); return; }
     if (c.kind === 'games') gamesApply('원격 허락', c.val, null, true); }
@@ -1191,9 +1220,11 @@ RTS.mount = function (root, opts = {}) {
       <div class="k-go">${end ? '' : '<button id="rq-cancel">요청 취소</button>'}<button id="rq-close">닫기</button></div>`;
     const c = el.querySelector('#rq-cancel'); if (c) c.onclick = () => { if (RQ.id) app.svc.reqCancel(RQ.id); remoteWaitEnd(); $('k-learn').hidden = true; notice('요청을 취소했어요', 'ok'); };
     el.querySelector('#rq-close').onclick = () => { $('k-learn').hidden = true; }; }
-  async function remoteAsk(g) { if (!g) return; const el = $('k-learnp'); el.innerHTML = '<h1>📱 부모님께 요청</h1><p class="k-sub">보내는 중…</p>';
+  async function remoteAsk(g) { if (!g) return; hmTick = false; /* 아이가 미리 누른 체크는 원격 승인에 쓰지 않는다 */ const el = $('k-learnp'); el.innerHTML = '<h1>📱 부모님께 요청</h1><p class="k-sub">보내는 중…</p>';
     if (app.sync.acct() && app.sync.dirty()) await Promise.race([app.sync.push(true), new Promise(ok => setTimeout(ok, 2500))]); // 부모 화면에 방금까지의 성취도가 보이게
-    const r = await app.svc.req({ kind: g.o.kind || 'gate', text: g.text, choices: g.o.choices || [] });
+    // 했다고 한 마음 임무가 있으면 같은 요청에 묻는다: 값 100을 더한 선택지 = 임무도 확인
+    const W = g.o.noHm || !heartOn() ? [] : heartWait(), C0 = g.o.choices && g.o.choices.length ? g.o.choices : [{ v: 0, label: '승인' }]; g.hm = W.length > 0; const ch = g.hm ? C0.slice(0, 2).flatMap(c => [{ v: c.v + 100, label: c.label + ' + ❤ 임무 확인' }, { v: c.v, label: c.label + '만' }]) : g.o.choices || [];
+    const r = await app.svc.req({ kind: g.o.kind || 'gate', text: g.text + (g.hm ? ` · ❤ 마음 임무 ${W.map(x => `「${heartName(x.id)}」`).join(', ')} 했다고 해요` : ''), choices: ch });
     if (r.status !== 'ok') { el.innerHTML = `<h1>📱 부모님께 요청</h1><p class="l-res no">${esc(r.err === 'net' ? '인터넷에 연결되지 않아 보내지 못했어요' : app.svc.unsupported(r) || r.http === 404 ? '서버가 아직 원격 요청을 지원하지 않아요' : '보내지 못했어요 (' + (r.err || r.http) + ')')}</p><div class="k-go"><button id="rq-close">닫기</button></div>`; el.querySelector('#rq-close').onclick = () => { $('k-learn').hidden = true; }; return; }
     RQ = { id: r.id, g, at: Date.now() }; remoteWaitDraw(`${myPars.length ? parOf(myPars) + ' ' : ''}부모님 기기로 요청을 보냈어요. 기다리는 중…`); svcRun(); }
   // 관리자 암호 묻기(이 창에서 이미 맞혔으면 바로)
@@ -1280,7 +1311,7 @@ RTS.mount = function (root, opts = {}) {
     if (r.status !== 'ok') { if (r.err === 'pw') adminPw = ''; moveBox(`<b>📱 원격 보호자</b><p class="l-res no">${esc(adminErr(r))}</p>`); return; } remoteDraw(r); }, true); }
   const stText = st => { if (!st) return ''; const now = Date.now(), L = []; if (st.prof) L.push('👤 ' + st.prof);
     if (st.rest && now < st.rest) L.push(`😴 쉬는 중 ${Math.ceil((st.rest - now) / 60e3)}분 남음${st.why === 'day' ? '(하루 최대)' : ''}`); else if (st.rest) L.push('🙋 쉬는 시간 끝 · 부모님 확인 기다림'); else if (st.lim) L.push(`🎮 놀이 ${Math.max(0, Math.ceil((st.lim - st.used) / 60))}분 남음${st.game ? ' · 게임 중' : ''}`);
-    L.push(st.left < 0 ? '횟수 제한 풀림' : `남은 놀이 ${st.left}회`); return L.join(' · '); };
+    L.push(st.left < 0 ? '횟수 제한 풀림' : `남은 놀이 ${st.left}회`); if (Array.isArray(st.hm)) L.push(`❤ ${st.hm[0]}: ${['아직', '했다고 함(확인 전)', '확인 완료'][st.hm[1]] || ''}`); return L.join(' · '); };
   function remoteDraw(r) { const K = r.kids || {}, kidOf = a => K[a] ? `<p class="k-small">👦 ${esc(K[a].name || a)}${K[a].pars.length ? ' · 부모: ' + esc(parOf(K[a].pars)) : ' · ⚠ 연결된 부모 없음'}</p>${learnCard(K[a].learn, true)}` : ''; const me = app.sync.dev, now = r.now || Date.now(), pend = d => (r.pending || []).filter(p => p.dev === d).length;
     const reqs = (r.reqs || []).map(q => `<div class="rm-card"><b>${esc(q.name || q.dev)}${q.prof ? ' · ' + esc(q.prof) : ''}${q.acct ? ' · ☁ ' + esc(q.acct) : ''}</b> <small>${esc(ago(q.at))}</small><p>${esc(q.text || '')}</p>${kidOf(q.acct)}
       <div class="k-go">${(q.choices && q.choices.length ? q.choices.map(c => `<button class="k-primary" data-ok="${esc(q.id)}" data-dev="${esc(q.dev)}" data-v="${c.v}">${esc(c.label)}</button>`).join('') : `<button class="k-primary" data-ok="${esc(q.id)}" data-dev="${esc(q.dev)}">승인</button>`)}<button data-no="${esc(q.id)}" data-dev="${esc(q.dev)}">거절</button></div></div>`).join('');
@@ -1470,14 +1501,17 @@ RTS.mount = function (root, opts = {}) {
     const card = m => { const c = G.cats[m.cat], ok = done.has(m.id), on = sel.has(m.id), focus = G.focus.includes(m.id);
       return `<button class="gr-m${ok ? ' ok' : ''}${on ? ' on' : ''}${focus ? ' focus' : ''}" data-m="${m.id}" ${ok ? 'disabled' : ''} style="--c:${c.color}"><b>${ok ? '✓ ' : on ? '● ' : ''}${esc(m.name)}</b><span>${esc(m.how)} · 빛 +${m.light}${focus ? ' · 이번 주 목표' : ''}</span></button>`; };
     const day = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    el.innerHTML = `<h1>${esc(S.growName)}</h1><p class="k-sub">잿빛을 이기는 빛은 게임 밖에서도 모인다. 오늘 한 일을 고르고 부모님(본부 확인관)께 확인받으세요.</p>
+    el.innerHTML = `<h1>${esc(S.growName)}</h1><p class="k-sub">잿빛을 이기는 빛은 게임 밖에서도 모인다. 하루에 하나면 충분하다.</p><div class="hm-box" id="gr-hm"></div>
       <div class="gr-rank"><b>${esc(r.name)}</b> · 빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급 「${esc(G.ranks[r.i + 1][1])}」까지 ${r.next - g.light}` : ''}</div>
       <p class="k-sub k-small">오늘 확인받은 수련 ${done.size}개${b.ore ? ` · 본부 보급: 혼자 하는 캠페인 미션을 광석 +${b.ore} · 에테르 +${b.gas}으로 시작` : ` · 확인받은 빛 1마다 혼자 하는 캠페인 미션 시작 광석 +${G.bonus.ore} · 에테르 +${G.bonus.gas}(최대 ${G.bonus.maxOre} · ${G.bonus.maxGas})`}</p>
+      <details class="gr-more" ${sel.size || app.grMore ? 'open' : ''}><summary>더 하고 싶은 날: 다른 수련 고르기</summary>
       ${G.focus.length ? `<h2>이번 주 목표</h2><div class="gr-list">${G.missions.filter(m => G.focus.includes(m.id)).map(card).join('')}</div>` : ''}
       ${Object.entries(G.cats).map(([k, c]) => `<h2 style="color:${c.color}">${esc(c.name)} <small>— ${esc(c.lead)}: "${esc(c.why)}"</small></h2><div class="gr-list">${G.missions.filter(m => m.cat === k && !G.focus.includes(m.id)).map(card).join('')}</div>`).join('')}
-      <div class="k-go"><button class="k-primary" id="gr-ok" ${sel.size ? '' : 'disabled'}>${sel.size ? `${sel.size}개 다 했어요 · 부모님 확인` : '한 일을 고르세요'}</button><button id="gr-back">첫 화면</button></div>
+      <div class="k-go"><button class="k-primary" id="gr-ok" ${sel.size ? '' : 'disabled'}>${sel.size ? `${sel.size}개 다 했어요 · 부모님 확인` : '한 일을 고르세요'}</button></div></details>
+      <div class="k-go"><button id="gr-back">첫 화면</button></div>
       ${g.log.length ? `<details class="gr-log"><summary>최근 수련 기록</summary><ul>${g.log.slice(-15).reverse().map(x => `<li>${day(x.at)} · ${esc(x.name)} (+${x.light})</li>`).join('')}</ul></details>` : ''}`;
     el.querySelectorAll('[data-m]').forEach(bt => bt.onclick = () => { const id = bt.dataset.m; if (sel.has(id)) sel.delete(id); else sel.add(id); app.sfx('click'); growRender(sel); });
+    heartMount(el.querySelector('#gr-hm')); { const d = el.querySelector('.gr-more'); d.ontoggle = () => { app.grMore = d.open; }; }
     el.querySelector('#gr-back').onclick = () => { $('k-grow').hidden = true; $('k-start').hidden = false; app.home(); };
     el.querySelector('#gr-ok').onclick = () => { const L = G.missions.filter(m => sel.has(m.id)); if (!L.length) return;
       parentGate(() => { const q = growLoad(), k = dayKey(Date.now()), arr = q.days[k] = q.days[k] || []; let n = 0;
@@ -1490,7 +1524,7 @@ RTS.mount = function (root, opts = {}) {
     const lines = [`[엑스 커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
       '과목별 정답(누적): ' + Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}(${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} -`).join(', '),
       `로딩 학습(누적): ${g.lq ? `${g.lq.ok}/${g.lq.n}` : '-'}`, '최근 14일 수련(부모님 확인):'];
-    for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.GROWTH.missions.find(m => m.id === id) || { name: id }).name).join(', ')); }
+    for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.growMission(id) || { name: id }).name).join(', ')); }
     lines.push('최근 틀린 문제:'); for (const w of W) lines.push(`  ${dayKey(w.at)} [${RTS.LEARN_SUBJECTS[w.sub] || w.sub}] ${w.q} → 고른 답 「${w.pick}」, 정답 「${w.ans}」`);
     const text = lines.join('\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('성장 기록을 복사했습니다', 'ok'), () => notice('보내지 못했습니다', 'warn'));
     if (navigator.share) return navigator.share({ title: '엑스 커맨더 성장 기록', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); }); return copy(); }
@@ -1507,16 +1541,16 @@ RTS.mount = function (root, opts = {}) {
       else { const a = rnd(13, 29), b = rnd(3, 8), c = rnd(6, 9), d = rnd(21, 69), e = rnd(2, 5), f = rnd(3, 9); q = `{(${a} × ${b} − ${c}) + ${d}} × ${e} − ${f}`; v = (a * b - c + d) * e - f; }
       if (Number.isInteger(v) && v >= 100 && v <= 9999) return { q, v }; }
     return { q: '(37 + 26) × 8 − 54 ÷ 6', v: 495 }; }
-  const gateBox = (title, sub, q) => { const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = `<h1>${esc(title)}</h1><p class="k-sub">${sub}</p>${learnCard(null, true)}<p class="k-sub" style="font:700 26px var(--num);margin:14px 0">${q} = ?</p><div class="k-netjoin p-pin"><input class="k-in" id="p-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="답"><button class="k-primary" id="p-ok">확인</button></div><p class="l-res no" id="p-msg"></p><div class="k-go">${RTS.SYNC_URL && gateRemote ? '<button id="p-remote">📱 부모님 기기에 요청</button>' : ''}<button id="p-cancel">취소</button></div>`;
+  const gateBox = (title, sub, q, o) => { const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = `<h1>${esc(title)}</h1><p class="k-sub">${sub}</p>${heartGate(o)}${learnCard(null, true)}<p class="k-sub" style="font:700 26px var(--num);margin:14px 0">${q} = ?</p><div class="k-netjoin p-pin"><input class="k-in" id="p-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="답"><button class="k-primary" id="p-ok">확인</button></div><p class="l-res no" id="p-msg"></p><div class="k-go">${RTS.SYNC_URL && gateRemote ? '<button id="p-remote">📱 부모님 기기에 요청</button>' : ''}<button id="p-cancel">취소</button></div>`;
     const inp = el.querySelector('#p-in'); setTimeout(() => inp.focus(), 50); el.querySelector('#p-cancel').onclick = () => { $('k-learn').hidden = true; };
     const rb = el.querySelector('#p-remote'); if (rb) rb.onclick = () => remoteAsk(gateRemote); return { el, inp, msg: t => { el.querySelector('#p-msg').textContent = t; inp.value = ''; inp.focus(); } }; };
   let gateMiss = 0, gateWait = 0, gateRemote = null;
   // o: 원격 승인 요청 정보 { kind, text, choices }. 확인 화면에 '📱 부모님 기기에 요청' 버튼이 붙고, 승인되면 done(val)을 부른다(직접 풀면 done())
   const pwOnly = () => { const R = rolesNow(); return kidOn() && !!(R && R.pw); }; // 아이 기기·프로필: 계산 문제(계산기로 풀 수 있음) 대신 부모님 암호·원격 승인만. 암호를 아직 안 정했으면 계산 문제
-  function parentGate(done, sub, o, force) { if (parentOn()) { done(); return; } const msg0 = sub || '보호자 설정(학습 미션·놀이 시간)을 바꾸려면 보호자 확인 문제를 푸세요.';
+  function parentGate(done, sub, o, force) { if (parentOn()) { done(); return; } done = heartWrap(done, o); const msg0 = sub || '보호자 설정(학습 미션·놀이 시간)을 바꾸려면 보호자 확인 문제를 푸세요.';
     if (!force && pwOnly()) { pwGate(done, msg0.replace(/보호자 확인 문제를 (풀어 주세요|푸세요)/, '부모님 암호를 넣으세요'), o); return; } gateRemote = { done, text: (o && o.text) || msg0.replace(/\s*(—\s*)?(정말 했다면\s*)?보호자 확인 문제를 (풀어 주세요|푸세요)\.?\s*$/, ''), o: o || {} };
-    if (Date.now() < gateWait) { const b = gateBox('보호자 확인', msg0, '⏳'); b.inp.disabled = true; b.el.querySelector('#p-ok').disabled = true; b.msg(`여러 번 틀렸습니다. ${Math.ceil((gateWait - Date.now()) / 1000)}초 뒤에 다시 하세요`); return; }
-    const Qz = gateQ(), b = gateBox('보호자 확인', msg0 + ' (곱셈·나눗셈과 괄호 안을 먼저 계산)', Qz.q);
+    if (Date.now() < gateWait) { const b = gateBox('보호자 확인', msg0, '⏳', o); b.inp.disabled = true; b.el.querySelector('#p-ok').disabled = true; b.msg(`여러 번 틀렸습니다. ${Math.ceil((gateWait - Date.now()) / 1000)}초 뒤에 다시 하세요`); return; }
+    const Qz = gateQ(), b = gateBox('보호자 확인', msg0 + ' (곱셈·나눗셈과 괄호 안을 먼저 계산)', Qz.q, o);
     const go = () => { const t = b.inp.value.trim(); if (!/^\d+$/.test(t)) { b.msg('숫자로 답을 넣으세요'); return; }
       if (+t === Qz.v) { gateMiss = 0; $('k-learn').hidden = true; done(); return; }
       gateMiss++; if (gateMiss >= 3) { gateMiss = 0; gateWait = Date.now() + 60000; $('k-learn').hidden = true; notice('보호자 확인 문제를 3번 틀려 60초 동안 잠깁니다', 'warn'); return; }
@@ -1542,9 +1576,9 @@ RTS.mount = function (root, opts = {}) {
   function dailyCard() { const p = campLoad(), day = dayKey(Date.now()), M = RTS.campDef(RTS.dailyToday(p, day)), r = (p.daily && p.daily[day]) || { f: 0 };
     return `<button class="h-season h-daily" id="h-daily"><span class="h-sno">오늘의 작전 · ${esc(M.title.split(' · ')[0])}</span><b>${esc(M.mix)}</b><span class="h-sb">${esc(M.field)} · ${esc(RTS.defs.factions[M.faction].name)} · ${esc(M.lvName)} · 「${esc(M.twistName)}」<br>${esc(dailyMedal(RTS.dailyStat(p, day)))}</span><span class="h-sgo">${r.w ? `${starHtml(r.st || 1)} 오늘 성공! 내일 새 작전` : r.f ? `${r.f}번 도전 · 다시 출격 ▸` : '출격 준비 ▸'}</span></button>`; }
   function dailyFinish(G, M, win, m, s) { const p = campLoad(), d0 = RTS.dailyStat(p, M.daily).medal, got = RTS.campStars(G, 0), s0 = ((p.daily || {})[M.daily] || {}).st || 0, x = RTS.dailyRecord(p, M.id, win, G.tick, got); campSave(p); const D = RTS.dailyStat(p, M.daily), T = G.teams[0].stats, rows = [];
-    if (win) { rows.push(`${starHtml(got)} ${DAILY_STARS.map(z => `${got & z[0] ? '★' : '☆'} ${z[1]}`).join(' · ')}${got & ~s0 ? ` — <b>새 별 ${RTS.starN(got & ~s0)}개!</b>` : ''}<br><small>처치 ${T.kills} · 손실 ${T.lost}</small>`, esc(dailyMedal(D))); if (x.first && D.medal && (!d0 || d0[0] !== D.medal[0])) rows.unshift(`<b>🎖 새 훈장 「${esc(D.medal[1])}」</b>`); rows.push('내일은 새로운 작전이 열려요.'); }
+    const hr = heartRow(); if (win) { rows.push(`${starHtml(got)} ${DAILY_STARS.map(z => `${got & z[0] ? '★' : '☆'} ${z[1]}`).join(' · ')}${got & ~s0 ? ` — <b>새 별 ${RTS.starN(got & ~s0)}개!</b>` : ''}<br><small>처치 ${T.kills} · 손실 ${T.lost}</small>`, esc(dailyMedal(D))); if (x.first && D.medal && (!d0 || d0[0] !== D.medal[0])) rows.unshift(`<b>🎖 새 훈장 「${esc(D.medal[1])}」</b>`); rows.push('내일은 새로운 작전이 열려요.'); }
     else { const f = x.r.f, eased = !x.r.w && M.canEase && f >= RTS.DAILY.ease; rows.push(x.r.w ? '오늘 작전은 이미 성공했어요. 별은 그대로예요.' : !M.canEase || M.eased ? `오늘 ${f}번 도전. 난이도는 보통이에요. 작전을 바꿔 다시 해 봐요!` : eased ? `<b>${f}번 도전했어요. 이제 난이도가 보통으로 낮아져요.</b>` : `오늘 ${f}번 도전. ${RTS.DAILY.ease - f}번 더 지면 보통으로 낮아져요.`); }
-    $('k-endt').textContent = win ? '작전 성공' : '작전 실패'; $('k-ends').textContent = `오늘의 작전 · ${m}분 ${s}초 · ${M.lvName}${!win && G.camp.result && G.camp.result.why ? ' · ' + G.camp.result.why : ''}`; $('k-stats').innerHTML = `<tbody>${rows.map(z => `<tr><td>${z}</td></tr>`).join('')}</tbody>`;
+    $('k-endt').textContent = win ? '작전 성공' : '작전 실패'; $('k-ends').textContent = `오늘의 작전 · ${m}분 ${s}초 · ${M.lvName}${!win && G.camp.result && G.camp.result.why ? ' · ' + G.camp.result.why : ''}`; $('k-stats').innerHTML = `<tbody>${rows.map(z => `<tr><td>${z}</td></tr>`).join('')}${hr}</tbody>`;
     $('k-next').hidden = true; app.learnAfter = null; $('k-again').hidden = false; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = '메뉴로';
     const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } $('k-end').hidden = false; }; setTimeout(show, 1500); }
   function renderCamp(brief) { const el = $('k-campp'), p = campLoad(), st = RTS.campStatus(p), d = RTS.defs;
@@ -1597,7 +1631,9 @@ RTS.mount = function (root, opts = {}) {
     if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
-    showGame(G); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
+    const hg = growLoad(), hh = heartNow(hg), hm = !M.tut && hh.done && RTS.growMission(hh.done), u0 = hm && (G.ents.find(e => e.team === 0 && !e.dead && RTS.defs.entities[e.def].kind === 'unit' && !RTS.defs.entities[e.def].gather) || RTS.camp.hq(G, 0)); // 마음 임무를 해낸 날: 지원병
+    if (u0) for (const i of RTS.camp.spawnAt(G, 0, RTS.camp.army(G.teams[0].faction, 1, RTS.HEART.troops), u0.x + 2, u0.y + 2)) { const u = G.byId[i]; u.rank = 1; u.hp = RTS.stat(G, u, 'hp'); }
+    showGame(G); if (u0) setTimeout(() => { if (app.G === G) storyPush({ who: RTS.GROWTH.cats[hm.cat].lead, text: `「${hm.name}」, 해냈구나! 네 마음의 빛을 보고 지원병이 함께 왔다.` }); }, 400); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
   function campFinish(G, m, s) { const C = G.camp, M = RTS.campDef(C.id), win = !!(C.result && C.result.win), next = RTS.campNext(C.id), net = !!app.net;
     store.del('save'); let news = []; if (music) music.sting(win ? 'win' : 'lose'); if (M.daily) { dailyFinish(G, M, win, m, s); return; }
@@ -1632,6 +1668,7 @@ RTS.mount = function (root, opts = {}) {
     $('k-ends').textContent = `${M.title} · ${m}분 ${s}초 · ${(RTS.CAMP_LEVELS[C.level] || {}).name || ''}${C.chal ? ' · 도전 ' + chalTxt(C.chal) : ''}${C.duo ? ' · 2인' : ''}` + (!win && C.result && C.result.why ? ' · ' + C.result.why : '');
     const starRow = win && !M.tut ? [`<tr><td>${starHtml(starGot)} ${RTS.CAMP_STARS.map(s => `${starGot & s[0] ? '★' : '☆'} ${s[1]}`).join(' · ')}${starNew ? ' — <b>새 별 ' + RTS.starN(starNew) + '개!</b>' : ''}<br><small>처치 ${G.teams[app.team || 0].stats.kills} · 손실 ${G.teams[app.team || 0].stats.lost}</small></td></tr>`] : [];
     const rows = starRow.concat(chalMsg ? [`<tr><td>${esc(chalMsg)}</td></tr>`] : [], news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`)).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next && !M.tut ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
+    if (!M.tut) { const hr = heartRow(); if (hr) rows.push(hr); }
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';
     if (net) app.net.endShown = true;
@@ -1813,9 +1850,9 @@ RTS.mount = function (root, opts = {}) {
   //   '부모님 확인' 화면에 머문다. 보호자 확인 문제를 풀어야 다시 논다. 상태는 play.restUntil이 남아 있는 것으로 저장되므로 새로고침·앱 다시 열기로 피할 수 없다
   const restNeedOK = () => app.settings.restConfirm !== false && play.why !== 'day';
   function showRestDone() { const el = $('k-restp'); $('k-rest').hidden = false; if (el.dataset.mode === 'done' && el.innerHTML) return; el.dataset.mode = 'done';
-    el.innerHTML = `<h1>쉬는 시간 끝!</h1><p class="k-sub">잘 쉬었어요. 다시 놀려면 <b>부모님께 확인</b>을 받아야 해요.</p><p class="k-sub k-small">부모님이 확인 문제를 풀면 다시 ${app.settings.playMin}분 놀 수 있어요.</p>
+    el.innerHTML = `<h1>쉬는 시간 끝!</h1><p class="k-sub">잘 쉬었어요. 다시 놀려면 <b>부모님께 확인</b>을 받아야 해요.</p><p class="k-sub k-small">부모님이 확인 문제를 풀면 다시 ${app.settings.playMin}분 놀 수 있어요.</p><div class="hm-box" id="r-hm"></div>
       <div class="k-go"><button id="r-ok" class="k-primary">부모님 확인하고 다시 놀기</button></div>`;
-    el.querySelector('#r-ok').onclick = () => restGate(() => { endRest(0); notice('부모님이 확인했어요. 다시 놀 수 있어요', 'ok'); }, '쉬는 시간이 끝났어요. 다시 놀게 하려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
+    heartMount(el.querySelector('#r-hm')); el.querySelector('#r-ok').onclick = () => restGate(() => { endRest(0); notice('부모님이 확인했어요. 다시 놀 수 있어요', 'ok'); }, '쉬는 시간이 끝났어요. 다시 놀게 하려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
   // 보호자: 10분 더(쉬는 중이면 쉬는 시간을 끝내고 10분, 노는 중이면 남은 시간 +10분) · 쉬는 시간 끝내기. 원격 명령(more10·restEnd)도 같은 함수를 쓴다
   function restMore(who) { const k = today(), was = !!play.restUntil; if (play.why === 'day' || !play.restUntil) play.dayExt[k] = (play.dayExt[k] || 0) + 600;
     if (was) endRest(600); else { play.used -= 600; play.warned = 0; playSave(); } // 쓴 시간이 10분보다 적으면 음수(남은 시간 +10분 그대로)
@@ -1828,8 +1865,9 @@ RTS.mount = function (root, opts = {}) {
     if (!el.innerHTML) { const day = play.why === 'day';
       el.innerHTML = `<h1>쉬는 시간</h1><p class="k-sub">${day ? `오늘 놀 수 있는 시간(${S.dayMax}분)을 다 썼어요. 내일 다시 만나요.` : `${S.playMin}분 놀았으니 ${S.restMin}분 쉬어요. 눈을 쉬게 하고 몸을 움직여 보세요.`}</p>
         <div class="r-left" id="r-left"></div><p class="k-sub k-small">${day ? '내일 0시에 다시 열립니다.' : restNeedOK() ? '쉬는 시간이 끝나면 부모님 확인을 받고 다시 놀 수 있어요.' : '쉬는 시간이 끝나면 다시 놀 수 있어요.'} 하던 게임은 저장되어 있어요(혼자 하기는 <b>이어하기</b>, 둘이 하기는 <b>대전 다시 접속</b>).</p>
+        <div class="hm-box" id="r-hm"></div>
         <div class="k-go"><button id="r-more">보호자: 10분 더 하기</button><button id="r-end">보호자: 쉬는 시간 끝내기</button></div>`;
-      el.querySelector('#r-more').onclick = () => restGate(() => restMore(), '10분 더 하려면 보호자 확인 문제를 푸세요.', { kind: 'more10' });
+      heartMount(el.querySelector('#r-hm')); el.querySelector('#r-more').onclick = () => restGate(() => restMore(), '10분 더 하려면 보호자 확인 문제를 푸세요.', { kind: 'more10' });
       el.querySelector('#r-end').onclick = () => restGate(() => restEndNow(), '쉬는 시간을 끝내려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
     const t = el.querySelector('#r-left'); if (t) t.textContent = left > 3600 ? `${Math.floor(left / 3600)}시간 ${Math.floor(left % 3600 / 60)}분` : mmss(left); }
   // 세는 조건(게임을 안 하는 시간은 빼기): 화면이 보이고(visibilityState), 이 창에 초점이 있고(다른 앱·창으로 가면 멈춤),
@@ -1925,18 +1963,18 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('.g-miss button').forEach(b => b.onclick = () => { pick = SELF_STUDY[+b.dataset.i]; el.querySelectorAll('.g-miss button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('#g-pick').textContent = `「${pick}」 다 했으면 아래 버튼을 누르세요.`; el.querySelector('#g-done').disabled = false; app.sfx('click'); });
     el.querySelector('#g-back').onclick = () => gamesBlock(go); el.querySelector('#g-done').onclick = () => { if (pick) gamesApply('스스로 학습(' + pick + ')', 1, go, false, 'self'); }; }
   // 쉬는 시간 해소(2026-12): 부모님 암호가 정해져 있으면 '계산 문제'와 '부모님 암호' 중 고르게 하고, 없거나 서버를 쓸 수 없으면 계산 문제로 바로 간다
-  async function restGate(done, sub, o) { if (parentOn()) { done(); return; } if (pwOnly()) { parentGate(done, sub, o); return; } const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
+  async function restGate(done, sub, o) { if (parentOn()) { done(); return; } done = heartWrap(done, o); if (pwOnly()) { parentGate(done, sub, o); return; } const el = $('k-learnp'); $('k-learn').hidden = false; el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
     if (r.status !== 'ok' || !r.set) { parentGate(done, sub, o); return; }
-    el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub.replace('보호자 확인 문제를 푸세요', '확인 방법을 고르세요'))}</p>${learnCard(null, true)}<div class="k-go"><button class="k-primary" id="rg-math">🧮 계산 문제 풀기</button><button class="k-primary" id="rg-pw">🔑 부모님 암호 넣기</button><button id="rg-x">취소</button></div>`;
+    el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub.replace('보호자 확인 문제를 푸세요', '확인 방법을 고르세요'))}</p>${heartGate(o)}${learnCard(null, true)}<div class="k-go"><button class="k-primary" id="rg-math">🧮 계산 문제 풀기</button><button class="k-primary" id="rg-pw">🔑 부모님 암호 넣기</button><button id="rg-x">취소</button></div>`;
     el.querySelector('#rg-math').onclick = () => parentGate(done, sub, o); el.querySelector('#rg-pw').onclick = () => pwGate(done, sub.replace('보호자 확인 문제를 푸세요', '부모님 암호를 넣으세요'), o); el.querySelector('#rg-x').onclick = () => { $('k-learn').hidden = true; }; }
   // 부모님 암호 확인(2026-12): 서버(Worker)에 정해진 암호가 있으면 암호를 받는다(기기에는 암호를 저장하지 않는다). 아직 없거나 서버를 쓸 수 없으면(주소 없음·옛 Worker) 보호자 확인 문제로, 인터넷이 끊겼으면 안내하고 보호자 확인 문제를 고를 수 있다
-  async function pwGate(done, sub, o) { const mathSub = sub.replace('부모님 암호를 넣으세요', '보호자 확인 문제를 푸세요'); const el = $('k-learnp'); $('k-learn').hidden = false; gateRemote = { done, text: (o && o.text) || sub, o: o || {} };
+  async function pwGate(done, sub, o) { done = heartWrap(done, o); const mathSub = sub.replace('부모님 암호를 넣으세요', '보호자 확인 문제를 푸세요'); const el = $('k-learnp'); $('k-learn').hidden = false; gateRemote = { done, text: (o && o.text) || sub, o: o || {} };
     el.innerHTML = '<h1>부모님 확인</h1><p class="k-sub">확인하는 중…</p>'; const r = await app.svc.parentProbe();
     const only = pwOnly();
     if (r.err === 'net' || (only && r.status !== 'ok')) { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">인터넷에 연결해야 부모님 암호를 확인할 수 있어요.</p><div class="k-go"><button class="k-primary" id="pw-retry">다시 확인</button>${only ? '' : '<button id="pw-math">보호자 확인 문제로 확인</button>'}<button id="pw-cancel">취소</button></div>`;
       el.querySelector('#pw-retry').onclick = () => pwGate(done, sub, o); if (!only) el.querySelector('#pw-math').onclick = () => parentGate(done, mathSub, o); el.querySelector('#pw-cancel').onclick = () => { $('k-learn').hidden = true; }; return; }
     if (r.status !== 'ok' || !r.set) { parentGate(done, mathSub, o, true); return; } // 암호가 아직 없음(개발자 모드에서 정함) · 서버 없음 · 옛 Worker
-    const draw = (msg, lock) => { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub)}${myPars.length ? ` <small>(부모: ${esc(parOf(myPars))})</small>` : ''}</p>${learnCard(null, true)}<div class="k-netjoin p-pin"><input class="k-in" id="pw-in" type="password" autocomplete="off" maxlength="20" placeholder="부모님 암호" ${lock ? 'disabled' : ''}><button class="k-primary" id="pw-ok" ${lock ? 'disabled' : ''}>확인</button></div><p class="l-res no" id="pw-msg">${esc(msg || '')}</p>
+    const draw = (msg, lock) => { el.innerHTML = `<h1>부모님 확인</h1><p class="k-sub">${esc(sub)}${myPars.length ? ` <small>(부모: ${esc(parOf(myPars))})</small>` : ''}</p>${heartGate(o)}${learnCard(null, true)}<div class="k-netjoin p-pin"><input class="k-in" id="pw-in" type="password" autocomplete="off" maxlength="20" placeholder="부모님 암호" ${lock ? 'disabled' : ''}><button class="k-primary" id="pw-ok" ${lock ? 'disabled' : ''}>확인</button></div><p class="l-res no" id="pw-msg">${esc(msg || '')}</p>
         <div class="k-go">${only ? '' : '<button id="pw-math2">🧮 계산 문제로 확인</button>'}${RTS.SYNC_URL ? '<button id="pw-remote">📱 부모님 기기에 요청</button>' : ''}<button id="pw-cancel">취소</button></div>`;
       if (!only) el.querySelector('#pw-math2').onclick = () => parentGate(done, mathSub, o);
       const inp = el.querySelector('#pw-in'), ok = el.querySelector('#pw-ok'); setTimeout(() => inp.focus(), 50);

@@ -74,6 +74,49 @@ RTS.GROWTH = {
 };
 RTS.growthRank = light => { const R = RTS.GROWTH.ranks; let i = 0; while (i + 1 < R.length && light >= R[i + 1][0]) i++; return { i, name: R[i][1], next: R[i + 1] ? R[i + 1][0] : null, base: R[i][0] }; };
 
+// ── 오늘의 마음 임무(2026-12-26) ── 하루 한 가지, 10분 안에 집에서 바로 할 수 있는 행동. 인물이 부탁하고, 쉬는 시간에 하고, 쉬는 시간이 끝날 때 받는 부모님 확인에 함께 묻는다.
+//   수련 목록(GROWTH.missions 22개)은 아무도 고르지 않아 뒤로 접었다. 날짜로 정해지고 네 갈래(인성·예절·습관·생각)가 돌아가며 나온다. 하루 한 번 다른 임무로 바꿀 수 있다.
+//   { id, name(아이가 보는 말), how(부모님 확인 기준), ask(인물의 부탁) }
+RTS.HEART = { light: 5, troops: 2, medals: [[1, '첫 온기'], [3, '따뜻한 손'], [7, '일주일의 마음'], [14, '믿음의 방패'], [30, '한 달의 등불'], [60, '모두의 친구'], [100, '빛나는 심장']],
+  list: {
+    heart: [
+      { id: 'hd_hug', name: '가족 한 명 꼭 안아 주기', how: '먼저 다가가 안아 주었는지', ask: '싸움을 멈추는 가장 빠른 방법을 아나? 꼭 안아 주는 거다.' },
+      { id: 'hd_play', name: '동생이나 가족과 10분 놀아 주기', how: '화면 없이 10분, 다투지 않고', ask: '작은 대원을 지키는 건 큰 대원의 임무다.' },
+      { id: 'hd_thanks', name: '오늘 고마웠던 일 말해 주기', how: '누구에게 무엇이 고마운지 말했는지', ask: '고마움을 말하면 부대가 단단해진다.' },
+      { id: 'hd_massage', name: '부모님 어깨 스무 번 두드리기', how: '스무 번을 세면서 끝까지', ask: '지친 대원을 돌보는 것도 지휘관의 일이다.' },
+      { id: 'hd_share', name: '간식이나 장난감 하나 나누기', how: '시키지 않아도 스스로 나눴는지', ask: '광석도 나누면 연합이 된다.' },
+      { id: 'hd_praise', name: '가족 한 명 칭찬해 주기', how: '좋은 점 하나를 찾아 말했는지', ask: '칭찬 한마디가 부대 전체를 움직인다.' }],
+    manner: [
+      { id: 'hd_water', name: '어른께 두 손으로 물 드리기', how: '두 손으로 조심조심', ask: '철갑회는 두 손으로 건네는 것을 약속으로 여긴다.' },
+      { id: 'hd_shoes', name: '현관 신발 가지런히 놓기', how: '가족 신발까지 모두', ask: '줄을 맞춘 부대는 무너지지 않는다.' },
+      { id: 'hd_honor', name: '높임말로 오늘 이야기 들려 드리기', how: '"~했어요"로 세 문장 넘게', ask: '정식 보고는 높임말로 한다. 들려 다오.' },
+      { id: 'hd_dish', name: '"잘 먹었습니다" 하고 그릇 옮기기', how: '밥이나 간식을 먹은 뒤 스스로', ask: '보급을 준비한 대원에게 예를 갖춰라.' },
+      { id: 'hd_listen', name: '가족 이야기 끝까지 듣기', how: '끼어들지 않고 듣고, 들은 말을 한 번 말해 보기', ask: '통신은 끝까지 들어야 해독된다.' },
+      { id: 'hd_greet', name: '가족에게 먼저 다가가 인사하기', how: '눈을 보고 밝은 목소리로', ask: '먼저 인사하는 쪽이 강한 쪽이다.' }],
+    habit: [
+      { id: 'hd_tidy', name: '물건 열 개 제자리에 두기', how: '열 개를 세면서 정리', ask: '정리된 기지는 공격에 강해요!' },
+      { id: 'hd_bed', name: '이불이나 베개 정리하기', how: '스스로 반듯하게', ask: '잠자리도 기지예요. 반듯하게 부탁해요!' },
+      { id: 'hd_book', name: '책 한 권 읽기', how: '처음부터 끝까지, 소리 내어도 좋아요', ask: '책에는 앎의 빛이 가장 많이 묻어 있어요.' },
+      { id: 'hd_stretch', name: '몸 쭉쭉 늘리기 열 번', how: '팔·허리·다리를 골고루', ask: '오래 앉아 있었죠? 관절 점검 시간이에요!' },
+      { id: 'hd_fold', name: '빨래나 수건 다섯 장 개기', how: '모양이 삐뚤어도 다섯 장', ask: '장비 다섯 벌, 접어서 보관해 주세요!' },
+      { id: 'hd_ready', name: '내일 입을 옷 챙겨 두기', how: '스스로 골라 한곳에 두기', ask: '내일 출격 준비는 오늘 하는 거예요.' }],
+    mind: [
+      { id: 'hd_best', name: '오늘 내가 잘한 일 하나 말하기', how: '왜 잘했다고 생각하는지도', ask: '자기 빛을 아는 사람이 남의 빛도 본다.' },
+      { id: 'hd_draw', name: '오늘 있었던 일 그리기', how: '그림 한 장, 한 줄 써도 좋아요', ask: '우리 부족은 하루를 그림으로 남긴다.' },
+      { id: 'hd_calm', name: '숨 크게 다섯 번, 지금 기분 말하기', how: '기분을 낱말로 말했는지', ask: '마음을 들여다보는 사람은 홀리지 않는다.' },
+      { id: 'hd_retry', name: '어려워서 그만둔 것 한 번 더 해 보기', how: '잘 안 돼도 다시 해 봤는지', ask: '어려운 길도 한 칸씩 가면 출구가 나온다.' },
+      { id: 'hd_window', name: '창밖에서 신기한 것 세 가지 찾기', how: '세 가지를 말해 주었는지', ask: '눈을 멀리 두면 생각도 멀리 간다.' },
+      { id: 'hd_plan', name: '내일 할 일 하나 정해서 말하기', how: '무엇을 언제 할지', ask: '순서를 정하는 사람이 이긴다.' }],
+  } };
+RTS.HEART.all = Object.entries(RTS.HEART.list).flatMap(([cat, L]) => L.map(m => Object.assign(m, { cat, light: RTS.HEART.light })));
+RTS.growMission = id => RTS.GROWTH.missions.find(m => m.id === id) || RTS.HEART.all.find(m => m.id === id) || null;
+// 그날의 임무(yyyy-mm-dd). swap: 다른 임무로 바꿨을 때
+RTS.heartOf = function (day, swap) { const n = Math.round(Date.parse(day + 'T00:00:00Z') / 864e5), cats = Object.keys(RTS.HEART.list), L = RTS.HEART.list[cats[(n + (swap ? 2 : 0)) % 4]], w = Math.floor(n / 4), k = Math.floor(w / L.length);
+  return L[(w * 5 + k + (swap ? 3 : 0)) % L.length]; }; // 5와 6은 서로소라 여섯 번 안에 겹치지 않는다
+// 기록 hd = { 날짜: 임무 id }(부모님이 확인한 날), n = 누적
+RTS.heartStat = function (hd, n, day) { hd = hd || {}; const prev = d => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10); let d = hd[day] ? day : prev(day), s = 0; while (hd[d]) { s++; d = prev(d); }
+  const M = RTS.HEART.medals; return { n: n || 0, streak: s, medal: M.filter(m => (n || 0) >= m[0]).pop() || null, next: M.find(m => (n || 0) < m[0]) || null }; };
+
 // ── 마음 문항(상황 판단). 형식은 다른 문항 은행과 같다 ──
 RTS.LEARN_BANK.mind = [
   { lv: [0, 1], q: '친구가 넘어져서 울고 있어요. 어떻게 할까요?', a: '괜찮냐고 묻고 일으켜 준다', w: ['못 본 척 지나간다', '웃는다', '다른 친구에게 흉본다'], why: '다친 친구를 먼저 살피는 것이 배려예요.' },
