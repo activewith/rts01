@@ -19,7 +19,7 @@ RTS.SETTINGS = [
     { id: 'warScale', label: '전투의 경제 타격', desc: '기지가 맞을 때 주가·신용·효율·보급·약탈 피해의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
     { id: 'hqScale', label: '사령부 전부 상실 충격', desc: '주가 폭락·강제 매도·손실·재건 비용의 세기.', min: 0, max: 200, step: 10, def: 100, unit: '%' },
   ] },
-  { group: '보호자 · 놀이 시간 · 학습 미션', parent: true, note: '이 묶음은 보호자 확인(사칙연산·괄호 계산 문제)으로 잠깁니다. 놀이 시간은 이 기기의 화면이 보이는 동안(메뉴 포함) 셉니다.', items: [
+  { group: '보호자 · 놀이 시간 · 학습 미션', parent: true, note: '이 묶음은 보호자 확인(사칙연산·괄호 계산 문제)으로 잠깁니다. 놀이 시간은 실제로 게임이 진행되는 동안만 셉니다(메뉴·학습 미션·일시정지·화면 멈춤은 빼고).', items: [
     { id: 'playLimit', label: '놀이 시간 제한', desc: '정한 시간만큼 놀면 게임을 저장하고 쉬는 화면으로 바꿉니다. 쉬는 동안은 게임을 할 수 없고, 보호자 확인 문제로만 연장·해제합니다. 5분·1분 전에 알립니다', type: 'toggle', def: true, client: true, parent: true },
     { id: 'playMin', label: '한 번에 놀 수 있는 시간', min: 10, max: 120, step: 5, def: 30, unit: '분', client: true, parent: true },
     { id: 'restMin', label: '쉬는 시간', desc: '앱을 닫아 두거나 화면을 꺼 둔 시간이 이보다 길면 쉰 것으로 봅니다', min: 5, max: 120, step: 5, def: 30, unit: '분', client: true, parent: true },

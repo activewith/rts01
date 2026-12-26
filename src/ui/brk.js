@@ -95,7 +95,7 @@
       else show(); }
 
     // ── 한 프레임 ──
-    function loop(now) { ui.raf = requestAnimationFrame(loop); const S = ui.S; if (!S || !cv) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+    function loop(now) { ui.raf = requestAnimationFrame(loop); const S = ui.S; if (!S || !cv) return; const dt = Math.min(.05, (now - last) / 1000); if (S.state === 'play' && api.played) api.played((now - last) / 1000); last = now;
       if (S.state === 'say' && performance.now() - (ui.sayAt || 0) > 7000) { ui.sayAt = 0; advanceSay(); }
       try { frame(S, now / 1000, dt); } catch (e) { ui.err = (ui.err || 0) + 1; if (ui.err < 4) console.error('광맥 깨기 프레임 오류', e); } }
     function frame(S, T, dt) {

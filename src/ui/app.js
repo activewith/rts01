@@ -1057,13 +1057,13 @@ RTS.mount = function (root, opts = {}) {
   try { if (/[?&]special=1/.test(location.search)) store.set('spOpen', '1'); } catch (e) {}
   const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1' || devOn()));
   function spMake() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
-      get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), learn: o => learnOpen(o), learnOn: () => learnOn(),
+      get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), played: s => app.played(s), learn: o => learnOpen(o), learnOn: () => learnOn(),
       sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu(), onS3: () => s3SpDone() }); }
   function spOpen() { spMake(); app.sp.open(); applyMusic(); }
   // 특별 작전 「광맥 깨기」(2026-12-20, 벽돌깨기 방식): 시즌 2가 열렸거나 개발자 모드면 첫 화면 시즌 1 카드 뒤에 카드
   const bkShown = st => !!(RTS.BrkUI && ((st.s2 && st.s2.open) || devOn()));
   function bkOpen() { if (!app.bk) app.bk = RTS.BrkUI(root.querySelector('.k-game') || root, {
-      get: k => store.get(k), set: (k, v) => store.set(k, v), gate: go => gameGate(go), count: () => gameCount(), learn: o => learnOpen(o), learnOn: () => learnOn(),
+      get: k => store.get(k), set: (k, v) => store.set(k, v), gate: go => gameGate(go), count: () => gameCount(), played: s => app.played(s), learn: o => learnOpen(o), learnOn: () => learnOn(),
       sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu() });
     app.bk.open(); applyMusic(); }
   // 시즌 3 첫 장면(2026-12-16): 특별 작전 마지막 장(포자군락 3장 「여왕의 옛 둥지」)을 다시 하고, 둥지 밑에서 「기억의 열쇠」를 찾는다 → 시즌 3 오프닝 → 프롤로그 「빛의 잠」
@@ -1570,12 +1570,12 @@ RTS.mount = function (root, opts = {}) {
   const chalInfo = c => `적 부대 ${c ? `${c > 0 ? '+' : ''}${Math.round(c * RTS.CHAL.k * 100)}%` : '기본'} · 적 AI 성능 ${c ? `${c > 0 ? '+' : ''}${Math.round(c * RTS.CHAL.boost * 100)}%` : '기본'}`;
   // 오늘의 작전(2026-12-26, src/data/daily.js): 날마다 하나. 네 번 지면 보통으로. 도전 단계와는 따로 센다
   const DAILY_STARS = [[1, '승리', '작전 성공'], [2, '정면 돌파', '난이도를 낮추지 않고 성공'], [4, '부대 지키기', '잃은 수가 처치한 수의 절반 이하로 성공']], dailyShown = st => st.soloDone > 0 || devOn();
-  const dailyInfo = (M, p) => { const r = (p.daily && p.daily[M.daily]) || { f: 0 }, left = RTS.DAILY.ease - r.f; return `<p class="k-sub"><b>${esc(M.lvName)}</b>${M.eased ? ` <small>(원래 ${esc(M.hardName)} — ${RTS.DAILY.ease}번 도전해서 낮췄어요)</small>` : ''}</p><p class="k-sub k-small">${r.w ? '오늘 작전은 이미 성공했어요. 별을 더 모으려면 다시 할 수 있어요.' : r.f ? `오늘 ${r.f}번 도전했어요.${M.canEase && !M.eased ? ` ${left}번 더 지면 보통으로 낮아져요.` : ''}` : '첫 도전! 지도와 조건은 오늘 하루 똑같아요. 지면 작전을 바꿔서 다시 해 보세요.'}</p>
+  const dailyInfo = (M, p) => { const r = RTS.dailyRec(p, M.daily), left = RTS.DAILY.ease - r.f; return `<p class="k-sub"><b>${esc(M.lvName)}</b>${M.eased ? ` <small>(원래 ${esc(M.hardName)} — ${RTS.DAILY.ease}번 도전해서 낮췄어요)</small>` : ''}</p><p class="k-sub k-small">${r.w ? '오늘 작전은 이미 성공했어요. 별을 더 모으려면 다시 할 수 있어요.' : r.f ? `오늘 ${r.f}번 도전했어요.${M.canEase && !M.eased ? ` ${left}번 더 지면 보통으로 낮아져요.` : ''}` : '첫 도전! 지도와 조건은 오늘 하루 똑같아요. 지면 작전을 바꿔서 다시 해 보세요.'}</p>
         <h2>별 ${starHtml(r.st || 0)}</h2><ul class="c-goals">${DAILY_STARS.map(s => `<li>${(r.st || 0) & s[0] ? '★' : '☆'} <b>${s[1]}</b> · ${s[2]}</li>`).join('')}</ul>`; };
   const dailyMedal = s => `성공 ${s.n}일${s.streak > 1 ? ` · 🔥 ${s.streak}일 연속` : ''}${s.medal ? ` · 🎖 ${s.medal[1]}` : ''}${s.next ? ` · 다음 훈장까지 ${s.next[0] - s.n}일` : ''}`;
-  function dailyCard() { const p = campLoad(), day = dayKey(Date.now()), M = RTS.campDef(RTS.dailyToday(p, day)), r = (p.daily && p.daily[day]) || { f: 0 };
+  function dailyCard() { const p = campLoad(), day = dayKey(Date.now()), M = RTS.campDef(RTS.dailyToday(p, day)), r = RTS.dailyRec(p, day);
     return `<button class="h-season h-daily" id="h-daily"><span class="h-sno">오늘의 작전 · ${esc(M.title.split(' · ')[0])}</span><b>${esc(M.mix)}</b><span class="h-sb">${esc(M.field)} · ${esc(RTS.defs.factions[M.faction].name)} · ${esc(M.lvName)} · 「${esc(M.twistName)}」<br>${esc(dailyMedal(RTS.dailyStat(p, day)))}</span><span class="h-sgo">${r.w ? `${starHtml(r.st || 1)} 오늘 성공! 내일 새 작전` : r.f ? `${r.f}번 도전 · 다시 출격 ▸` : '출격 준비 ▸'}</span></button>`; }
-  function dailyFinish(G, M, win, m, s) { const p = campLoad(), d0 = RTS.dailyStat(p, M.daily).medal, got = RTS.campStars(G, 0), s0 = ((p.daily || {})[M.daily] || {}).st || 0, x = RTS.dailyRecord(p, M.id, win, G.tick, got); campSave(p); const D = RTS.dailyStat(p, M.daily), T = G.teams[0].stats, rows = [];
+  function dailyFinish(G, M, win, m, s) { const p = campLoad(), d0 = RTS.dailyStat(p, M.daily).medal, got = RTS.campStars(G, 0), s0 = RTS.dailyRec(p, M.daily).st || 0, x = RTS.dailyRecord(p, M.id, win, G.tick, got); campSave(p); const D = RTS.dailyStat(p, M.daily), T = G.teams[0].stats, rows = [];
     const hr = heartRow(); if (win) { rows.push(`${starHtml(got)} ${DAILY_STARS.map(z => `${got & z[0] ? '★' : '☆'} ${z[1]}`).join(' · ')}${got & ~s0 ? ` — <b>새 별 ${RTS.starN(got & ~s0)}개!</b>` : ''}<br><small>처치 ${T.kills} · 손실 ${T.lost}</small>`, esc(dailyMedal(D))); if (x.first && D.medal && (!d0 || d0[0] !== D.medal[0])) rows.unshift(`<b>🎖 새 훈장 「${esc(D.medal[1])}」</b>`); rows.push('내일은 새로운 작전이 열려요.'); }
     else { const f = x.r.f, eased = !x.r.w && M.canEase && f >= RTS.DAILY.ease; rows.push(x.r.w ? '오늘 작전은 이미 성공했어요. 별은 그대로예요.' : !M.canEase || M.eased ? `오늘 ${f}번 도전. 난이도는 보통이에요. 작전을 바꿔 다시 해 봐요!` : eased ? `<b>${f}번 도전했어요. 이제 난이도가 보통으로 낮아져요.</b>` : `오늘 ${f}번 도전. ${RTS.DAILY.ease - f}번 더 지면 보통으로 낮아져요.`); }
     $('k-endt').textContent = win ? '작전 성공' : '작전 실패'; $('k-ends').textContent = `오늘의 작전 · ${m}분 ${s}초 · ${M.lvName}${!win && G.camp.result && G.camp.result.why ? ' · ' + G.camp.result.why : ''}`; $('k-stats').innerHTML = `<tbody>${rows.map(z => `<tr><td>${z}</td></tr>`).join('')}${hr}</tbody>`;
@@ -1870,30 +1870,33 @@ RTS.mount = function (root, opts = {}) {
       heartMount(el.querySelector('#r-hm')); el.querySelector('#r-more').onclick = () => restGate(() => restMore(), '10분 더 하려면 보호자 확인 문제를 푸세요.', { kind: 'more10' });
       el.querySelector('#r-end').onclick = () => restGate(() => restEndNow(), '쉬는 시간을 끝내려면 보호자 확인 문제를 푸세요.', { kind: 'restEnd' }); }
     const t = el.querySelector('#r-left'); if (t) t.textContent = left > 3600 ? `${Math.floor(left / 3600)}시간 ${Math.floor(left % 3600 / 60)}분` : mmss(left); }
+  // 실제로 노는 시간만 센다(2026-12-26): 게임 루프가 전투를 진행한 프레임만 app.played로 더한다(전투·둘이 하기·특별 작전·광맥 깨기).
+  //   메뉴·브리핑·학습 미션·설정·일시정지·카드 고르기·결과 화면·상대 기다림은 0, 화면이 멈춘 프레임은 0.25초까지만. 아래 세는 조건도 함께 맞아야 한다
+  let playAcc = 0; app.played = s => { playAcc += Math.min(.25, Math.max(0, s)); };
   // 세는 조건(게임을 안 하는 시간은 빼기): 화면이 보이고(visibilityState), 이 창에 초점이 있고(다른 앱·창으로 가면 멈춤),
-  // 마지막 터치·키 입력 뒤 PLAY_IDLE초 안(게임 중 PLAY_IDLE_GAME초), 그리고 타이머가 끊기지 않았을 때(느린 기기의 지형 굽기 멈춤은 세도록 PLAY_GAP초까지는 센다. 그보다 벌어지면 기기가 잠들었던 것으로 보고 그 사이는 세지 않음)
+  // 마지막 터치·키 입력 뒤 PLAY_IDLE초 안(게임 중 PLAY_IDLE_GAME초), (PLAY_GAP은 서버 시각 확인 전 시간(play.unv) 계산에만 쓴다)
   const PLAY_IDLE = 120, PLAY_IDLE_GAME = 180, PLAY_GAP = 30; let playSaved = 0; let playInput = Date.now(), playFocus = true;
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { playInput = Date.now(); }, { capture: true, passive: true });
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { playInput = Date.now(); }, { capture: true, passive: true });
   addEventListener('focus', () => { if (!playFocus) play = playLoad(); playFocus = true; playInput = Date.now(); }); addEventListener('blur', () => { if (playFocus) playSave(); playFocus = false; }); addEventListener('pagehide', () => { if (document.visibilityState === 'visible') playSave(); });
   document.addEventListener('visibilitychange', () => { if (app.net) nlog(document.visibilityState === 'visible' ? '화면 다시 보임' : '화면 가려짐(다른 앱·화면 꺼짐·탭 전환)'); });
   window.addEventListener('pagehide', () => { if (app.net) nlog('페이지 닫힘·새로고침'); });
   window.addEventListener('offline', () => nlog('인터넷 끊김(기기)')); window.addEventListener('online', () => nlog('인터넷 다시 됨(기기)'));
   document.addEventListener('freeze', () => { if (app.net) nlog('브라우저가 탭을 얼림(freeze)'); }); document.addEventListener('resume', () => { if (app.net) nlog('탭 다시 깨어남(resume)'); });
   document.addEventListener('visibilitychange', () => { playLast = 0; if (document.visibilityState === 'visible') { play = playLoad(); playInput = Date.now(); } else playSave(); });
-  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (live() ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
+  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (live() || (app.sp && app.sp.shown()) || (app.bk && app.bk.shown()) ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { clkTick(); const S = app.settings, now = pnow(), pn = performance.now(), gap = playLast ? (pn - playLast) / 1000 : 0, dt = gap <= PLAY_GAP ? gap : 0; playLast = pn;
     if (document.visibilityState !== 'visible') return; // 가려진 창은 아무것도 하지 않는다(다른 창이 쓰는 기록을 옛 값으로 덮지 않게)
     if (!(playFocus || (document.hasFocus && document.hasFocus()))) play = playLoad(); // 창 두 개: 초점이 없는 창은 저장된 기록을 따라간다
-    gamesTick(dt);
+    const act = app.playCounting() ? playAcc : 0; playAcc = 0; gamesTick(act); // act = 이번 1초에 실제로 논 시간
     if (!limPlay() || playFree()) { if (!$('k-rest').hidden) $('k-rest').hidden = true; playBar(''); return; } // 개발자 모드 기기는 놀이 시간을 세지 않고 쉬는 시간도 걸지 않는다(2026-12-20). 끄면 원래대로
     if (play.restUntil) { if (now < play.restUntil) { showRest(now); return; } if (!restNeedOK() && !sure()) { showRest(play.restUntil); return; } if (restNeedOK()) { showRestDone(); return; } endRest(0); notice('쉬는 시간이 끝났어요. 다시 놀 수 있어요', 'ok'); return; }
     if (!app.playCounting()) { if (play.warned || play.used > S.playMin * 60 - 300) playBar(play.used < S.playMin * 60 ? `놀이 시간 멈춤 · ${mmss(S.playMin * 60 - play.used)} 남음` : ''); return; } // 안 하는 동안은 멈춘다
     if (sure()) { if (play.active && now - play.active - (play.unv || 0) >= S.restMin * 60e3) { const g = gamesLoad(); if (g.sess.open && g.sess.day && g.sess.day !== today()) sessClose(); play.used = sessUsedNow(); play.warned = 0; playSave(); } play.active = now; play.unv = 0; } else play.unv = (play.unv || 0) + dt * 1000; // 열린 놀이 회차가 있으면 그 회차에서 쓴 시간부터 이어 센다(30분 보장). 앱을 닫아 두었거나 화면을 꺼 둔 시간이 휴식 시간 이상이면 쉰 것으로 본다
-    const k = today(); play.used += dt; play.log[k] = (play.log[k] || 0) + dt;
+    const k = today(); play.used += act; play.log[k] = (play.log[k] || 0) + act;
     const lim = S.playMin * 60, dayLim = S.dayMax ? S.dayMax * 60 + (play.dayExt[k] || 0) : Infinity, left = Math.min(lim - play.used, dayLim - play.log[k]), dayOut = play.log[k] >= dayLim;
     if (left <= 300 && !(play.warned & 1) && left > 60) { play.warned |= 1; notice(`놀이 시간이 5분 남았어요`, 'warn'); }
     if (left <= 60 && !(play.warned & 2) && left > 0) { play.warned |= 2; notice(`놀이 시간이 1분 남았어요. 마무리하세요`, 'warn'); }
-    if (left > 0) { playBar(left <= 300 ? `놀이 시간 ${mmss(left)} 남음` : ''); if (pn - playSaved > 10e3) { playSaved = pn; playSave(); } return; }
+    if (left > 0) { playBar(left <= 300 ? `놀이 시간 ${act ? '' : '멈춤 · '}${mmss(left)} 남음` : ''); if (pn - playSaved > 10e3) { playSaved = pn; playSave(); } return; }
     const why = dayOut ? 'day' : 'time', over = -left, g = live();
     if (!g) { if (app.G && !app.demo && app.G.over) { if (!playEndAt) playEndAt = now; if (now - playEndAt < PLAY_END_VIEW * 1000) { playBar(`결과를 보고 나면 쉬어요 · ${mmss(PLAY_END_VIEW - (now - playEndAt) / 1000)}`); playSave(); return; } } startRest(why); return; } // 메뉴에 있으면 바로 쉰다(판이 막 끝났으면 결과 볼 시간을 준다)
     if (S.playWhen === 1) { if (over >= PLAY_OVER_MAX) startRest(why); else playBar(`놀이 시간이 끝났어요. 이 판(미션)이 끝나면 쉬어요 · 최대 ${mmss(PLAY_OVER_MAX - over)}`); }
@@ -1902,7 +1905,7 @@ RTS.mount = function (root, opts = {}) {
   const playTimer = setInterval(playTick, 1000); setTimeout(playTick, 50);
   // ── 하루 놀이 횟수(2026-11) ── 보호자 설정 '하루 놀이 횟수 제한'(기본 3회). 1회 = '한 번에 놀 수 있는 시간'(기본 30분) 동안 노는 것.
   //   게임을 시작할 때 열린 회차가 없으면 1회를 쓰고 회차를 연다. 회차가 열려 있는 동안은 판을 몇 번 새로 시작해도 횟수를 더 쓰지 않는다(게임이 일찍 끝나도 30분은 보장).
-  //   회차 시간은 놀이 시간과 같은 조건(화면이 보이고 만지는 동안, 메뉴 포함)으로 센다. 회차 시간이 다 차거나 쉬는 시간이 시작되면 회차가 닫힌다.
+  //   회차 시간은 놀이 시간과 같이 실제로 노는 동안만(메뉴·학습 미션·멈춤 제외) 센다. 회차 시간이 다 차거나 쉬는 시간이 시작되면 회차가 닫힌다.
   //   센다: 출격·다시 하기, 캠페인 미션 출발, 둘이 하기 판. 이어하기·대전 다시 접속도 열린 회차가 없으면 1회를 쓴다(2026-12-24). 기록 kjh-rts:games(기기마다 따로, 기기 옮기기로 옮기지 않음)
   //   다 쓰면 '오늘 놀이 끝' 화면 → 스스로 학습(하루 gameSelfMax번) 또는 부모님 미션(부모님이 확인해 암호를 넣음, 하루 gameExtraMax번)으로 1회씩 더. 기록은 보호자 설정에 보인다
   const gamesLoad = () => { let g = {}; try { g = JSON.parse(store.get('games') || '{}') || {}; } catch (e) {} const k = today(), log = Array.isArray(g.log) ? g.log : [], sess = g.sess && g.sess.open ? g.sess : { open: false, used: 0 };
@@ -2256,9 +2259,9 @@ RTS.mount = function (root, opts = {}) {
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; }
-        if (stuck) { N.waitMs = (N.waitMs || 0) + dt; if (N.waitMs > 3000 && !N.waitLog) { N.waitLog = 1; nlog('상대 입력을 3초 넘게 기다리는 중 · 마지막 수신 ' + nlogAgo(N.lastRx)); } } else { if (N.waitLog && N.waitMs > 3000) nlog('상대 입력 도착(' + (N.waitMs / 1000).toFixed(1) + '초 기다림)'); N.waitLog = 0; N.waitMs = 0; } $('k-wait').hidden = !(N.waitMs > 700) || !!N.away || !!N.resync; }
+        if (stuck) { N.waitMs = (N.waitMs || 0) + dt; if (N.waitMs > 3000 && !N.waitLog) { N.waitLog = 1; nlog('상대 입력을 3초 넘게 기다리는 중 · 마지막 수신 ' + nlogAgo(N.lastRx)); } } else { if (N.waitLog && N.waitMs > 3000) nlog('상대 입력 도착(' + (N.waitMs / 1000).toFixed(1) + '초 기다림)'); N.waitLog = 0; N.waitMs = 0; app.played(dt / 1000); } $('k-wait').hidden = !(N.waitMs > 700) || !!N.away || !!N.resync; }
       else { acc = 0; $('k-wait').hidden = true; } }
-    else if (!app.paused && !app.lqHold && !G.over && (app.demo || !app.setOpen)) { acc += dt * (app.demo ? 1.5 : app.speed); const per = 1000 / RTS.HZ; let n = 0; while (acc >= per && n < 6) { RTS.step(G); acc -= per; n++; } if (n === 6) acc = 0; }
+    else if (!app.paused && !app.lqHold && !G.over && (app.demo || !app.setOpen)) { acc += dt * (app.demo ? 1.5 : app.speed); const per = 1000 / RTS.HZ; let n = 0; while (acc >= per && n < 6) { RTS.step(G); acc -= per; n++; } if (n === 6) acc = 0; if (!app.demo) app.played(dt / 1000); }
     if (app.demo) { if (!reduce) { const fight = G.ents.find(e => e.firedAt > G.tick - 20 && RTS.defOf(e).kind === 'unit'); if (fight) { const tx = fight.x * TS - view.width / 2, ty = fight.y * TS - view.height / 2; cam.x += (tx - cam.x) * .006; cam.y += (ty - cam.y) * .006; clampCam(); } } }
     else { const m = app.mouse, sp = 14 / cam.z, e = 12; let dx = 0, dy = 0; if (keys.ArrowLeft) dx = -sp; if (keys.ArrowRight) dx = sp; if (keys.ArrowUp) dy = -sp; if (keys.ArrowDown) dy = sp;
       if (app.settings.edgeScroll && m.inside && !drag.on && matchMedia('(pointer:fine)').matches) { if (m.x < e) dx = -sp; else if (m.x > view.width - e) dx = sp; if (m.y < e) dy = -sp; else if (m.y > view.height - e) dy = sp; }

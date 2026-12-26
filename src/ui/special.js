@@ -192,7 +192,7 @@
           <div class="k-go"><button class="k-primary" data-o="retry">다시 출격</button><button data-o="menu">강화·목록으로</button></div>`); }
 
     // ── 한 프레임 ──
-    function loop(now) { ui.raf = requestAnimationFrame(loop); const S = ui.S; if (!S || !cv) return; const dt = Math.min(.05, (now - last) / 1000); last = now; S.view = { w: VW, h: VH };
+    function loop(now) { ui.raf = requestAnimationFrame(loop); const S = ui.S; if (!S || !cv) return; const dt = Math.min(.05, (now - last) / 1000); if (S.state === 'play' && api.played) api.played((now - last) / 1000); last = now; S.view = { w: VW, h: VH };
       if (S.state === 'say' && performance.now() - (ui.sayAt || 0) > 7000) { ui.sayAt = 0; advanceSay(); }
       try { frame(S, now, dt); } catch (e) { ui.err = (ui.err || 0) + 1; if (ui.err < 4) console.error('특별 작전 프레임 오류', e); } } // 한 프레임 오류로 화면이 굳지 않게
     function frame(S, now, dt) {
