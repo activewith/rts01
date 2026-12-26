@@ -82,3 +82,10 @@ console.log('학습 문제 검사 통과', Object.entries(seen).map(([k, v]) => 
   const e = RTS.learnReport({ stat: { math: { ok: 3, n: 5 } } }, D); A.equal(e.level, null); A.equal(e.grade, null); A.equal(e.total.n, 5); A.equal(RTS.learnReport({ log: { [D]: { '1:math': [2, 20] } }, lv: 1 }, D).low, true); A.equal(RTS.learnReport({ log: { [D]: { '1:math': [2, 20] } }, lv: 1 }, D).advice, 'down');
   for (let i = 0; i < 70; i++) RTS.learnLogAdd(p, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), 1, 'math', true, 1); A.equal(Object.keys(p.learnLog).length, 60);
   for (let i = 0; i < 200; i++) { const Q = RTS.learnQuestion('mix', 1, null, 1); A([1, 2].includes(Q.lv), '낸 문제의 수준'); } console.log('학습 성취도 OK'); }
+
+// ── 오늘의 마음 임무 ──
+{ const A = require('assert'), H = RTS.HEART, day = i => new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10), ids = new Set(); A.equal(H.all.length, 24);
+  for (const m of H.all) { A(!ids.has(m.id) && m.name && m.how && m.ask && RTS.GROWTH.cats[m.cat] && !RTS.GROWTH.missions.find(x => x.id === m.id), m.id); ids.add(m.id); A.equal(RTS.growMission(m.id), m); }
+  for (let i = 0; i < 400; i += 24) A.equal(new Set([...Array(24)].map((_, k) => RTS.heartOf(day(i + k)).id)).size >= 20, true); for (let i = 0; i < 400; i++) { A.notEqual(RTS.heartOf(day(i)).cat, RTS.heartOf(day(i + 1)).cat); A.notEqual(RTS.heartOf(day(i)).id, RTS.heartOf(day(i), true).id); }
+  A.deepEqual(new Set([...Array(48)].map((_, i) => RTS.heartOf(day(i)).id)).size, 24, '48일 안에 모두 나온다');
+  const hd = { [day(0)]: 'a', [day(1)]: 'b' }; A.equal(RTS.heartStat(hd, 2, day(1)).streak, 2); A.equal(RTS.heartStat(hd, 2, day(2)).streak, 2); A.equal(RTS.heartStat(hd, 2, day(3)).streak, 0); A.equal(RTS.heartStat(hd, 3, day(1)).medal[1], '따뜻한 손'); console.log('마음 임무 OK'); }
