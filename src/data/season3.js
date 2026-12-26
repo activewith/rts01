@@ -75,11 +75,11 @@
   const haveTower = n => ({ text: G => `빛 탑 ${n}채 세우기 (지금 ${towers(G).length})`, brief: `빛 탑 ${n}채 세우기`, prog: G => [Math.min(n, towers(G).length), n] });
   // 어두운 웅덩이에서 파수꾼이 나와 가장 가까운 내 건물로(밝힌 웅덩이에서는 나오지 않는다)
   // 한꺼번에 나와 있는 파수꾼 상한: 천천히 하는 플레이어 앞에 습격이 끝없이 쌓이지 않게 한다(가만히 서 있는 보스·수호대 포함 14기)
-  const crowd = G => { const q = npc(G); let k = 0; for (const e of G.ents) if (e.team === q && !e.dead && E[e.def].kind === 'unit') k++; return k >= 14; };
+  const crowd = G => { const q = npc(G); let k = 0; for (const e of G.ents) if (e.team === q && !e.dead && E[e.def].kind === 'unit') k++; return k >= 14 + Math.max(0, G.camp.chal || 0); };
   // 난이도별 습격(2026-12-24 완화): 예전에는 3번마다 웅덩이마다 1기씩 끝없이 늘어 쉬움에서도 6~9분이면 병력 20기 기지가 무너졌다.
   //   grow 커지는 한도, live 나와 있는 습격대 한도, big 수호 파수꾼이 섞이는 간격(번째 습격마다 한 기), pools 한 번에 나오는 웅덩이 수
   const PACE = { easy: { grow: 0, live: 4, big: 5, pools: 1 }, normal: { grow: 1, live: 5, big: 4, pools: 1 }, hard: { grow: 3, live: 14, big: 1, pools: 9 } };
-  const pace = G => PACE[G.camp.level] || PACE.normal;
+  const pace = G => { const P = PACE[G.camp.level] || PACE.normal, c = G.camp.chal || 0; return !c ? P : Object.assign({}, P, { live: P.live + (c < 0 ? -1 : c), grow: P.grow + (c > 1 ? c >> 1 : 0), pools: P.pools + (c >= 3 ? 1 : 0), big: c >= 4 ? Math.max(1, P.big - 1) : P.big }); }; // 도전 단계만큼 한도도 는다
   // 습격 목록 다듬기: 살아 있는 습격대를 세어 남은 자리만큼만, 수호 파수꾼은 big번째 습격에만 한 기
   const raidRoom = G => { const F = G.camp.flags; F.raid = (F.raid || []).filter(i => G.byId[i] && !G.byId[i].dead); return crowd(G) ? 0 : pace(G).live - F.raid.length; };
   const raid = (G, n, list, x, y, goal) => { const room = raidRoom(G); if (room <= 0) return; let big = n % pace(G).big === 0 ? 1 : 0; if (pace(G).big === 1) big = 9; const L = list.map(d => d === 'g_warden' && big-- <= 0 ? 'g_sentry' : d).slice(0, room); G.camp.flags.raid.push(...C().spawnAt(G, npc(G), L, x, y, goal)); };

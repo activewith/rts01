@@ -23,6 +23,10 @@
 //   아이 세션은 acct.sess 하나(마지막 접속만). 부모 세션은 표 ses(여러 기기), 놀이는 한 번에 한 기기: 게임을 시작하면 /v1/claim으로 acct.sess를 자기 세션으로 바꾸고, 올리기는 그 세션만 받는다(그 세션이 끝났으면 누구나).
 //   아이가 로그인한 적 있는 기기(표 kdev)에서 부모가 로그인하면 30분 뒤 저절로 끊긴다(keep:1이면 유지).
 //   아이 아이디 만들기·PIN·아이별 규칙(acct.cfg)은 부모 세션으로만(/v1/family/*). 부모 아이디·지정·켜고 끄기는 관리자 암호로(/v1/admin/ids*).
+// 가족 연결(2026-12-26, v11): 표 fam(아이, 부모). 한 아이에 부모 여럿. 부모가 만든 아이는 저절로 연결되고, 부모 아이디가 하나뿐이면 연결 없는 아이도 그 부모에게 연결된다.
+//   연결된 부모만 그 아이의 규칙·PIN·성취도·원격 승인 요청을 보고 처리한다. 아직 아무도 연결하지 않은 아이는 모든 부모에게 보이고 먼저 '연결'하면 그 부모의 아이가 된다(잠기지 않게).
+//   부모님 암호도 부모마다(svc 'parentPw:아이디'). 연결된 부모 가운데 정한 사람이 없으면 관리자가 정한 공용 암호('parentPw')를 쓴다.
+//   /v1/family/link { kid, par? }(par = 함께 볼 다른 부모), /v1/family/unlink { kid, par }. 관리자는 /v1/admin/ids/set { id, pars: [] }로 바꾼다.
 
 const ORIGINS = ['https://rts01.activewith.net', 'http://localhost', 'http://127.0.0.1', 'null']; // null = file://로 연 경우
 const MAX_DATA = 1500000, MAX_FAIL = 5, LOCK_MS = 10 * 60 * 1000, BAK_MAX = 3, BAK_GAP = 6 * 3600 * 1000;
@@ -42,6 +46,7 @@ function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS play (acct TEXT PRIMARY KEY, v TEXT)`), // v8 아이 계정의 오늘 놀이 기록
     db.prepare(`CREATE TABLE IF NOT EXISTS ses (tok TEXT PRIMARY KEY, id TEXT NOT NULL, dev TEXT, devid TEXT, at INTEGER, exp INTEGER, short INTEGER NOT NULL DEFAULT 0)`), // v9 부모 아이디 세션
     db.prepare(`CREATE TABLE IF NOT EXISTS kdev (dev TEXT PRIMARY KEY, at INTEGER)`), // v9 아이가 로그인한 적 있는 기기
+    db.prepare(`CREATE TABLE IF NOT EXISTS fam (kid TEXT NOT NULL, par TEXT NOT NULL, at INTEGER, PRIMARY KEY (kid, par))`), // v11 아이–부모 연결
     db.prepare(`CREATE TABLE IF NOT EXISTS perf (id TEXT PRIMARY KEY, dev TEXT, at INTEGER, got INTEGER, data TEXT)`) // v7 성능 기록: 기기마다 30건, 전체 500건, 30일
   ]).then(() => db.prepare('ALTER TABLE seen ADD COLUMN st TEXT').run().catch(() => {})).then(() => db.prepare('ALTER TABLE seen ADD COLUMN np INTEGER').run().catch(() => {})) // v5: 기기의 프로필 수 // v3에서 만든 표에 기기 상태 칸 추가(이미 있으면 오류 → 무시)
     .then(() => db.prepare("ALTER TABLE acct ADD COLUMN role TEXT NOT NULL DEFAULT ''").run().catch(() => {})).then(() => db.prepare('ALTER TABLE acct ADD COLUMN cfg TEXT').run().catch(() => {})) // v9
@@ -68,6 +73,21 @@ async function keep(db, row, now) { if (!row.data) return;
 function brief(data) { let P = null; try { P = JSON.parse(data || 'null'); } catch (e) {} const ls = (P && P.ls) || {}; let g = {}, c = {}; try { g = JSON.parse(ls.grow || '{}') || {}; } catch (e) {} try { c = JSON.parse(ls.camp2 || '{}') || {}; } catch (e) {}
   return { name: String(ls.name || ''), light: g.light || 0, done: Object.keys(c.done || {}).length }; }
 
+// 학습 성취도 원본(v11): 최근 30일 수준·과목별 맞힌 수, 과목별 누적, 설정 수준. 계산은 게임(RTS.learnReport)이 한다
+function learnOf(data, cfg, now) { const P = js0(data), c = js0(P && P.ls && P.ls.camp2) || {}, from = kday(now - 29 * 86400e3), log = {}; for (const [d, v] of Object.entries(c.learnLog || {})) if (d >= from) log[d] = v;
+  const set = js0(cfg) || {}; return { log, stat: c.learnStat || {}, lv: typeof set.learnLevel === 'number' ? set.learnLevel : c.learnLv }; }
+
+// ── 가족 연결(v11) ──
+async function famMap(db) { const F = await db.prepare('SELECT kid, par FROM fam ORDER BY at').all(), m = {}; for (const x of F.results || []) (m[x.kid] = m[x.kid] || []).push(x.par); return m; }
+// 이 부모가 볼 수 있는 아이 { 아이: [부모들] }. 부모가 한 명뿐이면 연결 없는 아이를 그 부모에게 연결한다
+async function famKids(db, par, now) { const K = await db.prepare("SELECT id FROM acct WHERE role = 'child'").all(), m = await famMap(db), P = await db.prepare("SELECT COUNT(*) AS n FROM acct WHERE role = 'parent'").first(), o = {};
+  for (const { id } of K.results || []) { if (!m[id] && P && P.n === 1) { await db.prepare('INSERT OR IGNORE INTO fam (kid, par, at) VALUES (?, ?, ?)').bind(id, par, now).run(); m[id] = [par]; } if (!m[id] || m[id].includes(par)) o[id] = m[id] || []; }
+  return o; }
+// 이 아이에게 맞는 부모님 암호 해시 목록: 연결된 부모가 정한 것들, 없으면 공용
+async function parentPws(db, kid) { const L = [], F = kid ? await db.prepare('SELECT par FROM fam WHERE kid = ?').bind(kid).all() : null;
+  for (const { par } of (F && F.results) || []) { const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('parentPw:' + par).first(), h = (js0(r && r.v) || {}).h; if (h) L.push(h); }
+  if (!L.length) { const r = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(), h = (js0(r && r.v) || {}).h; if (h) L.push(h); } return L; }
+
 // ── 아이디 방식(v9) ──
 const PASS_RE = /^\S{8,40}$/, SES_MS = 180 * 86400e3, SHORT_MS = 30 * 60e3, KDEV_MS = 90 * 86400e3;
 async function passHash(pass, salt) { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
@@ -85,13 +105,17 @@ async function parentSes(db, b, now) { const id = String(b.acct || '').toLowerCa
 function cfgClean(o) { const c = {}; for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 40)) if (/^[a-zA-Z]{2,20}$/.test(k) && (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v) && Math.abs(v) <= 1000))) c[k] = v; return JSON.stringify(c); }
 async function newKid(db, id, pin, now) { const x = await db.prepare("INSERT OR IGNORE INTO acct (id, pin, rev, data, at, made, role) VALUES (?, ?, 0, '', ?, ?, 'child')").bind(id, await pinHash(id, pin), now, now).run(); return !!(x.meta && x.meta.changes); }
 async function familyRoute(path, db, b, now) {
-  if (!await parentSes(db, b, now)) return { err: 'noparent' };
+  const me = await parentSes(db, b, now); if (!me) return { err: 'noparent' }; const mine = await famKids(db, me.id, now);
   if (path === '/v1/family/list') { const A = await db.prepare("SELECT a.id, a.dev, a.at, a.data, a.cfg, a.lock, p.v AS play FROM acct a LEFT JOIN play p ON p.acct = a.id WHERE a.role = 'child' ORDER BY a.made").all();
-    const pw = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first();
-    return { status: 'ok', now, day: kday(now), pw: !!(js0(pw && pw.v) || {}).h, kids: (A.results || []).map(a => Object.assign({ id: a.id, dev: a.dev || '', at: a.at, locked: a.lock > now, cfg: js0(a.cfg), play: js0(a.play) }, brief(a.data))) }; }
+    const own = await db.prepare('SELECT v FROM svc WHERE k = ?').bind('parentPw:' + me.id).first(), pub = await parentPws(db, '');
+    return { status: 'ok', now, day: kday(now), me: me.id, pw: !!(js0(own && own.v) || {}).h || pub.length > 0, kids: (A.results || []).filter(a => mine[a.id]).map(a => Object.assign({ id: a.id, dev: a.dev || '', at: a.at, locked: a.lock > now, cfg: js0(a.cfg), play: js0(a.play), pars: mine[a.id], learn: learnOf(a.data, a.cfg, now) }, brief(a.data))) }; }
   const id = String(b.kid || '').trim().toLowerCase(); if (!ID_RE.test(id)) return { err: 'id' };
   const pin = b.pin == null ? null : String(b.pin); if (pin != null && !PIN_RE.test(pin)) return { err: 'pinfmt' };
-  if (path === '/v1/family/new') { if (pin == null) return { err: 'pinfmt' }; return await newKid(db, id, pin, now) ? { status: 'ok' } : { err: 'exists' }; }
+  if (path === '/v1/family/new') { if (pin == null) return { err: 'pinfmt' }; if (!await newKid(db, id, pin, now)) return { err: 'exists' }; await db.prepare('INSERT OR IGNORE INTO fam (kid, par, at) VALUES (?, ?, ?)').bind(id, me.id, now).run(); return { status: 'ok' }; }
+  if (!mine[id]) { const x = await db.prepare('SELECT role FROM acct WHERE id = ?').bind(id).first(); return { err: x && x.role === 'child' ? 'notmine' : 'noacct' }; }
+  if (path === '/v1/family/link') { const par = String(b.par || me.id).trim().toLowerCase(); if (par !== me.id) { if (!mine[id].includes(me.id)) return { err: 'notmine' }; const x = await db.prepare('SELECT role FROM acct WHERE id = ?').bind(par).first(); if (!x || x.role !== 'parent') return { err: 'nopar' }; }
+    await db.prepare('INSERT OR IGNORE INTO fam (kid, par, at) VALUES (?, ?, ?)').bind(id, par, now).run(); return { status: 'ok' }; }
+  if (path === '/v1/family/unlink') { const par = String(b.par || '').trim().toLowerCase(); if (!mine[id].includes(me.id)) return { err: 'notmine' }; if (mine[id].length < 2) return { err: 'lastpar' }; await db.prepare('DELETE FROM fam WHERE kid = ? AND par = ?').bind(id, par).run(); return { status: 'ok' }; }
   if (path === '/v1/family/kid') { const row = await db.prepare('SELECT id, role FROM acct WHERE id = ?').bind(id).first(); if (!row || row.role !== 'child') return { err: 'noacct' };
     if (pin != null) await db.prepare('UPDATE acct SET pin = ?, sess = NULL, fail = 0, lock = 0 WHERE id = ?').bind(await pinHash(id, pin), id).run(); // PIN을 바꾸면 로그인된 기기도 끊는다
     if (b.cfg) await db.prepare('UPDATE acct SET cfg = ? WHERE id = ?').bind(cfgClean(b.cfg), id).run();
@@ -99,13 +123,16 @@ async function familyRoute(path, db, b, now) {
   return null; }
 // 관리자: 아이디마다 부모·아이 지정, 켜고 끄기
 async function idsRoute(path, db, b, now) {
-  const list = async () => { const A = await db.prepare('SELECT id, role, dev, at, pin, data FROM acct ORDER BY at DESC LIMIT 200').all(), R = await rolesGet(db);
-    return { status: 'ok', on: await idmOn(db), now, accts: (A.results || []).map(a => Object.assign({ id: a.id, role: a.role || '', was: R.accts[a.id] || '', dev: a.dev || '', at: a.at, pass: String(a.pin).startsWith('v2$') }, brief(a.data))) }; };
+  const list = async () => { const A = await db.prepare('SELECT id, role, dev, at, pin, data FROM acct ORDER BY at DESC LIMIT 200').all(), R = await rolesGet(db), fm = await famMap(db);
+    return { status: 'ok', on: await idmOn(db), now, accts: (A.results || []).map(a => Object.assign({ id: a.id, role: a.role || '', was: R.accts[a.id] || '', dev: a.dev || '', at: a.at, pass: String(a.pin).startsWith('v2$'), pars: fm[a.id] || [] }, brief(a.data))) }; };
   if (path === '/v1/admin/ids') return list();
   if (path === '/v1/admin/ids/set') {
     if ('on' in b) { if (b.on && !(await db.prepare("SELECT id FROM acct WHERE role = 'parent' LIMIT 1").first())) return { err: 'needparent' };
       await db.prepare("INSERT OR REPLACE INTO svc (k, v) VALUES ('idm', ?)").bind(b.on ? '1' : '0').run(); return list(); }
     const id = String(b.id || '').trim().toLowerCase(), role = String(b.role || ''); if (!ID_RE.test(id)) return { err: 'id' }; if (!['', 'child', 'parent'].includes(role)) return { err: 'role' };
+    if (Array.isArray(b.pars)) { const k = await db.prepare('SELECT role FROM acct WHERE id = ?').bind(id).first(); if (!k || k.role !== 'child') return { err: 'noacct' }; const L = [...new Set(b.pars.map(x => String(x).trim().toLowerCase()).filter(Boolean))].slice(0, 6);
+      for (const p of L) { const x = await db.prepare('SELECT role FROM acct WHERE id = ?').bind(p).first(); if (!x || x.role !== 'parent') return { err: 'nopar' }; }
+      await db.prepare('DELETE FROM fam WHERE kid = ?').bind(id).run(); for (const p of L) await db.prepare('INSERT INTO fam (kid, par, at) VALUES (?, ?, ?)').bind(id, p, now).run(); return list(); }
     const row = await db.prepare('SELECT id, role, pin FROM acct WHERE id = ?').bind(id).first(), v2 = !!row && String(row.pin).startsWith('v2$');
     if (row && row.role === 'parent' && role !== 'parent' && await idmOn(db) && !(await db.prepare("SELECT id FROM acct WHERE role = 'parent' AND id <> ? LIMIT 1").bind(id).first())) return { err: 'needparent' }; // 마지막 부모는 못 바꾼다
     if (role === 'parent') { if (b.pass == null && !v2) return { err: 'passfmt' }; if (b.pass != null && !PASS_RE.test(String(b.pass))) return { err: 'passfmt' };
@@ -114,6 +141,7 @@ async function idsRoute(path, db, b, now) {
     } else { const pin = b.pin == null ? null : String(b.pin); if (pin != null ? !PIN_RE.test(pin) : (!row || v2)) return { err: 'pinfmt' };
       if (!row) { if (!role) return { err: 'role' }; await newKid(db, id, pin, now); } else if (pin != null) await db.prepare('UPDATE acct SET pin = ?, sess = NULL, fail = 0, lock = 0 WHERE id = ?').bind(await pinHash(id, pin), id).run();
       await db.prepare('DELETE FROM ses WHERE id = ?').bind(id).run(); }
+    if (role !== 'child') await db.prepare('DELETE FROM fam WHERE kid = ?').bind(id).run(); if (role !== 'parent') { await db.prepare('DELETE FROM fam WHERE par = ?').bind(id).run(); await db.prepare('DELETE FROM svc WHERE k = ?').bind('parentPw:' + id).run(); }
     await db.prepare('UPDATE acct SET role = ? WHERE id = ?').bind(role, id).run(); return list(); }
   return null; }
 
@@ -170,13 +198,12 @@ async function adminOk(db, env, req, pw, now) {
 }
 // 부모님 암호 확인(v6). 결과 null = 통과, 아니면 오류 응답 본문. 암호가 아직 없으면 { err: 'unset' }
 const PARENT_RE = /^[^\s]{4,20}$/;
-async function parentOk(db, req, pw, now) {
-  const r0 = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(); let P = null; try { P = JSON.parse(r0 && r0.v || 'null'); } catch (e) {}
-  if (!P || !P.h) return { err: 'unset' };
+async function parentOk(db, req, pw, now, kid) {
+  const H = await parentPws(db, kid); if (!H.length) return { err: 'unset' };
   const ip = clip(req.headers.get('CF-Connecting-IP') || 'local', 64), key = 'pfail:' + ip;
   const r = await db.prepare('SELECT v FROM svc WHERE k = ?').bind(key).first(); let F = { n: 0, lock: 0 }; try { F = Object.assign(F, JSON.parse(r && r.v || '{}')); } catch (e) {}
   if (F.lock > now) return { err: 'locked', wait: Math.ceil((F.lock - now) / 1000) };
-  if (await sha('kjh-parent|' + String(pw || '')) !== P.h) {
+  if (!H.includes(await sha('kjh-parent|' + String(pw || '')))) {
     const n = (F.lock && F.lock <= now ? 0 : F.n) + 1, lock = n >= A_FAIL ? now + A_LOCK : 0;
     await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind(key, JSON.stringify({ n: lock ? 0 : n, lock })).run();
     return { err: lock ? 'locked' : 'pw', left: lock ? 0 : A_FAIL - n, wait: lock ? A_LOCK / 1000 : 0 };
@@ -217,15 +244,15 @@ async function svcRoute(path, req, env, db, b, now) {
     const idm = await idmOn(db); o.idm = idm;
     if (!devId) return o;
     let me = null; if (idm) { const row = acct ? await db.prepare('SELECT id, role, sess, cfg, dev FROM acct WHERE id = ?').bind(acct).first() : null, s = await sesOf(db, row, String(b.tok || ''), now, true);
-      if (s) { me = { id: row.id, role: row.role, exp: s.exp || 0, short: !!s.short, set: row.role === 'child' ? js0(row.cfg) : null }; if (s.exp && !s.short && s.exp < now + SES_MS - 30 * 86400e3) await db.prepare('UPDATE ses SET exp = ? WHERE tok = ?').bind(now + SES_MS, s.tok).run(); if (row.role === 'child') await db.prepare('INSERT OR REPLACE INTO kdev (dev, at) VALUES (?, ?)').bind(devId, now).run(); }
+      if (s) { me = { id: row.id, role: row.role, exp: s.exp || 0, short: !!s.short, set: row.role === 'child' ? js0(row.cfg) : null, pars: row.role === 'child' ? (await famMap(db))[row.id] || [] : null }; if (s.exp && !s.short && s.exp < now + SES_MS - 30 * 86400e3) await db.prepare('UPDATE ses SET exp = ? WHERE tok = ?').bind(now + SES_MS, s.tok).run(); if (row.role === 'child') await db.prepare('INSERT OR REPLACE INTO kdev (dev, at) VALUES (?, ?)').bind(devId, now).run(); }
       else { o.out = row && b.tok ? (row.role === 'child' ? 'other' : row.role === 'parent' ? 'exp' : 'norole') : ''; o.outDev = o.out === 'other' ? row.dev || '' : ''; if (!o.stop) { o.stop = true; o.why = 'login'; } }
       o.me = me; }
     if (Array.isArray(b.profs)) { const L = profsClean(b.profs), cur = L.find(p => p.id === b.pid), v = JSON.stringify(L), was = await db.prepare('SELECT v FROM pf WHERE dev = ?').bind(devId).first();
       if (!was || was.v !== v) await db.prepare('INSERT OR REPLACE INTO pf (dev, v) VALUES (?, ?)').bind(devId, v).run();
       let latch = false; if (!idm) for (const p of L) if (p.acct && R.accts[p.acct] === 'child' && !R.profs[devId + ':' + p.id]) { R.profs[devId + ':' + p.id] = { r: 'child', a: p.acct }; latch = true; } // 계정 연결을 끊어도 이 기기의 그 프로필은 아이로 남는다
       if (latch) await rolesPut(db, R);
-      const pw = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(), profs = {}; for (const p of L) { const r = profRole(R, devId, p); if (r) profs[p.id] = r; }
-      o.roles = { dev: R.devs[devId] || '', profs, pw: !!(js0(pw && pw.v) || {}).h };
+      const pw = await parentPws(db, me && me.role === 'child' ? me.id : ''), profs = {}; for (const p of L) { const r = profRole(R, devId, p); if (r) profs[p.id] = r; }
+      o.roles = { dev: R.devs[devId] || '', profs, pw: pw.length > 0 };
       if (idm && cur) cur.acct = me ? me.id : ''; // 아이디 방식: 로그인한 아이디만 본다
       const kid = idm ? !!me && me.role === 'child' : !!cur && (o.roles.dev === 'child' || profs[cur.id] === 'child');
       if (!idm && !o.stop && R.unk === 'block' && !R.devs[devId] && !kid) { o.stop = true; o.why = 'unk'; }
@@ -241,7 +268,8 @@ async function svcRoute(path, req, env, db, b, now) {
     const ack = Array.isArray(b.ack) ? b.ack.slice(0, 20).map(x => clip(x, 32)) : []; for (const id of ack) await db.prepare('UPDATE cmd SET done = 1 WHERE id = ? AND dev = ?').bind(id, devId).run();
     const C = await db.prepare('SELECT id, kind, val, req FROM cmd WHERE dev = ? AND done = 0 AND at > ? ORDER BY at').bind(devId, now - CMD_TTL).all(); o.cmds = C.results || [];
     if (b.reqId) { const q = await db.prepare('SELECT state, at FROM req WHERE id = ? AND dev = ?').bind(clip(b.reqId, 32), devId).first(); o.reqState = q ? (q.at < now - REQ_TTL ? 'old' : q.state) : 'none'; }
-    if ((own && own.dev === devId) || (me && me.role === 'parent')) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
+    if (me && me.role === 'parent' && !(own && own.dev === devId)) { const K = await famKids(db, me.id, now), L = await db.prepare("SELECT acct FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).all(); o.reqs = (L.results || []).filter(x => K[x.acct]).length; } // 부모: 내 아이의 요청만
+    else if (own && own.dev === devId) { const n = await db.prepare("SELECT COUNT(*) AS n FROM req WHERE state = 'wait' AND at > ?").bind(now - REQ_TTL).first(); o.reqs = n ? n.n : 0; }
     o.devOnline = false; // v7: 개발자 기기가 접속 중이면 다른 기기가 성능 기록을 보낸다
     if (own && own.dev !== devId) { const s = await db.prepare('SELECT at FROM seen WHERE dev = ?').bind(own.dev).first(); o.devOnline = !!(s && s.at > now - STAT_ON); }
     if (own && own.dev === devId) { const n = await db.prepare('SELECT COUNT(*) AS n FROM perf WHERE got > ?').bind(Math.max(0, +b.perfSeen || 0)).first(); o.perfNew = n ? n.n : 0; }
@@ -269,17 +297,20 @@ async function svcRoute(path, req, env, db, b, now) {
   }
   if (path === '/v1/req/cancel') { if (devId) await db.prepare("UPDATE req SET state = 'cancel' WHERE id = ? AND dev = ? AND state = 'wait'").bind(clip(b.id, 32), devId).run(); return { status: 'ok' }; }
   if (path === '/v1/parent/check') { // 아이 기기: 부모님 암호가 맞는지(probe:1 = 암호가 정해졌는지만)
-    if (b.probe) { const r0 = await db.prepare("SELECT v FROM svc WHERE k = 'parentPw'").first(); let P = null; try { P = JSON.parse(r0 && r0.v || 'null'); } catch (e) {} return { status: 'ok', set: !!(P && P.h) }; }
-    const bad = await parentOk(db, req, b.pw, now); return bad || { status: 'ok' }; }
+    const who = await db.prepare('SELECT role FROM acct WHERE id = ?').bind(acct).first(), key = who && who.role === 'child' ? acct : '';
+    if (b.probe) { const ps = await parentSes(db, b, now), own = ps ? await db.prepare('SELECT v FROM svc WHERE k = ?').bind('parentPw:' + ps.id).first() : null; return { status: 'ok', set: !!(own && own.v) || (await parentPws(db, key)).length > 0 }; }
+    const bad = await parentOk(db, req, b.pw, now, key); return bad || { status: 'ok' }; }
   if (path.startsWith('/v1/family/')) return familyRoute(path, db, b, now);
-  if (!(['/v1/admin/cmd', '/v1/admin/get', '/v1/admin/parentpw'].includes(path) && !b.pw && await parentSes(db, b, now))) { // 원격 승인·부모님 암호는 부모 아이디로도
+  const byPar = ['/v1/admin/cmd', '/v1/admin/get', '/v1/admin/parentpw'].includes(path) && !b.pw ? await parentSes(db, b, now) : null, kids = byPar ? await famKids(db, byPar.id, now) : null; // 부모 아이디면 내 아이 것만
+  if (!byPar) { // 원격 승인·부모님 암호는 부모 아이디로도
     const bad = await adminOk(db, env, req, b.pw, now); if (bad) return bad; }
   if (path.startsWith('/v1/admin/ids')) return idsRoute(path, db, b, now);
   if (path === '/v1/admin/parentpw') { // 개발자 모드: 부모님 암호 정하기(parent 비우면 지움)
     const np = String(b.parent == null ? '' : b.parent);
-    if (!np) { await db.prepare("DELETE FROM svc WHERE k = 'parentPw'").run(); return { status: 'ok', set: false }; }
+    const pk = byPar ? 'parentPw:' + byPar.id : 'parentPw';
+    if (!np) { await db.prepare('DELETE FROM svc WHERE k = ?').bind(pk).run(); return { status: 'ok', set: false }; }
     if (!PARENT_RE.test(np)) return { err: 'fmt' };
-    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('parentPw', JSON.stringify({ h: await sha('kjh-parent|' + np), at: now, by: clip(b.name, 40) })).run();
+    await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind(pk, JSON.stringify({ h: await sha('kjh-parent|' + np), at: now, by: clip(b.name, 40) })).run();
     return { status: 'ok', set: true }; }
   if (path === '/v1/admin/check') { // claim: 이 기기를 하나뿐인 개발자 기기로
     if (b.claim && devId) await db.prepare('INSERT OR REPLACE INTO svc (k, v) VALUES (?, ?)').bind('devOwner', JSON.stringify({ dev: devId, name: clip(b.name, 40), at: now })).run();
@@ -287,6 +318,7 @@ async function svcRoute(path, req, env, db, b, now) {
   if (path === '/v1/admin/cmd') { // 원격 보호자: 요청 승인(kind gate)·거절(deny), 또는 요청 없이 명령
     const dev = String(b.dev || ''); if (!DEV_RE.test(dev)) return { err: 'dev' };
     const rid = clip(b.req || '', 32);
+    if (byPar) { const s = await db.prepare(rid ? 'SELECT acct FROM req WHERE dev = ? AND id = ?' : 'SELECT acct FROM seen WHERE dev = ?').bind(...(rid ? [dev, rid] : [dev])).first(); if (rid ? !!s && !kids[s.acct] : !s || !kids[s.acct]) return { err: 'notmine' }; }
     if (rid) { const q = await db.prepare('SELECT * FROM req WHERE id = ? AND dev = ?').bind(rid, dev).first(); if (!q || q.state !== 'wait') return { err: 'noreq', state: q ? q.state : 'none' };
       await db.prepare('UPDATE req SET state = ? WHERE id = ?').bind(b.deny ? 'no' : 'ok', rid).run(); if (b.deny) return { status: 'ok' }; }
     const kind = rid ? 'gate' : String(b.kind || ''); if (!CMD_KINDS.includes(kind)) return { err: 'kind' };
@@ -302,6 +334,8 @@ async function svcRoute(path, req, env, db, b, now) {
     const P = await db.prepare('SELECT dev, kind, val, at FROM cmd WHERE done = 0 AND at > ?').bind(now - CMD_TTL).all();
     const PF = await db.prepare('SELECT dev, v FROM pf').all(), pf = {}; for (const x of PF.results || []) pf[x.dev] = js0(x.v) || [];
     const js = t => { try { return JSON.parse(t || 'null'); } catch (e) { return null; } };
+    if (byPar) { const DV = (D.results || []).filter(d => kids[d.acct]), ok = new Set(DV.map(d => d.dev)), KA = await db.prepare("SELECT id, data, cfg FROM acct WHERE role = 'child'").all(), info = {}; for (const a of KA.results || []) if (kids[a.id]) info[a.id] = { name: brief(a.data).name, pars: kids[a.id], learn: learnOf(a.data, a.cfg, now) };
+      return { status: 'ok', kids: info, devs: DV.map(d => Object.assign(d, { st: js(d.st) })), reqs: (R.results || []).filter(r => kids[r.acct]).map(r => Object.assign(r, { choices: js(r.choices) || [] })), pending: (P.results || []).filter(p => ok.has(p.dev)), now }; }
     return { status: 'ok', state: await svcGet(db), owner: await ownerGet(db), accts: A.results || [], devs: (D.results || []).map(d => Object.assign(d, { st: js(d.st), profs: pf[d.dev] || [] })), roles: await rolesGet(db),
       reqs: (R.results || []).map(r => Object.assign(r, { choices: js(r.choices) || [] })), pending: P.results || [], now };
   }
@@ -318,7 +352,7 @@ async function svcRoute(path, req, env, db, b, now) {
 export async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   const path = new URL(req.url).pathname.replace(/\/+$/, '');
-  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 10, admin: !!env.ADMIN_PW });
+  if (req.method === 'GET' && (path === '' || path === '/v1')) return out(req, 200, { ok: true, app: 'rts01-sync', v: 11, admin: !!env.ADMIN_PW });
   if (req.method !== 'POST') return out(req, 405, { err: 'method' });
   const db = env.DB; if (!db) return out(req, 500, { err: 'nodb' });
   await init(db);

@@ -167,7 +167,8 @@ RTS.step = function (G) {
 // 저장은 '_' 로 시작하지 않는 모든 필드를 JSON으로 직렬화한다.
 RTS.serialize = G => JSON.stringify(G, (k, v) => (k[0] === '_' ? undefined : v));
 RTS.deserialize = function (json) {
-  const G = JSON.parse(json); G._ls = {}; G.cfg = Object.assign(RTS.defaultSettings(), G.cfg); RTS.initRuntime(G);
+  const G = JSON.parse(json); G._ls = {}; if (G.camp && RTS.campDef) RTS.campDef(G.camp.id); // 오늘의 작전 미로 맵은 미션을 만들 때 생긴다
+  G.cfg = Object.assign(RTS.defaultSettings(), G.cfg); RTS.initRuntime(G);
   G.byId = {}; for (const e of G.ents) { G.byId[e.id] = e; const d = RTS.defs.entities[e.def]; if (d.size) RTS.occupy(G, e, e.id); }
   return G;
 };

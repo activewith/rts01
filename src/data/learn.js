@@ -152,7 +152,7 @@ RTS.LEARN_STEP = {
   names: [[-.5, '쉽게'], [-.15, '조금 쉽게'], [.2, '기본'], [.55, '조금 어렵게'], [9, '어렵게']],
 };
 // 캠페인 미션 M과 난이도(easy·normal·hard)의 학습 단계. 진행 순서: 1인 5장 → 2인 5장 → 히든 미션 → 히든 캠페인 3장
-RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0;
+RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0; if (M.daily) return M.eased ? .1 : .2 + .1 * (level === 'hard' ? 3 : M.chal || 0); // 오늘의 작전: 난이도만큼
   const g = RTS.campGroup(M.group), order = ['solo', 'duo', 'hidden', 'deep'], base = { solo: 0, duo: 5, hidden: 10, deep: 11 }, last = 13;
   const pos = g ? (base[g.kind] || 0) + Math.max(0, RTS.campIndex(M.id)) : 0, k = order.includes(g && g.kind) ? pos / last : g && g.s3 ? .7 + .06 * Math.max(0, RTS.campIndex(M.id)) : 0; // 시즌 3은 시즌 1 2인 캠페인 즈음부터
   return Math.max(-1, Math.min(1, S.start + S.span * k + (S.levels[level] || 0))); };
@@ -188,17 +188,17 @@ RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {};
       let cands = words.filter(g => !recentW.has(`w${lv}:${g.id}`)); if (!cands.length) cands = words; const g = revW.length ? pk(revW) : pk(cands);
       const o = g.f(RTS.learnRi(R, st), pk), key = `w${lv}:${g.id}`;
       if (typeof o.a === 'number') { const u = o.unit || '', c = numChoices(o.a, o.trap, v => v + u, v => v > 0);
-        return { subject: sub, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word', num: o.a, unit: u, input: R() < (opt.input || 0) }; }
-      const c = itemChoices(o.a, o.w); return { subject: sub, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word' }; }
+        return { subject: sub, lv, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word', num: o.a, unit: u, input: R() < (opt.input || 0) }; }
+      const c = itemChoices(o.a, o.w); return { subject: sub, lv, name, q: o.q, choices: c.choices, ans: c.ans, why: o.why, key, kind: 'word' }; }
     const gens = RTS.LEARN_MATH[lv], gi = ri(0, gens.length - 1), [q, ans, why, o] = gens[gi](RTS.learnRi(R, st)), fmt = (o && o.fmt) || String, ok = (o && o.ok) || (v => v >= 0);
     const c = numChoices(ans, [], fmt, ok);
-    return { subject: sub, name, q, choices: c.choices, ans: c.ans, why, key: `m${lv}:${gi}`, kind: 'calc' }; }
+    return { subject: sub, lv, name, q, choices: c.choices, ans: c.ans, why, key: `m${lv}:${gi}`, kind: 'calc' }; }
   // 긴 지문 세트(국어·통합교과): 지문 하나에 문제 여럿
   const sets = RTS.LEARN_SETS && !opt.noPassage ? RTS.LEARN_SETS.filter(x => x.sub === sub && lv >= x.lv[0] && lv <= x.lv[1]) : [];
   const revS = sets.filter(x => revKeys.includes('set:' + x.id));
   if (sets.length && (revS.length || R() < (opt.passage ? opt.passage * .7 : opt.set === undefined ? MX.set : opt.set))) {
     const T = revS.length ? pk(revS) : pk(fresh(sets, x => 'set:' + x.id));
-    const parts = T.qs.map(x => { const c = itemChoices(x.a, x.w); return { subject: sub, name, q: x.q, passage: T.passage, choices: c.choices, ans: c.ans, why: x.why, kind: 'set' }; });
+    const parts = T.qs.map(x => { const c = itemChoices(x.a, x.w); return { subject: sub, lv, name, q: x.q, passage: T.passage, choices: c.choices, ans: c.ans, why: x.why, kind: 'set' }; });
     return Object.assign({}, parts[0], { parts, key: 'set:' + T.id, title: T.title }); }
   // 국어·통합교과·마음 문항: 수준에 맞는 문항. 없으면 가까운 수준
   const bank = RTS.LEARN_BANK[sub], kOf = x => `${sub}:${bank.indexOf(x)}`; let pool = bank.filter(x => lv >= x.lv[0] && lv <= x.lv[1]); if (!pool.length) pool = bank;
@@ -206,8 +206,25 @@ RTS.learnQuestion = function (subject, level, rnd, step, opt) { opt = opt || {};
   if (opt.noPassage) { const np = pool.filter(x => !x.passage); if (np.length) pool = np; } else if (opt.passage && R() < opt.passage) { const ps = bank.filter(x => x.passage && lv >= x.lv[0] && lv <= x.lv[1]); if (ps.length) pool = ps; }
   const revI = pool.filter(x => revKeys.includes(kOf(x)));
   const it = revI.length ? pk(revI) : pk(fresh(pool, kOf)), c = itemChoices(it.a, it.w);
-  return { subject: sub, name, q: it.q, passage: it.passage, choices: c.choices, ans: c.ans, why: it.why, key: kOf(it), kind: 'item' };
+  return { subject: sub, lv, name, q: it.q, passage: it.passage, choices: c.choices, ans: c.ans, why: it.why, key: kOf(it), kind: 'item' };
 };
 // 미션별 학습 관문 위치: 'before'(출발 전, 통과해야 목표가 보이고 출발할 수 있다) 또는 'after'(성공한 뒤, 통과해야 다음 미션이 열린다).
 // 미션 데이터의 learn이 있으면 그 값, 없으면 묶음 안 순서로 번갈아(1장 전, 2장 후, 3장 전…). 둘이 하기에서는 늘 'before'(대기실에서 두 사람 모두)
 RTS.learnGate = M => M.learn || (RTS.campIndex(M.id) % 2 === 0 ? 'before' : 'after');
+
+// ── 학습 성취도(2026-12-26) ── 기록 p.learnLog = { 'yyyy-mm-dd': { '수준:과목': [맞힌 수, 푼 수] } }(60일). 수준은 실제로 낸 문제의 수준이라 섞여 나온 위·아래 수준도 따로 센다.
+RTS.LEARN_AGES = ['만 5~6세', '만 6~8세', '만 8~10세', '만 10~12세'];
+RTS.LEARN_GRADES = [[.9, 'S', '아주 잘함'], [.8, 'A', '잘함'], [.65, 'B', '보통'], [.5, 'C', '연습 필요'], [0, 'D', '많이 어려워함']];
+RTS.LEARN_MIN = 10; // 이보다 적게 풀었으면 등급·수준을 매기지 않는다
+RTS.learnGrade = (ok, n) => { if (n < RTS.LEARN_MIN) return null; const g = RTS.LEARN_GRADES.find(x => ok / n >= x[0]); return { id: g[1], name: g[2] }; };
+RTS.learnLogAdd = function (p, day, lv, sub, good, setLv) { const L = p.learnLog = p.learnLog || {}, d = L[day] = L[day] || {}, k = lv + ':' + sub, c = d[k] = d[k] || [0, 0]; c[1]++; if (good) c[0]++; p.learnLv = setLv; const ks = Object.keys(L).sort(); while (ks.length > 60) delete L[ks.shift()]; return p; };
+// 최근 30일 분석. o = { log, stat(예전 과목별 누적), lv(설정 수준) }, day = 오늘 'yyyy-mm-dd'
+//   level: 10문제 이상 풀고 70% 넘게 맞힌 가장 높은 수준. 없으면 충분히 푼 가장 낮은 수준(low: true = 아직 그 수준도 어려움)
+RTS.learnReport = function (o, day) { o = o || {}; const ago = n => new Date(Date.parse(day + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10), from = ago(29), wk = ago(6), wk0 = ago(13);
+  const Z = () => ({ ok: 0, n: 0 }), all = Z(), today = Z(), w1 = Z(), w0 = Z(), subs = {}, lvs = [Z(), Z(), Z(), Z()], put = (x, c) => { x.ok += c[0]; x.n += c[1]; };
+  for (const [d, m] of Object.entries(o.log || {})) { if (d < from || d > day) continue;
+    for (const [k, c0] of Object.entries(m || {})) { const [l, s] = k.split(':'), n = Math.max(0, +(c0 && c0[1]) || 0), c = [Math.max(0, Math.min(n, +(c0 && c0[0]) || 0)), n]; if (!lvs[l] || !RTS.LEARN_SUBJECTS[s]) continue; put(all, c); if (s !== 'mind') put(lvs[l], c); /* 마음(인성) 문항은 학년 수준에 넣지 않는다 */ put(subs[s] = subs[s] || Z(), c); if (d === day) put(today, c); if (d >= wk) put(w1, c); else if (d >= wk0) put(w0, c); } }
+  const M = RTS.LEARN_MIN, rate = x => x.n ? x.ok / x.n : 0, full = lvs.map((x, i) => i).filter(i => lvs[i].n >= M), good = full.filter(i => rate(lvs[i]) >= .7), level = good.length ? good[good.length - 1] : full.length ? full[0] : null, set = Number.isInteger(o.lv) && o.lv >= 0 && o.lv <= 3 ? o.lv : null, S = set === null ? null : lvs[set];
+  const total = Z(); for (const x of Object.values(o.stat || {})) if (x) put(total, [+x.ok || 0, +x.n || 0]);
+  return { all, today, week: w1, total, subs, lvs, set, level, low: level !== null && !good.length, grade: RTS.learnGrade(all.ok, all.n), trend: w1.n >= M && w0.n >= M ? Math.round((rate(w1) - rate(w0)) * 100) : null,
+    advice: S && S.n >= 20 && rate(S) >= .85 && set < 3 ? 'up' : S && S.n >= 20 && rate(S) < .5 && set > 0 ? 'down' : '' }; };
