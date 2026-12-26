@@ -194,7 +194,7 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .h-meter{display:block;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}.h-meter i{display:block;height:100%;background:linear-gradient(90deg,#ffc94a,#7fe0a0);border-radius:3px}
 .h-growgo{flex:none;font-size:13px;color:#ffd968;white-space:nowrap}
 .h-seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.k-game .h-season{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;min-height:150px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s}
+.k-game .h-daily{grid-column:1/-1;min-height:112px!important;border-color:rgba(255,212,94,.6)!important;background:linear-gradient(110deg,#4a2f0c,#6b3a12 45%,#27344d)!important}.k-game .h-season{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;min-height:150px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s}
 .k-game .h-season:hover,.k-game .h-season:focus-visible{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .h-season.h-s1{background:linear-gradient(160deg,rgba(80,64,44,.95),rgba(36,30,26,.95) 55%,rgba(60,20,16,.95)),#1a1410;border-color:rgba(255,170,90,.5)}
 .h-season.h-s2{background:linear-gradient(160deg,rgba(30,92,58,.95),rgba(14,40,30,.95) 55%,rgba(10,50,70,.95)),#0d1f16;border-color:rgba(127,224,160,.55)}
@@ -375,7 +375,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '92ce686';
+<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = '6b045e3';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -547,7 +547,8 @@ RTS.step = function (G) {
 // 저장은 '_' 로 시작하지 않는 모든 필드를 JSON으로 직렬화한다.
 RTS.serialize = G => JSON.stringify(G, (k, v) => (k[0] === '_' ? undefined : v));
 RTS.deserialize = function (json) {
-  const G = JSON.parse(json); G._ls = {}; G.cfg = Object.assign(RTS.defaultSettings(), G.cfg); RTS.initRuntime(G);
+  const G = JSON.parse(json); G._ls = {}; if (G.camp && RTS.campDef) RTS.campDef(G.camp.id); // 오늘의 작전 미로 맵은 미션을 만들 때 생긴다
+  G.cfg = Object.assign(RTS.defaultSettings(), G.cfg); RTS.initRuntime(G);
   G.byId = {}; for (const e of G.ents) { G.byId[e.id] = e; const d = RTS.defs.entities[e.def]; if (d.size) RTS.occupy(G, e, e.id); }
   return G;
 };
@@ -2809,8 +2810,8 @@ RTS.foesNearOf = (G, u, r) => { let n = 0; RTS.query(G, u.x, u.y, r, o => { if (
 //   지점 표식: 단계의 marks(G) → [{ x, y, r, label, done }] (화면·미니맵에 그린다. 게임 상태가 아니다)
 // 단계 목표를 모두 채우면 다음 단계, 마지막 단계를 마치면 승리. 사람 팀(G.camp.ps)이 모두 쓰러지거나 단계의 fail(G)이 문장을 돌려주면 실패.
 RTS.campAll = () => (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.flatMap(g => g.missions.map(m => Object.assign(m, { group: g.id }))) : []);
-RTS.campDef = id => RTS.campAll().find(m => m.id === id) || null;
-RTS.campGroup = id => (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.find(g => g.id === id) : null);
+RTS.campDef = id => String(id).startsWith('dy-') ? (RTS.dailyDef ? RTS.dailyDef(id) : null) : RTS.campAll().find(m => m.id === id) || null;
+RTS.campGroup = id => id === 'daily' ? { id: 'daily', kind: 'daily', name: '오늘의 작전', missions: [] } : (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.find(g => g.id === id) : null);
 RTS.campIndex = id => { const M = RTS.campDef(id), g = M && RTS.campGroup(M.group); return g ? g.missions.indexOf(M) : -1; };
 RTS.campNext = id => { const M = RTS.campDef(id), g = M && RTS.campGroup(M.group); return g ? g.missions[g.missions.indexOf(M) + 1] || null : null; };
 // 난이도: 적 AI 단계와 스크립트 부대 크기 배율 k
@@ -2828,7 +2829,7 @@ RTS.chalK = c => 1 + (c || 0) * RTS.CHAL.k;
 RTS.chalAi = (ai, c) => { const A = RTS.CHAL.ai, i = A.indexOf(ai); return i < 0 ? ai : A[Math.min(A.length - 1, i + RTS.CHAL.up.filter(u => (c || 0) >= u).length)]; };
 // 별 3개(비트): 1 승리 · 2 강한 적(도전 단계 3 이상 또는 어려움) · 4 지휘(내 손실이 처치의 절반 이하)
 RTS.CAMP_STARS = [[1, '승리', '미션 성공'], [2, '강한 적', '도전 단계 3 이상이나 어려움 난이도로 성공'], [4, '부대 지키기', '잃은 수가 처치한 수의 절반 이하로 성공']];
-RTS.campStars = (G, team) => { const C = G.camp; if (!C || !C.result || !C.result.win) return 0; const s = G.teams[team || 0].stats; return 1 | (C.level === 'hard' || (C.chal || 0) >= RTS.CHAL.star ? 2 : 0) | (s.kills > 0 && s.lost * 2 <= s.kills ? 4 : 0); };
+RTS.campStars = (G, team) => { const C = G.camp; if (!C || !C.result || !C.result.win) return 0; const s = G.teams[team || 0].stats; const D = String(C.id).startsWith('dy-'); return 1 | (D ? (/-n$/.test(C.id) ? 0 : 2) : C.level === 'hard' || (C.chal || 0) >= RTS.CHAL.star ? 2 : 0) | (s.kills > 0 && s.lost * 2 <= s.kills ? 4 : 0); };
 RTS.starN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
 RTS.campK = G => (RTS.CAMP_LEVELS[G.camp.level] || RTS.CAMP_LEVELS.normal).k * RTS.chalK(G.camp.chal) * (G.camp.duo ? 1.15 : 1); // 두 사람이면 스크립트 부대 1.15배
 
@@ -6255,6 +6256,162 @@ RTS.HANDICAPS = {
     s.groupOpen = g => g.tut ? true : g0(g); s.visible = g => g.tut ? false : v0(g); s.open = id => id === RTS.TUT_ID ? true : o0(id); s.tut = !!(p.done && p.done[RTS.TUT_ID]); return s; };
 })();
 
+// 오늘의 작전(2026-12-26): 날짜마다 하나씩 저절로 만들어지는 1인 미션. 저장된 미션 목록이 없고, 날짜(yyyy-mm-dd)만으로 늘 같은 미션이 나온다(모든 기기 동일).
+// id: 'dy-2026-12-26', 네 번 실패해 보통으로 낮춘 것은 'dy-2026-12-26-n'(내용은 같고 난이도만 다르다). RTS.campDef가 이 id를 알아보고 RTS.dailyDef로 만든다.
+// 틀 3가지: maze(새로 만든 미로에서 임무 둘 + 탈출) · base(기존 전장 + 임무 둘) · land(본진 없이 착륙 지점까지 간 뒤 기지 + 임무 하나). 여기에 진영·적·전장·「오늘의 조건」을 섞는다.
+// 겹침 막기: 틀·내 진영·난이도·전장은 주머니에서 하나씩 꺼내는 방식(bag)이라 한 바퀴 돌 때까지 고르게 나온다.
+(function () {
+  const C = () => RTS.camp, E = RTS.defs.entities, me = 0, FN = f => RTS.defs.factions[f].name;
+  const LEAD = { pioneers: '대장 한별', ironclad: '지휘관 벨카', swarm: '여왕 세라' }, AIDE = { pioneers: '기술병 미르', ironclad: '연산핵 오르도', swarm: '감응체 울림' };
+  // ── 난수 ──
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+  const rngOf = s => { let a = hash(s); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const shuffle = (L, R) => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dayNo = day => Math.round(Date.parse(day + 'T00:00:00Z') / 864e5);
+  const bag = (name, L, n) => shuffle(L, rngOf(name + Math.floor(n / L.length)))[n % L.length];
+
+  // ── 난이도: 보통~어려움 네 칸(적 부대 배율 1 · 1.12 · 1.24 · 1.35) ──
+  const LV = RTS.DAILY_LV = [{ name: '보통', level: 'normal', chal: 0 }, { name: '보통보다 조금 어려움', level: 'normal', chal: 1 }, { name: '어려움에 가까움', level: 'normal', chal: 2 }, { name: '어려움', level: 'hard', chal: 0 }];
+  RTS.DAILY = { ease: 4, keep: 120, medals: [[1, '첫 출동'], [3, '믿음직한 대원'], [7, '일주일 지휘관'], [15, '보름의 빛'], [30, '한 달의 전설'], [60, '꺼지지 않는 빛'], [100, '백 번의 새벽']] };
+
+  // ── 전장: [맵, 내 기지, 적 기지] ──
+  const FIELDS = [['cm_landing', 0, 1], ['cm_valley', 1, 0], ['cm_foundry', 0, 1], ['cm_frost', 0, 1], ['cm_marsh', 0, 1], ['cm_ruins', 0, 2], ['cm_core', 0, 2], ['a1_camp', 0, 1], ['c3_council', 0, 3], ['ti_3', 0, 1], ['c3_shadow', 0, 2], ['ti_5', 0, 1], ['cm_valley', 0, 1], ['cm_marsh', 1, 0], ['cm_landing', 1, 0]];
+  RTS.DAILY_FIELDS = FIELDS;
+
+  // ── 부대 ──
+  const SQUAD = { pioneers: ['p_rifle', 'p_gren', 'p_rifle', 'p_medic', 'p_rifle', 'p_tank', 'p_gren', 'p_rifle', 'p_medic', 'p_rifle', 'p_gren', 'p_rifle'],
+    ironclad: ['i_blade', 'i_striker', 'i_blade', 'i_mender', 'i_blade', 'i_colossus', 'i_striker', 'i_blade', 'i_mender', 'i_blade', 'i_striker', 'i_blade'],
+    swarm: ['s_claw', 's_spitter', 's_claw', 's_nurse', 's_claw', 's_brute', 's_spitter', 's_claw', 's_nurse', 's_claw', 's_spitter', 's_claw', 's_claw', 's_claw', 's_claw'] };
+  const squad = (G, n, x, y, rank) => { const ids = C().spawnAt(G, me, SQUAD[C().fac(G, me)].slice(0, C().fac(G, me) === 'swarm' ? Math.round(n * 1.25) : n), x, y); for (const i of ids) { const u = G.byId[i]; if (rank) { u.rank = rank; u.hp = RTS.stat(G, u, 'hp'); } } return ids; };
+  const guards = (G, x, y, tier, n) => { const t = C().npc(G); return C().spawnAt(G, t, C().army(C().fac(G, t), tier, C().n(G, n)), x, y); };
+  const boss = (G, x, y, goal, weak) => { const t = goal ? C().foe(G) : C().npc(G), id = C().spawnAt(G, t, C().army(C().fac(G, t), 'boss', 1), x, y, goal)[0], u = G.byId[id]; const k = RTS.campK(G); u.buffs.push({ id: 'dyboss', until: 1e9, mods: { hp: (.2 + .4 * k) * (weak || 1), damage: .5 + .3 * k } }); /* 혼자 다니는 우두머리: 부대 하나로 잡을 만하게(보통 체력 60%·어려움 74%) */ u.hp = RTS.stat(G, u, 'hp'); return id; };
+  const mine = G => G.ents.filter(e => e.team === me && !e.dead && E[e.def].kind === 'unit');
+  const nearN = (G, x, y, r) => mine(G).filter(e => !E[e.def].gather && (e.x - x) ** 2 + (e.y - y) ** 2 <= r * r).length;
+  const foeUnits = G => { const f = C().foe(G); return G.ents.filter(e => e.team === f && !e.dead && E[e.def].kind === 'unit' && !E[e.def].gather).length; };
+  const tierOf = n => (n < 4 ? 1 : n < 8 ? 2 : 3);
+  // 습격: 적 부대가 이미 많으면(18기 + 도전 단계) 쉰다. 느리게 해도 끝없이 쌓이지 않게
+  const raid = (G, n, from, base, say) => { if (foeUnits(G) >= 18 + (G.camp.chal || 0)) return; const f = C().foe(G), to = C().nearest(G, undefined, from); if (!to) return; const L = C().army(C().fac(G, f), tierOf(n), Math.min(12, C().n(G, base + Math.floor(n * .5)))); C().spawnAt(G, f, L, from.x, from.y, to); if (say) RTS.campSay(G, say, `적 부대 ${L.length}기가 다가옵니다!`); };
+
+  // ── 목표 ──
+  const F = G => G.camp.flags;
+  const pt = (G, k) => F(G).pts[k];
+  const mk = (G, k, r, label) => ({ x: pt(G, k)[0], y: pt(G, k)[1], r, label });
+  // 지점(k번째)에 닿기
+  const reach = (key, k, r, text, done) => ({ text, key, test: G => C().near(G, pt(G, k)[0], pt(G, k)[1], r), done });
+  const kill = (flag, text) => ({ text: G => `${text} (남은 ${C().alive(G, F(G)[flag])})`, brief: text, prog: G => { const L = F(G)[flag] || []; return [L.length - C().alive(G, L), Math.max(1, L.length)]; } });
+  const live = (flag, label) => G => (F(G)[flag] || []).map(i => G.byId[i]).filter(e => e && !e.dead).map(e => ({ x: e.x, y: e.y, r: 3.5, label }));
+  const hold = (key, k, need, text) => ({ text, key, need, acc: G => C().near(G, pt(G, k)[0], pt(G, k)[1], 6) && !C().foesNear(G, pt(G, k)[0], pt(G, k)[1], 6) });
+
+  // ── 걸어서 닿는 지점 고르기 ── (sx, sy)에서 걸음 수를 재고, 비율 [a, b]인 빈터를 n개 고른다. 적 본진·내 본진·이미 고른 곳과 떨어진다
+  const walkField = (G, sx, sy) => { const W = G.w, D = new Int32Array(W * G.h).fill(-1), s = RTS.nearestFree(G, sx, sy), Q = [Math.floor(s.y) * W + Math.floor(s.x)]; D[Q[0]] = 0; let mx = 0;
+    for (let h = 0; h < Q.length; h++) { const i = Q[h], x = i % W, y = (i / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * W + nx; if (nx < 0 || ny < 0 || nx >= W || ny >= G.h || D[j] >= 0 || !RTS.walkable(G, nx, ny)) continue; D[j] = D[i] + 1; mx = Math.max(mx, D[j]); Q.push(j); } }
+    return { D, mx }; };
+  const pickPts = (G, specs, from, avoid) => { const W = G.w, { D, mx } = walkField(G, from.x, from.y), cand = [], out = [];
+    for (let y = 5; y < G.h - 5; y += 3) for (let x = 5; x < W - 5; x += 3) { let ok = D[y * W + x] >= 0; for (let dy = -2; dy <= 2 && ok; dy++) for (let dx = -2; dx <= 2 && ok; dx++) { const t = RTS.tile(G, x + dx, y + dy); if (D[(y + dy) * W + x + dx] < 0 || t === 5 || t === 4) ok = false; } if (ok) cand.push([x, y, D[y * W + x] / mx]); }
+    for (const [a, b] of specs) { let L = []; for (let relax = 0; relax < 5 && !L.length; relax++) { const s = 1 - relax * .2; L = cand.filter(c => c[2] >= a - relax * .12 && c[2] <= b + relax * .12 && avoid.every(p => Math.hypot(p[0] - c[0], p[1] - c[1]) >= p[2] * s) && out.every(p => Math.hypot(p[0] - c[0], p[1] - c[1]) >= 18 * s)); }
+      const c = L.length ? L[Math.floor(RTS.rand(G) * L.length)] : cand[Math.floor(cand.length / 2)]; out.push([c[0], c[1]]); }
+    return out; };
+
+  // ── 미로 만들기 ── 방 cols×rows. 글자 그림 한 칸 = 4×4타일. 막힌 벽 몇 개를 더 터서 길이 둘 이상 생기게 한다
+  const maze = (R, cols, rows) => { const W = cols * 2 + 1, H = rows * 2 + 1, g = Array.from({ length: H }, () => Array(W).fill('#')), seen = new Set(['0,0']), st = [[0, 0]]; g[1][1] = '.';
+    const DIR = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (st.length) { const [x, y] = st[st.length - 1], L = DIR.filter(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < cols && y + dy < rows && !seen.has((x + dx) + ',' + (y + dy))); if (!L.length) { st.pop(); continue; }
+      const [dx, dy] = L[Math.floor(R() * L.length)]; g[y * 2 + 1 + dy][x * 2 + 1 + dx] = '.'; g[(y + dy) * 2 + 1][(x + dx) * 2 + 1] = '.'; seen.add((x + dx) + ',' + (y + dy)); st.push([x + dx, y + dy]); }
+    const wall = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (g[y][x] === '#' && (x + y) % 2 === 1) { const h = x % 2 === 0 && y % 2 === 1; if (h || (x % 2 === 1 && y % 2 === 0)) wall.push([x, y]); }
+    for (const [x, y] of shuffle(wall, R).slice(0, Math.round(cols * rows * .1))) g[y][x] = '.';
+    // 방마다 시작 방에서의 거리와 이어진 길 수
+    const D = { '0,0': 0 }, Q = [[0, 0]], room = []; for (let i = 0; i < Q.length; i++) { const [x, y] = Q[i]; let deg = 0; for (const [dx, dy] of DIR) if (g[y * 2 + 1 + dy][x * 2 + 1 + dx] === '.') { deg++; const k = (x + dx) + ',' + (y + dy); if (D[k] === undefined) { D[k] = D[x + ',' + y] + 1; Q.push([x + dx, y + dy]); } } room.push({ x: x * 8 + 6, y: y * 8 + 6, d: D[x + ',' + y], deg }); }
+    return { grid: g.map(r => r.join('')), w: W * 4, h: H * 4, room }; };
+
+  // ── 오늘의 조건 ──
+  const TWISTS = {
+    elite: { name: '정예의 날', text: '우리 부대가 모두 별을 달고 나온다. 대신 수가 적다.' },
+    boss: { name: '우두머리 출현', text: '시간이 지나면 거대한 우두머리가 직접 쳐들어온다.' },
+    poor: { name: '빠듯한 보급', text: '시작 자원이 절반뿐이다. 아껴 써라.', base: true },
+    rich: { name: '풍년 광맥', text: '광석이 넉넉하다. 하지만 적의 습격도 더 잦다.', base: true },
+    rush: { name: '서둘러라', text: '제한 시간이 있다. 꾸물거리면 실패한다.' },
+    calm: { name: '맑은 날', text: '특별한 조건이 없다. 실력으로 겨루자.' },
+  };
+  RTS.DAILY_TWISTS = TWISTS;
+
+  // ── 임무 조각 ── base(기지 전장)용: { name, brief, need: 필요한 지점 [거리 비율], setup, stage(i) }. i = 그 조각의 첫 지점 번호
+  const PART = {
+    rescue: { first: true, name: '구조', brief: '적에게 붙잡힌 아군 부대를 찾아 구한다', pts: [[.3, .55]], setup(G, i) { guards(G, ...pt(G, i), 1, 4); }, stage: (i, a) => ({ say: [[a, '구조 신호가 잡혀요! 붙잡힌 동료들이 있어요.']], marks: G => F(G)['r' + i] ? [] : [mk(G, i, 4, '구조 신호')], goals: [reach('r' + i, i, 4, '붙잡힌 부대 구하기', G => { squad(G, 7, ...pt(G, i), 1); RTS.campSay(G, a, '모두 구했어요! 이제 함께 싸워요.'); })] }) },
+    mine: { first: true, name: '채굴', brief: '적보다 먼저 광석을 모은다', pts: [], setup() {}, stage: (i, a, S) => ({ say: [[a, '광석부터 모아야 해요. 일꾼을 늘려요!']], goals: [{ text: '광석 1200 캐기', prog: G => [Math.floor(G.teams[me].stats.ore), 1200] }] }) },
+    hold: { first: true, name: '거점', brief: '중요한 거점을 1분 동안 지킨다', pts: [[.35, .6]], setup(G, i) { guards(G, ...pt(G, i), 1, 4); }, stage: (i, a) => ({ say: [[a, '저 언덕을 차지해요. 둘레에 적이 없어야 시간이 가요.']], marks: G => [mk(G, i, 6, '거점')], goals: [hold('h' + i, i, 60, '거점 60초 지키기')] }) },
+    raze: { name: '전초기지', brief: '적 전초기지의 건물을 모두 부순다', pts: [[.45, .7], [.55, .85]], setup(G, i) { const n = C().npc(G), f = C().fac(G, n); F(G).out = []; [0, 1].forEach(k => { const [x, y] = pt(G, i + k); ['defense', k ? 'lab' : 'barracks'].forEach((r, j) => { const e = C().building(G, n, C().rid(f, r), x + j * 4 - 2, y); if (e) F(G).out.push(e.id); }); guards(G, x, y + 3, 2, 4); }); }, stage: (i, a) => ({ say: [[a, '적 전초기지 두 곳을 찾았어요. 하나씩 무너뜨려요!']], marks: live('out', '전초기지'), goals: [kill('out', '전초기지 건물 모두 부수기')] }) },
+    hunt: { name: '우두머리', brief: '적 우두머리를 찾아 쓰러뜨린다', pts: [[.6, .9]], setup(G, i) { const [x, y] = pt(G, i); F(G).boss = [boss(G, x, y)]; guards(G, x, y + 3, 1, 2); }, stage: (i, a) => ({ say: [[a, '저게 우두머리예요! 부대를 넉넉히 모아서 가요.']], marks: live('boss', '우두머리'), goals: [kill('boss', '우두머리 쓰러뜨리기')] }) },
+    siege: { name: '버티기', brief: '몰려오는 적을 3분 30초 동안 막아 낸다', pts: [], setup() {}, stage: (i, a) => ({ siege: true, enter(G) { F(G).siege = 1; }, say: [[a, '적이 총공격을 시작해요! 기지를 지켜요!']], goals: [{ text: '3분 30초 버티기', prog: G => [Math.floor(RTS.campStageSec(G)), 210] }], fail: G => C().hq(G, me) ? '' : '본진이 무너졌습니다' }) },
+    war: { name: '섬멸', brief: '적 본진을 모두 무너뜨린다', pts: [], war: true, setup(G) { const h = C().hq(G, C().foe(G)), n = C().npc(G), d = C().rid(C().fac(G, n), 'defense'), sx = h.x < G.w / 2 ? 1 : -1, sy = h.y < G.h / 2 ? 1 : -1; C().building(G, n, d, h.x + 3 * sx, h.y + 8 * sy); guards(G, h.x + 7 * sx, h.y + 7 * sy, 2, 4); }, stage: (i, a) => ({ enter: G => C().unhold(G), say: [[a, '이제 적 본진이에요. 힘을 모아 끝내요!']], marks: G => { const h = C().hq(G, C().foe(G)); return h ? [{ x: h.x, y: h.y, r: 5, label: '적 본진' }] : []; }, goals: [{ text: G => `적 본진 무너뜨리기 (남은 ${C().left(G, C().foe(G), 'hq')})`, brief: '적 본진 무너뜨리기', prog: G => [C().left(G, C().foe(G), 'hq') ? 0 : 1, 1] }] }) },
+  };
+  // 미로용 조각. 지점은 막다른 방
+  const MPART = {
+    keys: { name: '열쇠', brief: '흩어진 빛의 열쇠 세 개를 모은다', n: 3, setup(G, i) { for (let k = 0; k < 3; k++) guards(G, ...pt(G, i + k), 1, 3); }, stage: (i, a) => ({ say: [[a, '출구가 잠겼어요. 빛의 열쇠 세 개를 찾아야 해요!']], marks: G => [0, 1, 2].filter(k => !F(G)['k' + k]).map(k => mk(G, i + k, 3, '열쇠')), goals: [0, 1, 2].map(k => reach('k' + k, i + k, 3, `빛의 열쇠 ${k + 1} 찾기`, G => RTS.campSay(G, a, '열쇠를 찾았어요!'))) }) },
+    rescue: { name: '구조', brief: '미로에 갇힌 동료들을 찾아 함께 나간다', n: 1, setup(G, i) { guards(G, ...pt(G, i), 2, 4); }, stage: (i, a) => ({ say: [[a, '동료들 목소리가 들려요. 막다른 길 쪽이에요!']], marks: G => F(G).mr ? [] : [mk(G, i, 3, '갇힌 동료')], goals: [reach('mr', i, 3, '갇힌 동료 구하기', G => { squad(G, 6, ...pt(G, i), 1); RTS.campSay(G, a, '동료들이 함께 가요!'); })] }) },
+    seals: { name: '봉인석', brief: '출구를 막은 봉인석을 부순다', n: 2, setup(G, i) { F(G).seals = [0, 1].map(k => { const [x, y] = pt(G, i + k), e = C().building(G, C().npc(G), 'n_seal', x, y); guards(G, x, y, 1, 3); return e && e.id; }).filter(Boolean); }, stage: (i, a) => ({ say: [[a, '빛나는 봉인석이 문을 막고 있어요. 둘 다 부숴요!']], marks: live('seals', '봉인석'), goals: [kill('seals', '봉인석 부수기')] }) },
+    beast: { name: '문지기', brief: '미로의 문지기 우두머리를 쓰러뜨린다', n: 1, setup(G, i) { F(G).boss = [boss(G, ...pt(G, i), null, .7)]; }, stage: (i, a) => ({ say: [[a, '커다란 발소리… 문지기예요! 다친 병사를 치료하고 가요.']], marks: live('boss', '문지기'), goals: [kill('boss', '문지기 쓰러뜨리기')] }) },
+  };
+  RTS.DAILY_PARTS = { base: PART, maze: MPART };
+
+  // 시작 부대 수: 정예의 날은 적게(별 2개), 아니면 넉넉히
+  const cache = {};
+  RTS.dailyId = (day, eased) => 'dy-' + day + (eased ? '-n' : '');
+  RTS.dailyDay = id => String(id).slice(3, 13);
+  RTS.dailyDef = function (id) { if (cache[id]) return cache[id]; const m = /^dy-(\d{4}-\d\d-\d\d)(-n)?$/.exec(id); if (!m || !isFinite(dayNo(m[1]))) return null;
+    const day = m[1], n = dayNo(day), R = rngOf('daily' + day), one = L => L[Math.floor(R() * L.length)], ks = Object.keys(cache); if (ks.length > 40) for (const k of ks) delete cache[k];
+    const kind = bag('kind', ['maze', 'base', 'land', 'base', 'maze', 'base'], n), fac = bag('fac', ['pioneers', 'ironclad', 'swarm'], n), foe = one(['pioneers', 'ironclad', 'swarm'].filter(f => f !== fac)), li = bag('lv', [0, 1, 2, 3], n), lv = m[2] ? LV[0] : LV[li];
+    const twist = one(Object.keys(TWISTS).filter(k => kind === 'base' || (kind === 'land' ? k !== 'poor' : !TWISTS[k].base))), T = TWISTS[twist], a = AIDE[fac], L = LEAD[fac], el = twist === 'elite';
+    const M = { id, daily: day, seed: 1 + hash('seed' + day) % 99991, players: 1, tribe: false, faction: fac, learn: 'before', levels: [lv.level], chal: lv.chal, lvName: lv.name, hardName: LV[li].name, eased: !!m[2], canEase: li > 0, kind, twist, music: undefined };
+    let parts, stages, setup, limit = 0, field; const foeName = foe === 'pioneers' ? '길 잃은 개척단' : foe === 'ironclad' ? '홀린 철갑회' : '홀린 포자군락';
+    if (kind === 'maze') {
+      const mz = maze(R, 10 + Math.floor(R() * 2), 6 + Math.floor(R() * 2)), theme = one(['void', 'frost', 'dusk', 'ochre', 'moss']), rooms = mz.room.slice().sort((p, q) => q.d - p.d), exit = rooms[0], P = shuffle(Object.keys(MPART), R).slice(0, 2).sort((p, q) => (p === 'beast') - (q === 'beast')); // 문지기는 늘 마지막에
+      parts = P.map(k => MPART[k]); const need = parts.reduce((s, p) => s + p.n, 0), far = mz.room.filter(r => r !== exit && r.d >= 4), ends = shuffle(far.filter(r => r.deg === 1), R).concat(shuffle(far.filter(r => r.deg > 1), R)), pts = [];
+      for (const r of ends) if (pts.length < need && pts.every(p => Math.hypot(p.x - r.x, p.y - r.y) > 9)) pts.push(r); for (const r of ends) if (pts.length < need && !pts.includes(r)) pts.push(r);
+      const map = 'dy_' + day; RTS.defs.maps[map] = { id: map, name: '오늘의 미로', gen: 'free', camp: true, daily: true, w: mz.w, h: mz.h, theme, cell: 4, bases: [], beach: false, desc: '오늘의 작전 · 날마다 바뀌는 미로', grid: mz.grid };
+      M.map = map; field = '날마다 바뀌는 미로'; limit = twist === 'rush' ? 10 * 60 : 0; const ex = [exit.x, exit.y], others = mz.room.filter(r => r.d >= 3 && r !== exit && !pts.includes(r));
+      const patrol = shuffle(others, R).slice(0, 5).map(r => [r.x, r.y]);
+      M.teams = [{ role: 'me', faction: fac, base: null, noBase: true, name: FN(fac) }, { role: 'foe', faction: foe, base: null, noBase: true, name: foeName }, { role: 'npc', faction: foe, name: '미로의 수호자' }];
+      setup = G => { F(G).pts = pts.map(p => [p.x, p.y]).concat([ex]); squad(G, el ? 10 : 13, 7, 7, el ? 2 : 1); let i = 0; for (const p of parts) { p.setup(G, i); i += p.n; } patrol.forEach(([x, y], k) => guards(G, x, y, 1, 2)); guards(G, ...ex, 2, 3); };
+      let i = 0; stages = parts.map(p => { const s = p.stage(i, a); i += p.n; return s; }); const xi = need;
+      stages.push({ say: [[a, '출구가 열렸어요! 모두 함께 나가요!'], [L, '한 명도 두고 가지 마라. 셋 이상 함께 나간다.']], marks: G => [mk(G, xi, 4, '출구')], goals: [{ text: '부대 3기 이상과 출구로 탈출', key: 'out', test: G => nearN(G, ...ex, 5) >= 3 }] });
+      stages.forEach(s => { const f0 = s.fail; s.fail = G => mine(G).filter(e => !E[e.def].gather).length < 3 ? '함께 나갈 부대가 모자랍니다(3기 미만)' : f0 ? f0(G) : ''; });
+      M.events = [{ every: 85, from: 120, run: (G, k) => { if (foeUnits(G) < 12) raid(G, k, { x: 7, y: 7 }, 3, k === 1 ? a : ''); } }];
+      if (twist === 'boss') M.events.push({ at: 300, run: G => { boss(G, 7, 7, C().nearest(G, undefined, { x: 7, y: 7 })); RTS.campSay(G, a, '뒤에서 우두머리가 쫓아와요! 서둘러요!'); } });
+    } else {
+      const [map, b0, b1] = bag('field', FIELDS, n), spec = RTS.defs.maps[map], hb = spec.bases[b0], fb = spec.bases[b1]; M.map = map; field = spec.name.replace(/^.*· /, ''); limit = twist === 'rush' ? 20 * 60 : 0;
+      const lasts = ['raze', 'hunt', 'siege', 'war'], P = kind === 'land' ? [one(lasts)] : shuffle(Object.keys(PART).filter(k => PART[k].first), R).slice(0, 1).concat(one(lasts)); parts = P.map(k => PART[k]); const war = parts.some(p => p.war);
+      M.teams = [{ role: 'me', faction: fac, base: b0, noBase: kind === 'land', name: FN(fac) }, { role: 'foe', faction: foe, base: b1, name: foeName, aiState: { hold: true, noTribe: true, noDip: true } }, { role: 'npc', faction: foe, name: '적 수비대' }];
+      const off = kind === 'land' ? 1 : 0, specs = parts.flatMap(p => p.pts);
+      setup = G => { const P0 = pickPts(G, specs, hb, [[hb.x, hb.y, 20], [fb.x, fb.y, war ? 22 : 18]]); F(G).pts = P0;
+        if (kind === 'land') { const s = pickPts(G, [[.22, .4]], hb, [[fb.x, fb.y, 34]].concat(P0.map(p => [p[0], p[1], 12])))[0]; squad(G, el ? 6 : 8, s[0], s[1], el ? 2 : 0); F(G).land = [hb.x, hb.y]; F(G).lg = guards(G, s[0] + (hb.x - s[0]) * .5, s[1] + (hb.y - s[1]) * .5, 1, 2); }
+        else { squad(G, el ? 4 : 5, hb.x + (fb.x > hb.x ? 8 : -8), hb.y + (fb.y > hb.y ? 4 : -4), el ? 2 : 0); const r = G.teams[me].res; if (twist === 'poor') { r.ore = Math.round(r.ore / 2); r.gas = Math.round(r.gas / 2); } if (twist === 'rich') { r.ore += 700; r.gas += 200; } }
+        let i = 0; for (const p of parts) { p.setup(G, i); i += p.pts.length; } };
+      let i = 0; stages = parts.map(p => { const s = p.stage(i, a); i += p.pts.length; return s; });
+      const sg = stages.findIndex(s => s.siege); if (sg >= 0) stages.splice(sg, 0, { say: [[a, '곧 총공격이 와요. 먼저 병력을 모아요!']], goals: [{ text: '싸울 부대 14기 갖추기', prog: G => [mine(G).filter(e => !E[e.def].gather).length, 14] }] });
+      if (off) stages.unshift({ say: [[L, '착륙선이 멀리 떨어졌다. 착륙 지점까지 걸어가자.'], [a, '금색 원까지 가면 본대가 내려와요!']], marks: G => F(G).landed ? [] : [{ x: hb.x, y: hb.y, r: 5, label: '착륙 지점' }], goals: [{ text: '착륙 지점까지 이동', key: 'landed', test: G => C().near(G, hb.x, hb.y, 6), done: G => { C().base(G, me, hb.x, hb.y, 5); G.teams[me].res.ore += twist === 'rich' ? 900 : 350; RTS.campSay(G, a, '본대가 내려왔어요! 이제 기지를 세워요.'); } }] });
+      const every = twist === 'rich' ? 85 : 115, from = { x: fb.x, y: fb.y }, sf = stages.findIndex(s => s.siege);
+      M.events = [{ every, from: kind === 'land' ? 240 : 170, when: G => !!C().hq(G, me) && !F(G).siege, run: (G, k) => raid(G, k, from, 3, a) }];
+      if (sf >= 0) M.events.push({ every: 34, from: 8, stage: sf, run: (G, k) => raid(G, k + 2, from, 4, k % 3 === 1 ? a : '') });
+      if (twist === 'boss') M.events.push({ at: 420, run: G => { const to = C().nearest(G, undefined, from); if (to) { boss(G, from.x, from.y, to); RTS.campSay(G, a, '땅이 울려요! 적 우두머리가 직접 오고 있어요!'); } } });
+    }
+    if (limit) { stages.forEach(s => { const f0 = s.fail; s.fail = G => G.tick / RTS.HZ > limit ? `제한 시간 ${limit / 60}분이 지났습니다` : f0 ? f0(G) : ''; }); M.events.push({ at: limit - 120, run: G => RTS.campSay(G, a, '2분 남았어요! 서둘러요!') }); }
+    const names = parts.map(p => p.name); if (kind === 'maze') names.push('탈출'); if (kind === 'land') names.unshift('착륙');
+    M.mix = names.join(' + '); M.title = `${+day.slice(5, 7)}월 ${+day.slice(8)}일 · ${M.mix}`; M.field = field; M.twistName = T.name; M.limit = limit;
+    M.brief = [`${L}의 오늘 명령. 전장은 「${field}」, 우리는 ${FN(fac)}, 상대는 ${foeName}이다.`, `임무: ${(kind === 'land' ? ['착륙 지점까지 걸어가 기지를 세운다'] : []).concat(parts.map(p => p.brief), kind === 'maze' ? ['출구로 탈출한다'] : []).join(' → ')}.`, `오늘의 조건 「${T.name}」: ${T.text}${limit ? ` 제한 시간은 ${limit / 60}분.` : ''}`];
+    M.setup = setup; M.stages = stages; M.win = [[L, '훌륭하다. 오늘의 작전을 해냈다!'], [a, '내일은 또 다른 작전이 기다려요.']]; M.group = 'daily';
+    return cache[id] = M; };
+
+  // ── 기록 ── p.daily = { 날짜: { f: 실패 수, w: 1(성공), st: 별 비트, best: 틱 } } 최근 120일. 누적 성공은 p.dailyN(지운 날도 남는다)
+  const rec = (p, day) => { const D = p.daily = p.daily || {}, r = D[day] = D[day] || { f: 0 }, ks = Object.keys(D).sort(); while (ks.length > RTS.DAILY.keep) delete D[ks.shift()]; return r; };
+  // 네 번 이상 졌고 아직 못 깼으면 보통으로 낮춘다. 원래 보통인 날은 그대로
+  RTS.dailyToday = (p, day) => { const r = p.daily && p.daily[day], M = RTS.dailyDef(RTS.dailyId(day)); return M.canEase && r && r.f >= RTS.DAILY.ease && !(r.w && !r.e) ? RTS.dailyId(day, true) : RTS.dailyId(day); };
+  RTS.dailyRecord = (p, id, win, ticks, stars) => { const day = RTS.dailyDay(id), r = rec(p, day), first = win && !r.w; if (!win) { if (!r.w) r.f++; return { first: false, r }; }
+    if (first) { p.dailyN = (p.dailyN || 0) + 1; if (/-n$/.test(id)) r.e = 1; } r.w = 1; r.st = (r.st || 0) | (stars || 0); r.best = r.best ? Math.min(r.best, ticks) : ticks; return { first, r }; };
+  // 누적·연속 성공(오늘 아직이면 어제까지)
+  RTS.dailyStat = (p, day) => { const D = p.daily || {}, prev = d => new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10); let d = D[day] && D[day].w ? day : prev(day), s = 0; while (D[d] && D[d].w) { s++; d = prev(d); }
+    const n = p.dailyN || 0, L = RTS.DAILY.medals; return { n, streak: s, medal: L.filter(m => n >= m[0]).pop() || null, next: L.find(m => n < m[0]) || null }; };
+})();
+
 // learn.js — 캠페인 학습 미션 문제 은행. 수학(자동 생성)·국어·통합교과(문항 목록). DOM 없음, 게임 계산과 무관.
 // RTS.learnQuestion(과목, 수준, rnd, 단계) → { subject, name, q, passage?, choices: [4개], ans(정답 번호), why }
 //   과목: 'math' | 'ko' | 'life' | 'any'(셋 중 무작위). 수준: 0 = 7세(취학 전), 1 = 1~2학년, 2 = 3~4학년, 3 = 5~6학년. rnd: 0~1 난수 함수(기본 Math.random)
@@ -6409,7 +6566,7 @@ RTS.LEARN_STEP = {
   names: [[-.5, '쉽게'], [-.15, '조금 쉽게'], [.2, '기본'], [.55, '조금 어렵게'], [9, '어렵게']],
 };
 // 캠페인 미션 M과 난이도(easy·normal·hard)의 학습 단계. 진행 순서: 1인 5장 → 2인 5장 → 히든 미션 → 히든 캠페인 3장
-RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0;
+RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0; if (M.daily) return M.eased ? .1 : .2 + .1 * (level === 'hard' ? 3 : M.chal || 0); // 오늘의 작전: 난이도만큼
   const g = RTS.campGroup(M.group), order = ['solo', 'duo', 'hidden', 'deep'], base = { solo: 0, duo: 5, hidden: 10, deep: 11 }, last = 13;
   const pos = g ? (base[g.kind] || 0) + Math.max(0, RTS.campIndex(M.id)) : 0, k = order.includes(g && g.kind) ? pos / last : g && g.s3 ? .7 + .06 * Math.max(0, RTS.campIndex(M.id)) : 0; // 시즌 3은 시즌 1 2인 캠페인 즈음부터
   return Math.max(-1, Math.min(1, S.start + S.span * k + (S.levels[level] || 0))); };
@@ -11234,7 +11391,7 @@ RTS.mount = function (root, opts = {}) {
   function updateSpeed() { $('k-speed').textContent = app.speed === 1 ? '1배속' : app.speed + '배속'; $('k-mute').textContent = muted ? '소리 켬' : '소리 끔'; $('k-paused').hidden = !app.paused; }
   $('k-setbtn').onclick = toggleSettings; $('k-setopen').onclick = toggleSettings; $('k-exbtn').onclick = toggleExchange; $('k-dipbtn').onclick = toggleDip; $('k-pause').onclick = () => togglePause(); $('k-speed').onclick = () => { if (app.net) { notice('둘이 대전은 1배속으로만 진행합니다'); return; } app.speed = app.speed === 1 ? 1.5 : app.speed === 1.5 ? 2 : 1; updateSpeed(); };
   $('k-mute').onclick = () => { unlock(); muted = !muted; store.set('mute', muted ? '1' : '0'); updateSpeed(); applyMusic(); };
-  $('k-menu').onclick = () => app.toMenu(); $('k-tomenu').onclick = () => { if (app.outShown && app.G && !app.G.over) { $('k-end').hidden = true; return; } if (app.net && app.G && app.G.camp && app.G.over) { netToLobby(); return; } app.toMenu(); }; /* 전멸 후 관전 계속 */ $('k-again').onclick = () => { unlock(); if (app.G && app.G.camp) campOpen(app.G.camp.id); else gameGate(() => app.start()); }; $('k-next').onclick = () => { unlock(); const id = app.G.camp.id, n = RTS.campNext(id); if (!n) return;
+  $('k-menu').onclick = () => app.toMenu(); $('k-tomenu').onclick = () => { if (app.outShown && app.G && !app.G.over) { $('k-end').hidden = true; return; } if (app.net && app.G && app.G.camp && app.G.over) { netToLobby(); return; } app.toMenu(); }; /* 전멸 후 관전 계속 */ $('k-again').onclick = () => { unlock(); if (app.G && app.G.camp) { const id = app.G.camp.id, M = RTS.campDef(id); campOpen(M && M.daily ? RTS.dailyToday(campLoad(), M.daily) : id); } else gameGate(() => app.start()); }; $('k-next').onclick = () => { unlock(); const id = app.G.camp.id, n = RTS.campNext(id); if (!n) return;
     if (app.learnAfter === id && RTS.campLearnPending(campLoad(), id)) { learnOpen({ title: RTS.campDef(id).title + ' · 다음 미션 열기', step: learnStepOf(id, campLoad().level), passText: '통과! 다음 미션으로', onPass: () => { campSave(RTS.campLearnDone(campLoad(), id)); app.learnAfter = null; campOpen(n.id); } }); return; }
     campOpen(n.id); }; $('k-campopen').onclick = () => { unlock(); app.campSeason = 's1'; campOpen(); }; $('k-homeback').onclick = () => app.home(); $('k-play').onclick = () => { unlock(); gameGate(() => { store.del('save'); app.start(); }); };
   $('k-netopen').onclick = () => { unlock(); gameGate(() => netOpen()); };
@@ -11603,7 +11760,7 @@ RTS.mount = function (root, opts = {}) {
   const LQ = { G: null };
   const lqOn = () => app.settings.loadQuiz !== false && !app.demo && !(app.G && app.G.camp && app.G.camp.id === RTS.TUT_ID); // 튜토리얼은 조작 배우기에 집중(로딩 학습 없음)
   const lqHist = () => { try { return JSON.parse(store.get('loadHist') || '{}') || {}; } catch (e) { return {}; } };
-  const lqKey = G => G.mapId + '|' + (app.settings.lowSpec ? 1 : 0);
+  const lqKey = G => (/^dy_/.test(G.mapId) ? 'dy_maze' : G.mapId) + '|' + (app.settings.lowSpec ? 1 : 0);
   function lqEstimate(G) { const h = lqHist()[lqKey(G)]; if (h) return h; const B = RTS.LOADQ.base; return Math.round((app.settings.lowSpec ? B.low : B.normal) * G.w * G.h / 6400); }
   function lqRecord(G, ms) { const H = lqHist(), k = lqKey(G); H[k] = H[k] ? Math.round(H[k] * .5 + ms * .5) : Math.round(ms); store.set('loadHist', JSON.stringify(H)); }
   // 둘이 하기에서 문제 창을 띄우는 때(2026-12 고침): 상대가 '화면 준비 중'을 알렸거나 입력을 LQ_PEER_MS 넘게 기다릴 때만. 짧게 자주 끊기는 저사양 기기에서 창이 계속 뜨던 것을 줄이려고 기다림 기준을 6초로, 창이 닫힌 뒤에는 LQ_COOL ms 동안 다시 띄우지 않는다
@@ -11723,7 +11880,7 @@ RTS.mount = function (root, opts = {}) {
       <div class="h-wrap">
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${esc(tt.ko)} · ${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
-        <div class="h-seasons">${seasonCard(S.seasons[0])}${bkShown(st) ? `<button class="h-season h-sp h-dg h-bk" id="h-bk"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「광맥 깨기」</b><span class="h-sb">시즌 1과 2 사이. 빛 공을 튕겨 벽을 깨면 숨은 옛 벽화가 빛으로 드러난다. 모양이 변하는 빛 판으로 공을 받아 잿빛 굴착기를 멈춰라!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${bkShown(st) ? `<button class="h-season h-sp h-dg h-bk" id="h-bk"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「광맥 깨기」</b><span class="h-sb">시즌 1과 2 사이. 빛 공을 튕겨 벽을 깨면 숨은 옛 벽화가 빛으로 드러난다. 모양이 변하는 빛 판으로 공을 받아 잿빛 굴착기를 멈춰라!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
         ${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${reqSeen ? ' (요청 ' + reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
@@ -11734,6 +11891,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
     el.querySelector('#h-free').onclick = () => { unlock(); app.startView = 'free'; renderMenu(); };
     fitTitle(el.querySelector('.h-logo h1'));
+    const dyb = el.querySelector('#h-daily'); if (dyb) dyb.onclick = () => { unlock(); campOpen(RTS.dailyToday(campLoad(), dayKey(Date.now()))); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     const bkb = el.querySelector('#h-bk'); if (bkb) bkb.onclick = () => { unlock(); bkOpen(); };
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
@@ -12168,21 +12326,34 @@ RTS.mount = function (root, opts = {}) {
   const chalNow = p => app.settings.chal === false ? 0 : RTS.chalOf(p), starOf = r => r && !r.sp ? (r.st || 0) | 1 | (r.hard ? 2 : 0) : 0, starHtml = b => `<span class="c-star">${RTS.CAMP_STARS.map(s => b & s[0] ? '★' : '<s>☆</s>').join('')}</span>`, chalTxt = c => (c > 0 ? '+' : '') + c;
   const starSum = p => { let n = 0, m = 0; for (const M of RTS.campAll()) if (!M.tut && p.done[M.id]) { n += RTS.starN(starOf(p.done[M.id])); m += 3; } return [n, m]; };
   const chalInfo = c => `적 부대 ${c ? `${c > 0 ? '+' : ''}${Math.round(c * RTS.CHAL.k * 100)}%` : '기본'} · 적 AI 성능 ${c ? `${c > 0 ? '+' : ''}${Math.round(c * RTS.CHAL.boost * 100)}%` : '기본'}`;
+  // 오늘의 작전(2026-12-26, src/data/daily.js): 날마다 하나. 네 번 지면 보통으로. 도전 단계와는 따로 센다
+  const DAILY_STARS = [[1, '승리', '작전 성공'], [2, '정면 돌파', '난이도를 낮추지 않고 성공'], [4, '부대 지키기', '잃은 수가 처치한 수의 절반 이하로 성공']], dailyShown = st => st.soloDone > 0 || devOn();
+  const dailyInfo = (M, p) => { const r = (p.daily && p.daily[M.daily]) || { f: 0 }, left = RTS.DAILY.ease - r.f; return `<p class="k-sub"><b>${esc(M.lvName)}</b>${M.eased ? ` <small>(원래 ${esc(M.hardName)} — ${RTS.DAILY.ease}번 도전해서 낮췄어요)</small>` : ''}</p><p class="k-sub k-small">${r.w ? '오늘 작전은 이미 성공했어요. 별을 더 모으려면 다시 할 수 있어요.' : r.f ? `오늘 ${r.f}번 도전했어요.${M.canEase && !M.eased ? ` ${left}번 더 지면 보통으로 낮아져요.` : ''}` : '첫 도전! 지도와 조건은 오늘 하루 똑같아요. 지면 작전을 바꿔서 다시 해 보세요.'}</p>
+        <h2>별 ${starHtml(r.st || 0)}</h2><ul class="c-goals">${DAILY_STARS.map(s => `<li>${(r.st || 0) & s[0] ? '★' : '☆'} <b>${s[1]}</b> · ${s[2]}</li>`).join('')}</ul>`; };
+  const dailyMedal = s => `성공 ${s.n}일${s.streak > 1 ? ` · 🔥 ${s.streak}일 연속` : ''}${s.medal ? ` · 🎖 ${s.medal[1]}` : ''}${s.next ? ` · 다음 훈장까지 ${s.next[0] - s.n}일` : ''}`;
+  function dailyCard() { const p = campLoad(), day = dayKey(Date.now()), M = RTS.campDef(RTS.dailyToday(p, day)), r = (p.daily && p.daily[day]) || { f: 0 };
+    return `<button class="h-season h-daily" id="h-daily"><span class="h-sno">오늘의 작전 · ${esc(M.title.split(' · ')[0])}</span><b>${esc(M.mix)}</b><span class="h-sb">${esc(M.field)} · ${esc(RTS.defs.factions[M.faction].name)} · ${esc(M.lvName)} · 「${esc(M.twistName)}」<br>${esc(dailyMedal(RTS.dailyStat(p, day)))}</span><span class="h-sgo">${r.w ? `${starHtml(r.st || 1)} 오늘 성공! 내일 새 작전` : r.f ? `${r.f}번 도전 · 다시 출격 ▸` : '출격 준비 ▸'}</span></button>`; }
+  function dailyFinish(G, M, win, m, s) { const p = campLoad(), d0 = RTS.dailyStat(p, M.daily).medal, got = RTS.campStars(G, 0), s0 = ((p.daily || {})[M.daily] || {}).st || 0, x = RTS.dailyRecord(p, M.id, win, G.tick, got); campSave(p); const D = RTS.dailyStat(p, M.daily), T = G.teams[0].stats, rows = [];
+    if (win) { rows.push(`${starHtml(got)} ${DAILY_STARS.map(z => `${got & z[0] ? '★' : '☆'} ${z[1]}`).join(' · ')}${got & ~s0 ? ` — <b>새 별 ${RTS.starN(got & ~s0)}개!</b>` : ''}<br><small>처치 ${T.kills} · 손실 ${T.lost}</small>`, esc(dailyMedal(D))); if (x.first && D.medal && (!d0 || d0[0] !== D.medal[0])) rows.unshift(`<b>🎖 새 훈장 「${esc(D.medal[1])}」</b>`); rows.push('내일은 새로운 작전이 열려요.'); }
+    else { const f = x.r.f, eased = !x.r.w && M.canEase && f >= RTS.DAILY.ease; rows.push(x.r.w ? '오늘 작전은 이미 성공했어요. 별은 그대로예요.' : !M.canEase || M.eased ? `오늘 ${f}번 도전. 난이도는 보통이에요. 작전을 바꿔 다시 해 봐요!` : eased ? `<b>${f}번 도전했어요. 이제 난이도가 보통으로 낮아져요.</b>` : `오늘 ${f}번 도전. ${RTS.DAILY.ease - f}번 더 지면 보통으로 낮아져요.`); }
+    $('k-endt').textContent = win ? '작전 성공' : '작전 실패'; $('k-ends').textContent = `오늘의 작전 · ${m}분 ${s}초 · ${M.lvName}${!win && G.camp.result && G.camp.result.why ? ' · ' + G.camp.result.why : ''}`; $('k-stats').innerHTML = `<tbody>${rows.map(z => `<tr><td>${z}</td></tr>`).join('')}</tbody>`;
+    $('k-next').hidden = true; app.learnAfter = null; $('k-again').hidden = false; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = '메뉴로';
+    const t0 = performance.now(), show = () => { if (app.G !== G) return; if (app.storyT && performance.now() - t0 < 25000) { setTimeout(show, 500); return; } $('k-end').hidden = false; }; setTimeout(show, 1500); }
   function renderCamp(brief) { const el = $('k-campp'), p = campLoad(), st = RTS.campStatus(p), d = RTS.defs;
-    if (brief) { const M = RTS.campDef(brief), g = RTS.campGroup(M.group), lv = campLv(M, p.level), L = RTS.campLevels(M), open = st.open(brief), two = M.players === 2;
+    if (brief) { const M = RTS.campDef(brief), g = RTS.campGroup(M.group), lv = campLv(M, p.level), L = RTS.campLevels(M), open = M.daily ? true : st.open(brief), two = M.players === 2;
       const gate = learnOn() && open && RTS.learnGate(M) === 'before' && !app.learnPass[brief], pend = RTS.campLearnPending(p, brief) && learnOn(); // 출발 전 학습 관문 / 성공 뒤 남은 관문
-      el.innerHTML = `<h1>${esc(M.title)}</h1><p class="k-sub">${esc(g.name)}</p><div class="c-brief">${M.brief.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+      el.innerHTML = `<h1${M.daily ? ' style="font-size:clamp(26px,5vw,38px)"' : ''}>${esc(M.title)}</h1><p class="k-sub">${esc(g.name)}</p><div class="c-brief">${M.brief.map(x => `<p>${esc(x)}</p>`).join('')}</div>
         ${pend ? `<div class="c-learn"><b>학습 미션이 남았습니다</b><p>이 미션은 성공했어요. 학습 미션을 통과하면 다음 미션이 열립니다.</p><button class="k-primary" id="c-learn2">학습 미션 풀기</button></div>` : ''}
         <h2>목표</h2>${gate ? `<div class="c-learn"><b>학습 미션을 통과하면 목표가 보이고 출발할 수 있어요</b><p>수학·국어·통합교과 중 한 문제 (${esc(learnTag(brief, lv))})</p><button class="k-primary" id="c-learn">학습 미션 풀기</button></div>` : `<ul class="c-goals">${M.stages.map((s, k) => `<li>${k === 0 ? '' : '그다음 · '}${s.goals.map(x => esc(goalBrief(x))).join(', ')}</li>`).join('')}</ul>`}${!gate && learnOn() && RTS.learnGate(M) === 'after' && !RTS.campLearnPending(p, brief) && !p.done[brief] ? '<p class="k-sub k-small">이 미션은 성공한 뒤 학습 미션을 풀면 다음 미션이 열립니다.</p>' : ''}
-        <h2>난이도</h2>${L.length > 1 ? `<div class="k-opts k-three" id="c-lv">${L.map(k => `<button class="k-opt${lv === k ? ' on' : ''}" data-v="${k}"><b>${RTS.CAMP_LEVELS[k].name}</b><span>적 ${esc(d.difficulties[RTS.chalAi(RTS.CAMP_LEVELS[k].ai, M.tut ? 0 : chalNow(p))].name)} AI</span></button>`).join('')}</div>` : `<p class="k-sub">${RTS.CAMP_LEVELS[L[0]].name} (고정)</p>`}
-        ${M.tut ? '' : `<h2>도전 단계 ${chalTxt(chalNow(p))} <small>/ 최고 ${RTS.CHAL.max}</small></h2><p class="k-sub">${chalInfo(chalNow(p))}${app.settings.chal === false ? ' · 자동 조절 꺼짐' : ' · 이기면 한 단계 오르고, 지면 한 단계 내려가요'}</p><h2>별 ${starHtml(starOf(p.done[brief]))}</h2><ul class="c-goals">${RTS.CAMP_STARS.map(s => `<li>${starOf(p.done[brief]) & s[0] ? '★' : '☆'} <b>${s[1]}</b> · ${s[2]}</li>`).join('')}</ul>`}
+        <h2>난이도</h2>${L.length > 1 ? `<div class="k-opts k-three" id="c-lv">${L.map(k => `<button class="k-opt${lv === k ? ' on' : ''}" data-v="${k}"><b>${RTS.CAMP_LEVELS[k].name}</b><span>적 ${esc(d.difficulties[RTS.chalAi(RTS.CAMP_LEVELS[k].ai, M.tut ? 0 : chalNow(p))].name)} AI</span></button>`).join('')}</div>` : M.daily ? dailyInfo(M, p) : `<p class="k-sub">${RTS.CAMP_LEVELS[L[0]].name} (고정)</p>`}
+        ${M.tut || M.daily ? '' : `<h2>도전 단계 ${chalTxt(chalNow(p))} <small>/ 최고 ${RTS.CHAL.max}</small></h2><p class="k-sub">${chalInfo(chalNow(p))}${app.settings.chal === false ? ' · 자동 조절 꺼짐' : ' · 이기면 한 단계 오르고, 지면 한 단계 내려가요'}</p><h2>별 ${starHtml(starOf(p.done[brief]))}</h2><ul class="c-goals">${RTS.CAMP_STARS.map(s => `<li>${starOf(p.done[brief]) & s[0] ? '★' : '☆'} <b>${s[1]}</b> · ${s[2]}</li>`).join('')}</ul>`}
         ${two ? `<h2>내 진영 (1인으로 할 때 · 동료와 적은 남은 진영)</h2><div class="k-opts k-three" id="c-fac">${Object.values(d.factions).map(f => `<button class="k-opt${p.fac === f.id ? ' on' : ''}" data-v="${f.id}"><b>${esc(f.name)}</b></button>`).join('')}</div>` : ''}
         ${two ? `<p class="k-sub k-small">여기서 출발하면 AI 동료와 함께 혼자 합니다. 둘이 하려면 두 기기에서 <b>둘이 하기</b> → 방식 <b>캠페인</b>에서 고릅니다.</p>` : ''}
-        <div class="k-go">${open && !gate ? `<button class="k-primary" id="c-go">${two ? '1인으로 출발 (AI 동료)' : '출발'}</button>` : ''}<button id="c-back">목록</button></div>`;
+        <div class="k-go">${open && !gate ? `<button class="k-primary" id="c-go">${two ? '1인으로 출발 (AI 동료)' : '출발'}</button>` : ''}<button id="c-back">${M.daily ? '첫 화면' : '목록'}</button></div>`;
       el.querySelectorAll('#c-lv button').forEach(b => { b.onclick = () => { const q = campLoad(); q.level = b.dataset.v; campSave(q); renderCamp(brief); }; });
       el.querySelectorAll('#c-fac button').forEach(b => { b.onclick = () => { const q = campLoad(); q.fac = b.dataset.v; campSave(q); renderCamp(brief); }; });
-      const go = el.querySelector('#c-go'); if (go) go.onclick = () => gameGate(() => campStart(brief)); el.querySelector('#c-back').onclick = () => renderCamp(null);
-      const lb = el.querySelector('#c-learn'); if (lb) lb.onclick = () => learnOpen({ title: M.title + ' · ' + RTS.STORY.gateBefore, step: learnStepOf(brief, lv), passText: '통과! 목표 보기', onPass: () => { app.learnPass[brief] = true; renderCamp(brief); } });
+      const go = el.querySelector('#c-go'); if (go) go.onclick = () => gameGate(() => campStart(brief)); el.querySelector('#c-back').onclick = () => { if (M.daily) { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); } else renderCamp(null); };
+      const lb = el.querySelector('#c-learn'); if (lb) lb.onclick = () => learnOpen({ title: M.title + ' · ' + RTS.STORY.gateBefore, step: learnStepOf(brief, lv), passText: '통과! 목표 보기', onPass: () => { app.learnPass[brief] = true; if (M.daily) app.learnPass[RTS.dailyId(M.daily, true)] = true; /* 난이도를 낮춰도 같은 날은 다시 안 푼다 */ renderCamp(brief); } });
       const lb2 = el.querySelector('#c-learn2'); if (lb2) lb2.onclick = () => learnOpen({ title: M.title + ' · ' + RTS.STORY.gateAfter, step: learnStepOf(brief, lv), passText: '통과! 다음 미션 열기', onPass: () => { campSave(RTS.campLearnDone(campLoad(), brief)); const n = RTS.campNext(brief); notice('다음 미션이 열렸습니다', 'ok'); renderCamp(n && RTS.campStatus(campLoad()).open(n.id) ? n.id : null); } }); return; }
     const item = (M, ok) => { const r = p.done[M.id]; return `<button class="c-m${ok ? '' : ' lock'}" data-id="${M.id}" ${ok ? '' : 'disabled'}><b>${esc(M.title)}${r && !M.tut ? ' ' + starHtml(starOf(r)) : ''}</b><span>${r && r.learn === false && learnOn() ? '<em class="c-pend">학습 미션 남음 · 눌러서 풀기</em> · ' : ''}${r ? `완료 · 최고 ${campFmt(r.best)} (${esc((RTS.CAMP_LEVELS[r.level] || {}).name || '')}${r.hard && r.level !== 'hard' ? ', 어려움도 깸' : ''})` : ok ? esc(M.brief[0]) : '앞 미션을 깨면 열립니다'}</span></button>`; };
     let h = `<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1><p class="k-sub">진영마다 5장. 한 진영을 끝까지 깨면 2인 캠페인 「연합 전선」이 열립니다(혼자면 AI 동료와 함께).${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}, 설정에서 바꿈).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}`;
@@ -12214,14 +12385,14 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
-    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, Object.assign({ chal: chalNow(p) }, M.players === 2 ? { factions: [p.fac] } : {})));
+    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), M.daily ? M.seed : Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, Object.assign({ chal: M.daily ? M.chal : chalNow(p) }, M.players === 2 ? { factions: [p.fac] } : {})));
     if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
     showGame(G); if (bonus.ore) notice(`본부 보급: 오늘의 마음의 빛 수련으로 광석 +${bonus.ore} · 에테르 +${bonus.gas}`, 'ok', 5000); }
   // 미션이 끝났을 때: 이긴 경우 기록·이어지는 값 저장, 새로 열린 것 알림. 둘이 하기면 두 기기 모두 자기 브라우저에 기록한다
   function campFinish(G, m, s) { const C = G.camp, M = RTS.campDef(C.id), win = !!(C.result && C.result.win), next = RTS.campNext(C.id), net = !!app.net;
-    store.del('save'); let news = []; if (music) music.sting(win ? 'win' : 'lose');
+    store.del('save'); let news = []; if (music) music.sting(win ? 'win' : 'lose'); if (M.daily) { dailyFinish(G, M, win, m, s); return; }
     const later = win && learnOn() && !net && RTS.learnGate(M) === 'after';
     let starGot = 0, starNew = 0, chalMsg = '';
     if (!M.tut && app.settings.chal !== false) { const p = campLoad(), c0 = RTS.chalOf(p); p.chal = RTS.chalAfter(p, win); campSave(p); chalMsg = p.chal === c0 ? `도전 단계 ${chalTxt(c0)} 그대로${win ? ' (최고 단계!)' : ''}` : win ? `⚔ 도전 단계 ${chalTxt(c0)} → ${chalTxt(p.chal)}: 다음 적은 더 강해요` : `도전 단계 ${chalTxt(c0)} → ${chalTxt(p.chal)}: 다음에는 조금 쉬워져요. 다시 도전!`; }

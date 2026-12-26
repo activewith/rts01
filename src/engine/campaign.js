@@ -14,8 +14,8 @@
 //   지점 표식: 단계의 marks(G) → [{ x, y, r, label, done }] (화면·미니맵에 그린다. 게임 상태가 아니다)
 // 단계 목표를 모두 채우면 다음 단계, 마지막 단계를 마치면 승리. 사람 팀(G.camp.ps)이 모두 쓰러지거나 단계의 fail(G)이 문장을 돌려주면 실패.
 RTS.campAll = () => (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.flatMap(g => g.missions.map(m => Object.assign(m, { group: g.id }))) : []);
-RTS.campDef = id => RTS.campAll().find(m => m.id === id) || null;
-RTS.campGroup = id => (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.find(g => g.id === id) : null);
+RTS.campDef = id => String(id).startsWith('dy-') ? (RTS.dailyDef ? RTS.dailyDef(id) : null) : RTS.campAll().find(m => m.id === id) || null;
+RTS.campGroup = id => id === 'daily' ? { id: 'daily', kind: 'daily', name: '오늘의 작전', missions: [] } : (RTS.CAMPAIGN ? RTS.CAMPAIGN.groups.find(g => g.id === id) : null);
 RTS.campIndex = id => { const M = RTS.campDef(id), g = M && RTS.campGroup(M.group); return g ? g.missions.indexOf(M) : -1; };
 RTS.campNext = id => { const M = RTS.campDef(id), g = M && RTS.campGroup(M.group); return g ? g.missions[g.missions.indexOf(M) + 1] || null : null; };
 // 난이도: 적 AI 단계와 스크립트 부대 크기 배율 k
@@ -33,7 +33,7 @@ RTS.chalK = c => 1 + (c || 0) * RTS.CHAL.k;
 RTS.chalAi = (ai, c) => { const A = RTS.CHAL.ai, i = A.indexOf(ai); return i < 0 ? ai : A[Math.min(A.length - 1, i + RTS.CHAL.up.filter(u => (c || 0) >= u).length)]; };
 // 별 3개(비트): 1 승리 · 2 강한 적(도전 단계 3 이상 또는 어려움) · 4 지휘(내 손실이 처치의 절반 이하)
 RTS.CAMP_STARS = [[1, '승리', '미션 성공'], [2, '강한 적', '도전 단계 3 이상이나 어려움 난이도로 성공'], [4, '부대 지키기', '잃은 수가 처치한 수의 절반 이하로 성공']];
-RTS.campStars = (G, team) => { const C = G.camp; if (!C || !C.result || !C.result.win) return 0; const s = G.teams[team || 0].stats; return 1 | (C.level === 'hard' || (C.chal || 0) >= RTS.CHAL.star ? 2 : 0) | (s.kills > 0 && s.lost * 2 <= s.kills ? 4 : 0); };
+RTS.campStars = (G, team) => { const C = G.camp; if (!C || !C.result || !C.result.win) return 0; const s = G.teams[team || 0].stats; const D = String(C.id).startsWith('dy-'); return 1 | (D ? (/-n$/.test(C.id) ? 0 : 2) : C.level === 'hard' || (C.chal || 0) >= RTS.CHAL.star ? 2 : 0) | (s.kills > 0 && s.lost * 2 <= s.kills ? 4 : 0); };
 RTS.starN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
 RTS.campK = G => (RTS.CAMP_LEVELS[G.camp.level] || RTS.CAMP_LEVELS.normal).k * RTS.chalK(G.camp.chal) * (G.camp.duo ? 1.15 : 1); // 두 사람이면 스크립트 부대 1.15배
 

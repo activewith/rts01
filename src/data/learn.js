@@ -152,7 +152,7 @@ RTS.LEARN_STEP = {
   names: [[-.5, '쉽게'], [-.15, '조금 쉽게'], [.2, '기본'], [.55, '조금 어렵게'], [9, '어렵게']],
 };
 // 캠페인 미션 M과 난이도(easy·normal·hard)의 학습 단계. 진행 순서: 1인 5장 → 2인 5장 → 히든 미션 → 히든 캠페인 3장
-RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0;
+RTS.learnStep = function (M, level) { const S = RTS.LEARN_STEP; if (!M) return 0; if (M.daily) return M.eased ? .1 : .2 + .1 * (level === 'hard' ? 3 : M.chal || 0); // 오늘의 작전: 난이도만큼
   const g = RTS.campGroup(M.group), order = ['solo', 'duo', 'hidden', 'deep'], base = { solo: 0, duo: 5, hidden: 10, deep: 11 }, last = 13;
   const pos = g ? (base[g.kind] || 0) + Math.max(0, RTS.campIndex(M.id)) : 0, k = order.includes(g && g.kind) ? pos / last : g && g.s3 ? .7 + .06 * Math.max(0, RTS.campIndex(M.id)) : 0; // 시즌 3은 시즌 1 2인 캠페인 즈음부터
   return Math.max(-1, Math.min(1, S.start + S.span * k + (S.levels[level] || 0))); };
