@@ -32,10 +32,12 @@ RTS.voiceOf = function (who, faction) {
 RTS.VOWEL_F = [[800, 1250], [700, 1750], [650, 1900], [650, 1850], [600, 1000], [500, 1900], [520, 1150], [500, 1900], [450, 800], [700, 1300], [650, 1600], [500, 1700], [450, 800], [350, 750], [550, 1050], [480, 1850], [350, 1950], [350, 750], [350, 1400], [350, 1700], [300, 2250]];
 const VOWEL_GLIDE = { 2: 20, 3: 20, 6: 20, 7: 20, 9: 20, 10: 20, 11: 20, 12: 20, 14: 13, 15: 13, 16: 13, 17: 20, 19: 18 }; // ㅑ ㅒ ㅕ ㅖ ㅘ ㅙ ㅚ ㅛ ㅝ ㅞ ㅟ ㅠ ㅢ: 앞이 ㅣ/ㅜ/ㅡ
 // 대사 → 음절 목록 [{ v(모음 번호), on(첫소리 있음), fin(받침 있음), pause }]
-RTS.syllables = function (text, max) { const out = [];
+RTS.syllables = function (text, max) { const out = []; let prev = 0;
   for (const ch of String(text || '')) { const c = ch.charCodeAt(0);
     if (c >= 0xAC00 && c <= 0xD7A3) { const k = c - 0xAC00; out.push({ v: Math.floor((k % 588) / 28), on: Math.floor(k / 588) !== 11, fin: k % 28 > 0, cons: Math.floor(k / 588) });
     } else if (/[.,!?…~]/.test(ch)) { if (out.length) out[out.length - 1].pause = ch === ',' ? .12 : .22; if (ch === '?' && out.length) out[out.length - 1].ask = true; }
+    else if (RTS.LANG === 'en' && /[A-Za-z]/.test(ch)) { const v = 'aeiouy'.indexOf(ch.toLowerCase()); // 영어판: 모음 묶음 하나 = 한 음절
+      if (v < 0) prev = 0; else { if (!prev) out.push({ v: [0, 5, 20, 8, 13, 20][v], on: true, fin: false, cons: c % 19 }); prev = 1; } }
     else if (/[A-Za-z0-9]/.test(ch)) out.push({ v: [0, 5, 20, 8, 13][c % 5], on: true, fin: false, cons: c % 19 });
     if (out.length >= (max || 40)) break; }
   return out; };
@@ -135,9 +137,9 @@ RTS.Sound = function (ac, opt) {
 };
 // 기기 음성으로 대사 읽기(설정 '대사 읽기'). 한국어 음성이 없으면 false
 RTS.speakTTS = function (who, text, faction, vol) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null; if (!S) return false;
-  const ko = S.getVoices().filter(v => /^ko/i.test(v.lang)); if (!ko.length) return false; const V = RTS.voiceOf(who, faction), u = new SpeechSynthesisUtterance(String(text).replace(/[()]/g, ' '));
-  u.lang = 'ko-KR'; u.voice = ko[0]; u.pitch = Math.max(0, Math.min(2, V.pitch / 150)); u.rate = Math.max(.6, Math.min(1.6, V.rate / 11)); u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); RTS.ttsStory = true; u.onend = u.onerror = () => { RTS.ttsStory = false; }; S.speak(u); return true; };
+  const ko = S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)); if (!ko.length) return false; const V = RTS.voiceOf(who, faction), u = new SpeechSynthesisUtterance(String(text).replace(/[()]/g, ' '));
+  u.lang = RTS.LOCALE; u.voice = ko[0]; u.pitch = Math.max(0, Math.min(2, V.pitch / 150)); u.rate = Math.max(.6, Math.min(1.6, V.rate / 11)); u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); RTS.ttsStory = true; u.onend = u.onerror = () => { RTS.ttsStory = false; }; S.speak(u); return true; };
 // 개척단 유닛 대답을 기기 음성으로(녹음 파일이 없을 때). 이야기 대사를 읽는 중이면 끊지 않고 false. size가 클수록 낮게
 RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null; if (!S || RTS.ttsStory) return false;
-  const ko = S.getVoices().filter(v => /^ko/i.test(v.lang)); if (!ko.length) return false; const u = new SpeechSynthesisUtterance(String(text).replace(/[…]/g, ' ')), k = Math.max(.6, Math.min(2.6, size || 1));
-  u.lang = 'ko-KR'; u.voice = ko[0]; u.pitch = Math.max(.3, Math.min(1.6, 1.15 / Math.sqrt(k))); u.rate = 1.15; u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); S.speak(u); return true; };
+  const ko = S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)); if (!ko.length) return false; const u = new SpeechSynthesisUtterance(String(text).replace(/[…]/g, ' ')), k = Math.max(.6, Math.min(2.6, size || 1));
+  u.lang = RTS.LOCALE; u.voice = ko[0]; u.pitch = Math.max(.3, Math.min(1.6, 1.15 / Math.sqrt(k))); u.rate = 1.15; u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); S.speak(u); return true; };

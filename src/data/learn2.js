@@ -7,16 +7,16 @@
 (function () {
   // 받침에 맞는 조사: J('한별', '은는') → '은'
   const fin = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; };
-  const J = (w, p) => { const f = fin(w); if (p === '으로') return f && f !== 8 ? '으로' : '로'; const m = { 은는: ['은', '는'], 이가: ['이', '가'], 을를: ['을', '를'], 과와: ['과', '와'], 이: ['이', ''] }[p]; return f ? m[0] : m[1]; };
+  const EN = RTS.LANG === 'en', J = (w, p) => { if (EN) return ''; /* 영어판에는 조사가 없다 */ const f = fin(w); if (p === '으로') return f && f !== 8 ? '으로' : '로'; const m = { 은는: ['은', '는'], 이가: ['이', '가'], 을를: ['을', '를'], 과와: ['과', '와'], 이: ['이', ''] }[p]; return f ? m[0] : m[1]; };
   const W = (w, p) => w + J(w, p), E = w => w + (fin(w) ? '이에요' : '예요');
   // 수 뒤의 조사(읽는 소리 기준): 0·1·3·6·7·8로 끝나면 받침이 있다(영·일·삼·육·칠·팔, 10·100은 십·백)
-  const NJ = (n, p) => { const f = [0, 1, 3, 6, 7, 8].includes(Math.abs(n) % 10); const m = { 을를: ['을', '를'], 이가: ['이', '가'], 은는: ['은', '는'] }[p]; return n + (f ? m[0] : m[1]); };
+  const NJ = (n, p) => { if (EN) return String(n); const f = [0, 1, 3, 6, 7, 8].includes(Math.abs(n) % 10); const m = { 을를: ['을', '를'], 이가: ['이', '가'], 은는: ['은', '는'] }[p]; return n + (f ? m[0] : m[1]); };
   RTS.josa = J; RTS.numJosa = NJ;
   const PEOPLE = ['한별', '미르', '도윤', '벨카', '세라', '바루', '하람', '소이'];
   const names = (pk, n) => { const a = PEOPLE.slice(), o = []; while (o.length < n) { const x = pk(a); o.push(x); a.splice(a.indexOf(x), 1); } return o; };
   const THINGS = [['광석', '개'], ['에테르 결정', '개'], ['빛 조각', '개'], ['보급 상자', '개']];
   const UNITS = [['소총병', '명'], ['공병', '명'], ['정찰봇', '대'], ['갈퀴충', '마리']];
-  const hm = m => `${Math.floor(m / 60)}시${m % 60 ? ` ${m % 60}분` : ''}`;
+  const hm = m => EN ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 60)}시${m % 60 ? ` ${m % 60}분` : ''}`;
   const CMP = [{ a: '키가 크고', b: '키가 큽니다', lo: '키가 가장 작은 사람', hi: '키가 가장 큰 사람' }, { a: '빠르고', b: '빠릅니다', lo: '가장 느린 사람', hi: '가장 빠른 사람' }, { a: '힘이 세고', b: '힘이 셉니다', lo: '힘이 가장 약한 사람', hi: '힘이 가장 센 사람' }];
 
   // ── 공통 틀 ──

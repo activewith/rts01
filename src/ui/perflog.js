@@ -86,7 +86,7 @@
 
   // 개발자(Claude)에게 붙여 넣을 보고서
   P.report = function (list, set, ver, dev) { const rs = P.pick(list, set, ver), m = P.merge(rs), adv = P.advise(m, set), L = [];
-    L.push(`엑스 커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
+    L.push(`엑스 커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString(RTS.LOCALE)}`);
     L.push(`기기: ${dev.model || '?'} · 코어 ${dev.cores || '?'} · 메모리 ${dev.mem || '?'}GB · GPU ${dev.gpu || '?'} · 계산 측정 ${dev.cpu || '?'}ms · 화면 ${dev.scr} ×${dev.dpr}${dev.app ? ' · 홈 화면 앱' : ''}`);
     L.push(`설정: ` + P.SET_KEYS.map(k => `${k}=${set[k] === false ? '끔' : set[k] ? '켬' : '끔'}`).join(' '));
     if (m) { L.push(`묶은 기록: ${m.games}판 ${m.min}분 · 평균 ${m.fps}fps · 하위 10% ${m.fpsLow}fps · 긴 프레임(50ms+) 분당 ${m.longPerMin} · 멈춤(250ms+) 분당 ${m.stallPerMin}`);
@@ -94,13 +94,13 @@
       if (m.bands.length) L.push('유닛 수별 fps: ' + m.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · ')); }
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     if (rs.length) L.push(...extraLines(rs[rs.length - 1]).map(x => '마지막 판 ' + x));
-    L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
+    L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString(RTS.LOCALE)} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
 
   // 개발자 모드 보고서 목록(2026-12): 한 판 기록을 따로 보내는 글, 여러 건을 한 글로 묶기
   const devLine = d => `기기: ${d.model || '?'} · 코어 ${d.cores || '?'} · 메모리 ${d.mem || '?'}GB · GPU ${d.gpu || '?'} · 계산 측정 ${d.cpu || '?'}ms · 화면 ${d.scr || '?'} ×${d.dpr || '?'}${d.app ? ' · 홈 화면 앱' : ''}`;
   const setLine = set => '설정: ' + P.SET_KEYS.map(k => `${k}=${set && set[k] ? '켬' : '끔'}`).join(' ');
-  const when = t => new Date(t).toLocaleString('ko-KR');
+  const when = t => new Date(t).toLocaleString(RTS.LOCALE);
   P.one = function (r, ver) { const m = P.merge([r]), adv = P.advise(m, r.set || {}), L = [];
     L.push(`엑스 커맨더 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
     L.push(devLine(r.dev || {})); L.push(setLine(r.set));

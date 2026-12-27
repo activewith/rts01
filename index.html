@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(){var w='';try{w=localStorage.getItem('kjh-rts:lang')||''}catch(e){}if(w!=='ko'&&w!=='en')w=/^ko/i.test(navigator.language||'ko')?'ko':'en';if(w!=='ko'){window.RTS_GO=1;location.replace((w==='en'?'en.html':'./index.html')+location.search+location.hash)}})()</script>
 <title>X Commander</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#10151f">
@@ -371,11 +372,15 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
   .k-top{flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none}.k-top::-webkit-scrollbar{display:none}.k-tools{flex-wrap:nowrap}
   .k-chip{font-size:14px}.k-clock{font-size:14px}.k-chip b{min-width:4.4ch}
 }
+/* 영어판: 명령 버튼 글자가 길어 한 단계 작게 */
+html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
 </style>
 </head>
 <body>
 <div id="kr-app"></div>
-<script>(globalThis.RTS = globalThis.RTS || {}).BUILD = 'd73d0e0';
+<script>if (globalThis.RTS_GO) throw new Error('language redirect');
+(globalThis.RTS = globalThis.RTS || {}).BUILD = 'c0445d2';
+globalThis.RTS.LANG = 'ko'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
 // ─────────────────────────────────────────────────────────────
@@ -385,6 +390,8 @@ globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_cany
 // ─────────────────────────────────────────────────────────────
 const RTS = (globalThis.RTS = globalThis.RTS || {});
 RTS.version = '0.1.0';
+RTS.LANG = RTS.LANG || 'ko'; // 화면 언어: build.js가 묶음 맨 앞에 넣는다('ko' = index.html, 'en' = en.html). 계산에는 쓰지 않는다
+RTS.LOCALE = RTS.LANG === 'en' ? 'en-US' : 'ko-KR'; RTS.VOICE_LANG = RTS.LANG === 'en' ? /^en/i : /^ko/i;
 RTS.HZ = 20;
 RTS.defs = { terrain: {}, entities: {}, upgrades: {}, abilities: {}, factions: {}, maps: {}, mapgens: {}, difficulties: {}, companies: {}, marketEvents: {}, branches: {}, tribeMissions: {}, merges: {} };
 RTS.TRIBE = -2;       // 잿빛 부족(AI 중립 세력)의 팀 번호. -1은 자원·거점 같은 비활성 중립
@@ -6422,6 +6429,7 @@ RTS.HANDICAPS = {
 RTS.LEARN_SUBJECTS = { math: '수학', ko: '국어', life: '통합교과' };
 RTS.LEARN_LEVELS = ['7세(취학 전)', '1~2학년', '3~4학년', '5~6학년'];
 RTS.LEARN_BANK = {
+  // en:skip — 영어판은 이 두 과목을 src/i18n/learn_en.js(영어·생활 문항)로 바꾼다
   ko: [
     // 받침·맞춤법
     { lv: [0, 1], q: '바르게 쓴 낱말은?', a: '학교', w: ['학꾜', '하꾜', '항교'], why: '[학꾜]라고 소리 나지만 「학교」라고 써요.' },
@@ -6522,6 +6530,7 @@ RTS.LEARN_BANK = {
     { lv: [0, 1], q: '세 가지 색을 섞어 만들 때, 노랑과 파랑을 섞으면?', a: '초록', w: ['빨강', '보라', '주황'], why: '노랑+파랑=초록, 빨강+파랑=보라, 빨강+노랑=주황.' },
     { lv: [1, 2], q: '친구와 다퉜을 때 바른 행동은?', a: '내 마음을 말하고 사과한다', w: ['말을 안 한다', '같이 싸운다', '다른 친구에게 흉본다'], why: '서로 마음을 이야기하고 사과하면 다시 친해질 수 있어요.' },
   ],
+  // en:end
 };
 // 수학: 수준별 자동 생성. [문제, 정답, 설명, 오답 후보 함수]
 RTS.LEARN_MATH = {
@@ -6655,16 +6664,16 @@ RTS.learnReport = function (o, day) { o = o || {}; const ago = n => new Date(Dat
 (function () {
   // 받침에 맞는 조사: J('한별', '은는') → '은'
   const fin = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; };
-  const J = (w, p) => { const f = fin(w); if (p === '으로') return f && f !== 8 ? '으로' : '로'; const m = { 은는: ['은', '는'], 이가: ['이', '가'], 을를: ['을', '를'], 과와: ['과', '와'], 이: ['이', ''] }[p]; return f ? m[0] : m[1]; };
+  const EN = RTS.LANG === 'en', J = (w, p) => { if (EN) return ''; /* 영어판에는 조사가 없다 */ const f = fin(w); if (p === '으로') return f && f !== 8 ? '으로' : '로'; const m = { 은는: ['은', '는'], 이가: ['이', '가'], 을를: ['을', '를'], 과와: ['과', '와'], 이: ['이', ''] }[p]; return f ? m[0] : m[1]; };
   const W = (w, p) => w + J(w, p), E = w => w + (fin(w) ? '이에요' : '예요');
   // 수 뒤의 조사(읽는 소리 기준): 0·1·3·6·7·8로 끝나면 받침이 있다(영·일·삼·육·칠·팔, 10·100은 십·백)
-  const NJ = (n, p) => { const f = [0, 1, 3, 6, 7, 8].includes(Math.abs(n) % 10); const m = { 을를: ['을', '를'], 이가: ['이', '가'], 은는: ['은', '는'] }[p]; return n + (f ? m[0] : m[1]); };
+  const NJ = (n, p) => { if (EN) return String(n); const f = [0, 1, 3, 6, 7, 8].includes(Math.abs(n) % 10); const m = { 을를: ['을', '를'], 이가: ['이', '가'], 은는: ['은', '는'] }[p]; return n + (f ? m[0] : m[1]); };
   RTS.josa = J; RTS.numJosa = NJ;
   const PEOPLE = ['한별', '미르', '도윤', '벨카', '세라', '바루', '하람', '소이'];
   const names = (pk, n) => { const a = PEOPLE.slice(), o = []; while (o.length < n) { const x = pk(a); o.push(x); a.splice(a.indexOf(x), 1); } return o; };
   const THINGS = [['광석', '개'], ['에테르 결정', '개'], ['빛 조각', '개'], ['보급 상자', '개']];
   const UNITS = [['소총병', '명'], ['공병', '명'], ['정찰봇', '대'], ['갈퀴충', '마리']];
-  const hm = m => `${Math.floor(m / 60)}시${m % 60 ? ` ${m % 60}분` : ''}`;
+  const hm = m => EN ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${Math.floor(m / 60)}시${m % 60 ? ` ${m % 60}분` : ''}`;
   const CMP = [{ a: '키가 크고', b: '키가 큽니다', lo: '키가 가장 작은 사람', hi: '키가 가장 큰 사람' }, { a: '빠르고', b: '빠릅니다', lo: '가장 느린 사람', hi: '가장 빠른 사람' }, { a: '힘이 세고', b: '힘이 셉니다', lo: '힘이 가장 약한 사람', hi: '힘이 가장 센 사람' }];
 
   // ── 공통 틀 ──
@@ -10332,10 +10341,12 @@ RTS.voiceOf = function (who, faction) {
 RTS.VOWEL_F = [[800, 1250], [700, 1750], [650, 1900], [650, 1850], [600, 1000], [500, 1900], [520, 1150], [500, 1900], [450, 800], [700, 1300], [650, 1600], [500, 1700], [450, 800], [350, 750], [550, 1050], [480, 1850], [350, 1950], [350, 750], [350, 1400], [350, 1700], [300, 2250]];
 const VOWEL_GLIDE = { 2: 20, 3: 20, 6: 20, 7: 20, 9: 20, 10: 20, 11: 20, 12: 20, 14: 13, 15: 13, 16: 13, 17: 20, 19: 18 }; // ㅑ ㅒ ㅕ ㅖ ㅘ ㅙ ㅚ ㅛ ㅝ ㅞ ㅟ ㅠ ㅢ: 앞이 ㅣ/ㅜ/ㅡ
 // 대사 → 음절 목록 [{ v(모음 번호), on(첫소리 있음), fin(받침 있음), pause }]
-RTS.syllables = function (text, max) { const out = [];
+RTS.syllables = function (text, max) { const out = []; let prev = 0;
   for (const ch of String(text || '')) { const c = ch.charCodeAt(0);
     if (c >= 0xAC00 && c <= 0xD7A3) { const k = c - 0xAC00; out.push({ v: Math.floor((k % 588) / 28), on: Math.floor(k / 588) !== 11, fin: k % 28 > 0, cons: Math.floor(k / 588) });
     } else if (/[.,!?…~]/.test(ch)) { if (out.length) out[out.length - 1].pause = ch === ',' ? .12 : .22; if (ch === '?' && out.length) out[out.length - 1].ask = true; }
+    else if (RTS.LANG === 'en' && /[A-Za-z]/.test(ch)) { const v = 'aeiouy'.indexOf(ch.toLowerCase()); // 영어판: 모음 묶음 하나 = 한 음절
+      if (v < 0) prev = 0; else { if (!prev) out.push({ v: [0, 5, 20, 8, 13, 20][v], on: true, fin: false, cons: c % 19 }); prev = 1; } }
     else if (/[A-Za-z0-9]/.test(ch)) out.push({ v: [0, 5, 20, 8, 13][c % 5], on: true, fin: false, cons: c % 19 });
     if (out.length >= (max || 40)) break; }
   return out; };
@@ -10435,12 +10446,12 @@ RTS.Sound = function (ac, opt) {
 };
 // 기기 음성으로 대사 읽기(설정 '대사 읽기'). 한국어 음성이 없으면 false
 RTS.speakTTS = function (who, text, faction, vol) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null; if (!S) return false;
-  const ko = S.getVoices().filter(v => /^ko/i.test(v.lang)); if (!ko.length) return false; const V = RTS.voiceOf(who, faction), u = new SpeechSynthesisUtterance(String(text).replace(/[()]/g, ' '));
-  u.lang = 'ko-KR'; u.voice = ko[0]; u.pitch = Math.max(0, Math.min(2, V.pitch / 150)); u.rate = Math.max(.6, Math.min(1.6, V.rate / 11)); u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); RTS.ttsStory = true; u.onend = u.onerror = () => { RTS.ttsStory = false; }; S.speak(u); return true; };
+  const ko = S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)); if (!ko.length) return false; const V = RTS.voiceOf(who, faction), u = new SpeechSynthesisUtterance(String(text).replace(/[()]/g, ' '));
+  u.lang = RTS.LOCALE; u.voice = ko[0]; u.pitch = Math.max(0, Math.min(2, V.pitch / 150)); u.rate = Math.max(.6, Math.min(1.6, V.rate / 11)); u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); RTS.ttsStory = true; u.onend = u.onerror = () => { RTS.ttsStory = false; }; S.speak(u); return true; };
 // 개척단 유닛 대답을 기기 음성으로(녹음 파일이 없을 때). 이야기 대사를 읽는 중이면 끊지 않고 false. size가 클수록 낮게
 RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null; if (!S || RTS.ttsStory) return false;
-  const ko = S.getVoices().filter(v => /^ko/i.test(v.lang)); if (!ko.length) return false; const u = new SpeechSynthesisUtterance(String(text).replace(/[…]/g, ' ')), k = Math.max(.6, Math.min(2.6, size || 1));
-  u.lang = 'ko-KR'; u.voice = ko[0]; u.pitch = Math.max(.3, Math.min(1.6, 1.15 / Math.sqrt(k))); u.rate = 1.15; u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); S.speak(u); return true; };
+  const ko = S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)); if (!ko.length) return false; const u = new SpeechSynthesisUtterance(String(text).replace(/[…]/g, ' ')), k = Math.max(.6, Math.min(2.6, size || 1));
+  u.lang = RTS.LOCALE; u.voice = ko[0]; u.pitch = Math.max(.3, Math.min(1.6, 1.15 / Math.sqrt(k))); u.rate = 1.15; u.volume = Math.max(0, Math.min(1, vol)); S.cancel(); S.speak(u); return true; };
 
 // perflog.js — 성능 기록(2026-12). 게임마다 프레임 시간을 계산(게임 진행)·그리기·그 밖(브라우저 그리기 반영·쓰레기 수거·대기)으로 나눠 모으고,
 // 이 기기의 최근 기록으로 권고를 만든다. 권고는 설정 → '성능 기록'에서 보고 직접 적용한다(자동으로 바꾸지 않는다).
@@ -10530,7 +10541,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
 
   // 개발자(Claude)에게 붙여 넣을 보고서
   P.report = function (list, set, ver, dev) { const rs = P.pick(list, set, ver), m = P.merge(rs), adv = P.advise(m, set), L = [];
-    L.push(`엑스 커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString('ko-KR')}`);
+    L.push(`엑스 커맨더 성능 기록 · 버전 ${ver} · ${new Date().toLocaleString(RTS.LOCALE)}`);
     L.push(`기기: ${dev.model || '?'} · 코어 ${dev.cores || '?'} · 메모리 ${dev.mem || '?'}GB · GPU ${dev.gpu || '?'} · 계산 측정 ${dev.cpu || '?'}ms · 화면 ${dev.scr} ×${dev.dpr}${dev.app ? ' · 홈 화면 앱' : ''}`);
     L.push(`설정: ` + P.SET_KEYS.map(k => `${k}=${set[k] === false ? '끔' : set[k] ? '켬' : '끔'}`).join(' '));
     if (m) { L.push(`묶은 기록: ${m.games}판 ${m.min}분 · 평균 ${m.fps}fps · 하위 10% ${m.fpsLow}fps · 긴 프레임(50ms+) 분당 ${m.longPerMin} · 멈춤(250ms+) 분당 ${m.stallPerMin}`);
@@ -10538,13 +10549,13 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
       if (m.bands.length) L.push('유닛 수별 fps: ' + m.bands.map(b => `${b.from}기~ ${b.fps}fps(${b.min}분)`).join(' · ')); }
     L.push('권고:'); for (const a of adv) L.push(`- [${{ ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '대기' }[a.kind]}] ${a.text} (${a.why})`);
     if (rs.length) L.push(...extraLines(rs[rs.length - 1]).map(x => '마지막 판 ' + x));
-    L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString('ko-KR')} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
+    L.push('최근 판(최신 순):'); for (const r of list.slice(-8).reverse()) L.push(`- ${new Date(r.at).toLocaleString(RTS.LOCALE)} ${r.what || ''} ${r.map || ''} ${r.min}분 · ${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim.join('/')} · 그리기 ${r.draw.join('/')} · 화면 정보 ${(r.ui || []).join('/')} · 그 밖 ${r.other.join('/')}ms · 유닛 최대 ${r.unitsMax}${r.ver !== ver ? ` · 버전 ${r.ver}` : ''}${r.set && !same(r, set) ? ' · 다른 설정' : ''}${r.notes && r.notes.length ? ' · ' + r.notes.join(', ') : ''}`);
     return L.join('\n'); };
 
   // 개발자 모드 보고서 목록(2026-12): 한 판 기록을 따로 보내는 글, 여러 건을 한 글로 묶기
   const devLine = d => `기기: ${d.model || '?'} · 코어 ${d.cores || '?'} · 메모리 ${d.mem || '?'}GB · GPU ${d.gpu || '?'} · 계산 측정 ${d.cpu || '?'}ms · 화면 ${d.scr || '?'} ×${d.dpr || '?'}${d.app ? ' · 홈 화면 앱' : ''}`;
   const setLine = set => '설정: ' + P.SET_KEYS.map(k => `${k}=${set && set[k] ? '켬' : '끔'}`).join(' ');
-  const when = t => new Date(t).toLocaleString('ko-KR');
+  const when = t => new Date(t).toLocaleString(RTS.LOCALE);
   P.one = function (r, ver) { const m = P.merge([r]), adv = P.advise(m, r.set || {}), L = [];
     L.push(`엑스 커맨더 성능 기록(한 판) · 버전 ${r.ver || '?'}${ver && r.ver !== ver ? ` (지금 버전 ${ver})` : ''} · ${when(r.at)}`);
     L.push(devLine(r.dev || {})); L.push(setLine(r.set));
@@ -11723,10 +11734,10 @@ RTS.mount = function (root, opts = {}) {
   const learnReviewKeys = () => { const now = Date.now(); return [...new Set((campLoad().learnWrong || []).filter(w => w.key && now - w.at > 20 * 3600e3).map(w => w.key))].slice(0, 10); };
   const learnAsk = (sub, step, o) => RTS.learnQuestion(sub, learnLv(), null, step, Object.assign({ seen: learnSeenKeys(), review: learnReviewKeys() }, o));
   function learnSeenAdd(key) { if (!key) return; const p = campLoad(), a = (p.learnSeen || []).filter(k => k !== key); a.push(key); p.learnSeen = a.slice(-60); campSave(p); }
-  function readAloud(text) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null, ko = S ? S.getVoices().filter(v => /^ko/i.test(v.lang)) : [];
+  function readAloud(text) { const S = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null, ko = S ? S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)) : [];
     if (!ko.length) { notice('이 기기에는 한국어 읽기 음성이 없어요.', 'warn', 3000); return; }
     const u = new SpeechSynthesisUtterance(String(text).replace(/[「」"“”…]/g, ' ').replace(/ − /g, ' 빼기 ').replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/ ÷ /g, ' 나누기 '));
-    u.lang = 'ko-KR'; u.voice = ko[0]; u.rate = .9; S.cancel(); S.speak(u); }
+    u.lang = RTS.LOCALE; u.voice = ko[0]; u.rate = .9; S.cancel(); S.speak(u); }
   const stopRead = () => { try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) {} };
   // 문제 본문(지문 + 문제 + 읽어 주기). 관문·로딩 학습이 같이 쓴다
   const learnBody = Q => `${Q.passage ? `<div class="l-passage">${Q.title ? `<b class="l-ttl">${esc(Q.title)}</b>` : ''}${esc(Q.passage)}</div>` : ''}<p class="l-q">${esc(Q.q)} <button class="l-read" title="읽어 주기">🔊</button></p>`;
@@ -11951,7 +11962,7 @@ RTS.mount = function (root, opts = {}) {
     el.className = 'k-home' + low;
     el.innerHTML = `<div class="h-motes" aria-hidden="true">${Array.from({ length: app.settings.lowSpec ? 0 : 16 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * 1.7) % 11}s;animation-duration:${9 + (i % 5) * 2}s"></i>`).join('')}</div>
       <div class="h-wrap">
-        <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${esc(tt.ko)} · ${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
+        <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${RTS.LANG === 'en' ? '' : esc(tt.ko) + ' · '}${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="hm-box" id="h-heart" hidden></div>
         <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${bkShown(st) ? `<button class="h-season h-sp h-dg h-bk" id="h-bk"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「광맥 깨기」</b><span class="h-sb">시즌 1과 2 사이. 빛 공을 튕겨 벽을 깨면 숨은 옛 벽화가 빛으로 드러난다. 모양이 변하는 빛 판으로 공을 받아 잿빛 굴착기를 멈춰라!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
@@ -11959,7 +11970,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${reqSeen ? ' (요청 ' + reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
-        <p class="h-ver">${esc($('k-ver').textContent)}${devOn() ? '' : ' <button class="h-dev" id="h-dev">🛠 개발자 모드</button>'}</p>
+        <p class="h-ver">${esc($('k-ver').textContent)}${devOn() ? '' : ' <button class="h-dev" id="h-dev">🛠 개발자 모드</button>'} <button class="h-dev" id="h-lang" lang="${RTS.LANG === 'en' ? 'ko' : 'en'}">🌐 ${RTS.LANG === 'en' ? RTS.LANG_KO : 'English'}</button></p>
         ${devOn() ? `<section class="h-devbox"><h3>🛠 개발자 모드 <small>켜짐</small></h3><p class="h-devon">모든 미션·시즌·특별 작전 장이 열려 있고 학습 문제를 건너뜁니다. ${kidOn() ? '이 기기(프로필)는 아이로 지정되어 놀이 시간·횟수 제한이 그대로 걸립니다' : '놀이 시간·횟수 제한도 이 기기에서는 걸리지 않습니다'}</p><div class="h-devbtns"><button class="h-dev" id="h-devs">📶 접속 기기</button><button class="h-dev" id="h-perf">📋 성능 보고서${perfNew ? ' (' + perfNew + ')' : ''}</button><button class="h-dev" id="h-idm">🪪 아이디 방식 ${idOn() ? '켜짐' : '꺼짐'}</button>${idOn() ? '' : '<button class="h-dev" id="h-role">👨‍👦 아이·부모 지정</button>'}<button class="h-dev" id="h-rmt">📱 원격 보호자${reqSeen ? ' (' + reqSeen + ')' : ''}</button><button class="h-dev" id="h-ppw">🔑 부모님 암호</button><button class="h-dev" id="h-svc">⛔ 서비스 중단·재개</button><button class="h-dev" id="h-dev">개발자 모드 끄기</button></div></section>` : ''}</div>`;
     el.querySelectorAll('[data-season]').forEach(b => b.onclick = () => { unlock(); app.campSeason = b.dataset.season; campOpen(); });
     el.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { unlock(); $(b.dataset.px).click(); });
@@ -11970,6 +11981,7 @@ RTS.mount = function (root, opts = {}) {
     const bkb = el.querySelector('#h-bk'); if (bkb) bkb.onclick = () => { unlock(); bkOpen(); };
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
+    el.querySelector('#h-lang').onclick = () => { const to = RTS.LANG === 'en' ? 'ko' : 'en'; try { localStorage.setItem('kjh-rts:lang', to); } catch (e) {} location.replace((to === 'en' ? 'en.html' : './index.html') + location.search); }; // 고른 언어는 이 브라우저에 남는다. 고르지 않으면 기기 언어(build.js 머리 스크립트)
     el.querySelector('#h-dev').onclick = () => { unlock(); if (devOn()) { store.set('devMode', '0'); devWas = false; adminPw = ''; notice('개발자 모드를 껐습니다', 'ok'); renderMenu(); } else devAsk(); };
     const dvb = el.querySelector('#h-devs'); if (dvb) dvb.onclick = () => { unlock(); devListOpen(); };
     const pfb = el.querySelector('#h-perf'); if (pfb) pfb.onclick = () => { unlock(); perfListOpen(); };
@@ -12033,7 +12045,7 @@ RTS.mount = function (root, opts = {}) {
   let svcVisit = false;
   function statShow(s) { let el = document.getElementById('k-stat'); if (!s) { if (el) el.hidden = !el.textContent; return; }
     if (!el) { el = document.createElement('div'); el.id = 'k-stat'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-    const f = n => Number(n || 0).toLocaleString('ko-KR'); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
+    const f = n => Number(n || 0).toLocaleString(RTS.LOCALE); el.textContent = `접속 ${f(s.on)} · 누적 ${f(s.visits)} · 프로필 ${f(s.profiles)}`; el.hidden = false; }
   let svcAt = 0, cmdAck = [], RQ = { id: '', g: null, at: 0 }, reqSeen = 0;
   const heartState = () => { if (!heartOn()) return undefined; const g = growLoad(), h = heartNow(g); return [heartName(h.done) || h.m.name, h.done ? 2 : h.pend ? 1 : 0]; };
   const cmdDone = () => { try { return JSON.parse(store.raw.get('cmdDone') || '[]'); } catch (e) { return []; } };
@@ -12359,7 +12371,7 @@ RTS.mount = function (root, opts = {}) {
   function storyFlash(who, text) { const el = $('k-growp'), d = document.createElement('div'); d.className = 'gr-say'; d.innerHTML = `<b>${esc(who)}</b><span>${esc(text)}</span>`; el.prepend(d); setTimeout(() => d.remove(), 5000); }
   // 보호자 화면: 성장 기록 보내기(지홍 성장프로젝트에 붙여 넣는 글). 학습 정답률·틀린 문제·로딩 학습·수련 기록
   function growReport() { const p = campLoad(), S = p.learnStat || {}, g = growLoad(), W = (p.learnWrong || []).slice(0, 15), now = Date.now(), r = RTS.growthRank(g.light);
-    const lines = [`[엑스 커맨더 성장 기록 · ${new Date(now).toLocaleString('ko-KR')} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
+    const lines = [`[엑스 커맨더 성장 기록 · ${new Date(now).toLocaleString(RTS.LOCALE)} · ${myName()} · 버전 ${RTS.BUILD || '?'}]`, `학습 수준 설정: ${RTS.LEARN_LEVELS[learnLv()]}`, `계급: ${r.name} · 빛 ${g.light}(앎 ${g.know || 0} · 마음 ${g.heart || 0})`,
       '과목별 정답(누적): ' + Object.keys(RTS.LEARN_SUBJECTS).map(k => S[k] && S[k].n ? `${RTS.LEARN_SUBJECTS[k]} ${S[k].ok}/${S[k].n}(${Math.round(S[k].ok / S[k].n * 100)}%)` : `${RTS.LEARN_SUBJECTS[k]} -`).join(', '),
       `로딩 학습(누적): ${g.lq ? `${g.lq.ok}/${g.lq.n}` : '-'}`, '최근 14일 수련(부모님 확인):'];
     for (let i = 13; i >= 0; i--) { const k = dayKey(now - i * 864e5), L = g.days[k]; if (L && L.length) lines.push(`  ${k}: ` + L.map(id => (RTS.growMission(id) || { name: id }).name).join(', ')); }
@@ -13008,7 +13020,7 @@ RTS.mount = function (root, opts = {}) {
     perfT.frame(gap, sim, draw, perfU, !!(app.net && app.net.waitMs > 0), loopMs, last); gfxWatch(G, gap, sim, draw); }
   app.perfCommit = perfCommit;
   function perfHTML() { const L = perfList(), set = perfSet(), m = PERF.merge(PERF.pick(L, set, RTS.BUILD)), adv = PERF.advise(m, set), tag = { ok: '좋음', set: '설정', tip: '할 일', dev: '개발', wait: '모으는 중' };
-    const rows = L.slice(-5).reverse().map(r => `<tr><td>${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.what || '')}</td><td>${r.min}분</td><td>${r.fps}<small>/${r.fpsLow}</small></td><td>${r.sim[1]}</td><td>${r.draw[1]}</td><td>${r.unitsMax}</td></tr>`).join('');
+    const rows = L.slice(-5).reverse().map(r => `<tr><td>${new Date(r.at).toLocaleDateString(RTS.LOCALE, { month: 'numeric', day: 'numeric' })} ${new Date(r.at).toLocaleTimeString(RTS.LOCALE, { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(r.what || '')}</td><td>${r.min}분</td><td>${r.fps}<small>/${r.fpsLow}</small></td><td>${r.sim[1]}</td><td>${r.draw[1]}</td><td>${r.unitsMax}</td></tr>`).join('');
     return `<section id="s-perf"${devOn() ? ' class="s-parent"' : ''}><details${app.perfOpen ? ' open' : ''}><summary>성능 기록${devOn() ? ' · 개발자' : ''}</summary><p class="s-note">개발자 기기가 접속해 있으면 판 기록(기기·프로필 이름 포함)을 자동으로 보냅니다. 게임마다 이 기기에서 얼마나 부드럽게 돌았는지 모아 권고를 만듭니다. 지금 버전(${esc(RTS.BUILD)})·지금 화면 설정과 같은 최근 ${PERF.RECENT}판을 합칩니다. '자동 감지'를 끈 경우에는 권고의 <b>적용</b>을 누를 수 있습니다. <b>보고서 보내기</b>로 카카오톡·Claude 앱 등에 보내 개발자(Claude)에게 붙여 넣으세요. 둘이 하기로 연결된 기기끼리는 보고서를 서로 주고받아, 어느 기기에서 보내도 두 기기 보고서가 함께 갑니다.</p>`
       + (m ? `<p class="s-note">묶은 기록 ${m.games}판 ${m.min}분 · 평균 <b>${m.fps}fps</b> · 느린 순간(하위 10%) ${m.fpsLow}fps · 계산 ${m.sim90}ms · 그리기 ${m.draw90}ms(상위 10%, 60fps 예산 16.7ms)</p>` : '')
       + adv.map((a, i) => `<div class="s-row"><label><b>[${tag[a.kind]}] ${esc(a.text)}</b><small>${esc(a.why)}</small></label>${a.set && !app.settings.gfxAuto ? `<button data-perf="${i}">적용</button>` : ''}</div>`).join('')
@@ -13033,9 +13045,9 @@ RTS.mount = function (root, opts = {}) {
     if (!r.text) return; const L = perfPeers().filter(x => !(x.dev === r.dev && x.name === r.name)); L.push(r); while (L.length > 6) L.shift(); store.set('perfPeer', JSON.stringify(L));
     if (app.setOpen) renderSettings(); }
   function perfPeerHTML() { const L = perfPeers(); if (!L.length) return '<p class="s-note">다른 기기 보고서: 아직 없습니다. 둘이 하기로 연결하면 서로 주고받습니다.</p>';
-    return `<p class="s-note">받은 다른 기기 보고서(보고서 보내기에 함께 들어갑니다): ` + L.slice().reverse().map(r => `<b>${esc(r.name)}</b> ${esc(r.dev || '?')} · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`).join(' / ') + `</p>`; }
+    return `<p class="s-note">받은 다른 기기 보고서(보고서 보내기에 함께 들어갑니다): ` + L.slice().reverse().map(r => `<b>${esc(r.name)}</b> ${esc(r.dev || '?')} · ${new Date(r.got).toLocaleString(RTS.LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`).join(' / ') + `</p>`; }
   function perfShare(memo) { const L = perfPeers(), d = PERF.device(), parts = [`[이 기기 · ${myName()} · ${d.model || '?'}]` + (memo ? `\n메모: ${memo}` : '') + '\n' + perfMine()];
-    for (const r of L.slice().reverse()) parts.push(`[받은 보고서 · ${r.name} · ${r.dev || '?'} · 받은 시각 ${new Date(r.got).toLocaleString('ko-KR')}]\n${r.text}`);
+    for (const r of L.slice().reverse()) parts.push(`[받은 보고서 · ${r.name} · ${r.dev || '?'} · 받은 시각 ${new Date(r.got).toLocaleString(RTS.LOCALE)}]\n${r.text}`);
     const text = parts.join('\n\n────────\n\n'), copy = () => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => notice('보고서를 복사했습니다', 'ok'), () => notice('보내지 못했습니다. 화면을 찍어 주세요', 'warn'));
     if (navigator.share) return navigator.share({ title: '엑스 커맨더 성능 보고서', text }).catch(e => { if (e && e.name !== 'AbortError') return copy(); });
     return copy(); }
@@ -13051,10 +13063,10 @@ RTS.mount = function (root, opts = {}) {
   function perfMark(keys) { const S = perfSent(), now = Date.now(); for (const k of keys) if (k) S[k] = now; const E = Object.entries(S).sort((a, b) => a[1] - b[1]); while (E.length > 80) E.shift(); store.set('perfSent', JSON.stringify(Object.fromEntries(E))); }
   function perfItems() { const d = PERF.device(), me = `${myName()} · ${d.model || '?'}`, out = [], L = perfList();
     if (L.length) out.push({ key: '', kind: '종합', title: `이 기기 종합 · ${me}`, sub: `지금 버전·설정과 같은 최근 ${PERF.RECENT}판 묶음 + 권고`, text: perfMine() });
-    for (const r of L.slice().reverse()) out.push({ key: 'g' + r.at, kind: '한 판', title: `${new Date(r.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${r.what || '?'} · ${r.min}분`,
+    for (const r of L.slice().reverse()) out.push({ key: 'g' + r.at, kind: '한 판', title: `${new Date(r.at).toLocaleString(RTS.LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${r.what || '?'} · ${r.min}분`,
       sub: `${r.fps}fps(하위 ${r.fpsLow}) · 계산 ${r.sim[1]} · 그리기 ${r.draw[1]}ms · 유닛 최대 ${r.unitsMax}${r.ver !== RTS.BUILD ? ` · 예전 버전 ${r.ver}` : ''}`, text: `[이 기기 · ${me}]\n` + PERF.one(r, RTS.BUILD) });
-    for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
-    for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
+    for (const x of srvPerf) out.push({ key: 's' + x.dev + x.at, kind: '자동 수신', title: `${x.r.name || x.dev} · ${new Date(x.at).toLocaleString(RTS.LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`, sub: `${(x.r.dev || {}).model || '?'} · ${x.r.what || '?'} · ${x.r.fps}fps(하위 ${x.r.fpsLow}) · 버전 ${x.r.ver}`, text: `[자동 수신 · ${x.r.name || x.dev}]\n` + PERF.one(x.r, RTS.BUILD) });
+    for (const r of perfPeers().slice().reverse()) out.push({ key: 'p' + r.name + r.dev + r.got, kind: '받은 기록', title: `${r.name} · ${r.dev || '?'}`, sub: `둘이 하기로 받음 · ${new Date(r.got).toLocaleString(RTS.LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · 버전 ${r.ver || '?'}`, text: `[받은 보고서 · ${r.name} · ${r.dev || '?'}]\n${r.text}` });
     return out; }
   function perfSend(title, text, keys, after) { const stamp = new Date(), p2 = n => String(n).padStart(2, '0'), fname = `엑스커맨더-성능보고서-${String(stamp.getFullYear()).slice(2)}${p2(stamp.getMonth() + 1)}${p2(stamp.getDate())}-${p2(stamp.getHours())}${p2(stamp.getMinutes())}.txt`;
     const done = how => { perfMark(keys); notice(how, 'ok'); if (after) after(); };
@@ -13067,7 +13079,7 @@ RTS.mount = function (root, opts = {}) {
   function perfListOpen() { const old = document.querySelector('.k-plist'); if (old) old.remove();
     const box = document.createElement('div'); box.className = 'k-dev k-plist'; $('k-start').appendChild(box); const pick = new Set(); let first = true;
     const draw = () => { const items = perfItems(), S = perfSent(), mi0 = box.querySelector('.pl-memo'), keep = mi0 ? mi0.value : ''; if (first) { first = false; for (const it of items) if (it.key && !S[it.key]) pick.add(it.key); }
-      const sentTxt = k => S[k] ? `<span class="pl-sent">보냄 ${new Date(S[k]).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>` : '';
+      const sentTxt = k => S[k] ? `<span class="pl-sent">보냄 ${new Date(S[k]).toLocaleString(RTS.LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>` : '';
       const n = items.filter(it => pick.has(it.key || 'sum')).length;
       box.innerHTML = `<div class="k-devbox pl-box"><h3>📋 성능 보고서 (${items.length}건)</h3>
         <p class="pl-note">항목의 <b>보내기</b> → 공유 창에서 <b>Claude</b>를 고르세요. 여러 건은 골라서 <b>한꺼번에 보내기</b>(긴 글은 .txt 파일로 갑니다). Claude에게 "분석해서 업데이트해"라고 하면 됩니다.</p>
@@ -13138,13 +13150,13 @@ RTS.mount = function (root, opts = {}) {
       <div id="vr-now" style="font-size:26px;min-height:72px;margin:10px 0;color:#ffd27a"></div><ol id="vr-list" style="color:#9fb0c8;line-height:1.6"></ol>`;
     document.body.appendChild(el); const q = id => el.querySelector('#' + id), sel = q('vr-voice');
     q('vr-list').innerHTML = list.map(x => `<li><code>${x.id}</code> ${esc(x.t)}</li>`).join('');
-    const fill = () => { if (!S) { sel.innerHTML = '<option>이 브라우저는 음성 읽기를 지원하지 않습니다</option>'; return; } const vs = S.getVoices().filter(v => /^ko/i.test(v.lang)); const cur = sel.value;
+    const fill = () => { if (!S) { sel.innerHTML = '<option>이 브라우저는 음성 읽기를 지원하지 않습니다</option>'; return; } const vs = S.getVoices().filter(v => RTS.VOICE_LANG.test(v.lang)); const cur = sel.value;
       sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}">${esc(v.name)}${v.localService ? '' : ' (온라인)'}</option>`).join('') : '<option value="">한국어 음성이 없습니다</option>'; if (cur) sel.value = cur; };
     fill(); if (S) S.onvoiceschanged = fill;
     q('vr-rate').oninput = () => { q('vr-rv').textContent = (+q('vr-rate').value).toFixed(2); };
     let run = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
     const beep = (n) => { try { const A = new (window.AudioContext || window.webkitAudioContext)(); for (let i = 0; i < n; i++) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = 1000; g.gain.value = .25; o.connect(g); g.connect(A.destination); o.start(A.currentTime + i * .35); o.stop(A.currentTime + i * .35 + .18); } setTimeout(() => A.close(), 1500); } catch (e) {} };
-    const say = t => new Promise(res => { if (!S) return res(); const u = new SpeechSynthesisUtterance(t), v = S.getVoices().find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ko-KR'; u.rate = +q('vr-rate').value; u.pitch = 1; u.volume = 1;
+    const say = t => new Promise(res => { if (!S) return res(); const u = new SpeechSynthesisUtterance(t), v = S.getVoices().find(x => x.name === sel.value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = RTS.LOCALE; u.rate = +q('vr-rate').value; u.pitch = 1; u.volume = 1;
       let done = false; const fin = () => { if (!done) { done = true; res(); } }; u.onend = fin; u.onerror = fin; setTimeout(fin, 8000); S.speak(u); });
     q('vr-test').onclick = () => { S && S.cancel(); say(list[1].t); };
     q('vr-go').onclick = async () => { const me = ++run; S && S.cancel(); const now = q('vr-now'); if (music) music.setVolume(0);
