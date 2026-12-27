@@ -15,6 +15,8 @@
 - 학습: 수학·긴 지문·마음 문항은 번역, 국어·통합교과 문항은 `src/i18n/learn_en.js`(영어·세계 상식)로 바꾼다(`learn.js`의 `en:skip`~`en:end`는 영어판에서 빠진다). 유닛 녹음(한국어)은 영어판에서 쓰지 않고 기기 영어 음성·합성 음성으로 낸다.
 
 ## 구조
+나누는 기준과 새 파일을 넣을 곳은 [docs/구조.md](docs/구조.md). 아래는 파일마다 하는 일.
+
 | 경로 | 역할 | DOM 사용 |
 |---|---|---|
 | src/data/content.js | 유닛·건물·업그레이드·능력·진영·맵·난이도 | 없음 |
@@ -49,8 +51,12 @@
 | src/ui/music.js | 배경음악(WebAudio 합성, 곡은 `RTS.MUSIC_SONGS` 데이터): 메뉴·진영 테마·미션 곡·알림 | 없음 |
 | src/ui/sound.js | 효과음, 캐릭터 합성 음성(한글 모음 포먼트), 기기 음성 대사 읽기, 유닛 녹음 파일 재생 | 없음 |
 | src/data/voicelines.js | 유닛 대답 대사(말풍선·음성 원고), 녹음 파일 목록 | 없음 |
+| src/ui/parts.js | 화면 부품 등록·붙이기(`RTS.uiPart`·`RTS.usePart`) | 없음 |
+| src/ui/app/*.js | 화면 부품: net·learn·account·guard·playtime·move·perf(2026-12-27에 app.js에서 떼어 냄. 아래 글에서 app.js에 있다고 한 연결·학습·보호자·놀이 시간·기기 옮기기·성능 기록 코드는 여기) | 있음 |
 | src/ui/app.js | HUD, 입력, 소리, 채팅·음성, 루프, 나가기 방지·자동 저장, RTS.mount | 있음 |
 | manifest.webmanifest, icons/ | 홈 화면 앱 설치(전체화면) | 없음 |
+| tools/structure.js, test/structure.js | 구조 기준 검사(docs/구조.md) | 없음 |
+| tools/screens.js | 두 판의 화면 비교(크롬 필요) | 있음 |
 | test/run.js | 헤드리스 AI 대전, 결정성·저장 복원 검사 | 없음 |
 | test/dip.js | 발견·조건·거절·수레·거래·지부 파괴 검사 | 없음 |
 | test/settings.js | 설정값이 시뮬레이션에 반영되는지, 본진 함락 효과 검사 | 없음 |
