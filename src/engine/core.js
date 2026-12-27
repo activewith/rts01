@@ -5,6 +5,8 @@
 // ─────────────────────────────────────────────────────────────
 const RTS = (globalThis.RTS = globalThis.RTS || {});
 RTS.version = '0.1.0';
+RTS.LANG = RTS.LANG || 'ko'; // 화면 언어: build.js가 묶음 맨 앞에 넣는다('ko' = index.html, 'en' = en.html). 계산에는 쓰지 않는다
+RTS.LOCALE = RTS.LANG === 'en' ? 'en-US' : 'ko-KR'; RTS.VOICE_LANG = RTS.LANG === 'en' ? /^en/i : /^ko/i;
 RTS.HZ = 20;
 RTS.defs = { terrain: {}, entities: {}, upgrades: {}, abilities: {}, factions: {}, maps: {}, mapgens: {}, difficulties: {}, companies: {}, marketEvents: {}, branches: {}, tribeMissions: {}, merges: {} };
 RTS.TRIBE = -2;       // 잿빛 부족(AI 중립 세력)의 팀 번호. -1은 자원·거점 같은 비활성 중립
