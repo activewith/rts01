@@ -1,0 +1,120 @@
+{
+ "size": {
+  "data/content": 65,
+  "engine/special": 75,
+  "ui/app/account": 80,
+  "ui/app": 220,
+  "ui/render": 105,
+  "ui/special": 125
+ },
+ "over": {
+  "MV": [
+   "engine/map",
+   "engine/sim"
+  ],
+  "_prod": [
+   "engine/core",
+   "engine/upgrade"
+  ],
+  "aiThink": [
+   "engine/ai",
+   "engine/water"
+  ],
+  "branchKnown": [
+   "engine/diplomacy",
+   "engine/tribe"
+  ],
+  "campStatus": [
+   "data/s2arc23",
+   "data/s2fac",
+   "data/s3end",
+   "data/s3fac",
+   "data/season2",
+   "data/season3",
+   "data/tutorial",
+   "engine/campaign",
+   "ui/app"
+  ],
+  "cpuBench": [
+   "ui/app",
+   "ui/glfx"
+  ],
+  "damage": [
+   "data/season3",
+   "engine/sim",
+   "engine/super",
+   "engine/water"
+  ],
+  "detector": [
+   "engine/super",
+   "engine/water"
+  ],
+  "gpuName": [
+   "ui/app",
+   "ui/glfx"
+  ],
+  "kill": [
+   "engine/sim",
+   "engine/super"
+  ],
+  "mergeBlock": [
+   "engine/super",
+   "engine/upgrade"
+  ],
+  "mergePick": [
+   "engine/super",
+   "engine/upgrade"
+  ],
+  "mergesOf": [
+   "engine/super",
+   "engine/upgrade"
+  ],
+  "morphBlock": [
+   "engine/super",
+   "engine/upgrade"
+  ],
+  "rankBlock": [
+   "engine/super",
+   "engine/upgrade"
+  ],
+  "stat": [
+   "engine/sim",
+   "engine/super"
+  ],
+  "stealthed": [
+   "engine/sim",
+   "engine/super",
+   "engine/water"
+  ],
+  "step": [
+   "engine/core",
+   "ui/app/perf"
+  ],
+  "ttsStory": [
+   "ui/app",
+   "ui/sound"
+  ],
+  "weapon": [
+   "engine/sim",
+   "engine/super"
+  ]
+ },
+ "data": [
+  "data/campaign",
+  "data/content",
+  "data/daily",
+  "data/growth",
+  "data/learn",
+  "data/learn2",
+  "data/s2arc1",
+  "data/s2arc23",
+  "data/s2fac",
+  "data/s3end",
+  "data/s3fac",
+  "data/season2",
+  "data/season3",
+  "data/settings",
+  "data/tutorial",
+  "data/voicelines"
+ ]
+}

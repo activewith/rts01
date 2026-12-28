@@ -147,6 +147,6 @@ const H = 3600e3;
     sq.exec('UPDATE seen SET at = 0'); assert.equal((await K.V.check(false)).devOnline, false); assert.equal((await K.V.perfUp([rec])).offline, true);
     console.log('성능 자동 전송 OK'); }
   // 코드에 옛 개발자 암호·해시가 남지 않음
-  const app = fs.readFileSync(path.join(__dirname, '../src/ui/app.js'), 'utf8'); assert(!/DEV_HASH|2723530448|022181/.test(app), '암호가 코드에 없음');
+  const app = ['app', ...fs.readdirSync(path.join(__dirname, '../src/ui/app')).map(f => 'app/' + f.replace(/\.js$/, ''))].map(f => fs.readFileSync(path.join(__dirname, `../src/ui/${f}.js`), 'utf8')).join('\n'); assert(!/DEV_HASH|2723530448|022181/.test(app), '암호가 코드에 없음');
   console.log('서비스 중단·재개 OK');
 })().catch(e => { console.error(e); process.exit(1); });
