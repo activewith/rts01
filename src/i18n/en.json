@@ -4183,7 +4183,7 @@
 "유닛 부품 움직임을 다시 켜 봐도 됩니다.": "You can try turning unit part motion back on.",
 "그리기가 느립니다(상위 10% {0}ms, 계산 {1}ms).": "Drawing is slow (top 10% {0}ms, logic {1}ms).",
 "저사양 모드를 켜세요.": "Turn on low-spec mode.",
-"유닛 부품 움직임을 끄세요(보병 무기·팔이 6단계 그림으로 돌아갑니다).": "Turn off unit part motion (infantry weapons and arms go back to 6-step pictures).",
+"유닛 부품 움직임을 끄세요(유닛의 방향·걸음 그림이 적어집니다).": "Turn off unit part motion (units use fewer direction and step pictures).",
 "입체감을 끄세요(건물·유닛이 위에서 본 그림이 됩니다).": "Turn off 3D depth (buildings and units become top-down pictures).",
 "설정으로 더 낮출 것이 없습니다. 그리기 코드 최적화가 필요합니다.": "There are no more settings to lower. The drawing code needs optimizing.",
 "게임 계산(유닛 이동·길 찾기·AI)이 느립니다. 그래픽 설정으로는 나아지지 않고 계산 코드 최적화가 필요합니다.": "Game logic (movement, pathfinding, AI) is slow. Graphics settings won't help; the logic code needs optimizing.",

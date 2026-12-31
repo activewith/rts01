@@ -1,5 +1,5 @@
 // render.js — Canvas 2D 렌더러. 게임 상태를 읽기만 하고 바꾸지 않는다.
-// 새 유닛 그림은 RTS.art.units.이름 함수 하나만 추가한다. 건물 그림은 build3d.js(RTS.BUILD3D)에 넣는다.
+// 유닛 그림은 입체 모형(model3d.js, models/*.js의 RTS.model), 건물 그림은 build3d.js(RTS.BUILD3D)에 넣는다.
 RTS.TEAM = [{ main: '#46c4ff', dark: '#14557e', light: '#c6efff' }, { main: '#ff7350', dark: '#8a2b1c', light: '#ffd5c6' }, { main: '#c6e05a', dark: '#5c6e1c', light: '#eefac0' }, { main: '#d58cff', dark: '#5f2c86', light: '#f1dcff' }];
 // 진영 색. 어느 팀 슬롯이든 진영이 같으면 같은 색으로 그린다.
 RTS.FACTION_COLOR = { pioneers: RTS.TEAM[0], ironclad: RTS.TEAM[1], swarm: RTS.TEAM[3] };
@@ -22,130 +22,12 @@ RTS.THEMES = {
 };
 const NEUTRAL = { main: '#b9c2cf', dark: '#566274', light: '#eef2f7' };
 const TS = 32, TAU = Math.PI * 2;
-function shade(ctx, x, y, w, h, c, r = 3) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
 function circ(ctx, x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
 const STEEL = ['#8795a8', '#59677b', '#39455a', '#232c3d'], MECH = ['#a0937c', '#6f6655', '#4a4338', '#2e2a24'], FLESH = ['#b48f9c', '#7d5766', '#523545', '#2f1e29'];
 // 진영별 재질. 새 진영은 여기에 재질을 추가한다(없으면 STEEL)
 RTS.MAT = { pioneers: STEEL, ironclad: MECH, swarm: FLESH };
 const matOf = f => RTS.MAT[f] || STEEL;
-// 포자군락 공통: 꿈틀대는 몸통 타원과 등딱지 마디
-function blob(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
-function legs(c, n, len, spread, t, moving, col, wid = 2) { c.strokeStyle = col; c.lineWidth = wid; c.lineCap = 'round';
-  for (let i = 0; i < n; i++) { const x = -spread + (2 * spread) * (n === 1 ? .5 : i / (n - 1)), k = moving ? Math.sin(t * .6 + i * 1.7) * 2.5 : 0;
-    for (const b of [-1, 1]) { c.beginPath(); c.moveTo(x, 3 * b); c.lineTo(x + 2 + k * b, (len * .6) * b); c.lineTo(x + 4 - k * b, len * b); c.stroke(); } } c.lineCap = 'butt'; }
 
-RTS.art = {
-  units: {
-    worker(c, p, s) { const m = matOf(s.faction);
-      shade(c, -9, -8, 18, 16, m[2], 5); shade(c, -7, -6, 14, 12, p.main, 4); circ(c, 2, 0, 4.2, p.light);
-      c.strokeStyle = m[0]; c.lineWidth = 2.6; c.beginPath(); c.moveTo(6, 4); c.lineTo(13, 6 + Math.sin(s.t * .5) * 2); c.stroke(); c.beginPath(); c.moveTo(6, -4); c.lineTo(12, -6); c.stroke();
-      if (s.cargo) circ(c, -9, 0, 4, s.cargo === 'gas' ? '#e06bd8' : '#ffc35a'); },
-    trooper(c, p, s) { const w = Math.sin(s.t * .4) * (s.moving ? 3 : 0);
-      circ(c, -2 + w, 5, 3.4, STEEL[2]); circ(c, -2 - w, -5, 3.4, STEEL[2]);
-      c.fillStyle = s.tint === 1 ? '#3a6a58' : s.tint === 2 ? '#d7dde6' : p.dark; c.beginPath(); c.ellipse(0, 0, 7, 10, 0, 0, TAU); c.fill();
-      circ(c, 0.5, 0, 5.4, p.main); circ(c, 2, 0, 2.6, p.light);
-      if (s.tint === 2) { c.fillStyle = '#e7495a'; c.fillRect(-1, -6, 2, 5); c.fillRect(-3, -4.5, 6, 2); }
-      else { c.fillStyle = '#1c2230'; c.fillRect(3, 3.5, s.tint === 1 ? 11 : 13, s.tint === 1 ? 5 : 2.6); } },
-    bot(c, p, s) { const k = s.moving ? Math.sin(s.t * .6) * 3 : 0; c.strokeStyle = MECH[3]; c.lineWidth = 3;
-      for (const [a, b] of [[-1, 1], [1, -1]]) { c.beginPath(); c.moveTo(-3 * a, 6 * b); c.lineTo(-7 * a + k * b, 11 * b); c.stroke(); }
-      c.fillStyle = MECH[1]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 10, Math.sin(i * TAU / 6) * 9); c.fill();
-      circ(c, 0, 0, 6, p.dark); circ(c, 3, 0, 3.2, p.main);
-      if (s.tint === 2) { c.fillStyle = '#7fe0b0'; c.fillRect(-4, -1.5, 8, 3); c.fillRect(-1.5, -4, 3, 8); }
-      else if (s.tint === 1) { c.fillStyle = '#20242c'; c.fillRect(6, -6, 11, 3); c.fillRect(6, 3, 11, 3); }
-      else { c.fillStyle = '#d6dde5'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(4, 8 * b); c.lineTo(17, 3 * b); c.lineTo(6, 3 * b); c.fill(); } } },
-    tank(c, p, s) { shade(c, -20, -15, 40, 7, '#1c222e', 2); shade(c, -20, 8, 40, 7, '#1c222e', 2);
-      shade(c, -18, -11, 36, 22, STEEL[1], 3); shade(c, -14, -8, 24, 16, p.dark, 2);
-      if (s.sieged) { c.strokeStyle = STEEL[2]; c.lineWidth = 4; for (const [a, b] of [[-14, -20], [14, -20], [-14, 20], [14, 20]]) { c.beginPath(); c.moveTo(a * .6, b * .5); c.lineTo(a, b); c.stroke(); } }
-      circ(c, -1, 0, 8.5, p.main); c.fillStyle = STEEL[3]; c.fillRect(4, -2.4, s.sieged ? 28 : 19, 4.8); c.fillStyle = p.light; c.fillRect(-3, -2, 5, 4); },
-    walker(c, p, s) { const k = s.moving ? Math.sin(s.t * .3) * 5 : 0; c.fillStyle = MECH[3];
-      c.fillRect(-10 + k, -23, 18, 9); c.fillRect(-10 - k, 14, 18, 9);
-      c.fillStyle = MECH[1]; c.beginPath(); c.moveTo(-17, -15); c.lineTo(12, -17); c.lineTo(20, 0); c.lineTo(12, 17); c.lineTo(-17, 15); c.closePath(); c.fill();
-      c.fillStyle = p.dark; c.beginPath(); c.moveTo(-11, -9); c.lineTo(8, -10); c.lineTo(14, 0); c.lineTo(8, 10); c.lineTo(-11, 9); c.closePath(); c.fill();
-      circ(c, 1, 0, 6.5, p.main); circ(c, 3, 0, 3, p.light); c.fillStyle = '#20242c'; c.fillRect(10, -14, 19, 6); c.fillRect(10, 8, 19, 6); },
-    iworker(c, p, s) { const k = s.moving ? Math.sin(s.t * .6) * 2 : 0; c.strokeStyle = MECH[3]; c.lineWidth = 2.6; for (const a of [-1, 1]) for (const x of [-5, 1]) { c.beginPath(); c.moveTo(x, 5 * a); c.lineTo(x - 2 + k * a, 11 * a); c.stroke(); }
-      circ(c, 0, 0, 8.5, MECH[1]); circ(c, 0, 0, 5.5, p.dark); circ(c, 2, 0, 3, p.main); c.strokeStyle = MECH[0]; c.lineWidth = 2.4; for (const a of [-1, 1]) { c.beginPath(); c.moveTo(6, 4 * a); c.lineTo(12, 7 * a); c.lineTo(14, 2 * a); c.stroke(); }
-      if (s.cargo) circ(c, -9, 0, 4, s.cargo === 'gas' ? '#e06bd8' : '#ffc35a'); },
-    caravan(c, p, s) { shade(c, -15, -10, 30, 20, '#7a5a34', 3); shade(c, -12, -8, 18, 16, '#d2b06a', 2); shade(c, 7, -7, 10, 14, p.main, 2); c.fillStyle = '#1c222e'; for (const [x, y] of [[-10, -12], [8, -12], [-10, 10], [8, 10]]) c.fillRect(x, y, 8, 3); },
-    tribal(c, p, s) { const w = Math.sin(s.t * .4) * (s.moving ? 3 : 0); // 잿빛 부족: 가죽 망토, 전사는 도끼, 궁수(tint 1)는 활
-      circ(c, -2 + w, 5, 3.2, '#4a3a2a'); circ(c, -2 - w, -5, 3.2, '#4a3a2a');
-      c.fillStyle = '#6b5236'; c.beginPath(); c.ellipse(-1, 0, 7.5, 10, 0, 0, TAU); c.fill();
-      c.fillStyle = p.dark; c.beginPath(); c.ellipse(0, 0, 5.4, 8, 0, 0, TAU); c.fill();
-      circ(c, 1, 0, 4.6, '#c9a27a'); c.fillStyle = p.main; c.fillRect(-1.5, -4.6, 2.6, 9.2);
-      if (s.tint === 1) { c.strokeStyle = '#9a7442'; c.lineWidth = 2; c.beginPath(); c.arc(4, 0, 9, -1.15, 1.15); c.stroke(); c.strokeStyle = '#e8e2d0'; c.lineWidth = .8; c.beginPath(); c.moveTo(4 + Math.cos(-1.15) * 9, Math.sin(-1.15) * 9); c.lineTo(4 + Math.cos(1.15) * 9, Math.sin(1.15) * 9); c.stroke(); }
-      else { c.strokeStyle = '#7a5a34'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(3, 4); c.lineTo(14, 6); c.stroke(); c.fillStyle = '#c8ced8'; c.beginPath(); c.moveTo(12, 1.5); c.lineTo(18, 3); c.lineTo(17, 10.5); c.lineTo(12, 8.5); c.closePath(); c.fill(); } },
-    flyer(c, p, s) { const f = s.tint === 1;
-      c.fillStyle = f ? MECH[1] : STEEL[1]; c.beginPath(); c.moveTo(f ? 18 : 20, 0); c.lineTo(-12, f ? -16 : -19); c.lineTo(-7, 0); c.lineTo(-12, f ? 16 : 19); c.closePath(); c.fill();
-      c.fillStyle = p.dark; c.beginPath(); c.moveTo(12, 0); c.lineTo(-8, -8); c.lineTo(-5, 0); c.lineTo(-8, 8); c.closePath(); c.fill();
-      circ(c, 5, 0, 3.8, p.main); circ(c, -11, -7, 2.6 + (s.t % 4 < 2 ? 1 : 0), '#ffd27a'); circ(c, -11, 7, 2.6 + (s.t % 4 < 2 ? 1 : 0), '#ffd27a'); },
-
-    // ── 포자군락 ──
-    sworker(c, p, s) { legs(c, 3, 9, 5, s.t, s.moving, FLESH[3], 1.8); blob(c, -2, 0, 9, 7, FLESH[2]); blob(c, -1, 0, 7, 5.4, p.dark); blob(c, 3, 0, 4.4, 4, FLESH[0]);
-      circ(c, 5.5, -1.8, 1.3, p.light); circ(c, 5.5, 1.8, 1.3, p.light); c.strokeStyle = FLESH[0]; c.lineWidth = 2; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(6, 2.5 * b); c.quadraticCurveTo(11, 4 * b, 12, 1 * b + Math.sin(s.t * .5) * b); c.stroke(); }
-      if (s.cargo) circ(c, -9, 0, 4, s.cargo === 'gas' ? '#e06bd8' : '#ffc35a'); },
-    claw(c, p, s) { legs(c, 3, 9, 5, s.t, s.moving, FLESH[3], 1.6); blob(c, -3, 0, 8, 5.5, FLESH[2]); blob(c, -2, 0, 6, 4, p.dark); for (let i = 0; i < 3; i++) blob(c, -6 + i * 3, 0, 1.2, 3.6, p.main);
-      blob(c, 4, 0, 4, 3.6, FLESH[1]); circ(c, 6, -1.5, 1.1, '#ffe08a'); circ(c, 6, 1.5, 1.1, '#ffe08a'); const k = Math.sin(s.t * .8) * 1.5;
-      c.fillStyle = '#e8dccb'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(6, 3 * b); c.quadraticCurveTo(14, (6 + k) * b, 15, (1 + k * .3) * b); c.lineTo(9, 1.5 * b); c.closePath(); c.fill(); } },
-    spitter(c, p, s) { const w = s.moving ? Math.sin(s.t * .4) * 3 : 0; c.strokeStyle = FLESH[2]; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, w); c.quadraticCurveTo(-7, -w, -1, 0); c.stroke(); c.lineCap = 'butt';
-      blob(c, 1, 0, 8, 7.5, FLESH[1]); blob(c, 1, 0, 6, 5.6, p.dark); c.fillStyle = p.main; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(-2, 5 * b); c.lineTo(-7, 12 * b); c.lineTo(2, 7 * b); c.closePath(); c.fill(); }
-      blob(c, 7, 0, 4.6, 3.8, FLESH[0]); circ(c, 11, 0, 2.2, '#9be05a'); circ(c, 7.5, -2, 1.1, p.light); circ(c, 7.5, 2, 1.1, p.light); },
-    nurse(c, p, s) { legs(c, 2, 8, 3, s.t, s.moving, FLESH[3], 1.6); blob(c, -1, 0, 10, 9, FLESH[1]); const b = 1 + Math.sin(s.t * .15) * .06; blob(c, -2, 0, 7.5 * b, 7 * b, p.dark);
-      circ(c, -3, -2, 3, '#ffb7d0'); circ(c, -4, 2.5, 2.4, '#ffb7d0'); circ(c, 0, 1, 2, '#ffd6e4'); blob(c, 7, 0, 3.6, 3.2, FLESH[0]); circ(c, 8.5, 0, 1.3, p.light); },
-    brute(c, p, s) { const k = s.moving ? Math.sin(s.t * .3) * 4 : 0; c.fillStyle = FLESH[3]; for (const [x, b] of [[-12, -1], [-12, 1], [2, -1], [2, 1]]) c.fillRect(x + (b > 0 ? k : -k), b > 0 ? 13 : -21, 9, 8);
-      blob(c, -2, 0, 20, 16, FLESH[2]); blob(c, -3, 0, 16, 12.5, p.dark); c.fillStyle = FLESH[1]; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(-13 + i * 7, 0, 2.6, 11, 0, 0, TAU); c.fill(); }
-      c.fillStyle = p.main; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-14 + i * 8, -9); c.lineTo(-11 + i * 8, -16); c.lineTo(-8 + i * 8, -9); c.closePath(); c.fill(); }
-      blob(c, 14, 0, 7, 8, FLESH[1]); circ(c, 17, -3, 1.6, '#ffe08a'); circ(c, 17, 3, 1.6, '#ffe08a');
-      c.fillStyle = '#efe4d2'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(16, 5 * b); c.quadraticCurveTo(30, 12 * b, 31, 2 * b); c.lineTo(20, 2 * b); c.closePath(); c.fill(); } },
-    drake(c, p, s) { const f = Math.sin(s.t * .5) * 4; c.fillStyle = FLESH[1]; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(2, 2 * b); c.quadraticCurveTo(-4, (18 + f) * b, -14, (16 + f) * b); c.quadraticCurveTo(-8, 8 * b, -6, 2 * b); c.closePath(); c.fill(); }
-      c.fillStyle = p.dark; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(0, 3 * b); c.quadraticCurveTo(-4, (12 + f * .6) * b, -10, (12 + f * .6) * b); c.lineTo(-5, 3 * b); c.closePath(); c.fill(); }
-      c.strokeStyle = FLESH[2]; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, 0); c.quadraticCurveTo(-13, 3, -18, -1); c.stroke(); c.lineCap = 'butt';
-      blob(c, 1, 0, 8, 4.5, FLESH[2]); blob(c, 2, 0, 5.5, 3, p.main); circ(c, 8, 0, 3, FLESH[0]); circ(c, 9.5, 0, 1.3, '#ffe08a'); },
-
-    // ── 합체 유닛(upgrade.js). 원점은 몸 중심, +x가 앞쪽 ──
-    commando(c, p, s) { const w = Math.sin(s.t * .4) * (s.moving ? 3 : 0); // 특공대: 큰 배낭, 소총 + 유탄 발사기
-      circ(c, -3 + w, 6.5, 3.8, STEEL[2]); circ(c, -3 - w, -6.5, 3.8, STEEL[2]);
-      shade(c, -14, -7.5, 8, 15, STEEL[1], 2); c.fillStyle = '#ffd27a'; c.fillRect(-12.5, -5, 1.6, 10);
-      c.fillStyle = p.dark; c.beginPath(); c.ellipse(0, 0, 8.5, 12, 0, 0, TAU); c.fill();
-      circ(c, 1, 0, 6.2, p.main); circ(c, 2.6, 0, 2.9, p.light);
-      c.fillStyle = '#1c2230'; c.fillRect(4, -7, 15, 2.6); c.fillStyle = '#3a6a58'; c.fillRect(4, 3, 12, 5.4); c.fillStyle = '#1c2230'; c.fillRect(14, 4, 4, 3.4); },
-    titan(c, p, s) { const k = s.moving ? Math.sin(s.t * .22) * 6 : 0, j = s.t % 4 < 2 ? 1.2 : 0; // 거대로봇: 두 다리, 어깨 포 두 문, 등 추진기
-      c.fillStyle = STEEL[3]; c.fillRect(-15 + k, -33, 24, 12); c.fillRect(-15 - k, 21, 24, 12);
-      c.fillStyle = STEEL[2]; c.fillRect(-9 + k * .5, -24, 12, 9); c.fillRect(-9 - k * .5, 15, 12, 9);
-      circ(c, -22, -10, 3.4 + j, '#ffd27a'); circ(c, -22, 10, 3.4 + j, '#ffd27a');
-      shade(c, -21, -21, 36, 42, STEEL[1], 7); shade(c, -16, -16, 26, 32, p.dark, 5);
-      for (const b of [-1, 1]) { shade(c, -8, b > 0 ? 15 : -28, 24, 13, STEEL[2], 3); c.fillStyle = STEEL[3]; c.fillRect(14, b > 0 ? 18.5 : -24.5, 20, 6); c.fillStyle = STEEL[0]; c.fillRect(30, b > 0 ? 18 : -25, 4, 7); circ(c, 3, b * 21.5, 4.2, p.main); }
-      circ(c, 0, 0, 10, p.main); circ(c, 3, 0, 5, p.light); c.fillStyle = '#ffd27a'; c.fillRect(9, -2.5, 9, 5); },
-    duelist(c, p, s) { const k = s.moving ? Math.sin(s.t * .6) * 3 : 0; // 쌍날기사: 육각 몸체, 양날, 등 총신
-      c.strokeStyle = MECH[3]; c.lineWidth = 3.4;
-      for (const [a, b] of [[-1, 1], [1, -1], [-1, -1], [1, 1]]) { c.beginPath(); c.moveTo(-3 * a, 7 * b); c.lineTo(-9 * a + k * b, 15 * b); c.stroke(); }
-      c.fillStyle = MECH[1]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 13.5, Math.sin(i * TAU / 6) * 12.5); c.fill();
-      circ(c, 0, 0, 8.5, p.dark); circ(c, 3, 0, 4.4, p.main);
-      c.fillStyle = '#d6dde5'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(5, 11.5 * b); c.lineTo(24, 5 * b); c.lineTo(8, 5 * b); c.fill(); }
-      c.fillStyle = '#20242c'; c.fillRect(6, -2, 17, 4); },
-    juggernaut(c, p, s) { const k = s.moving ? Math.sin(s.t * .22) * 5 : 0; // 철갑거신: 네 다리 보행 요새, 쌍포
-      c.fillStyle = MECH[3]; for (const [x, b] of [[-22, -1], [-22, 1], [6, -1], [6, 1]]) c.fillRect(x + (b > 0 ? k : -k), b > 0 ? 23 : -35, 17, 12);
-      c.fillStyle = MECH[2]; c.beginPath(); c.moveTo(-30, -24); c.lineTo(15, -28); c.lineTo(31, 0); c.lineTo(15, 28); c.lineTo(-30, 24); c.closePath(); c.fill();
-      c.fillStyle = MECH[1]; c.beginPath(); c.moveTo(-24, -18); c.lineTo(11, -21); c.lineTo(24, 0); c.lineTo(11, 21); c.lineTo(-24, 18); c.closePath(); c.fill();
-      c.fillStyle = p.dark; c.beginPath(); c.moveTo(-16, -11); c.lineTo(6, -13); c.lineTo(14, 0); c.lineTo(6, 13); c.lineTo(-16, 11); c.closePath(); c.fill();
-      c.fillStyle = '#20242c'; c.fillRect(12, -19, 26, 8); c.fillRect(12, 11, 26, 8); c.fillStyle = MECH[0]; c.fillRect(34, -20, 5, 10); c.fillRect(34, 10, 5, 10);
-      circ(c, -3, 0, 8, p.main); circ(c, 0, 0, 3.6, p.light); for (const b of [-1, 1]) circ(c, -20, b * 12, 2.4 + (s.t % 6 < 3 ? .8 : 0), '#ff9a3c'); },
-    venom(c, p, s) { const w = s.moving ? Math.sin(s.t * .5) * 3 : 0; // 맹독충: 갈퀴 다리 + 산탄 머리, 독주머니
-      legs(c, 3, 12, 7, s.t, s.moving, FLESH[3], 2.2);
-      c.strokeStyle = FLESH[2]; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-17, w); c.quadraticCurveTo(-10, -w, -3, 0); c.stroke(); c.lineCap = 'butt';
-      blob(c, 0, 0, 11, 9, FLESH[1]); blob(c, 0, 0, 8.5, 6.8, p.dark); blob(c, -3, 0, 4, 3.4, '#9be05a');
-      c.fillStyle = p.main; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(-3, 6 * b); c.lineTo(-9, 14 * b); c.lineTo(2, 8 * b); c.closePath(); c.fill(); }
-      blob(c, 9, 0, 5.4, 4.6, FLESH[0]); circ(c, 13.5, 0, 2.6, '#9be05a'); circ(c, 10, -2.4, 1.2, p.light); circ(c, 10, 2.4, 1.2, p.light);
-      c.fillStyle = '#e8dccb'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(9, 4 * b); c.quadraticCurveTo(18, 9 * b, 19, 2 * b); c.lineTo(12, 2 * b); c.closePath(); c.fill(); } },
-    behemoth(c, p, s) { const k = s.moving ? Math.sin(s.t * .25) * 4 : 0, f = Math.sin(s.t * .2) * 3; // 포자거수: 거대한 몸, 등 날개막, 엄니
-      c.fillStyle = FLESH[3]; for (const [x, b] of [[-18, -1], [-18, 1], [4, -1], [4, 1]]) c.fillRect(x + (b > 0 ? k : -k), b > 0 ? 18 : -29, 12, 11);
-      c.fillStyle = FLESH[1]; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(-4, 6 * b); c.quadraticCurveTo(-14, (36 + f) * b, -32, (30 + f) * b); c.quadraticCurveTo(-20, 16 * b, -18, 6 * b); c.closePath(); c.fill(); }
-      blob(c, -3, 0, 25, 20, FLESH[2]); blob(c, -4, 0, 20, 15.5, p.dark); c.fillStyle = FLESH[1]; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(-18 + i * 7, 0, 2.8, 13, 0, 0, TAU); c.fill(); }
-      c.fillStyle = p.main; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-19 + i * 8, -12); c.lineTo(-16 + i * 8, -20); c.lineTo(-13 + i * 8, -12); c.closePath(); c.fill(); }
-      blob(c, 18, 0, 9, 10, FLESH[1]); circ(c, 22, -4, 2, '#ffe08a'); circ(c, 22, 4, 2, '#ffe08a');
-      c.fillStyle = '#efe4d2'; for (const b of [-1, 1]) { c.beginPath(); c.moveTo(20, 6 * b); c.quadraticCurveTo(38, 15 * b, 39, 3 * b); c.lineTo(25, 2 * b); c.closePath(); c.fill(); } },
-  },
-  // 건물 그림은 build3d.js(RTS.BUILD3D). 여기에는 넣지 않는다.
-  buildings: {},
-};
 // 입체감: 건물 높이(px). 데이터에 height가 있으면 그 값을 쓴다.
 function heightOf(d) { const a = RTS.BUILD3D && RTS.BUILD3D[d.art]; if (a) return a.H * .55; return d.height ?? Math.min(12, 4 + Math.min(d.size[0], d.size[1]) * 2.5); }
 const art3d = d => RTS.BUILD3D && d && RTS.BUILD3D[d.art]; // 3/4 시점 건물(build3d.js)
@@ -333,7 +215,7 @@ RTS.Renderer = function (canvas, app) {
   }
 
   // ── 입체감용 작업 캔버스. 확대율에 맞춰 그려 흐려지지 않게 한다. ──
-  const S = {}; for (const n of ['sil', 'unit', 'fin']) { S[n] = document.createElement('canvas'); S[n].width = S[n].height = 8; }
+  const S = {}; for (const n of ['sil', 'fin']) { S[n] = document.createElement('canvas'); S[n].width = S[n].height = 8; }
   function fit(cv, W, H) { if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); } const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height); return x; }
   const zq = () => Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4)); // 그림 배율: 0.25 단위로 끊어 확대·축소 중에 매번 다시 그리지 않게 한다
   // 3/4 건물 마무리: 진영 질감, 어두운 외곽선, 팀 색 테두리(같은 진영끼리도 색으로 구분).
@@ -375,62 +257,23 @@ RTS.Renderer = function (canvas, app) {
   function drawB3Shadow(c, e, d) { const art = art3d(d); if (!art) return; const P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, app.frame); st.id = e.id; st.hp = e.buildT && e.built < e.buildT ? 1 : e.hp / (RTS.stat(app.G, e, 'hp') || d.hp);
     const E = b3Entry(d.art, art, d.size[0] * TS, d.size[1] * TS, P, st), r = RTS.rectOf(e), prog = e.buildT ? Math.min(1, e.built / e.buildT) : 1, a0 = c.globalAlpha;
     c.globalAlpha = a0 * .34 * prog; c.drawImage(E.scv, 0, 0, E.scv.width, E.scv.height, r.x0 * TS - E.pad, r.y0 * TS - E.pad, E.scv.width / E.k, E.scv.height / E.k); c.globalAlpha = a0; }
+  R.unitTop = d => d.art && RTS.hasModel(d.art) ? RTS.modelTop(d.art) * d.r * picK(d) : 0; // 유닛 그림이 발밑에서 위로 솟는 높이(칸). 선택 판정·체력 바에 쓴다
   R.b3Top = d => { const a = art3d(d); return a ? a.H / TS : 0; }; // 건물이 바닥판 위로 솟는 높이(칸). 선택 판정·가림 처리에 쓴다
-  let unitLight = null;
-  // 유닛 그림 저장소: (그림, 팀 색, 진영, 종류, 방향 16칸, 움직임 단계, 상태, 크기, 배율)마다 한 번 그려 두고 매 프레임 복사한다.
-  // 방향 칸 사이는 복사할 때 남은 각도만큼 돌린다(빛 방향 오차 ±11°). 메모리는 픽셀 수 한도(UCACHE.budget)를 넘으면 오래 안 쓴 그림부터 버린다.
-  const UCACHE = { map: new Map(), px: 0, budget: 7e6, dirs: 16, phases: 6, hits: 0, miss: 0 };
-  R.ucache = UCACHE;
-  function unitSpriteCached(name, fn, P, st, facing, size) {
-    const k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4)), N = UCACHE.dirs, /* 3/4 시점 입체 그림은 방향마다 따로 저장하고 돌리지 않는다(16방향) */ fb = ((Math.round(facing / TAU * N) % N) + N) % N, fq = fb * TAU / N;
-    const ph = Math.floor(st.t / 3) % UCACHE.phases; st.t = ph * 3 + (st.moving ? 0 : 0);
-    const key = name + '|' + P.main + '|' + st.faction + '|' + (st.tint || 0) + '|' + fb + '/' + N + '|' + ph + '|' + (st.moving ? 1 : 0) + (st.cargo || '') + (st.sieged ? 1 : 0) + (st.low ? 1 : 0) + (depthOn() ? 'D' : '') + '|' + Math.round(size) + '|' + k;
-    let e = UCACHE.map.get(key);
-    if (e) { UCACHE.hits++; UCACHE.map.delete(key); UCACHE.map.set(key, e); }
-    else { UCACHE.miss++; const L = Math.max(76, Math.ceil(size * 2.5)), px = Math.ceil(L * k), cv = document.createElement('canvas'); cv.width = cv.height = px; const u = cv.getContext('2d');
-      u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); u.rotate(fq); fn(u, P, st);
-      u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); const sc = Math.max(.8, size / 13); u.scale(sc, sc); u.globalCompositeOperation = 'source-atop';
-      if (!unitLight) { unitLight = u.createRadialGradient(-5, -6, 1, -5, -6, 19); unitLight.addColorStop(0, 'rgba(255,255,255,.34)'); unitLight.addColorStop(.42, 'rgba(255,255,255,0)'); unitLight.addColorStop(.68, 'rgba(0,0,0,0)'); unitLight.addColorStop(1, 'rgba(0,0,0,.42)'); }
-      u.fillStyle = unitLight; u.fillRect(-L, -L, L * 2, L * 2);
-      // ── 3/4 시점: 위에서 본 그림을 세로로 살짝 눌러(보는 각도) 윗면으로 쓰고, 그 아래에 어둡게 칠한 같은 모양을 높이 H만큼 쌓아 옆면을 만든다
-      //    (스프라이트 쌓기). 방향마다 한 번만 만들고 돌리지 않으므로 옆면은 늘 아래(남쪽)로 보인다. 높이: 작은 보병 3px ~ 큰 유닛 7px
-      if (depthOn()) { const H = Math.round(Math.min(7, 2 + size * .3)), SQ = .84, top = fit(S.sil, px, px); top.drawImage(cv, 0, 0); const dk = fit(S.fin, px, px); dk.drawImage(cv, 0, 0); dk.globalCompositeOperation = 'source-atop'; dk.fillStyle = 'rgba(8,10,16,.62)'; dk.fillRect(0, 0, px, px); dk.globalCompositeOperation = 'source-over';
-        u.setTransform(1, 0, 0, 1, 0, 0); u.globalCompositeOperation = 'source-over'; u.clearRect(0, 0, px, px); const oy = px * (1 - SQ) / 2, hk = H * k;
-        for (let z = 0; z < hk; z += Math.max(1, k * .9)) u.drawImage(S.fin, 0, 0, px, px, 0, oy - z, px, px * SQ);
-        u.drawImage(S.sil, 0, 0, px, px, 0, oy - hk, px, px * SQ); }
-      e = { cv, L, px }; UCACHE.map.set(key, e); UCACHE.px += px * px;
-      for (const [kk, v] of UCACHE.map) { if (UCACHE.px <= UCACHE.budget) break; UCACHE.map.delete(kk); UCACHE.px -= v.px * v.px; } }
-    return { cv: e.cv, L: e.L, rot: depthOn() ? 0 : facing - fq };
-  }
-  // 움직이는 부품이 있는 유닛(RTS.art.live, unitart.js): 발(평면일 때만) → 저장한 몸통 → 부품. 부품은 정지 모습을 작은 그림으로 저장해 두고
-  // 매 프레임 move(s)만큼 옮겨·돌려 찍는다. 3/4 시점이면 몸통 저장 그림과 같은 변환(16방향 칸, 세로 0.84배, 윗면은 높이 H만큼 위)을 쓴다.
-  const liveArt = (d, st) => { if (app.settings.liveParts === false || app.settings.lowSpec) return null; const L = RTS.art.live && RTS.art.live[d.art]; return L && (!L.use || L.use(st)) ? L : null; };
-  const PCACHE = new Map(); R.pcache = PCACHE;
-  function partSprite(name, i, q, P, st, k) { const key = name + '|' + i + '|' + P.main + '|' + st.faction + '|' + (q.tint ? st.tint || 0 : '') + '|' + k; let e = PCACHE.get(key);
-    if (!e) { const [x0, y0, x1, y1] = q.box, w = Math.ceil((x1 - x0) * k) + 2, h = Math.ceil((y1 - y0) * k) + 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      const u = cv.getContext('2d'); u.setTransform(k, 0, 0, k, 1 - x0 * k, 1 - y0 * k); q.draw(u, P, Object.assign({}, st, { t: 0, moving: false, recoil: 0 }));
-      const dk = document.createElement('canvas'); dk.width = w; dk.height = h; const g = dk.getContext('2d'); g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,10,16,.62)'; g.fillRect(0, 0, w, h); // 옆면(두께)용 어두운 그림
-      e = { cv, dk, x: x0 - 1 / k, y: y0 - 1 / k, w: w / k, h: h / k }; if (PCACHE.size > 600) PCACHE.clear(); PCACHE.set(key, e); }
-    return e; }
-  function drawLiveUnit(c, d, e, LV, P, st, x, y, alpha) { const size = d.r * TS, dep = depthOn(), N = UCACHE.dirs, f = e.facing;
-    const fq = (((Math.round(f / TAU * N) % N) + N) % N) * TAU / N, H = dep ? Math.round(Math.min(7, 2 + size * .3)) : 0, a0 = c.globalAlpha, k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4));
-    const parts = (under, z, dark) => { c.save(); c.translate(x, y - z); if (dep) { c.scale(1, .84); c.rotate(fq); } else c.rotate(f);
-      LV.parts.forEach((q, i) => { if (!!q.under !== under) return; const s = partSprite(d.art, i, q, P, st, k), [dx, dy, r] = q.move(st), im = dark ? s.dk : s.cv;
-        if (r) { c.save(); c.translate(q.pivot[0] + dx, q.pivot[1] + dy); c.rotate(r); c.drawImage(im, s.x - q.pivot[0], s.y - q.pivot[1], s.w, s.h); c.restore(); }
-        else c.drawImage(im, s.x + dx, s.y + dy, s.w, s.h); }); c.restore(); };
-    if (alpha !== 1) c.globalAlpha = a0 * alpha;
-    if (!dep) parts(true, 0); // 3/4 시점에서는 발이 몸통 아래에 가려지므로 몸통 그림에 넣는다(s.feet)
-    const sp = unitSpriteCached(d.art + '#b', LV.base, P, Object.assign({}, st, { t: 0, moving: false, feet: dep }), f, size); c.save(); c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore();
-    if (dep) parts(false, H - 2, true); parts(false, H); c.globalAlpha = a0; } // 3/4 시점: 어두운 그림을 2px 아래에 먼저 찍어 부품에도 두께가 보이게
-  function unitSprite(fn, P, st, facing, size, hit) { // 유닛: 몸체를 그린 뒤 고정된 방향의 빛을 입혀 둥글게 보이게 한다
-    const k = Math.min(2, R.cam.z), L = Math.max(76, Math.ceil(size * 2.5)), px = Math.ceil(L * k), u = fit(S.unit, px, px); // 큰 합체 유닛은 그림 판을 키운다
-    u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); u.rotate(facing); fn(u, P, st);
-    u.setTransform(k, 0, 0, k, L / 2 * k, L / 2 * k); const sc = Math.max(.8, size / 13); u.scale(sc, sc); u.globalCompositeOperation = 'source-atop';
-    if (!unitLight) { unitLight = u.createRadialGradient(-5, -6, 1, -5, -6, 19); unitLight.addColorStop(0, 'rgba(255,255,255,.34)'); unitLight.addColorStop(.42, 'rgba(255,255,255,0)'); unitLight.addColorStop(.68, 'rgba(0,0,0,0)'); unitLight.addColorStop(1, 'rgba(0,0,0,.42)'); }
-    u.fillStyle = unitLight; u.fillRect(-L, -L, L * 2, L * 2); if (hit) { u.fillStyle = 'rgba(255,255,255,.55)'; u.fillRect(-L, -L, L * 2, L * 2); }
-    return { px, L };
-  }
-
+  // 유닛 그림 저장소: (모형, 팀 색, 종류, 방향 16칸, 걸음 6칸, 쏘는 자세, 짐·포격, 크기, 배율)마다 한 번 그려 두고 매 프레임 복사한다.
+  // 저사양이거나 '유닛 부품 움직임'이 꺼져 있으면 방향 8칸·걸음 4칸. 메모리는 픽셀 수 한도(UCACHE.budget)를 넘으면 오래 안 쓴 그림부터 버린다.
+  const UCACHE = { map: new Map(), px: 0, budget: 7e6, hits: 0, miss: 0 };
+  R.ucache = UCACHE; let made = 0; const lastPic = new Map(); // made: 이번 화면에서 새로 그린 장수, lastPic: 유닛마다 마지막에 쓴 그림
+  const picK = d => d.r < .6 ? 1.2 : 1; // 보병은 작아서 그림만 조금 키운다(몸집·사거리는 그대로)
+  function unitPic(d, e, st, P) { const few = !!app.settings.lowSpec || app.settings.liveParts === false, N = few ? 8 : 16, F = few ? 4 : 6, name = RTS.hasModel(d.art) ? d.art : 'trooper', size = d.r * TS * picK(d);
+    const k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4)), fb = ((Math.round((e.facing || 0) / TAU * N) % N) + N) % N, fire = e.firedAt != null && app.G.tick - e.firedAt < 4 ? 1 : 0;
+    const mv = st.moving ? 1 : 0, ph = mv ? Math.floor(st.t / 3) % F : RTS.modelAnim(name) ? Math.floor(st.t / 3) % 4 : 0;
+    const key = name + '|' + P.main + '|' + (st.tint || 0) + '|' + fb + '/' + N + '|' + mv + ph + fire + (st.cargo || '') + (st.sieged ? 'S' : '') + '|' + Math.round(size) + '|' + k; let g = UCACHE.map.get(key);
+    if (g) { UCACHE.hits++; UCACHE.map.delete(key); UCACHE.map.set(key, g); if (e.id > 1) lastPic.set(e.id, [g, name, P, k]); return g; }
+    const old = lastPic.get(e.id); if (old && old[1] === name && old[2] === P && old[3] === k && made >= (few ? 3 : 6)) return old[0]; // 한 화면에 새 그림은 몇 장까지만: 넘치면 직전 모습을 한 번 더 쓴다(순간 멈춤 방지)
+    made++; UCACHE.miss++; g = RTS.modelSprite(name, { t: ph * 3, w: mv ? ph / F * TAU : 0, mv: !!mv, fire: !!fire, tint: st.tint || 0, cargo: st.cargo, sieged: st.sieged, faction: st.faction }, P, fb * TAU / N, size, k); g.px = g.cv.width * g.cv.height; UCACHE.map.set(key, g); UCACHE.px += g.px; if (e.id > 1) lastPic.set(e.id, [g, name, P, k]);
+    for (const [q, v] of UCACHE.map) { if (UCACHE.px <= UCACHE.budget) break; UCACHE.map.delete(q); UCACHE.px -= v.px; }
+    return g; }
+  const putPic = (c, g, x, y) => c.drawImage(g.cv, x + g.x, y + g.y + 3, g.w, g.h); // 발밑이 유닛 자리보다 3px 아래(그림자 가운데)
   function drawBuilding(c, G, e, d, a, ghost) {
     const r = RTS.rectOf(e), P = RTS.TEAM[e.team] || NEUTRAL, w = d.size[0] * TS, h = d.size[1] * TS, st = stateOf(d, e, app.frame); st.down = e.downUntil > G.tick;
     c.save(); c.translate(r.x0 * TS, r.y0 * TS);
@@ -536,7 +379,7 @@ RTS.Renderer = function (canvas, app) {
   }
 
   R.draw = function (alpha) {
-    const G = app.G, me = app.team; if (!G) return;
+    const G = app.G, me = app.team; if (!G) return; made = 0; if (lastPic.size > 600) lastPic.clear();
     if (bakeFor !== G || bakeLow !== !!app.settings.lowSpec) bakeTerrain(G);
     if (tjob) stepTerrain();
     const wantGL = app.settings.gl !== false && !app.settings.lowSpec;
@@ -556,7 +399,7 @@ RTS.Renderer = function (canvas, app) {
 
     if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
     if (RTS.drawS3Ground && G.camp) RTS.drawS3Ground(c, G, t, { me, low: !!app.settings.lowSpec, bake: app.settings.lowSpec && !tjob && !bake.quick ? bake : null, light: LON ? light : null, on: (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS,
-      sprite: (q, d, X, Y) => { const sp = unitSpriteCached(d.art, RTS.art.units[d.art], NEUTRAL, stateOf(d, { id: 1, buffs: [], hp: 1, facing: .6 }, 0), .6, d.r * TS); q.save(); q.translate(X, Y); if (sp.rot) q.rotate(sp.rot); q.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); q.restore(); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
+      sprite: (q, d, X, Y) => { const e = { id: 1, buffs: [], hp: 1, facing: .9 }; putPic(q, unitPic(d, e, stateOf(d, e, 0), NEUTRAL), X, Y); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
     if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
@@ -591,17 +434,15 @@ RTS.Renderer = function (canvas, app) {
       else if (d.hero && RTS.heroGlow) RTS.heroGlow(c, x, y - lift, d.r * TS, t, light, d.glow); // 주인공 빛
       if ((d.naval || (d.hover && G.water && [4, 5].includes(RTS.tile(G, e.x | 0, e.y | 0)))) && e.path && RTS.wake && !hid) RTS.wake(c, x, y, e.facing, d.r * TS, t); // 배 물결(호버크래프트는 물 위에서)
       if ((e.shieldUntil || 0) > G.tick && RTS.drawShield) RTS.drawShield(c, x, y, RTS.HOVER.shieldR * TS, t, e.shieldUntil - G.tick); // 호버크래프트 방어막
-      const fn = RTS.art.units[d.art] || RTS.art.units.trooper, hit = e.hitAt && G.tick - e.hitAt < 2;
+      const hit = e.hitAt && G.tick - e.hitAt < 2;
       if (e.path && !d.air && !d.naval && rich() && (t + e.id) % 9 === 0) { const bio = (d.tags || []).includes('bio');
         if (!bio && d.r >= .55) R.tracks.push({ x: e.x, y: e.y, a: e.facing, w: d.r * TS * .7, life: 150 });
         if ((t + e.id) % 18 === 0) fx({ k: 'dust', x: e.x - Math.cos(e.facing) * d.r * .9, y: e.y - Math.sin(e.facing) * d.r * .9, s: d.r * TS * .8, life: 28 }); }
       if (LON) { light(x, y - lift, d.r * TS * 3, col3((RTS.TEAM[e.team] || NEUTRAL).main), d.air ? .3 : .2); if (d.air) light(x - Math.cos(e.facing) * 12, y - lift - Math.sin(e.facing) * 12, 30, [1, .7, .35], .45); }
       if (d.air) { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + 6, y + 4, d.r * TS * .9, d.r * TS * .55, 0, 0, TAU); c.fill(); } // 나는 유닛 그림자
       if (d.bill && RTS.drawBill && RTS.drawBill(c, d, x, y - lift, e, !!e.path, t, !!app.settings.lowSpec)) { if (hit && t % 2) glowAt(c, x, y - 14, 20, '#ff8a70', .5); }
-      else if (hit) { const sp = unitSprite(fn, RTS.TEAM[e.team] || NEUTRAL, stateOf(d, e, t + e.id * 3), e.facing, d.r * TS, hit); c.drawImage(S.unit, 0, 0, sp.px, sp.px, x - sp.L / 2, y - lift - sp.L / 2, sp.L, sp.L); }
-      else { const P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
-        if (LV) { st.recoil = e.firedAt != null ? Math.max(0, 1 - (G.tick - e.firedAt) / 3) : 0; drawLiveUnit(c, d, e, LV, P, st, x, y - lift, 1); }
-        else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS); c.save(); c.translate(x, y - lift); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } }
+      else { const g = unitPic(d, e, stateOf(d, e, t + e.id * 3), RTS.TEAM[e.team] || NEUTRAL); putPic(c, g, x, y - lift);
+        if (hit) { c.globalCompositeOperation = 'lighter'; const a1 = c.globalAlpha; c.globalAlpha = a1 * .7; putPic(c, g, x, y - lift); c.globalAlpha = a1; c.globalCompositeOperation = 'source-over'; } } // 맞은 순간 번쩍
       if (e.morphing) { const m = e.morphing, f = Math.min(1, (G.tick - m.at) / (m.until - m.at)), rr = d.r * TS + 8; c.lineWidth = 4; c.strokeStyle = 'rgba(20,14,4,.75)'; c.beginPath(); c.arc(x, y - lift, rr, 0, TAU); c.stroke();
         c.strokeStyle = '#ffe6a6'; c.beginPath(); c.arc(x, y - lift, rr, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = `rgba(255,236,170,${.18 + .18 * Math.sin(t * .5)})`; c.beginPath(); c.arc(x, y - lift, d.r * TS + 4, 0, TAU); c.fill();
         if (t % 6 === 0) sparks(x / TS, (y - lift) / TS, 2, '#ffe6a6'); if (LON) light(x, y - lift, d.r * TS * 4, [1, .9, .6], .45); }
@@ -623,9 +464,7 @@ RTS.Renderer = function (canvas, app) {
     // 가림 처리: 내 지상 유닛이 앞(남쪽)에 있는 3/4 건물의 솟은 부분에 가려지면 반투명으로 한 번 더 그린다
     if (me >= 0) for (const e of us) { const d = RTS.defOf(e); if (e.team !== me || d.air) continue; const [x, y] = pos(e);
       for (const b of bl) { const bd = RTS.defOf(b), a3 = art3d(bd); if (!a3) continue; const r = RTS.rectOf(b), by = (r.y0 + r.h) * TS; if (y >= by) continue;
-        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { const fn = RTS.art.units[d.art] || RTS.art.units.trooper, P = RTS.TEAM[e.team] || NEUTRAL, st = stateOf(d, e, t + e.id * 3), LV = liveArt(d, st);
-          if (LV) drawLiveUnit(c, d, e, LV, P, st, x, y, .5); else { const sp = unitSpriteCached(d.art, fn, P, st, e.facing, d.r * TS);
-          c.save(); c.globalAlpha = .5; c.translate(x, y); if (sp.rot) c.rotate(sp.rot); c.drawImage(sp.cv, -sp.L / 2, -sp.L / 2, sp.L, sp.L); c.restore(); } c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
+        if (x > r.x0 * TS - 4 && x < (r.x0 + r.w) * TS + 4 && y > r.y0 * TS - a3.H - 6) { c.save(); c.globalAlpha = .5; putPic(c, unitPic(d, e, stateOf(d, e, t + e.id * 3), RTS.TEAM[e.team] || NEUTRAL), x, y); c.restore(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, d.r * TS + 2, (d.r * TS + 2) * .78, 0, 0, TAU); c.stroke(); break; } } }
     // 투사체
     // 쏜 곳의 높이(포탑 머리·비행체)에서 출발해 과녁에 가까울수록 바닥으로 내려온다
     const pz = p => { const s0 = G.byId[p.src], z0 = s0 && !s0.dead ? zOf(s0) : 0; if (!z0) return 0; const dn = Math.hypot(p.x - p.sx, p.y - p.sy), al = dn + Math.hypot(p.tx - p.x, p.ty - p.y); return z0 * (1 - (al ? dn / al : 1)); };
@@ -648,7 +487,7 @@ RTS.Renderer = function (canvas, app) {
     const o = glOn ? ctx : c; if (glOn) { o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z + ox, -cam.y * cam.z + oy); }
     // 체력 바
     for (const e of list) { const d = RTS.defOf(e), max = RTS.stat(G, e, 'hp'); if (!sel.has(e.id) && e.hp >= max) continue;
-      const w = d.size ? d.size[0] * TS - 10 : Math.max(22, d.r * TS * 2), x = e.x * TS - w / 2, y = (d.size ? e.y - d.size[1] / 2 : e.y) * TS - (d.size ? 8 + (art3d(d) ? art3d(d).H : depthOn() ? heightOf(d) : 0) : d.r * TS + (d.air ? 28 : 8)), k = Math.max(0, e.hp / max);
+      const w = d.size ? d.size[0] * TS - 10 : Math.max(22, d.r * TS * 2), x = e.x * TS - w / 2, y = (d.size ? e.y - d.size[1] / 2 : e.y) * TS - (d.size ? 8 + (art3d(d) ? art3d(d).H : depthOn() ? heightOf(d) : 0) : R.unitTop(d) * TS + (d.air ? 24 : 4)), k = Math.max(0, e.hp / max);
       o.fillStyle = 'rgba(0,0,0,.65)'; o.fillRect(x - 1, y - 1, w + 2, 5); o.fillStyle = k > .55 ? '#58e08a' : k > .28 ? '#f2c14e' : '#ee5545'; o.fillRect(x, y, w * k, 3); }
 
     // 건설 미리보기 & 드래그 박스
@@ -739,7 +578,7 @@ RTS.Renderer = function (canvas, app) {
   R.icon = function (defId, team, faction) {
     const k = defId + team + faction + ((RTS.TEAM[team] || RTS.TEAM[0]).main); if (icons[k]) return icons[k]; // 팀 색이 판마다 바뀔 수 있다(같은 진영·협동)
     const d = RTS.defs.entities[defId], cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'), P = RTS.TEAM[team] || RTS.TEAM[0], m = matOf(faction);
-    if (d.kind === 'unit') { c.translate(32, 32); c.rotate(-.5); const s = 48 / Math.max(44, (d.r * TS * 2) + 16) * (d.r < .5 ? 1.6 : 1); c.scale(s, s); (RTS.art.units[d.art] || RTS.art.units.trooper)(c, P, { t: 0, faction, tint: d.tint, moving: false, m }); }
+    if (d.kind === 'unit') RTS.modelIcon(c, RTS.hasModel(d.art) ? d.art : 'trooper', { t: 0, w: 0, tint: d.tint || 0, faction }, P, 64);
     else if (art3d(d)) { const A3 = art3d(d), w = d.size[0] * TS, h = d.size[1] * TS, H = A3.H, s = 60 / Math.max(w, h + H), Pn = team < 0 ? NEUTRAL : P, st = { t: 0, faction, m, facing: .6, hp: 1, glow: () => {}, emit: () => {} }; // 아이콘도 3/4 시점 그림
       c.translate((64 - w * s) / 2, (64 - (h + H) * s) / 2 + H * s); c.scale(s, s); RTS.b3dBase(A3, c, null, w, h, Pn, st); RTS.b3dLive(A3, c, w, h, Pn, st); }
     else { const w = d.size[0] * TS, h = d.size[1] * TS, s = 60 / Math.max(w, h), Pn = team < 0 ? NEUTRAL : P; c.translate((64 - w * s) / 2, (64 - h * s) / 2); c.scale(s, s); plate(c, w, h, Pn, { t: 0, faction, m, facing: -.6 }); }

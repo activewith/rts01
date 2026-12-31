@@ -4,7 +4,7 @@
   "engine/special": 75,
   "ui/app/account": 80,
   "ui/app": 220,
-  "ui/render": 105,
+  "ui/render": 85,
   "ui/special": 125
  },
  "over": {

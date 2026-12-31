@@ -71,7 +71,7 @@
       else if (set.liveParts === false && m.fps >= 55 && m.draw90 <= 6) add('set', 'liveOn', '유닛 부품 움직임을 다시 켜 봐도 됩니다.', `그리기 여유가 큽니다(상위 10% ${m.draw90}ms).`, { liveParts: true }); }
     if (slow && drawBound) { const why = `그리기가 느립니다(상위 10% ${m.draw90}ms, 계산 ${m.sim90}ms).`;
       if (!set.lowSpec) add('set', 'lowOn', '저사양 모드를 켜세요.', why, { lowSpec: true });
-      else if (set.liveParts !== false) add('set', 'liveOff', '유닛 부품 움직임을 끄세요(보병 무기·팔이 6단계 그림으로 돌아갑니다).', why, { liveParts: false });
+      else if (set.liveParts !== false) add('set', 'liveOff', '유닛 부품 움직임을 끄세요(유닛의 방향·걸음 그림이 적어집니다).', why, { liveParts: false });
       else if (set.depth) add('set', 'depthOff', '입체감을 끄세요(건물·유닛이 위에서 본 그림이 됩니다).', why, { depth: false });
       else add('dev', 'drawDev', '설정으로 더 낮출 것이 없습니다. 그리기 코드 최적화가 필요합니다.', why); }
     if (slow && simBound) { add('dev', 'simDev', '게임 계산(유닛 이동·길 찾기·AI)이 느립니다. 그래픽 설정으로는 나아지지 않고 계산 코드 최적화가 필요합니다.', `계산 상위 10% ${m.sim90}ms, 그리기 ${m.draw90}ms.`);
