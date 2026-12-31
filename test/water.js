@@ -1,6 +1,6 @@
 // 물 지형: 배 길 찾기, 지상 유닛과 깊은 물, 얕은 물 속도, 조선소 물가 규칙·생산, 잠수·음파 탐지, AI 조선소, 결정성·저장 복원. node test/water.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
-for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'data/season2']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'story/flow/kits', 'data/season2']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
 const D = RTS.defs.entities, run = (G, sec) => { for (let i = 0; i < sec * RTS.HZ && !G.over; i++) RTS.step(G); };
 const mkG = (map, seed = 3, ai = [null, null], fac = ['pioneers', 'swarm']) => RTS.createGame({ map, seed, camp: { id: 'none' }, starts: [0, 1], players: fac.map((f, i) => ({ faction: f, ai: ai[i] })) });
 const T = (G, x, y) => G.tiles[(y | 0) * G.w + (x | 0)];

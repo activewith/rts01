@@ -13,6 +13,7 @@ RTS.MERGE = { range: 10, dmg: .75, wait: 20, time: .4, timeMin: 12, timeMax: 45 
 const r25 = v => Math.round(v / 25) * 25, r5 = v => Math.round(v / 5) * 5;
 
 // ── 건물 강화 ──────────────────────────────────────────────
+const NOT_YET = '아직 배우지 않은 기술입니다. 다음 장에서 열립니다';
 RTS.canLevel = d => !!d && d.kind === 'building' && !d.site && !d.placeOn && !d.noLevel && !!d.cost;
 RTS.levelCost = (d, lv) => { const L = RTS.LEVEL, k = lv - 1, c = d.cost || {}; return { ore: Math.max(L.oreMin[k], r25((c.ore || 0) * L.cost[k])), gas: Math.max(L.gasMin[k], r25((c.gas || 0) * L.cost[k])) }; };
 RTS.levelTime = (d, lv) => Math.max(RTS.LEVEL.timeMin[lv - 1], Math.round((d.time || 20) * RTS.LEVEL.time[lv - 1]));
@@ -28,6 +29,7 @@ RTS.levelBlock = function (G, b) { const d = RTS.defOf(b);
   if (!RTS.canLevel(d) || b.team < 0) return '강화할 수 없는 건물입니다';
   if (!RTS.complete(b)) return '건설 중에는 강화할 수 없습니다';
   if ((b.lv || 0) >= RTS.LEVEL.max) return '이미 최고 단계입니다';
+  if (RTS.locked(G.teams[b.team], 'lv' + ((b.lv || 0) + 1))) return NOT_YET;
   if (b.prod.some(p => p.kind === 'level')) return '강화가 진행 중입니다';
   if (b.prod.length >= 5) return '대기열이 가득 찼습니다';
   return ''; };
@@ -39,7 +41,7 @@ RTS.commands.levelup = function (G, team, c) {
 };
 RTS.levelDone = function (G, b, lv) {
   const old = RTS.stat(G, b, 'hp'); b.lv = lv; b.hp = Math.min(RTS.stat(G, b, 'hp'), b.hp * RTS.stat(G, b, 'hp') / old);
-  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv === RTS.mergeLv(m)).map(m => RTS.defs.entities[m.into].name);
+  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv === RTS.mergeLv(m) && RTS.mergeOpen(G.teams[b.team], m)).map(m => RTS.defs.entities[m.into].name);
   RTS.say(G, b.team, `${RTS.defOf(b).name} 강화 ${lv}단계 완료` + (unlock.length ? ` · 합체 가능: ${unlock.join(', ')}` : ''), 'ok');
   RTS.emit(G, 'leveled', { e: b, lv });
 };
@@ -55,6 +57,7 @@ RTS.rankBlock = function (G, u) { const d = RTS.defOf(u), t = G.teams[u.team];
   if (!t || d.kind !== 'unit' || d.uncontrollable) return '강화할 수 없습니다';
   const p = RTS.producerOf(u.def); if (!p) return '강화할 수 없는 유닛입니다';
   const r = (u.rank || 0) + 1; if (r > RTS.RANK.max) return '이미 최고 강화 단계입니다';
+  if (RTS.locked(t, 'rank' + r)) return NOT_YET;
   if (((t.lvl || {})[p] || 0) < r) return `${RTS.defs.entities[p].name} 강화 ${r}단계가 필요합니다`;
   return ''; };
 RTS.commands.rankup = function (G, team, c) {
@@ -104,10 +107,14 @@ RTS.mergeCost = m => { const D = RTS.defs.entities, k = RTS.TIER.mergeCost * RTS
 RTS.mergeLv = m => (m.lv === undefined ? 2 : m.lv); // 합체 건물에 필요한 강화 단계(기본 2, 물 유닛 잠수 합체는 1)
 RTS.mergeJob = (G, e) => e && e.merging && G.merges ? G.merges.find(j => j.id === e.merging) || null : null;
 // 이 유닛이 재료로 쓰이는 합체(같은 진영). 일꾼처럼 곁다리 재료인 유닛에서는 main=true인 것만 고르면 된다
-RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId]) : []; };
+// 합체 갈래: fuse1 작은 합체, fuse2 큰 합체, super 슈퍼 합체(특전이 있으면 열림)
+RTS.mergeKey = m => m.kills ? 'super' : (RTS.CAMP_ROLE && RTS.CAMP_ROLE.factory[m.faction] === m.at ? 'fuse2' : 'fuse1');
+RTS.mergeOpen = (t, m) => !RTS.locked(t, RTS.mergeKey(m)) || (!!m.kills && RTS.hasPerk(t, RTS.superPerk(m)));
+RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId] && RTS.mergeOpen(t, m)) : []; };
 RTS.mergeBlock = function (G, u, m) { const t = G.teams[u.team];
   if (((t.lvl || {})[m.at] || 0) < RTS.mergeLv(m)) return `${RTS.defs.entities[m.at].name} 강화 ${RTS.mergeLv(m)}단계가 필요합니다`;
   if (u.merging) return '이미 합체 중입니다';
+  if (!RTS.mergeOpen(t, m)) return NOT_YET;
   return ''; };
 // 기준 유닛 u와, 가까운 순서로 고른 나머지 재료. miss: [[유닛 id, 부족 수]]
 RTS.mergePick = function (G, u, m) {
@@ -146,7 +153,8 @@ RTS.morphCost = function (d) { const M = RTS.MORPH, base = RTS.defs.entities[d.f
   for (const r of Object.keys(base.cost || {})) { const v = Math.round(base.cost[r] * k); if (v > 0) c[r] = v; } c.ore = Math.max(M.minOre, c.ore || 0); return c; };
 RTS.morphTime = d => { const M = RTS.MORPH, base = RTS.defs.entities[d.formOf || d.id] || d; return (base.r >= M.big ? M.time[1] : M.time[0]); };
 RTS.morphBlock = function (G, u) { const d = RTS.defOf(u), to = RTS.formPair(d); if (!to) return '변신할 수 없는 유닛입니다';
-  if ((u.rank || 0) < RTS.RANK.max) return `★${RTS.RANK.max}까지 강화해야 변신할 수 있습니다`; if (u.merging) return '합체 중입니다'; if (u.morphing) return '변신 중입니다';
+  const fast = RTS.hasPerk(G.teams[u.team], 'morph'); if (!fast && RTS.locked(G.teams[u.team], 'morph')) return NOT_YET; // 빠른 변신 특전: ★ 없이도 변신
+  if (!fast && (u.rank || 0) < RTS.RANK.max) return `★${RTS.RANK.max}까지 강화해야 변신할 수 있습니다`; if (u.merging) return '합체 중입니다'; if (u.morphing) return '변신 중입니다';
   const c = RTS.morphCost(d); if (!RTS.canPay(G.teams[u.team], c)) return `자원이 모자랍니다 (광석 ${c.ore}${c.gas ? ' · 에테르 ' + c.gas : ''})`;
   if (d.air && !RTS.defs.entities[to].air && !landSpot(G, u)) return '근처에 내려앉을 땅이 없습니다. 땅 위로 옮기세요'; return ''; };
 // 비행 → 지상: 바로 아래가 못 가는 곳이면 4칸 안의 가장 가까운 땅에 내려앉는다

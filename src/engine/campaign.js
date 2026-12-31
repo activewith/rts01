@@ -45,7 +45,7 @@ RTS.campGameOpts = function (id, level, seed, settings, carry, mode) {
   const duo = !!mo.duo && M.players !== 1, chal = M.tut ? 0 : chalClamp(mo.chal);
   const players = [], starts = [];
   M.teams.forEach((T, i) => { const f = pick(T.faction), p = { faction: f, side: T.role === 'me' || T.role === 'mate' ? 0 : 1 };
-    if (T.role === 'me') { p.name = (mo.names && mo.names[0]) || T.name || RTS.defs.factions[f].name; if (T.noBase) p.noBase = true; }
+    if (T.role === 'me') { p.name = (mo.names && mo.names[0]) || T.name || RTS.defs.factions[f].name; if (T.noBase) p.noBase = true; if (mo.perk) p.perk = mo.perk; }
     else if (T.role === 'mate') { if (duo) { p.name = (mo.names && mo.names[1]) || '동료'; if (T.noBase) p.noBase = true; } else { p.ai = T.allyAi || (chal < 0 ? 'normal' : L.ai === 'beginner' ? 'easy' : L.ai); /* 동료는 고른 난이도의 적과 같은 등급(최소 쉬움). 도전 단계가 내려가면 보통으로 돕는다 */ p.name = (T.name || RTS.defs.factions[f].name) + ' (AI 동료)'; } }
     else if (T.role === 'npc') { p.npc = true; p.name = T.name || '수비대'; }
     else { p.ai = RTS.chalAi((T.ai && T.ai[lv]) || L.ai, chal); p.boost = Math.round(((T.boost && typeof T.boost === 'object' ? T.boost[lv] : T.boost) || 1) * (1 + chal * RTS.CHAL.boost) * 100) / 100; p.name = T.name || RTS.defs.factions[f].name; } // boost: 숫자 또는 난이도별 { normal, hard }
@@ -57,6 +57,7 @@ RTS.initCampaign = function (G, c) { const M = RTS.campDef(c.id); if (!M) return
   const ps = M.teams.map((T, i) => (T.role === 'me' || (T.role === 'mate' && c.duo) ? i : -1)).filter(i => i >= 0);
   G.camp = { id: c.id, level: c.level, chal: c.chal || 0, duo: !!c.duo, ps, carry: c.carry || {}, stage: 0, t0: 0, flags: {}, ev: {}, result: null };
   M.teams.forEach((T, i) => { const t = G.teams[i]; if (t && t.ai) { Object.assign(t.aiState, T.aiState || {}); if (t.aiState.hold && T.role === 'foe') { t.inc0 = t.inc; t.inc *= RTS.CAMP_HOLD_INC; } } }); // 공격을 보류한 적은 그동안 수입을 줄인다(풀릴 때 RTS.camp.unhold로 되돌림)
+  if (RTS.kitApply) RTS.kitApply(G, M); // 장마다 하나씩 열리는 유닛·건물·기술(story/flow/kits.js)
   if (M.setup) M.setup(G, G.camp.carry);
   G.camp.stage = -1; }; // 첫 단계는 첫 틱에 연다(화면이 대사를 받을 수 있도록)
 const campSay = (G, lines) => { if (typeof lines === 'function') lines = lines(G); for (const [who, text] of lines || []) RTS.emit(G, 'story', { who, text }); };

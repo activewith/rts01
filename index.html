@@ -229,6 +229,12 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 .h-season.h-s3{background:linear-gradient(160deg,rgba(84,78,58,.95),rgba(40,42,50,.95) 55%,rgba(24,26,34,.95)),#1a1b20;border-color:rgba(255,226,138,.6)}.h-season.h-s3::after{background:radial-gradient(circle,rgba(255,226,138,.38),transparent 70%)}.h-s3 .h-sno{color:#ffe9a8}
 .h-sno{font:700 11px var(--num);letter-spacing:.36em;color:#ffd968}.h-s2 .h-sno{color:#9fe8a8}
 .h-season b{font:400 30px/1.1 var(--display);color:#fff3d6}.h-sb{font-size:13px;line-height:1.5;color:#e2d6c0;flex:1}.h-s2 .h-sb{color:#d0e8d8}
+.c-new{display:flex;gap:12px;align-items:center;background:rgba(255,217,104,.08);border:1px solid rgba(255,217,104,.4);border-radius:8px;padding:8px 12px}.c-new p{margin:0}.c-new b{display:block;color:#ffd968;font-size:17px}.c-new span{font-size:14px;opacity:.9}.c-newi{font-style:normal;font-size:28px;color:#ffd968;width:52px;text-align:center}
+.h-shop{border-color:rgba(110,220,255,.5)}.sh-pts{display:flex;gap:18px;justify-content:center;margin:6px 0 12px;font-size:18px}.sh-pts .k b,.sh-bar.k span{color:#7fd8ff}.sh-pts .h b,.sh-bar.h span{color:#ff9db8}.sh-pts b{font-size:26px}
+.sh-hi{background:rgba(127,216,255,.08);border-left:3px solid #7fd8ff;padding:8px 12px;margin:12px 0}.sh-hi b{color:#7fd8ff}
+.sh-it{display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px;margin:10px 0;text-align:left}.sh-it.have{border-color:#6fdc8c;background:rgba(111,220,140,.08)}.sh-it img{flex:none;background:#0b111c;border-radius:8px}.sh-tx{flex:1;min-width:0}.sh-tx b{font-size:17px;color:#ffd968}.sh-tx p{margin:3px 0}.sh-tx small{opacity:.7}.sh-it button{flex:none;min-width:92px}
+.sh-bar{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;font-size:12px}.sh-bar span{position:relative;z-index:1;padding-left:8px;line-height:18px;text-shadow:0 1px 2px #000}.sh-bar i{position:absolute;left:0;top:0;bottom:0;background:rgba(127,216,255,.35)}.sh-bar.h i{background:rgba(255,157,184,.35)}
+@media (max-width:560px){.sh-it{flex-wrap:wrap}.sh-it button{width:100%}}
 .h-need{display:inline-block;font-style:normal;font-weight:700;font-size:12.5px;color:#1a1206;background:#ffd968;border-radius:6px;padding:2px 8px;margin-right:4px}
 .h-sgo{align-self:flex-end;font-weight:600;font-size:14px;color:#ffd968}.h-s2 .h-sgo{color:#9fe8a8}
 .h-row{display:flex;flex-wrap:wrap;gap:8px}.k-game .h-row button{padding:9px 14px;border-radius:8px;background:rgba(27,36,51,.88)}.k-game .h-row .h-hot{background:var(--brass);color:#16110a;border:0;font-weight:600}
@@ -380,7 +386,7 @@ html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
 <body>
 <div id="kr-app"></div>
 <script>if (globalThis.RTS_GO) throw new Error('language redirect');
-(globalThis.RTS = globalThis.RTS || {}).BUILD = 'e521ad9';
+(globalThis.RTS = globalThis.RTS || {}).BUILD = '544f52a';
 globalThis.RTS.LANG = 'ko'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
@@ -398,6 +404,9 @@ RTS.defs = { terrain: {}, entities: {}, upgrades: {}, abilities: {}, factions: {
 RTS.TRIBE = -2;       // 잿빛 부족(AI 중립 세력)의 팀 번호. -1은 자원·거점 같은 비활성 중립
 RTS.orders = {};      // 유닛 명령 핸들러: RTS.orders.move = (G,u,o)=>...
 RTS.systems = [];     // 틱 파이프라인: [{id, run(G)}]
+// 팀마다 아직 안 열린 것(t.camp.no: 캠페인 단계 해금, story/flow/kits.js)과 산 특전(t.perk: 상점, engine/shop.js)
+RTS.locked = (t, k) => !!(t && t.camp && t.camp.no && t.camp.no[k]);
+RTS.hasPerk = (t, k) => !!(t && t.perk && t.perk[k]);
 RTS.commands = {};    // 플레이어 입력 처리기: RTS.commands.train = (G,team,cmd)=>...
 
 // 콘텐츠 추가는 전부 이 함수 하나로 한다. 같은 id는 덮어쓴다.
@@ -447,6 +456,7 @@ RTS.createGame = function (opts) {
       stats: { kills: 0, lost: 0, ore: 0, gas: 0, made: 0 }, vis: new Array(size).fill(0), seen: new Array(size).fill(0) };
     if (p.side !== undefined) t.side = p.side; // 같은 편끼리는 동맹(RTS.ally)
     if (p.npc) t.npc = true; // 캠페인 수비대: AI 없이 제자리를 지키는 팀(시야 계산·조작 없음)
+    if (p.perk) t.perk = Object.assign({}, p.perk); // 상점 특전(engine/shop.js)
     if (p.noBase) t.noBase = true; // 캠페인: 본진 없이 부대만으로 시작
     if (p.ai) { t.boost = p.boost || 1; t.inc = RTS.defs.difficulties[p.ai].income * t.boost; } // boost: 중립세력 AI 성능 배율
     const hc = p.hc && RTS.HANDICAPS && RTS.HANDICAPS[p.hc]; // 2인 대전 팀별 핸디캡
@@ -999,7 +1009,7 @@ function say(G, team, text, kind) { RTS.emit(G, 'notice', { team, text, kind });
 const canPay = (t, c = {}) => Object.keys(c).every(k => (t.res[k] || 0) >= c[k]);
 const pay = (t, c = {}, s = 1) => { for (const k of Object.keys(c)) t.res[k] = (t.res[k] || 0) - c[k] * s; };
 RTS.canPay = canPay; RTS.pay = pay; RTS.say = say;
-RTS.techOk = (t, d) => (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]) && (!d.campOnly || !!(t.camp && t.camp[d.campOnly])); // campOnly: 캠페인이 팀에 켠 것만(시즌 3 빛 탑 = t.camp.s3light)
+RTS.techOk = (t, d) => !RTS.locked(t, d.id) && (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]) && (!d.campOnly || !!(t.camp && t.camp[d.campOnly])); // campOnly: 캠페인이 팀에 켠 것만(시즌 3 빛 탑 = t.camp.s3light)
 function lack(G, team, t, c = {}) { for (const k of Object.keys(c)) if ((t.res[k] || 0) < c[k]) { say(G, team, k === 'ore' ? '광석이 부족합니다' : '에테르가 부족합니다', 'warn'); return true; } return false; }
 RTS.lack = lack;
 
@@ -1439,6 +1449,7 @@ RTS.MERGE = { range: 10, dmg: .75, wait: 20, time: .4, timeMin: 12, timeMax: 45 
 const r25 = v => Math.round(v / 25) * 25, r5 = v => Math.round(v / 5) * 5;
 
 // ── 건물 강화 ──────────────────────────────────────────────
+const NOT_YET = '아직 배우지 않은 기술입니다. 다음 장에서 열립니다';
 RTS.canLevel = d => !!d && d.kind === 'building' && !d.site && !d.placeOn && !d.noLevel && !!d.cost;
 RTS.levelCost = (d, lv) => { const L = RTS.LEVEL, k = lv - 1, c = d.cost || {}; return { ore: Math.max(L.oreMin[k], r25((c.ore || 0) * L.cost[k])), gas: Math.max(L.gasMin[k], r25((c.gas || 0) * L.cost[k])) }; };
 RTS.levelTime = (d, lv) => Math.max(RTS.LEVEL.timeMin[lv - 1], Math.round((d.time || 20) * RTS.LEVEL.time[lv - 1]));
@@ -1454,6 +1465,7 @@ RTS.levelBlock = function (G, b) { const d = RTS.defOf(b);
   if (!RTS.canLevel(d) || b.team < 0) return '강화할 수 없는 건물입니다';
   if (!RTS.complete(b)) return '건설 중에는 강화할 수 없습니다';
   if ((b.lv || 0) >= RTS.LEVEL.max) return '이미 최고 단계입니다';
+  if (RTS.locked(G.teams[b.team], 'lv' + ((b.lv || 0) + 1))) return NOT_YET;
   if (b.prod.some(p => p.kind === 'level')) return '강화가 진행 중입니다';
   if (b.prod.length >= 5) return '대기열이 가득 찼습니다';
   return ''; };
@@ -1465,7 +1477,7 @@ RTS.commands.levelup = function (G, team, c) {
 };
 RTS.levelDone = function (G, b, lv) {
   const old = RTS.stat(G, b, 'hp'); b.lv = lv; b.hp = Math.min(RTS.stat(G, b, 'hp'), b.hp * RTS.stat(G, b, 'hp') / old);
-  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv === RTS.mergeLv(m)).map(m => RTS.defs.entities[m.into].name);
+  const unlock = Object.values(RTS.defs.merges).filter(m => m.at === b.def && lv === RTS.mergeLv(m) && RTS.mergeOpen(G.teams[b.team], m)).map(m => RTS.defs.entities[m.into].name);
   RTS.say(G, b.team, `${RTS.defOf(b).name} 강화 ${lv}단계 완료` + (unlock.length ? ` · 합체 가능: ${unlock.join(', ')}` : ''), 'ok');
   RTS.emit(G, 'leveled', { e: b, lv });
 };
@@ -1481,6 +1493,7 @@ RTS.rankBlock = function (G, u) { const d = RTS.defOf(u), t = G.teams[u.team];
   if (!t || d.kind !== 'unit' || d.uncontrollable) return '강화할 수 없습니다';
   const p = RTS.producerOf(u.def); if (!p) return '강화할 수 없는 유닛입니다';
   const r = (u.rank || 0) + 1; if (r > RTS.RANK.max) return '이미 최고 강화 단계입니다';
+  if (RTS.locked(t, 'rank' + r)) return NOT_YET;
   if (((t.lvl || {})[p] || 0) < r) return `${RTS.defs.entities[p].name} 강화 ${r}단계가 필요합니다`;
   return ''; };
 RTS.commands.rankup = function (G, team, c) {
@@ -1530,10 +1543,14 @@ RTS.mergeCost = m => { const D = RTS.defs.entities, k = RTS.TIER.mergeCost * RTS
 RTS.mergeLv = m => (m.lv === undefined ? 2 : m.lv); // 합체 건물에 필요한 강화 단계(기본 2, 물 유닛 잠수 합체는 1)
 RTS.mergeJob = (G, e) => e && e.merging && G.merges ? G.merges.find(j => j.id === e.merging) || null : null;
 // 이 유닛이 재료로 쓰이는 합체(같은 진영). 일꾼처럼 곁다리 재료인 유닛에서는 main=true인 것만 고르면 된다
-RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId]) : []; };
+// 합체 갈래: fuse1 작은 합체, fuse2 큰 합체, super 슈퍼 합체(특전이 있으면 열림)
+RTS.mergeKey = m => m.kills ? 'super' : (RTS.CAMP_ROLE && RTS.CAMP_ROLE.factory[m.faction] === m.at ? 'fuse2' : 'fuse1');
+RTS.mergeOpen = (t, m) => !RTS.locked(t, RTS.mergeKey(m)) || (!!m.kills && RTS.hasPerk(t, RTS.superPerk(m)));
+RTS.mergesOf = (G, team, defId) => { const t = G.teams[team]; return t ? Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && m.parts[defId] && RTS.mergeOpen(t, m)) : []; };
 RTS.mergeBlock = function (G, u, m) { const t = G.teams[u.team];
   if (((t.lvl || {})[m.at] || 0) < RTS.mergeLv(m)) return `${RTS.defs.entities[m.at].name} 강화 ${RTS.mergeLv(m)}단계가 필요합니다`;
   if (u.merging) return '이미 합체 중입니다';
+  if (!RTS.mergeOpen(t, m)) return NOT_YET;
   return ''; };
 // 기준 유닛 u와, 가까운 순서로 고른 나머지 재료. miss: [[유닛 id, 부족 수]]
 RTS.mergePick = function (G, u, m) {
@@ -1572,7 +1589,8 @@ RTS.morphCost = function (d) { const M = RTS.MORPH, base = RTS.defs.entities[d.f
   for (const r of Object.keys(base.cost || {})) { const v = Math.round(base.cost[r] * k); if (v > 0) c[r] = v; } c.ore = Math.max(M.minOre, c.ore || 0); return c; };
 RTS.morphTime = d => { const M = RTS.MORPH, base = RTS.defs.entities[d.formOf || d.id] || d; return (base.r >= M.big ? M.time[1] : M.time[0]); };
 RTS.morphBlock = function (G, u) { const d = RTS.defOf(u), to = RTS.formPair(d); if (!to) return '변신할 수 없는 유닛입니다';
-  if ((u.rank || 0) < RTS.RANK.max) return `★${RTS.RANK.max}까지 강화해야 변신할 수 있습니다`; if (u.merging) return '합체 중입니다'; if (u.morphing) return '변신 중입니다';
+  const fast = RTS.hasPerk(G.teams[u.team], 'morph'); if (!fast && RTS.locked(G.teams[u.team], 'morph')) return NOT_YET; // 빠른 변신 특전: ★ 없이도 변신
+  if (!fast && (u.rank || 0) < RTS.RANK.max) return `★${RTS.RANK.max}까지 강화해야 변신할 수 있습니다`; if (u.merging) return '합체 중입니다'; if (u.morphing) return '변신 중입니다';
   const c = RTS.morphCost(d); if (!RTS.canPay(G.teams[u.team], c)) return `자원이 모자랍니다 (광석 ${c.ore}${c.gas ? ' · 에테르 ' + c.gas : ''})`;
   if (d.air && !RTS.defs.entities[to].air && !landSpot(G, u)) return '근처에 내려앉을 땅이 없습니다. 땅 위로 옮기세요'; return ''; };
 // 비행 → 지상: 바로 아래가 못 가는 곳이면 4칸 안의 가장 가까운 땅에 내려앉는다
@@ -1707,6 +1725,8 @@ RTS.rankDone = function (G, u) { const k = u.ranking; u.ranking = null; if (!k |
 //    처음으로 처치 수를 채운 합체 유닛은 대사를 외친다(힌트, 'superHint' 사건).
 RTS.SUPER = { small: 10, big: 20,
   lines: { small: ['더 강해질 수 있어… 나와 같은 전우가 곁에 있다면!', '힘이 차오른다! 같은 동료와 하나가 될 수 있을 것 같다!'], big: ['이 힘이 넘쳐흐른다… 또 하나의 거인과 합친다면!', '나와 같은 거인을 불러라! 하나가 될 때가 왔다!'] } };
+RTS.superPerk = m => m.kills >= RTS.SUPER.big ? 'super2' : 'super1'; // 상점 설계도(engine/shop.js)가 있으면 처치 수 없이 합체한다
+RTS.superOk = (G, u, m) => (u.kills || 0) >= m.kills || RTS.hasPerk(G.teams[u.team], RTS.superPerk(m));
 RTS.superRecipe = id => Object.values(RTS.defs.merges).find(m => m.kills && m.parts[id]) || null;
 (function () {
   const kill0 = RTS.kill;
@@ -1716,15 +1736,15 @@ RTS.superRecipe = id => Object.values(RTS.defs.merges).find(m => m.kills && m.pa
     src.kills = (src.kills || 0) + 1; const base = sd.formOf || src.def, m = RTS.superRecipe(base);
     if (m && !src.superHint && src.kills >= m.kills) { src.superHint = 1; const L = RTS.SUPER.lines[m.kills >= RTS.SUPER.big ? 'big' : 'small']; RTS.emit(G, 'superHint', { e: src, text: L[Math.floor(RTS.rand(G) * L.length)] }); } };
   const mergesOf0 = RTS.mergesOf;
-  RTS.mergesOf = (G, team, defId, u) => mergesOf0(G, team, defId).filter(m => !m.kills || (u && (u.kills || 0) >= m.kills));
+  RTS.mergesOf = (G, team, defId, u) => mergesOf0(G, team, defId).filter(m => !m.kills || (u && RTS.superOk(G, u, m)));
   const pick0 = RTS.mergePick;
   RTS.mergePick = function (G, u, m) { if (!m.kills) return pick0(G, u, m);
     const need = Object.assign({}, m.parts), pick = [u]; need[u.def]--;
-    const cand = G.ents.filter(o => o !== u && !o.dead && o.team === u.team && need[o.def] > 0 && !o.merging && !o.morphing && (o.kills || 0) >= m.kills && Math.hypot(o.x - u.x, o.y - u.y) <= RTS.MERGE.range).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y) || a.id - b.id);
+    const cand = G.ents.filter(o => o !== u && !o.dead && o.team === u.team && need[o.def] > 0 && !o.merging && !o.morphing && RTS.superOk(G, o, m) && Math.hypot(o.x - u.x, o.y - u.y) <= RTS.MERGE.range).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y) || a.id - b.id);
     for (const o of cand) if (need[o.def] > 0) { need[o.def]--; pick.push(o); }
     return { pick, miss: Object.keys(need).filter(k => need[k] > 0).map(k => [k, need[k]]) }; };
   const merge0 = RTS.commands.merge;
-  RTS.commands.merge = function (G, team, c) { const u = G.byId[c.unit], m = RTS.defs.merges[c.recipe]; if (m && m.kills && (!u || (u.kills || 0) < m.kills)) return; merge0(G, team, c); };
+  RTS.commands.merge = function (G, team, c) { const u = G.byId[c.unit], m = RTS.defs.merges[c.recipe]; if (m && m.kills && (!u || !RTS.superOk(G, u, m))) return; merge0(G, team, c); };
   const block0 = RTS.mergeBlock;
   RTS.mergeBlock = function (G, u, m) { if (m.kills && (u.morphing || u.ranking)) return u.morphing ? '변신 중입니다' : '★ 강화 중입니다'; if (m.kills && (u.load || []).length) return '먼저 탄 유닛을 내려야 합니다'; return block0(G, u, m); };
   const morph0 = RTS.morphBlock;
@@ -1878,7 +1898,7 @@ RTS.quote = function (G, c, qty) {
   return { total: qty > 0 ? sum : sum * (1 - C.fee / 100), end: p };
 };
 RTS.commands.trade = function (G, team, cmd) {
-  const c = G.market.cos[cmd.company], t = G.teams[team]; if (!c) return;
+  const c = G.market.cos[cmd.company], t = G.teams[team]; if (!c || RTS.locked(t, 'market')) return;
   let qty = cmd.qty | 0;
   if (qty > 0) { qty = Math.min(qty, c.free);
     while (qty > 0 && RTS.quote(G, c, qty).total > t.res.ore) qty--;
@@ -1935,7 +1955,7 @@ RTS.systems.splice(RTS.systems.findIndex(s => s.id === 'cleanup'), 0, { id: 'mar
     news(G, ev.text); }
 } });
 // AI 투자: 저평가 종목을 사고, 과열되면 팔고, 과반이 가까우면 인수까지 밀어붙인다.
-RTS.aiInvest = function (G, t, diff, ready) {
+RTS.aiInvest = function (G, t, diff, ready) { if (RTS.locked(t, 'market')) return;
   const cos = Object.values(G.market.cos), cmd = c => RTS.command(G, t.id, c);
   for (const c of cos) if (c.shares[t.id] && c.owner !== t.id && c.price > RTS.fair(c) * 1.3) { cmd({ type: 'trade', company: c.id, qty: -5 }); return; }
   const S = t.aiState; if (!ready || t.res.ore < diff.invest || G.tick < (S.nextInvest || 120 * RTS.HZ)) return;
@@ -2016,7 +2036,7 @@ RTS.allyBlock = function (G, team, id, stake) { const D = RTS.DIP, b = G.dip.lis
   if (t.res.ore < stake) return '광석이 부족합니다';
   return null; };
 const dipTell = (G, team, text, kind) => RTS.emit(G, 'notice', { team, text, kind });
-RTS.commands.ally = function (G, team, c) {
+RTS.commands.ally = function (G, team, c) { if (RTS.locked(G.teams[team], 'dip')) return;
   const block = RTS.allyBlock(G, team, c.branch, c.stake); if (block) { dipTell(G, team, block, 'warn'); return; }
   const D = RTS.DIP, b = G.dip.list[c.branch], d = RTS.defs.branches[c.branch], t = G.teams[team], ok = RTS.rand(G) < RTS.allyChance(G, team, c.branch, c.stake);
   const loss = ok ? c.stake : Math.round(c.stake * RTS.cfg(G).rejectLoss / 100); t.res.ore -= loss; b.wait[team] = G.tick + D.cooldown * RTS.HZ;
@@ -2052,7 +2072,7 @@ RTS.addSystem({ id: 'diplomacy', run(G) {
 } }, { before: 'cleanup' });
 // AI: 난이도별 시점에 정찰을 보내고, 조건이 맞으면 동맹금을 건다.
 RTS.aiDiplomacy = function (G, t, diff, units) {
-  const S = t.aiState, m = G.dip, sec = G.tick / RTS.HZ; if (!m || S.noDip || sec < diff.scoutAt || !units.length) return; /* noDip: 캠페인 앞 장에서 정찰·지부 외교 금지 */
+  const S = t.aiState, m = G.dip, sec = G.tick / RTS.HZ; if (!m || S.noDip || RTS.locked(t, 'dip') || sec < diff.scoutAt || !units.length) return; /* noDip: 캠페인 앞 장에서 정찰·지부 외교 금지 */
   if (!S.scout || !G.byId[S.scout]) { const open = Object.values(m.list).filter(b => !b.found[t.id] && b.ally < 0).sort((a, b) => { const A = G.byId[a.site], B = G.byId[b.site], H = units[0]; return Math.hypot(A.x - H.x, A.y - H.y) - Math.hypot(B.x - H.x, B.y - H.y); })[0];
     const u = units.find(x => !RTS.defOf(x).gather && !RTS.defOf(x).uncontrollable && !RTS.defOf(x).heal) || units.find(x => RTS.defOf(x).gather && x.order && x.order.phase === 'go');
     if (open && u) { S.scout = u.id; S.scoutTo = open.id; const e = G.byId[open.site]; RTS.issue(G, u, { type: 'move', x: e.x, y: e.y + 3 }); } }
@@ -2394,7 +2414,7 @@ RTS.aiThink = function (G, t) {
   const builder = (at) => { const ok = workers.filter(w => (w.order && w.order.type === 'gather' && w.order.phase !== 'mine' && !w.cargo) || !w.order); if (!ok.length) return workers.find(w => !w.order || w.order.type === 'gather');
     if (!at) return ok[0]; return ok.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0]; };
   const place = (id, nearB) => {
-    const at = nearB || home, w = builder(at); if (!w || !RTS.canPay(t, D[id].cost)) return false;
+    if (RTS.locked(t, id)) return false; const at = nearB || home, w = builder(at); if (!w || !RTS.canPay(t, D[id].cost)) return false;
     const spot = RTS.aiSpot(G, t, id, at); if (!spot) return false;
     cmd({ type: 'place', ids: [w.id], def: id, tx: spot.x, ty: spot.y }); return true;
   };
@@ -2438,7 +2458,7 @@ RTS.aiThink = function (G, t) {
     const order = S.danger && sec < 480 ? [Object.assign({}, P.build[0], { n: 2 }), Object.assign({}, P.build[0], { n: 3 })] : plan.delayTech && !S.rushDone ? [P.build[0], Object.assign({}, P.build[0], { n: 2 })].concat(P.build.slice(1).filter(s => !(D[s.b].cost.gas > 0))) : P.build;
     for (const step of order) {
       if (G.tick < (step.after || 0) * RTS.HZ * (plan.techFirst ? .8 : 1)) break;
-      if (count(step.b) >= step.n) continue;
+      if (count(step.b) >= step.n || RTS.locked(t, step.b)) continue;
       if (RTS.techOk(t, D[step.b])) place(step.b);
       break;
     }
@@ -2469,7 +2489,7 @@ RTS.aiThink = function (G, t) {
   }
   // 연구
   if (!hold && !S.danger) for (const id of P.research) {
-    if (t.upgrades[id] || t.research[id]) continue;
+    if (t.upgrades[id] || t.research[id] || RTS.locked(t, id)) continue;
     const u = RTS.defs.upgrades[id], lab = builds.find(b => (D[b.def].researches || []).includes(id) && RTS.complete(b) && !b.prod.length);
     if (lab && RTS.techOk(t, u) && RTS.canPay(t, u.cost) && t.res.ore > u.cost.ore + (plan.techFirst ? 30 : 100)) cmd({ type: 'research', building: lab.id, upgrade: id });
     break;
@@ -2545,7 +2565,7 @@ RTS.aiGoal = function (G, t, mode, tg, from, home) {
 RTS.AI_TECH = { lv1: 300, lv2: 480, keep: 120, rankEvery: 6, fuseCap: [4, 3], fuseBias: 1.6, workerWait: 40, techSave: 60 };
 RTS.aiFuseWant = function (t) {
   const out = {}, lvl = t.lvl || {};
-  for (const m of Object.values(RTS.defs.merges)) if (m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m)) for (const k of Object.keys(m.parts)) if (!RTS.defs.entities[k].gather) out[k] = RTS.AI_TECH.fuseBias;
+  for (const m of Object.values(RTS.defs.merges)) if (m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m) && RTS.mergeOpen(t, m)) for (const k of Object.keys(m.parts)) if (!RTS.defs.entities[k].gather) out[k] = RTS.AI_TECH.fuseBias;
   return out; };
 RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
   const S = t.aiState, D = RTS.defs.entities, f = RTS.defs.factions[t.faction], T = RTS.AI_TECH, lvl = t.lvl || {};
@@ -2555,7 +2575,7 @@ RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
   const prodIds = [...new Set(f.ai.army.map(a => RTS.producerOf(a.u)).filter(Boolean))];
   // 비용이 모자라면 S.techNeed에 적어 두고 병력 생산·투자를 그만큼 아낀다(최대 techSave초)
   let leveling = builds.some(b => b.prod.some(p => p.kind === 'level')), need = null;
-  for (const lv of [1, 2]) { if (leveling || need || sec < T['lv' + lv] * k) break;
+  for (const lv of [1, 2]) { if (leveling || need || sec < T['lv' + lv] * k || RTS.locked(t, 'lv' + lv)) break;
     for (const id of prodIds) { if ((lvl[id] || 0) >= lv) continue;
       const b = builds.filter(b => b.def === id && RTS.complete(b) && (b.lv || 0) === lv - 1 && b.prod.length < 3).sort((a, c) => a.prod.length - c.prod.length || a.id - c.id)[0];
       if (!b) continue; const cost = RTS.levelCost(D[id], lv);
@@ -2579,7 +2599,7 @@ RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
     else return;
   }
   const have = id => G.ents.filter(e => e.team === t.id && !e.dead && e.def === id).length + (G.merges || []).filter(j => j.team === t.id && RTS.defs.merges[j.recipe].into === id).length;
-  const recipes = Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m))
+  const recipes = Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m) && RTS.mergeOpen(t, m))
     .sort((a, b) => Object.keys(b.parts).length - Object.keys(a.parts).length || (a.id < b.id ? -1 : 1)); // 큰 합체 먼저
   for (const m of recipes) {
     const big = Object.keys(m.parts).some(p => D[p].gather); if (have(m.into) >= T.fuseCap[big ? 1 : 0]) continue;
@@ -2759,7 +2779,7 @@ RTS.NAVAL_AI = { after: 240, near: 34, water: 30, save: 60 }; // 몇 초 뒤부�
   const think0 = RTS.aiThink;
   RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
 })();
-RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold) return;
+RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold || RTS.locked(t, dock)) return;
   if (G.tick < A.after * RTS.HZ || !RTS.techOk(t, D[dock])) return;
   if (G.ents.some(e => e.team === t.id && !e.dead && e.def === dock)) return;
   const home = G.byId[S.home]; if (!home || home.dead) return;
@@ -2849,7 +2869,7 @@ RTS.campGameOpts = function (id, level, seed, settings, carry, mode) {
   const duo = !!mo.duo && M.players !== 1, chal = M.tut ? 0 : chalClamp(mo.chal);
   const players = [], starts = [];
   M.teams.forEach((T, i) => { const f = pick(T.faction), p = { faction: f, side: T.role === 'me' || T.role === 'mate' ? 0 : 1 };
-    if (T.role === 'me') { p.name = (mo.names && mo.names[0]) || T.name || RTS.defs.factions[f].name; if (T.noBase) p.noBase = true; }
+    if (T.role === 'me') { p.name = (mo.names && mo.names[0]) || T.name || RTS.defs.factions[f].name; if (T.noBase) p.noBase = true; if (mo.perk) p.perk = mo.perk; }
     else if (T.role === 'mate') { if (duo) { p.name = (mo.names && mo.names[1]) || '동료'; if (T.noBase) p.noBase = true; } else { p.ai = T.allyAi || (chal < 0 ? 'normal' : L.ai === 'beginner' ? 'easy' : L.ai); /* 동료는 고른 난이도의 적과 같은 등급(최소 쉬움). 도전 단계가 내려가면 보통으로 돕는다 */ p.name = (T.name || RTS.defs.factions[f].name) + ' (AI 동료)'; } }
     else if (T.role === 'npc') { p.npc = true; p.name = T.name || '수비대'; }
     else { p.ai = RTS.chalAi((T.ai && T.ai[lv]) || L.ai, chal); p.boost = Math.round(((T.boost && typeof T.boost === 'object' ? T.boost[lv] : T.boost) || 1) * (1 + chal * RTS.CHAL.boost) * 100) / 100; p.name = T.name || RTS.defs.factions[f].name; } // boost: 숫자 또는 난이도별 { normal, hard }
@@ -2861,6 +2881,7 @@ RTS.initCampaign = function (G, c) { const M = RTS.campDef(c.id); if (!M) return
   const ps = M.teams.map((T, i) => (T.role === 'me' || (T.role === 'mate' && c.duo) ? i : -1)).filter(i => i >= 0);
   G.camp = { id: c.id, level: c.level, chal: c.chal || 0, duo: !!c.duo, ps, carry: c.carry || {}, stage: 0, t0: 0, flags: {}, ev: {}, result: null };
   M.teams.forEach((T, i) => { const t = G.teams[i]; if (t && t.ai) { Object.assign(t.aiState, T.aiState || {}); if (t.aiState.hold && T.role === 'foe') { t.inc0 = t.inc; t.inc *= RTS.CAMP_HOLD_INC; } } }); // 공격을 보류한 적은 그동안 수입을 줄인다(풀릴 때 RTS.camp.unhold로 되돌림)
+  if (RTS.kitApply) RTS.kitApply(G, M); // 장마다 하나씩 열리는 유닛·건물·기술(story/flow/kits.js)
   if (M.setup) M.setup(G, G.camp.carry);
   G.camp.stage = -1; }; // 첫 단계는 첫 틱에 연다(화면이 대사를 받을 수 있도록)
 const campSay = (G, lines) => { if (typeof lines === 'function') lines = lines(G); for (const [who, text] of lines || []) RTS.emit(G, 'story', { who, text }); };
@@ -3646,6 +3667,28 @@ const levelRank = l => ({ easy: 0, normal: 1, hard: 2 })[l] || 0;
     return { x: tx, launch: true }; };
 })();
 
+// shop.js — 빛의 상점 규칙(2027-01-01). DOM 없음. 한 진영의 1인 캠페인 5장을 깨면 그 진영 칸이 열린다.
+//   전장에서 채우기 어려운 조건(처치 수, ★2)을 앎(학습 문제 정답)과 마음(마음의 빛 수련) 점수로 대신한다. 처치 수로 여는 길도 그대로 남는다.
+//   점수를 써도 계급(모은 빛 light)은 줄지 않는다: 쓴 양은 성장 기록 g.spentK·g.spentH에 따로 적고, 남은 점수 = 모은 양 − 쓴 양.
+//   산 것은 g.shop[진영][특전] = 1. 게임에는 팀 t.perk로 들어간다(core.js createGame). 혼자 하기에만 쓰고 둘이 하기에는 쓰지 않는다(두 기기 조건이 같도록).
+RTS.SHOP = { items: [
+  { id: 'super1', know: 30, heart: 6 },
+  { id: 'morph', know: 40, heart: 8 },
+  { id: 'super2', know: 60, heart: 12 }] };
+RTS.shopLeft = g => ({ know: Math.max(0, (g.know || 0) - (g.spentK || 0)), heart: Math.max(0, (g.heart || 0) - (g.spentH || 0)) });
+RTS.shopOpen = function (p, fac) { const g = RTS.campGroup(fac), M = g && g.missions[g.missions.length - 1], d = M && p.done && p.done[M.id]; return !!(d && d.learn !== false); };
+RTS.shopHas = (g, fac, id) => !!(g.shop && g.shop[fac] && g.shop[fac][id]);
+// 못 사는 까닭: 'closed' | 'have' | 'know' | 'heart' | ''. o.dev: 개발자 모드(칸 모두 열림), o.adult: 부모 기기(마음의 빛 수련이 없으므로 마음 점수를 받지 않는다)
+RTS.shopPrice = (I, o) => ({ know: I.know, heart: o && o.adult ? 0 : I.heart });
+RTS.shopBlock = function (g, p, fac, id, o) { const I = RTS.SHOP.items.find(x => x.id === id), L = RTS.shopLeft(g); if (!I || (!(o && o.dev) && !RTS.shopOpen(p, fac))) return 'closed'; const c = RTS.shopPrice(I, o); if (RTS.shopHas(g, fac, id)) return 'have'; return L.know < c.know ? 'know' : L.heart < c.heart ? 'heart' : ''; };
+RTS.shopBuy = function (g, p, fac, id, o) { const why = RTS.shopBlock(g, p, fac, id, o); if (why) return why; const c = RTS.shopPrice(RTS.SHOP.items.find(x => x.id === id), o);
+  g.spentK = (g.spentK || 0) + c.know; g.spentH = (g.spentH || 0) + c.heart; g.shop = g.shop || {}; (g.shop[fac] = g.shop[fac] || {})[id] = 1; return ''; };
+RTS.shopPerk = (g, fac) => g.shop && g.shop[fac] && Object.keys(g.shop[fac]).length ? Object.assign({}, g.shop[fac]) : null;
+// 물건 설명에 쓸 정의: { from, into } 유닛 id
+RTS.shopDef = function (fac, id) { const M = Object.values(RTS.defs.merges).filter(m => m.faction === fac), small = RTS.CAMP_ROLE.barracks[fac], big = RTS.CAMP_ROLE.factory[fac];
+  if (id === 'morph') { const m = M.find(x => !x.kills && x.at === small); return { from: m.into, into: RTS.defs.entities[m.into].formTo }; }
+  const m = M.find(x => x.kills && x.at === (id === 'super1' ? small : big)); return { from: Object.keys(m.parts)[0], into: m.into, kills: m.kills }; };
+
 // content.js — 모든 게임 콘텐츠. 새 유닛/건물/업그레이드/맵은 대개 이 파일만 고치면 된다.
 // 스탯 기준: 사거리·시야·속도는 타일 단위, 쿨다운·시간은 초 단위.
 RTS.mod({
@@ -4219,7 +4262,7 @@ RTS.HANDICAPS = {
         { say: [['대장 한별', '기지가 섰다. 먼저 광석을 모으자.'], ['기술병 미르', '공병은 알아서 캐요. 사령부를 고르고 공병을 더 뽑으면 빨라져요.']], goals: [oreGoal(300)] },
         { say: [['대장 한별', '이제 병사를 키울 병영이 필요하다. 공병을 골라 병영을 지어라.']], goals: [have('barracks', 1, '병영 1채 짓기')] },
         { say: [['대장 한별', '병영이 섰다. 소총병을 늘려 모두 8명이 되게 하자.']], goals: [have('p_rifle', 8, '소총병 8기 갖기')] },
-        { enter(G) { G.camp.flags.scouts = C().spawnAt(G, C().foe(G), C().army('ironclad', 1, C().n(G, 5)), 76, 32, C().hq(G, me)); },
+        { enter(G) { G.camp.flags.scouts = C().spawnAt(G, C().foe(G), C().army('ironclad', 1, C().n(G, 5)).fill('i_blade'), 76, 32, C().hq(G, me)); },
           say: [['기술병 미르', '대장님! 동쪽에서 기계 반응이 다가와요!'], ['철갑회 통신', '…이 광맥은 철갑회의 것이다. 물러가라.'], ['대장 한별', '철갑회 정찰대다! 기지를 지켜라!']],
           goals: [kill('scouts', '철갑회 정찰대 물리치기')] },
       ],
@@ -4245,7 +4288,7 @@ RTS.HANDICAPS = {
 
     { id: 'p3', title: '3장 · 협곡 행군', map: 'cm_gorge', faction: 'pioneers', tribe: false, teams: solo('pioneers', 'ironclad', 4, 1, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['기지를 남겨 두고 정예 부대만 붉은 협곡으로 들어간다.', '협곡 곳곳의 관문은 철갑회가 지키고 있다. 고립된 공병들을 구하고 옛 전초기지까지 가야 한다.', '의무병이 다친 병사를 치료한다. 무리하게 뛰어들지 말자.'],
-      setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic', 'p_medic', 'p_tank'], 6, 24); G.teams[me].res.ore = 300;
+      setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_gren', 'p_medic', 'p_medic', 'p_rifle'], 6, 24); G.teams[me].res.ore = 300;
         guards(G, 30, 24, 1, 3); guards(G, 48, 14, 1, 2); guards(G, 60, 24, 2, 3); C().building(G, C().npc(G), 'i_turret', 57, 20); },
       stages: [
         { say: [['대장 한별', '여기가 붉은 협곡이군. 길이 좁다. 한데 모여서 움직이자.'], ['기술병 미르', '첫 관문 너머에 철갑회 경비가 있어요.']],
@@ -4293,7 +4336,7 @@ RTS.HANDICAPS = {
   const ironclad = [
     { id: 'i1', title: '1장 · 제련소 재가동', map: 'cm_foundry', faction: 'ironclad', tribe: false, teams: solo('ironclad', 'pioneers', 1, 0, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['오랜 잠에서 깨어난 철갑회 선발대. 제련소의 전력은 끊겨 있다.', '발전기 세 곳을 다시 켜야 중추를 세울 수 있다.', '개척단 정찰병들이 발전기 둘레를 어슬렁거린다.'],
-      setup(G) { squad(G, me, ['i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_striker', 'i_striker', 'i_mender', 'i_worker', 'i_worker'], 89, 6);
+      setup(G) { squad(G, me, ['i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_worker', 'i_worker'], 89, 6);
         guards(G, 66, 10, 1, 2); guards(G, 88, 36, 1, 2); guards(G, 70, 26, 1, 3); },
       stages: [
         { say: [['연산핵 오르도', '재기동 완료. 지휘관 벨카, 제련소 전력 0퍼센트.'], ['지휘관 벨카', '발전기 세 곳을 다시 켠다. 칼날봇, 앞으로.'], ['연산핵 오르도', '발전기 둘레에 생명체 반응. 개척단으로 추정.']],
@@ -4379,7 +4422,7 @@ RTS.HANDICAPS = {
 
     { id: 's3', title: '3장 · 침투', map: 'cm_gorge', faction: 'swarm', tribe: false, teams: solo('swarm', 'pioneers', 4, 0, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['동쪽 끝에서 작은 무리가 협곡으로 숨어든다. 군락핵이 없다.', '개척단 통신탑 두 곳을 끊고, 협곡 가운데에 군락의 씨앗을 심어라.', '포자군락은 쉬면 상처가 낫는다.'],
-      setup(G) { squad(G, me, ['s_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_spitter', 's_spitter', 's_spitter', 's_spitter', 's_nurse', 's_brute', 's_drone', 's_drone', 's_drone'], 122, 24);
+      setup(G) { squad(G, me, ['s_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_spitter', 's_spitter', 's_spitter', 's_spitter', 's_nurse', 's_claw', 's_claw', 's_spitter', 's_drone', 's_drone', 's_drone'], 122, 24);
         guards(G, 100, 24, 1, 3); G.camp.flags.relays = [].concat(outpost(G, 84, 35, ['supply', 'defense'], 1, 2), outpost(G, 44, 13, ['supply', 'defense'], 1, 2)); guards(G, 66, 24, 1, 2); },
       stages: [
         { say: [['감응체 울림', '통신탑은 남쪽과 북서쪽에 있어요.'], ['여왕 세라', '조용히, 빠르게.']], marks: marksOf('relays', '통신탑'), goals: [razeIds('relays', '통신탑 건물 모두 부수기', '통신탑')] },
@@ -4545,6 +4588,50 @@ RTS.HANDICAPS = {
     if (has(p, F.brk.need) && b && won(brk, b[b.length - 1], 'stars')) put('brk');
     if (has(p, F.exp.need) && won(special, s, 'medals')) put('exp');
     return ch; };
+})();
+
+// kits.js — 시즌 1 캠페인의 단계 해금(2027-01-01): 1장은 기본 보병 하나, 장마다 새 유닛·건물·기술이 하나씩 늘고 5장에서 합체가 열린다.
+//   KITS[진영][장] = 그 장에서 새로 열리는 것. 첫 항목이 그 장의 주인공이다. 유닛·건물·연구 id 또는 아래 FEATS의 기능.
+//   2인 연합 전선(DUO)은 유닛이 모두 열린 채로 ★2 → 큰 합체 → 변신 → 슈퍼 합체 차례로 열린다. 히든·시즌 2·3·자유 전투·둘이 대전은 모두 열려 있다.
+//   잠금은 팀 상태 t.camp.no(RTS.locked)에 들어가 저장·둘이 하기에서도 같다. 적과 동료 AI도 같은 단계만 쓴다(미션이 정해 둔 부대는 예외).
+(function () {
+  const KITS = {
+    pioneers: [
+      ['p_rifle', 'p_barracks', 'p_depot'],
+      ['p_medic', 'p_extractor', 'p_lab'],
+      ['p_gren', 'p_turret', 'p_stim'],
+      ['p_tank', 'p_factory', 'lv1', 'rank1', 'p_wpn1', 'p_arm1', 'market'],
+      ['fuse1', 'p_gunship', 'lv2', 'p_mech1', 'dip']],
+    ironclad: [
+      ['i_blade', 'i_forge', 'i_relay'],
+      ['i_striker', 'i_extractor', 'i_turret'],
+      ['i_mender', 'i_core', 'i_servo'],
+      ['i_colossus', 'i_foundry', 'lv1', 'rank1', 'i_wpn1', 'i_arm1', 'market'],
+      ['fuse1', 'i_wasp', 'lv2', 'i_heavy1', 'dip']],
+    swarm: [
+      ['s_claw', 's_pool', 's_pod'],
+      ['s_spitter', 's_extractor', 's_spine'],
+      ['s_nurse', 's_den', 's_rush'],
+      ['s_brute', 's_nest', 'lv1', 'rank1', 's_claws', 's_carapace', 'market'],
+      ['fuse1', 's_drake', 'lv2', 's_acid', 'dip']],
+  };
+  const DUO = [['rank2'], ['fuse2'], ['morph'], ['super'], []];
+  const FEATS = { lv1: ['건물 강화 1단계', '건물의 체력·방어·생산 속도가 오른다. 건물을 고르고 「강화」'], lv2: ['건물 강화 2단계', '합체를 하려면 유닛을 만드는 건물이 2단계여야 한다'],
+    rank1: ['유닛 강화 ★1', '유닛 하나하나를 더 튼튼하고 세게. 유닛을 고르고 「★1」'], rank2: ['유닛 강화 ★2', '가장 높은 유닛 강화'], market: ['거래소', '전쟁터 회사의 주식을 사고판다'], dip: ['자유상단', '떠돌이 상단을 찾아 동맹을 맺는다'],
+    fuse1: ['합체', '유닛 여럿을 모아 더 센 유닛 하나로 바꾼다'], fuse2: ['큰 합체', '공장 유닛들이 모여 거대한 유닛이 된다'], morph: ['변신', '★2 합체 유닛이 다른 모습으로 바뀐다'], super: ['슈퍼 합체', '적을 많이 쓰러뜨린 합체 유닛 둘이 하나가 된다'] };
+  RTS.KITS = KITS; RTS.KIT_DUO = DUO; RTS.KIT_FEATS = FEATS;
+  // 미션의 단계: { duo, n(0부터) } 또는 null(모두 열림)
+  RTS.kitStep = function (M) { const g = M && RTS.campGroup(M.group); if (!g || g.s2 || g.s3) return null; if (g.kind === 'solo') return { n: g.missions.indexOf(M) }; if (g.kind === 'duo') return { duo: true, n: g.missions.indexOf(M) }; return null; };
+  // 이 단계에서 진영 f가 아직 못 쓰는 것
+  RTS.kitNo = function (step, f) { const no = {}; if (!step) return no; DUO.slice(step.duo ? step.n + 1 : 0).forEach(L => L.forEach(k => { no[k] = 1; })); if (step.duo) return no; KITS[f].slice(step.n + 1).forEach(L => L.forEach(k => { no[k] = 1; }));
+    for (const d of Object.values(RTS.defs.entities)) if (d.naval || d.coast) no[d.id] = 1; return no; }; // 배와 조선소는 1인 이야기에서 쓰지 않는다
+  RTS.kitApply = function (G, M) { const s = RTS.kitStep(M); if (!s) return; for (const t of G.teams) if (KITS[t.faction]) t.camp = Object.assign(t.camp || {}, { no: RTS.kitNo(s, t.faction) }); };
+  // 이 미션에서 새로 열리는 것(화면용): [{ id, name, text, def(그림이 있는 유닛·건물·합체 결과) }]
+  RTS.kitNew = function (M, f) { const s = RTS.kitStep(M); if (!s) return []; const E = RTS.defs.entities, U = RTS.defs.upgrades, fac = M.faction || f || 'pioneers', at = r => RTS.CAMP_ROLE[r][fac];
+    const into = (big, sup) => Object.values(RTS.defs.merges).find(m => m.faction === fac && !!m.kills === !!sup && m.at === at(big ? 'factory' : 'barracks'));
+    return ((s.duo ? DUO : KITS[fac])[s.n] || []).map(id => { if (E[id]) return { id, name: E[id].name, text: E[id].desc || '', def: id }; if (U[id]) return { id, name: U[id].name, text: U[id].desc || '', def: null };
+      const m = id === 'fuse1' || id === 'morph' ? into(false) : id === 'fuse2' ? into(true) : id === 'super' ? into(false, true) : null, F = FEATS[id], d = m && (id === 'morph' ? E[m.into].formTo : m.into);
+      return { id, name: d ? `${F[0]}: ${E[d].name}` : F[0], text: m && id !== 'morph' ? `${Object.keys(m.parts).map(k => E[k].name + ' ' + m.parts[k]).join(' + ')} → ${E[m.into].name}. ${F[1]}` : F[1], def: d || null }; }); };
 })();
 
 // season2.js — 광맥전선2 「원시 지구」 도입부(2026-12). 개척단 이야기.
@@ -10798,7 +10885,72 @@ RTS.uiPart('flow', function (UI) {
   app.s3SpReplay = s3SpReplay; // 검사용
   function s3StartHtml(p) { const ok = p.done[RTS.S3.replay.id], n = RTS.SP.CHAPTERS.swarm.filter(c => { const r = (rec('special') || {}).ch, d = r && r[c.id]; return d && (d.medals || []).includes('clear'); }).length;
     return `<h2>시작 · 단서를 찾아서</h2><div class="c-list"><button class="c-m" id="c-s3sp"><b>${esc(RTS.S3.replay.title)}</b><span>${ok ? '완료 · 둥지 밑에서 「기억의 열쇠」를 찾았다 · 눌러서 다시 하기' : `시즌 3은 특별 작전 「빛의 원정」 포자군락 세 장(${n}/3)을 깨야 시작된다. 마지막 장, 둥지 밑에 잠든 단서를 찾아라.`}</span></button></div>`; }
-  return { spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml };
+  // 단계 해금(story/flow/kits.js): 브리핑의 '이번 장에서 새로 쓰는 것', 결과 창의 '다음 장에서 열리는 것'
+  const pic = (id, f) => { const t = { pioneers: 0, ironclad: 1, swarm: 3 }[f]; return id ? `<img src="${UI.R.icon(id, t, f)}" alt="" width="52" height="52">` : '<i class="c-newi" aria-hidden="true">✦</i>'; };
+  function kitHtml(M, fac) { const L = RTS.kitNew(M, fac), f = M.faction || fac; if (!L.length) return ''; const [a, ...r] = L;
+    return `<h2>이번 장에서 새로 쓰는 것</h2><div class="c-new">${pic(a.def, f)}<p><b>${esc(a.name)}</b><span>${esc(a.text)}</span></p></div>${r.length ? `<p class="k-sub k-small c-newr">함께 열림: ${r.map(x => `<span title="${esc(x.text)}">${esc(x.name)}</span>`).join(' · ')}</p>` : ''}`; }
+  function kitRow(M, fac) { const L = RTS.kitNew(M, fac); return L.length ? `<tr><td>다음 장에서 열리는 것: <b>${esc(L[0].name)}</b>${L.length > 1 ? ' · ' + L.slice(1).map(x => esc(x.name)).join(' · ') : ''}</td></tr>` : ''; }
+  // 미션을 이겼을 때 새로 열린 것 알림. before·after: 기록 전후의 RTS.campStatus, p: 진행 기록
+  function campNews(M, before, after, p) { const news = [];
+      if (M.tut) news.push('튜토리얼 완료! 첫 화면 → 시즌 1 「잿빛 심장」 → 1장 「첫 착륙」에서 진짜 이야기를 시작하세요');
+      if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (혼자는 AI 동료와, 둘이는 둘이 하기 → 캠페인)');
+      { const F = M.faction && RTS.campGroup(M.faction), k = 'shopNews'; if (F && F.missions[F.missions.length - 1] === M && RTS.shopOpen(p, M.faction) && !(p[k] || []).includes(M.faction)) { (p[k] = p[k] || []).push(M.faction); campSave(p); news.push(`🏪 빛의 상점에 ${RTS.defs.factions[M.faction].name} 칸이 열렸습니다! 첫 화면에서 들어가 보세요`); } }
+      if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
+      if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
+      if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!');
+      if (before.s2 && !before.s2.open && after.s2 && after.s2.open) news.push(`새 이야기 ${RTS.S2.title} 「${RTS.S2.sub}」가 열렸습니다! 캠페인 목록 맨 아래를 보세요`);
+      if (before.s2 && !before.s2.need && after.s2 && after.s2.need && !after.s2.open) news.push('특별 작전 「광맥 깨기」가 열렸습니다! 세 장을 깨면 다음 시즌으로 이어집니다');
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push('철갑회 「녹의 땅」 · 포자군락 「바다의 아이들」 이야기도 열렸습니다!');
+      if (before.s2 && !before.s2.duoOpen && after.s2 && after.s2.duoOpen) news.push('2인 「원시 지구 연합 전선」이 열렸습니다 (1인은 AI 동료와, 2인은 둘이 하기 → 캠페인)');
+      if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
+      if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
+      if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
+      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 보입니다. 단서를 찾으면 시작할 수 있어요`);
+      if (RTS.S3 && before.s3 && !before.s3.proDone && after.s3 && after.s3.proDone) news.push('1인 · 개척단 「첫 지휘」 5장이 열렸습니다!');
+      if (RTS.S3 && before.s3 && !before.s3.soloDone && after.s3 && after.s3.soloDone) news.push('철갑회 「약속의 기억」 · 포자군락 「노래의 기억」 이야기가 열렸습니다! 어느 쪽부터 해도 좋아요');
+      if (RTS.S3 && before.s3 && !before.s3.duoOpen && after.s3 && after.s3.duoOpen) news.push('2인 「지워진 하루」 5장이 열렸습니다! 혼자 해도 동료는 AI가 맡아요');
+      if (RTS.S3 && before.s3 && !before.s3.duoDone && after.s3 && after.s3.duoDone) news.push('본편 「빛이 뿌리내린 날」 5장이 열렸습니다!');
+      if (RTS.S3 && before.s3 && !before.s3.mainDone && after.s3 && after.s3.mainDone) news.push('시즌 3 본편을 모두 깼습니다!');
+      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 원정」이 열렸습니다! 포자군락 원정 세 장을 깨면 시즌 3으로 이어집니다');
+    return news; }
+  return { spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml, kitHtml, kitRow, campNews };
+});
+
+// shop.js — 빛의 상점 화면. 규칙은 src/engine/shop.js.
+// 화면 부품(docs/구조.md): app.js가 RTS.usePart(UI, 'shop')로 붙인다. 밖의 이름은 아래 첫 줄에서 꺼내 쓰고, 나중에 생기거나 값이 바뀌는 것은 UI.이름으로 쓴다.
+RTS.uiPart('shop', function (UI) {
+  const { $, root, app, notice, unlock, esc, campLoad, growLoad, growSave, devOn } = UI;
+  const KEEP = { pioneers: '기술병 미르', ironclad: '연산핵 오르도', swarm: '감응체 울림' }, SLOT = { pioneers: 0, ironclad: 1, swarm: 3 }, D = RTS.defs.entities;
+  const HI = { pioneers: '대장님이 네 공부와 마음 수련 기록을 보고 창고를 열어 주셨어요!', ironclad: '기록 확인. 견습 지휘관에게 설계도 열람을 허가한다.', swarm: '여왕님이 네 빛을 알아보셨어요. 무리의 비밀을 나눠 줄게요.' };
+  const opt = () => ({ dev: devOn(), adult: !UI.heartOn() });
+  let el = null, fac = null;
+  const opened = p => Object.keys(KEEP).filter(f => devOn() || RTS.shopOpen(p, f));
+  const shopShown = () => opened(campLoad()).length > 0;
+  function shopCard() { if (!shopShown()) return ''; const L = RTS.shopLeft(growLoad());
+    return `<button class="h-tut h-shop" id="h-shop"><span class="h-tico" aria-hidden="true">🏪</span><span><b>빛의 상점</b><small>앎 ${L.know} · 마음 ${L.heart} — 배운 것과 바른 행동으로 특별한 기술을 얻어요</small></span><span class="h-sgo">들어가기 ▸</span></button>`; }
+  function text(f, id) { const x = RTS.shopDef(f, id), a = D[x.from].name, b = D[x.into].name;
+    if (id === 'morph') return ['빠른 변신', `합체 유닛이 ★2가 아니어도 바로 변신한다. 예: ${a} → ${b}`, '원래 조건: 유닛 강화 ★2'];
+    return [`설계도: ${b}`, `${a} 둘만 있으면 언제든 「${b}」 합체를 할 수 있다`, `원래 조건: 둘 다 적 ${x.kills}기 처치`]; }
+  function shopOpen(f) { if (!el) { el = document.createElement('section'); el.className = 'k-overlay k-start k-shop'; el.id = 'k-shop'; el.setAttribute('aria-label', '빛의 상점'); (root.querySelector('.k-game') || root).appendChild(el); }
+    const L = opened(campLoad()); fac = L.includes(f) ? f : L.includes(fac) ? fac : L[0]; if (!fac) return; $('k-start').hidden = true; $('k-end').hidden = true; el.hidden = false; render(); }
+  function close() { el.hidden = true; $('k-start').hidden = false; app.home(); }
+  function render(msg) { const p = campLoad(), g = growLoad(), L = RTS.shopLeft(g), F = RTS.defs.factions, open = opened(p);
+    const item = I => { const [name, what, was] = text(fac, I.id), x = RTS.shopDef(fac, I.id), have = RTS.shopHas(g, fac, I.id), why = RTS.shopBlock(g, p, fac, I.id, opt()), c = RTS.shopPrice(I, opt()), bar = (n, need, cls, label) => `<div class="sh-bar ${cls}"><span>${label} ${Math.min(n, need)}/${need}</span><i style="width:${Math.min(100, Math.round(n / need * 100))}%"></i></div>`;
+      return `<div class="sh-it${have ? ' have' : ''}"><img src="${UI.R.icon(x.into, SLOT[fac], fac)}" alt="" width="84" height="84"><div class="sh-tx"><b>${esc(name)}</b><p>${esc(what)}</p><small>${esc(was)}</small>${have ? '' : bar(L.know, c.know, 'k', '앎') + (c.heart ? bar(L.heart, c.heart, 'h', '마음') : '')}</div>
+        <button class="${have ? '' : 'k-primary'}" data-buy="${I.id}" ${why ? 'disabled' : ''}>${have ? '✓ 가짐' : why === 'know' ? `앎 ${c.know - L.know} 더` : why === 'heart' ? `마음 ${c.heart - L.heart} 더` : '얻기'}</button></div>`; };
+    el.innerHTML = `<div class="k-panel"><h1>🏪 빛의 상점</h1><div class="sh-pts"><span class="k">앎 <b>${L.know}</b></span><span class="h">마음 <b>${L.heart}</b></span></div>
+      <div class="k-opts k-three">${Object.keys(KEEP).map(f => `<button class="k-opt${f === fac ? ' on' : ''}" data-f="${f}" ${open.includes(f) ? '' : 'disabled'}><b>${esc(F[f].name)}</b><span>${open.includes(f) ? '열림' : '1인 5장을 깨면 열려요'}</span></button>`).join('')}</div>
+      <p class="sh-hi"><b>${esc(KEEP[fac])}</b> ${esc(msg || HI[fac])}</p>${RTS.SHOP.items.map(item).join('')}
+      <p class="k-sub k-small">앎은 학습 문제를 맞히면, 마음은 마음의 빛 수련을 부모님께 확인받으면 모여요. 여기서 써도 계급은 내려가지 않아요. 전장에서 원래 조건을 채워도 똑같이 쓸 수 있어요. 얻은 기술은 혼자 하는 게임(캠페인·자유 전투)에서 ${esc(F[fac].name)}으로 할 때 켜집니다.</p>
+      <div class="k-go">${UI.heartOn() ? '<button id="sh-grow">마음의 빛 수련 하러 가기</button>' : ''}<button id="sh-back">첫 화면</button></div></div>`;
+    el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { unlock(); fac = b.dataset.f; render(); });
+    el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { unlock(); const q = growLoad(), id = b.dataset.buy; if (RTS.shopBuy(q, campLoad(), fac, id, opt())) { render(); return; } growSave(q); if (app.sfx) app.sfx('research'); notice(`${text(fac, id)[0]} — 얻었습니다!`, 'ok', 5000); render('네가 모은 빛으로 얻은 거예요. 다음 싸움에서 바로 써 보세요!'); });
+    const gr = el.querySelector('#sh-grow'); if (gr) gr.onclick = () => { el.hidden = true; UI.growOpen(); };
+    el.querySelector('#sh-back').onclick = () => close(); }
+  // 게임 시작 옵션: 내 진영의 특전
+  const shopPerk = f => RTS.shopPerk(growLoad(), f);
+  return { shopCard, shopOpen, shopPerk };
 });
 
 // learn.js — 학습 문제 창, 빛(성장 기록), 오늘의 마음 임무, 학습 성취도 카드, 로딩 학습.
@@ -11964,13 +12116,13 @@ RTS.mount = function (root, opts = {}) {
     for (let i = 0; i < 20 * 100; i++) RTS.step(G); // 메뉴 뒤 배경이 이미 진행 중인 기지가 되도록 미리 돌린다
     bind(G); cam.z = 1; root.querySelector('.k-game').classList.add('demo'); layout(); const base = G.ents.find(e => e.team === 0 && RTS.defOf(e).dropoff) || { x: G.w / 2, y: G.h / 2 }; centerOn(base.x - (view.width > 900 ? 5 : 0), base.y); }
   app.start = function (cfg) { gameCount(); Object.assign(app.cfg, cfg || {}); const f = Object.keys(RTS.defs.factions).filter(x => x !== app.cfg.faction), foe = RTS.defs.factions[app.cfg.foe] ? app.cfg.foe : f[Math.floor(Math.random() * f.length)]; /* 상대 AI 진영: 고른 진영(같은 진영도 됨), 무작위면 남은 진영 중 */ app.demo = false; app.team = 0; app.speed = 1; app.paused = false;
-    const set = RTS.econSettings(app.settings, 'random'), G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: set, players: [{ faction: app.cfg.faction }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
+    const set = RTS.econSettings(app.settings, 'random'), G = RTS.createGame({ map: app.cfg.map, seed: Date.now() % 100000, settings: set, players: [{ faction: app.cfg.faction, perk: shopPerk(app.cfg.faction) }, { faction: foe, ai: app.cfg.difficulty, name: foe === app.cfg.faction ? '상대 ' + RTS.defs.factions[foe].name : undefined }] });
     showGame(G); fogWarn(G); if (!app.settings.econOn) notice(econText(set), 'ok', 7000); };
   const econText = o => `이번 판 경제(무작위): 뉴스 ${o.newsEvery}초 · 주가 변동 ${o.volatility}% · 배당 ${o.divRate}% · 인수 ${o.control}주 · 전투 타격 ${o.warScale}% · 함락 충격 ${o.hqScale}%`;
   // 전장의 안개 설정이 꺼져 있으면 맵 전체가 보인다. 막지는 않고 알리기만 한다(왕초보 난이도·핸디캡 맵 공개는 의도된 것이라 제외).
   const FOG_OFF_MSG = host => '전장의 안개가 꺼져 있어 맵 전체가 보입니다. ' + (host ? '설정 → 게임 → 전장의 안개에서 켜면 다음 판부터 적용됩니다.' : '방장 기기의 설정 → 게임 → 전장의 안개에서 켤 수 있습니다.');
   function fogWarn(G) { if (G && G.cfg && G.cfg.fog === false) notice(FOG_OFF_MSG(!app.net || app.net.role === 'host'), 'warn', 9000); }
-  function showGame(G) { hideHover(); bind(G); $('k-chatbtn').hidden = $('k-voicebtn').hidden = !app.net; $('k-chatbox').hidden = true; renderChat(); app.heat = 0; $('k-start').hidden = true; $('k-end').hidden = true; root.querySelector('.k-game').classList.remove('demo'); layout();
+  function showGame(G) { hideHover(); bind(G); { const t = G.teams[app.team]; $('k-exbtn').hidden = RTS.locked(t, 'market'); $('k-dipbtn').hidden = RTS.locked(t, 'dip'); } $('k-chatbtn').hidden = $('k-voicebtn').hidden = !app.net; $('k-chatbox').hidden = true; renderChat(); app.heat = 0; $('k-start').hidden = true; $('k-end').hidden = true; root.querySelector('.k-game').classList.remove('demo'); layout();
     cam.z = view.width < 700 ? .8 : 1; const hq = G.ents.find(e => e.team === app.team && RTS.defOf(e).dropoff); if (hq) { centerOn(hq.x, hq.y); app.sel = [hq.id]; }
     else { const my = G.ents.filter(e => e.team === app.team && !e.dead && RTS.defOf(e).kind === 'unit'); if (my.length) { centerOn(my.reduce((a, e) => a + e.x, 0) / my.length, my.reduce((a, e) => a + e.y, 0) / my.length); app.sel = my.map(e => e.id); } } // 본진 없이 시작하는 캠페인: 내 부대를 보고 모두 선택
     updateSpeed(); }
@@ -12009,7 +12161,7 @@ RTS.mount = function (root, opts = {}) {
     const d = RTS.defOf(L), f = t.faction, ids = list.filter(e => e.def === L.def).map(e => e.id), allIds = list.filter(e => RTS.defOf(e).kind === 'unit').map(e => e.id);
     const ent = (id, act) => { const u = RTS.defs.entities[id], tech = RTS.techOk(t, u); return { def: id, key: u.key, img: R.icon(id, app.team, f), name: u.name, desc: u.desc, cost: u.cost, sub: u.supply ? '보급 ' + u.supply * (u.count || 1) + (u.count > 1 ? ` · ${u.count}기` : '') : '', ok: tech, why: tech ? '' : '필요: ' + u.requires.map(r => RTS.defs.entities[r]?.name || RTS.defs.upgrades[r]?.name).join(', '), run: act }; };
     if (!RTS.complete(L)) { items.push({ key: 'X', text: '취소', name: '건설 취소', desc: L.morphFrom ? '비용의 75%를 돌려받고 일꾼이 돌아옵니다' : '비용의 75%를 돌려받습니다', ok: true, run: () => send({ type: 'cancel', building: L.id }) }); return items; }
-    if (app.menu === 'build' && d.builds) { for (const id of d.builds) if (!(RTS.defs.entities[id].campOnly && !RTS.techOk(t, RTS.defs.entities[id]))) items.push(ent(id, () => { app.mode = { type: 'place', def: id }; app.menu = 'main'; })); items.push({ key: 'Escape', label: 'Esc', text: '뒤로', name: '뒤로', ok: true, run: () => { app.menu = 'main'; } }); return items; }
+    if (app.menu === 'build' && d.builds) { for (const id of d.builds) if (!RTS.locked(t, id) && !(RTS.defs.entities[id].campOnly && !RTS.techOk(t, RTS.defs.entities[id]))) items.push(ent(id, () => { app.mode = { type: 'place', def: id }; app.menu = 'main'; })); items.push({ key: 'Escape', label: 'Esc', text: '뒤로', name: '뒤로', ok: true, run: () => { app.menu = 'main'; } }); return items; }
     if (d.kind === 'unit') {
       const tgt = (order, text, key, name, desc) => ({ key, text, name, desc, ok: true, run: () => setMode({ type: 'target', order }) });
       items.push(tgt('amove', '공격', 'A', '공격 이동', '이동하면서 만나는 적을 공격합니다'));
@@ -12017,15 +12169,15 @@ RTS.mount = function (root, opts = {}) {
       items.push({ key: 'H', text: '고수', name: '위치 고수', desc: '자리를 지키며 사거리 안만 공격합니다', ok: true, run: () => send({ type: 'order', ids: allIds, order: { type: 'hold' } }) });
       items.push(tgt('patrol', '순찰', 'P', '순찰', '현재 위치와 지정 지점을 왕복합니다'));
       if (list.some(u => RTS.defOf(u).kind === 'unit' && RTS.weapon(u))) items.push(tgt('escort', '호위', 'G', '호위', '지킬 내 유닛(부족 수송차 포함)을 누릅니다. 따라다니며 그 둘레 7칸 안의 적을 공격합니다. 부족 수송차는 병력을 고른 채 누르기만 해도 호위합니다'));
-      for (const id of d.abilities || []) { const ab = RTS.defs.abilities[id], need = ab.need ? ab.need(G, L) : '', unlocked = (!ab.requires || t.upgrades[ab.requires]) && !need, cd = Math.max(0, ((L.cds[id] || 0) - G.tick) / 20);
+      for (const id of d.abilities || []) { if ((RTS.locked(t, id) && !RTS.hasPerk(t, id)) || RTS.locked(t, RTS.defs.abilities[id].requires)) continue; const ab = RTS.defs.abilities[id], need = ab.need ? ab.need(G, L) : '', unlocked = (!ab.requires || t.upgrades[ab.requires]) && !need, cd = Math.max(0, ((L.cds[id] || 0) - G.tick) / 20);
         items.push({ key: ab.key, text: ab.short || ab.name.slice(0, 2), name: ab.name + (ab.id === 'siege' && L.sieged ? ' 해제' : '') + (ab.id === 'morph' && RTS.formPair(d) ? ': ' + RTS.defs.entities[RTS.formPair(d)].name : ''), desc: ab.desc + (ab.id === 'morph' && RTS.formPair(d) ? (d.formOf ? ` — 원래 모습(${RTS.defs.entities[d.formOf].name})으로 돌아갑니다` : ` — ${RTS.defs.entities[d.formTo].name}: ${RTS.defs.entities[d.formTo].formTxt}`) : ''), ok: !!unlocked, cool: cd > 0 ? Math.ceil(cd) : 0, why: unlocked ? '' : need || '연구 필요: ' + RTS.defs.upgrades[ab.requires].name, run: () => ab.target === 'point' ? setMode({ type: 'target', ability: id, radius: 2.5 }) : send({ type: 'ability', ids, ability: id }) }); }
       items.push(...upgradeItems(L, ids));
       if (d.builds) items.push({ key: 'B', text: '건설', name: '건설', desc: '건물을 고릅니다', ok: true, run: () => { app.menu = 'build'; } });
       if (d.gather) items.push({ key: 'D', text: '철거', name: '건물 철거', desc: `철거할 내 건물을 누릅니다. 비용은 건물 값의 ${pct(RTS.SERVICE.demo)}%(돌려받지 않음), 시간은 건설 시간의 ${pct(RTS.SERVICE.demoTime)}%(${RTS.SERVICE.demoTimeMin}~${RTS.SERVICE.demoTimeMax}초). 생산 중인 건물은 철거할 수 없습니다. 건물을 길게 눌러도 됩니다`, ok: true, run: () => { setMode({ type: 'target', svc: 'demolish' }); notice('철거할 내 건물을 누르세요', 'ok'); } });
       if (d.repair) items.push({ key: 'R', text: '수리', name: '수리', desc: `수리할 내 기계 유닛이나 건물을 누릅니다(우클릭도 됨). 체력을 가득 채우면 그 유닛 값의 ${pct(RTS.SERVICE.repair)}%가 듭니다`, ok: true, run: () => { setMode({ type: 'target', svc: 'repair' }); notice('수리할 기계 유닛을 누르세요', 'ok'); } });
     } else {
-      for (const id of (d.trains || []).filter(id => !(RTS.defs.entities[id].campOnly && !(t.camp && t.camp[RTS.defs.entities[id].campOnly])))) items.push(ent(id, () => { const q = ids.map(i => G.byId[i]).sort((a, b) => a.prod.length - b.prod.length)[0]; send({ type: 'train', building: q.id, unit: id }); }));
-      for (const id of d.researches || []) { const u = RTS.defs.upgrades[id]; if (t.upgrades[id] || t.research[id]) continue; const tech = RTS.techOk(t, u); items.push({ up: id, key: u.key, text: u.short || u.name.slice(0, 2), name: u.name, desc: u.desc, cost: u.cost, ok: tech, why: tech ? '' : '필요: ' + u.requires.map(r => RTS.defs.entities[r]?.name).join(', '), run: () => send({ type: 'research', building: L.id, upgrade: id }) }); }
+      for (const id of (d.trains || []).filter(id => !RTS.locked(t, id) && !(RTS.defs.entities[id].campOnly && !(t.camp && t.camp[RTS.defs.entities[id].campOnly])))) items.push(ent(id, () => { const q = ids.map(i => G.byId[i]).sort((a, b) => a.prod.length - b.prod.length)[0]; send({ type: 'train', building: q.id, unit: id }); }));
+      for (const id of d.researches || []) { const u = RTS.defs.upgrades[id]; if (t.upgrades[id] || t.research[id] || RTS.locked(t, id)) continue; const tech = RTS.techOk(t, u); items.push({ up: id, key: u.key, text: u.short || u.name.slice(0, 2), name: u.name, desc: u.desc, cost: u.cost, ok: tech, why: tech ? '' : '필요: ' + u.requires.map(r => RTS.defs.entities[r]?.name).join(', '), run: () => send({ type: 'research', building: L.id, upgrade: id }) }); }
       items.push(...upgradeItems(L));
       if (L.prod.length) items.push({ key: 'X', text: '취소', name: '마지막 대기 취소', desc: '비용을 돌려받습니다', ok: true, run: () => send({ type: 'cancel', building: L.id }) });
     }
@@ -12036,12 +12188,12 @@ RTS.mount = function (root, opts = {}) {
     if (!t || L.team !== app.team) return out;
     if (d.kind === 'building') { if (!RTS.canLevel(d) || !RTS.complete(L)) return out; const lv = (L.lv || 0) + 1;
       if (lv > RTS.LEVEL.max) { out.push({ key: 'U', text: '강화', pl: '강화 완료', name: '강화 완료', desc: `강화 ${L.lv}단계: ` + RTS.levelFx(d, L.lv).join(' · '), ok: false, why: '이미 최고 단계입니다' }); return out; }
-      const why = RTS.levelBlock(G, L), fx = RTS.levelFx(d, lv).join(' · '), unlock = lv === 2 ? Object.values(RTS.defs.merges).filter(m => m.at === L.def).map(m => D[m.into].name) : [], un = unlock.length ? ` · 합체 해금: ${unlock.join(', ')}` : '';
+      if (RTS.locked(t, 'lv' + lv)) return out; const why = RTS.levelBlock(G, L), fx = RTS.levelFx(d, lv).join(' · '), unlock = lv === 2 ? Object.values(RTS.defs.merges).filter(m => m.at === L.def && !m.kills && RTS.mergeOpen(t, m)).map(m => D[m.into].name) : [], un = unlock.length ? ` · 합체 해금: ${unlock.join(', ')}` : '';
       out.push({ key: 'U', text: '강화', pl: `강화 ${lv}단계`, name: `${d.name} 강화 ${lv}단계`, desc: `${fx}${un} · ${RTS.levelTime(d, lv)}초`, note: fx + un, cost: RTS.levelCost(d, lv), ok: !why, why, run: () => send({ type: 'levelup', building: L.id }) });
       return out; }
     if (d.kind !== 'unit' || d.uncontrollable) return out;
     const r = (L.rank || 0) + 1;
-    if (RTS.producerOf(L.def) && r <= RTS.RANK.max) { const group = (ids || [L.id]).map(i => G.byId[i]).filter(u => u && !u.dead && u.team === app.team && u.def === L.def && (u.rank || 0) === (L.rank || 0)), n = group.length || 1, why = RTS.rankBlock(G, L), fx = `체력 +${pct(RTS.RANK.hp)}% · 공격 +${pct(RTS.RANK.dmg)}%`;
+    if (RTS.producerOf(L.def) && r <= RTS.RANK.max && !RTS.locked(t, 'rank' + r)) { const group = (ids || [L.id]).map(i => G.byId[i]).filter(u => u && !u.dead && u.team === app.team && u.def === L.def && (u.rank || 0) === (L.rank || 0)), n = group.length || 1, why = RTS.rankBlock(G, L), fx = `체력 +${pct(RTS.RANK.hp)}% · 공격 +${pct(RTS.RANK.dmg)}%`;
       out.push({ key: 'U', text: '★' + r, pl: `강화 ★${r}` + (n > 1 ? ` (${n}기)` : ''), name: `${d.name} 강화 ★${r}` + (n > 1 ? ` · ${n}기` : ''), desc: `${fx}, ${RTS.rankTime ? RTS.rankTime(d, r) + '초 걸림(그동안도 싸울 수 있음)' : '즉시 적용'}` + (n > 1 ? ' · 비용은 한 기 기준' : ''), note: fx + (n > 1 ? ' · 비용은 한 기 기준' : ''), cost: RTS.rankCost(d, r), ok: !why, why, run: () => send({ type: 'rankup', ids: (group.length ? group : [L]).map(u => u.id) }) }); }
     if (!d.gather) RTS.mergesOf(G, app.team, L.def, L).forEach((m, i) => { const into = D[m.into], parts = Object.keys(m.parts).map(k => `${D[k].name} ${m.parts[k]}`).join(' + ');
       let why = RTS.mergeBlock(G, L, m); if (!why) { const miss = RTS.mergePick(G, L, m).miss; if (miss.length) why = `재료 부족(${RTS.MERGE.range}칸 안): ` + miss.map(([k, c]) => D[k].name + ' ' + c + '기').join(', '); }
@@ -12093,7 +12245,7 @@ RTS.mount = function (root, opts = {}) {
     $('x-war').innerHTML = `<h3>내 기지 경제</h3>` + (bases.map(([, b]) => { const hot = G.tick - b.lastHit < 200; return `<div class="x-base${hot ? ' hot' : ''}"><b>${b.main ? '본진' : '위성 기지'}</b><span>가치 ${b.value}</span><span>자원 ${Math.round(b.res)}</span><span>피해 배수 ${RTS.baseGrade(G, b).toFixed(2)}</span><span class="${b.eff < 1 ? 'low' : ''}">효율 ${Math.round(b.eff * 100)}%${hot ? ' · 교전 중' : ''}</span></div>`; }).join('') || '<p>사령부가 없습니다.</p>') + `<p>누적 피해 ${Math.round(t.stats.warLoss || 0)} · 약탈 ${Math.round(t.stats.loot || 0)}</p>`;
     const sig = G.market.news.map(n => n.t).join(); if (sig !== app.newsSig) { app.newsSig = sig; $('x-news').innerHTML = G.market.news.map(n => `<p><time>${String(Math.floor(n.t / 1200)).padStart(2, '0')}:${String(Math.floor(n.t / 20) % 60).padStart(2, '0')}</time>${n.text}</p>`).join('') || '<p>아직 시장 소식이 없습니다.</p>'; } }
   // ── 자유상단 패널: 상태가 바뀔 때만 다시 만들어 슬라이더가 끊기지 않게 한다 ──
-  function toggleDip() { app.dipOpen = !app.dipOpen; if (app.dipOpen && app.exOpen) toggleExchange(); $('k-dip').hidden = !app.dipOpen; $('k-dipbtn').classList.toggle('on', app.dipOpen); if (app.dipOpen) { app.dipSig = ''; updateDip(); } }
+  function toggleDip() { if (RTS.locked(app.G && app.G.teams[app.team], 'dip')) return; app.dipOpen = !app.dipOpen; if (app.dipOpen && app.exOpen) toggleExchange(); $('k-dip').hidden = !app.dipOpen; $('k-dipbtn').classList.toggle('on', app.dipOpen); if (app.dipOpen) { app.dipSig = ''; updateDip(); } }
   function updateDip() { const G = app.G, D = RTS.DIP, el = $('k-dip'), me = app.team, list = Object.values(G.dip.list);
     const sig = list.map(b => [b.found[me], b.ally].join()).join('|');
     if (sig !== app.dipSig) { app.dipSig = sig; el.innerHTML = `<div class="x-head"><h2>자유상단</h2><span id="d-rate"></span><button id="d-close" aria-label="자유상단 닫기">닫기</button></div><p class="d-help">지부 위치는 게임마다 바뀝니다. 유닛을 보내 찾아야 거래와 동맹이 열리고, 먼저 찾으면 수락 확률이 ${RTS.cfg(G).firstBonus}% 오릅니다.</p><div id="d-rows"></div>`;
@@ -12115,7 +12267,7 @@ RTS.mount = function (root, opts = {}) {
       const sl = r.querySelector('input'); if (sl) { const s = +sl.value; r.querySelector('.d-amt').textContent = '동맹금 ' + s; r.querySelector('.d-pct').textContent = '수락 ' + Math.round(RTS.allyChance(G, me, b.id, s) * 100) + '%'; const block = RTS.allyBlock(G, me, b.id, s), ap = r.querySelector('.d-apply'); ap.disabled = !!block; ap.textContent = block || `동맹 신청 (거절 시 ${Math.round(s * RTS.cfg(G).rejectLoss / 100)} 손실)`; }
       const ds = r.querySelector('.d-stake'); if (ds) ds.textContent = `출자금 ${b.stake} · 30초당 광석 ${(b.stake * RTS.cfg(G).stakeYield / 100).toFixed(0)}`;
       const bu = r.querySelector('.d-buy'); if (bu) { bu.textContent = `광석 ${Math.ceil(D.lot * rate * (1 + sp))} → 에테르 ${D.lot}`; r.querySelector('.d-sell').textContent = `에테르 ${D.lot} → 광석 ${Math.floor(D.lot * rate * (1 - sp))}`; } } }
-  function toggleExchange() { app.exOpen = !app.exOpen; if (app.exOpen && app.dipOpen) toggleDip(); $('k-ex').hidden = !app.exOpen; $('k-exbtn').classList.toggle('on', app.exOpen); if (app.exOpen) updateExchange(); }
+  function toggleExchange() { if (RTS.locked(app.G && app.G.teams[app.team], 'market')) return; app.exOpen = !app.exOpen; if (app.exOpen && app.dipOpen) toggleDip(); $('k-ex').hidden = !app.exOpen; $('k-exbtn').classList.toggle('on', app.exOpen); if (app.exOpen) updateExchange(); }
   function renderCard() { const G = app.G, el = $('k-card'), items = app.card = cardItems(), t = G.teams[app.team];
     const sig = items.map(i => i.key + i.name + i.ok + (i.cool || 0) + (i.cost ? RTS.canPay(t, i.cost) : '')).join('|');
     if (sig === app.cardSig) return; app.cardSig = sig; el.innerHTML = '';
@@ -12330,11 +12482,11 @@ RTS.mount = function (root, opts = {}) {
     if (mineE && !d.fused) { h += row('비용', costTxt(d.cost) + (d.supply ? ` · 보급 ${d.supply * (d.count || 1)}` + (d.count > 1 ? ` (한 번에 ${d.count}기)` : '') : '')) + row(isUnit ? '생산 시간' : '건설 시간', d.time ? sec(d.time) : '') + row('필요', needList(d, t));
       if (!e || !isUnit || src.how) h += row('만드는 법', howTo(id).join('<br>')); }
     h += '</table>';
-    if (mineE && d.trains && d.trains.length) h += `<p class="t-h">생산</p><ul>` + d.trains.filter(u => !D[u].campOnly || (t && t.camp && t.camp[D[u].campOnly])).map(u => { const x = D[u], ok = !t || RTS.techOk(t, x); return `<li class="${ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} ${costTxt(x.cost)}${ok ? '' : ` <em>필요: ${(x.requires || []).map(nameOf).join(', ')}</em>`}</li>`; }).join('') + '</ul>';
-    if (mineE && d.builds && d.builds.length && e) h += `<p class="t-h">건설 (B)</p><ul>` + d.builds.map(u => { const x = D[u], ok = !t || RTS.techOk(t, x); return `<li class="${ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} ${costTxt(x.cost)}${ok ? '' : ` <em>필요: ${(x.requires || []).map(nameOf).join(', ')}</em>`}</li>`; }).join('') + '</ul>';
-    if (mineE && d.researches && d.researches.length) h += `<p class="t-h">연구</p><ul>` + d.researches.map(u => { const x = RTS.defs.upgrades[u], done = t && t.upgrades[u], doing = t && t.research[u], ok = !t || RTS.techOk(t, x); return `<li class="${done ? 'done' : ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} — ${x.desc}${done ? ' <em>완료</em>' : doing ? ' <em>진행 중</em>' : ' ' + costTxt(x.cost)}${!done && !ok ? ` <em>필요: ${x.requires.map(nameOf).join(', ')}</em>` : ''}</li>`; }).join('') + '</ul>';
-    const ms = Object.values(RTS.defs.merges).filter(m => m.at === id); if (mineE && ms.length) h += `<p class="t-h">합체</p><ul>` + ms.map(m => `<li class="${e && (e.lv || 0) >= RTS.mergeLv(m) ? '' : 'no'}">(강화 ${RTS.mergeLv(m)}단계) ${Object.keys(m.parts).map(k => `${D[k].name} ${m.parts[k]}`).join(' + ')} → <b>${D[m.into].name}</b></li>`).join('') + '</ul>';
-    if (d.abilities && d.abilities.length) h += `<p class="t-h">능력</p><ul>` + d.abilities.map(a => { const ab = RTS.defs.abilities[a], ok = !ab.requires || (t && t.upgrades[ab.requires]); return `<li class="${ok ? '' : 'no'}"><kbd>${ab.key}</kbd>${ab.name} — ${ab.desc}${ok ? '' : ` <em>연구 필요: ${nameOf(ab.requires)}</em>`}</li>`; }).join('') + '</ul>';
+    if (mineE && d.trains && d.trains.length) h += `<p class="t-h">생산</p><ul>` + d.trains.filter(u => !RTS.locked(t, u) && (!D[u].campOnly || (t && t.camp && t.camp[D[u].campOnly]))).map(u => { const x = D[u], ok = !t || RTS.techOk(t, x); return `<li class="${ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} ${costTxt(x.cost)}${ok ? '' : ` <em>필요: ${(x.requires || []).map(nameOf).join(', ')}</em>`}</li>`; }).join('') + '</ul>';
+    if (mineE && d.builds && d.builds.length && e) h += `<p class="t-h">건설 (B)</p><ul>` + d.builds.filter(u => !RTS.locked(t, u)).map(u => { const x = D[u], ok = !t || RTS.techOk(t, x); return `<li class="${ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} ${costTxt(x.cost)}${ok ? '' : ` <em>필요: ${(x.requires || []).map(nameOf).join(', ')}</em>`}</li>`; }).join('') + '</ul>';
+    if (mineE && d.researches && d.researches.length) h += `<p class="t-h">연구</p><ul>` + d.researches.filter(u => !RTS.locked(t, u)).map(u => { const x = RTS.defs.upgrades[u], done = t && t.upgrades[u], doing = t && t.research[u], ok = !t || RTS.techOk(t, x); return `<li class="${done ? 'done' : ok ? '' : 'no'}"><kbd>${x.key}</kbd>${x.name} — ${x.desc}${done ? ' <em>완료</em>' : doing ? ' <em>진행 중</em>' : ' ' + costTxt(x.cost)}${!done && !ok ? ` <em>필요: ${x.requires.map(nameOf).join(', ')}</em>` : ''}</li>`; }).join('') + '</ul>';
+    const ms = Object.values(RTS.defs.merges).filter(m => m.at === id && RTS.mergeOpen(t, m)); if (mineE && ms.length) h += `<p class="t-h">합체</p><ul>` + ms.map(m => `<li class="${e && (e.lv || 0) >= RTS.mergeLv(m) ? '' : 'no'}">(강화 ${RTS.mergeLv(m)}단계) ${Object.keys(m.parts).map(k => `${D[k].name} ${m.parts[k]}`).join(' + ')} → <b>${D[m.into].name}</b></li>`).join('') + '</ul>';
+    if (d.abilities && d.abilities.length) h += `<p class="t-h">능력</p><ul>` + d.abilities.filter(a => !RTS.locked(t, a) && !RTS.locked(t, RTS.defs.abilities[a].requires)).map(a => { const ab = RTS.defs.abilities[a], ok = !ab.requires || (t && t.upgrades[ab.requires]); return `<li class="${ok ? '' : 'no'}"><kbd>${ab.key}</kbd>${ab.name} — ${ab.desc}${ok ? '' : ` <em>연구 필요: ${nameOf(ab.requires)}</em>`}</li>`; }).join('') + '</ul>';
     return h; }
   // 화면 위 풍선: 마우스는 0.35초 멈추면, 터치는 0.5초 길게 누르면 뜬다
   const htip = { id: 0, at: 0, el: null, shown: false, timer: 0, long: false };
@@ -12497,8 +12649,10 @@ RTS.mount = function (root, opts = {}) {
   app.startView = 'home';
   // ── 특별 작전(광맥 깨기·빛의 원정) 열기와 시즌 사이 이어 주기 → src/ui/app/flow.js ──
   const {
-    spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml
+    spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml, kitHtml, kitRow, campNews
   } = RTS.usePart(UI, 'flow');
+  // ── 빛의 상점: 앎·마음 점수로 어려운 조건을 대신한다 → src/ui/app/shop.js ──
+  const { shopCard, shopOpen, shopPerk } = RTS.usePart(UI, 'shop');
   // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
   const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
   const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };
@@ -12546,7 +12700,7 @@ RTS.mount = function (root, opts = {}) {
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="hm-box" id="h-heart" hidden></div>
         <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
-        ${tutCard(st)}
+        ${shopCard()}${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${UI.reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${UI.reqSeen ? ' (요청 ' + UI.reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
         <details class="h-story"><summary>이야기</summary>${S.intro.map(t => `<p>${esc(t)}</p>`).join('')}</details>
@@ -12559,6 +12713,7 @@ RTS.mount = function (root, opts = {}) {
     heartMount(el.querySelector('#h-heart')); const dyb = el.querySelector('#h-daily'); if (dyb) dyb.onclick = () => { unlock(); campOpen(RTS.dailyToday(campLoad(), dayKey(Date.now()))); };
     const spb = el.querySelector('#h-sp'); if (spb) spb.onclick = () => { unlock(); spOpen(); };
     const bkb = el.querySelector('#h-bk'); if (bkb) bkb.onclick = () => { unlock(); bkOpen(); };
+    const shb = el.querySelector('#h-shop'); if (shb) shb.onclick = () => { unlock(); shopOpen(); };
     const tub = el.querySelector('#h-tut'); if (tub) tub.onclick = () => { unlock(); tutOpen(); };
     el.querySelector('#h-grow').onclick = () => { unlock(); growOpen(); }; el.querySelector('#h-prof').onclick = () => { unlock(); profOpen(); };
     el.querySelector('#h-lang').onclick = () => { const to = RTS.LANG === 'en' ? 'ko' : 'en'; try { localStorage.setItem('kjh-rts:lang', to); } catch (e) {} location.replace((to === 'en' ? 'en.html' : './index.html') + location.search); }; // 고른 언어는 이 브라우저에 남는다. 고르지 않으면 기기 언어(build.js 머리 스크립트)
@@ -12611,7 +12766,7 @@ RTS.mount = function (root, opts = {}) {
   function renderCamp(brief) { const el = $('k-campp'), p = campLoad(), st = RTS.campStatus(p), d = RTS.defs;
     if (brief) { const M = RTS.campDef(brief), g = RTS.campGroup(M.group), lv = campLv(M, p.level), L = RTS.campLevels(M), open = M.daily ? true : st.open(brief), two = M.players === 2;
       const gate = learnOn() && open && RTS.learnGate(M) === 'before' && !app.learnPass[brief], pend = RTS.campLearnPending(p, brief) && learnOn(); // 출발 전 학습 관문 / 성공 뒤 남은 관문
-      el.innerHTML = `<h1${M.daily ? ' style="font-size:clamp(26px,5vw,38px)"' : ''}>${esc(M.title)}</h1><p class="k-sub">${esc(g.name)}</p><div class="c-brief">${M.brief.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+      el.innerHTML = `<h1${M.daily ? ' style="font-size:clamp(26px,5vw,38px)"' : ''}>${esc(M.title)}</h1><p class="k-sub">${esc(g.name)}</p><div class="c-brief">${M.brief.map(x => `<p>${esc(x)}</p>`).join('')}</div>${kitHtml(M, p.fac)}
         ${pend ? `<div class="c-learn"><b>학습 미션이 남았습니다</b><p>이 미션은 성공했어요. 학습 미션을 통과하면 다음 미션이 열립니다.</p><button class="k-primary" id="c-learn2">학습 미션 풀기</button></div>` : ''}
         <h2>목표</h2>${gate ? `<div class="c-learn"><b>학습 미션을 통과하면 목표가 보이고 출발할 수 있어요</b><p>수학·국어·통합교과 중 한 문제 (${esc(learnTag(brief, lv))})</p><button class="k-primary" id="c-learn">학습 미션 풀기</button></div>` : `<ul class="c-goals">${M.stages.map((s, k) => `<li>${k === 0 ? '' : '그다음 · '}${s.goals.map(x => esc(goalBrief(x))).join(', ')}</li>`).join('')}</ul>`}${!gate && learnOn() && RTS.learnGate(M) === 'after' && !RTS.campLearnPending(p, brief) && !p.done[brief] ? '<p class="k-sub k-small">이 미션은 성공한 뒤 학습 미션을 풀면 다음 미션이 열립니다.</p>' : ''}
         <h2>난이도</h2>${L.length > 1 ? `<div class="k-opts k-three" id="c-lv">${L.map(k => `<button class="k-opt${lv === k ? ' on' : ''}" data-v="${k}"><b>${RTS.CAMP_LEVELS[k].name}</b><span>적 ${esc(d.difficulties[RTS.chalAi(RTS.CAMP_LEVELS[k].ai, M.tut ? 0 : chalNow(p))].name)} AI</span></button>`).join('')}</div>` : M.daily ? dailyInfo(M, p) : `<p class="k-sub">${RTS.CAMP_LEVELS[L[0]].name} (고정)</p>`}
@@ -12654,7 +12809,7 @@ RTS.mount = function (root, opts = {}) {
     el.querySelector('#c-menu').onclick = () => { $('k-camp').hidden = true; $('k-start').hidden = false; app.home(); }; }
   app.campStart = id => campStart(id); app.openCamp = id => { $('k-start').hidden = true; $('k-camp').hidden = false; renderCamp(id || null); }; // 검사·바로가기용
   function campStart(id) { gameCount(); const p = campLoad(), M = RTS.campDef(id); app.demo = false; app.team = 0; app.speed = 1; app.paused = false; $('k-camp').hidden = true;
-    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), M.daily ? M.seed : Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, Object.assign({ chal: M.daily ? M.chal : chalNow(p) }, M.players === 2 ? { factions: [p.fac] } : {})));
+    const G = RTS.createGame(RTS.campGameOpts(id, campLv(M, p.level), M.daily ? M.seed : Date.now() % 100000, RTS.econSettings(app.settings, 'std'), p.carry, Object.assign({ chal: M.daily ? M.chal : chalNow(p) }, M.daily ? {} : { perk: shopPerk(M.players === 2 ? p.fac : M.faction || 'pioneers') }, M.players === 2 ? { factions: [p.fac] } : {})));
     if (M.tut && G.camp) G.camp.flags.nm = store.get('name') || '견습 지휘관'; // 튜토리얼 대사가 부르는 이름(게임 상태라 이어하기에도 남는다)
     if (M.light && G.camp && M.players !== 2) { const r = RTS.growthRank(growLoad().light); G.camp.flags.light = { i: r.i, name: r.name }; } // 최종장 빛 기둥: 견습 지휘관 계급만큼 빨리 밝혀진다(게임 상태에 넣어 저장·이어하기에도 남는다)
     const bonus = growBonus(); if (bonus.ore && G.teams[0]) { G.teams[0].res.ore += bonus.ore; G.teams[0].res.gas += bonus.gas; } // 본부 보급: 오늘 부모님이 확인한 마음의 빛 수련(혼자 하는 캠페인만)
@@ -12670,32 +12825,13 @@ RTS.mount = function (root, opts = {}) {
     if (win) { const p = campLoad(), before = RTS.campStatus(p); { const s0 = starOf(p.done[C.id]), got = M.tut ? 0 : RTS.campStars(G, app.team); RTS.campRecord(p, C.id, C.level, G.tick, later, got); starGot = got; starNew = starOf(p.done[C.id]) & ~s0; }
       if (M.carryOut) { const o = M.carryOut(G) || {}; for (const k of Object.keys(o)) if (o[k] !== null && o[k] !== undefined) p.carry[k] = o[k]; }
       campSave(p); const after = RTS.campStatus(p);
-      if (M.tut) news.push('튜토리얼 완료! 첫 화면 → 시즌 1 「잿빛 심장」 → 1장 「첫 착륙」에서 진짜 이야기를 시작하세요');
-      if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (혼자는 AI 동료와, 둘이는 둘이 하기 → 캠페인)');
-      if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
-      if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
-      if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!');
-      if (before.s2 && !before.s2.open && after.s2 && after.s2.open) news.push(`새 이야기 ${RTS.S2.title} 「${RTS.S2.sub}」가 열렸습니다! 캠페인 목록 맨 아래를 보세요`);
-      if (before.s2 && !before.s2.need && after.s2 && after.s2.need && !after.s2.open) news.push('특별 작전 「광맥 깨기」가 열렸습니다! 세 장을 깨면 다음 시즌으로 이어집니다');
-      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
-      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push('철갑회 「녹의 땅」 · 포자군락 「바다의 아이들」 이야기도 열렸습니다!');
-      if (before.s2 && !before.s2.duoOpen && after.s2 && after.s2.duoOpen) news.push('2인 「원시 지구 연합 전선」이 열렸습니다 (1인은 AI 동료와, 2인은 둘이 하기 → 캠페인)');
-      if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
-      if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
-      if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
-      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 보입니다. 단서를 찾으면 시작할 수 있어요`);
-      if (RTS.S3 && before.s3 && !before.s3.proDone && after.s3 && after.s3.proDone) news.push('1인 · 개척단 「첫 지휘」 5장이 열렸습니다!');
-      if (RTS.S3 && before.s3 && !before.s3.soloDone && after.s3 && after.s3.soloDone) news.push('철갑회 「약속의 기억」 · 포자군락 「노래의 기억」 이야기가 열렸습니다! 어느 쪽부터 해도 좋아요');
-      if (RTS.S3 && before.s3 && !before.s3.duoOpen && after.s3 && after.s3.duoOpen) news.push('2인 「지워진 하루」 5장이 열렸습니다! 혼자 해도 동료는 AI가 맡아요');
-      if (RTS.S3 && before.s3 && !before.s3.duoDone && after.s3 && after.s3.duoDone) news.push('본편 「빛이 뿌리내린 날」 5장이 열렸습니다!');
-      if (RTS.S3 && before.s3 && !before.s3.mainDone && after.s3 && after.s3.mainDone) news.push('시즌 3 본편을 모두 깼습니다!');
-      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 원정」이 열렸습니다! 포자군락 원정 세 장을 깨면 시즌 3으로 이어집니다'); }
+      news.push(...campNews(M, before, after, p)); }
     const pendNow = later && RTS.campLearnPending(campLoad(), C.id), st = RTS.campStatus(campLoad()), canNext = win && next && (st.open(next.id) || pendNow) && !net;
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';
     $('k-ends').textContent = `${M.title} · ${m}분 ${s}초 · ${(RTS.CAMP_LEVELS[C.level] || {}).name || ''}${C.chal ? ' · 도전 ' + chalTxt(C.chal) : ''}${C.duo ? ' · 2인' : ''}` + (!win && C.result && C.result.why ? ' · ' + C.result.why : '');
     const starRow = win && !M.tut ? [`<tr><td>${starHtml(starGot)} ${RTS.CAMP_STARS.map(s => `${starGot & s[0] ? '★' : '☆'} ${s[1]}`).join(' · ')}${starNew ? ' — <b>새 별 ' + RTS.starN(starNew) + '개!</b>' : ''}<br><small>처치 ${G.teams[app.team || 0].stats.kills} · 손실 ${G.teams[app.team || 0].stats.lost}</small></td></tr>`] : [];
-    const rows = starRow.concat(chalMsg ? [`<tr><td>${esc(chalMsg)}</td></tr>`] : [], news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`)).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`] : win && !next && !M.tut ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
+    const rows = starRow.concat(chalMsg ? [`<tr><td>${esc(chalMsg)}</td></tr>`] : [], news.map(t => `<tr><td><b>${esc(t)}</b></td></tr>`)).concat(win && next ? [`<tr><td>다음 이야기: <b>${esc(next.title)}</b>${net ? ' (대기실에서 고르세요)' : ''}</td></tr>`, kitRow(next, G.teams[app.team || 0].faction)] : win && !next && !M.tut ? ['<tr><td>이 이야기를 모두 깼습니다.</td></tr>'] : []);
     if (!M.tut) { const hr = heartRow(); if (hr) rows.push(hr); }
     $('k-stats').innerHTML = rows.length ? `<tbody>${rows.join('')}</tbody>` : '';
     $('k-next').hidden = !canNext; $('k-next').textContent = pendNow ? '학습 미션 풀고 다음으로' : '다음 미션'; app.learnAfter = pendNow ? C.id : null; $('k-again').hidden = net; $('k-again').textContent = win ? '다시 하기' : '다시 도전'; $('k-tomenu').textContent = net ? '대기실로' : '메뉴로';

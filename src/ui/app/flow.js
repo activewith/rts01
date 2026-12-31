@@ -31,5 +31,34 @@ RTS.uiPart('flow', function (UI) {
   app.s3SpReplay = s3SpReplay; // 검사용
   function s3StartHtml(p) { const ok = p.done[RTS.S3.replay.id], n = RTS.SP.CHAPTERS.swarm.filter(c => { const r = (rec('special') || {}).ch, d = r && r[c.id]; return d && (d.medals || []).includes('clear'); }).length;
     return `<h2>시작 · 단서를 찾아서</h2><div class="c-list"><button class="c-m" id="c-s3sp"><b>${esc(RTS.S3.replay.title)}</b><span>${ok ? '완료 · 둥지 밑에서 「기억의 열쇠」를 찾았다 · 눌러서 다시 하기' : `시즌 3은 특별 작전 「빛의 원정」 포자군락 세 장(${n}/3)을 깨야 시작된다. 마지막 장, 둥지 밑에 잠든 단서를 찾아라.`}</span></button></div>`; }
-  return { spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml };
+  // 단계 해금(story/flow/kits.js): 브리핑의 '이번 장에서 새로 쓰는 것', 결과 창의 '다음 장에서 열리는 것'
+  const pic = (id, f) => { const t = { pioneers: 0, ironclad: 1, swarm: 3 }[f]; return id ? `<img src="${UI.R.icon(id, t, f)}" alt="" width="52" height="52">` : '<i class="c-newi" aria-hidden="true">✦</i>'; };
+  function kitHtml(M, fac) { const L = RTS.kitNew(M, fac), f = M.faction || fac; if (!L.length) return ''; const [a, ...r] = L;
+    return `<h2>이번 장에서 새로 쓰는 것</h2><div class="c-new">${pic(a.def, f)}<p><b>${esc(a.name)}</b><span>${esc(a.text)}</span></p></div>${r.length ? `<p class="k-sub k-small c-newr">함께 열림: ${r.map(x => `<span title="${esc(x.text)}">${esc(x.name)}</span>`).join(' · ')}</p>` : ''}`; }
+  function kitRow(M, fac) { const L = RTS.kitNew(M, fac); return L.length ? `<tr><td>다음 장에서 열리는 것: <b>${esc(L[0].name)}</b>${L.length > 1 ? ' · ' + L.slice(1).map(x => esc(x.name)).join(' · ') : ''}</td></tr>` : ''; }
+  // 미션을 이겼을 때 새로 열린 것 알림. before·after: 기록 전후의 RTS.campStatus, p: 진행 기록
+  function campNews(M, before, after, p) { const news = [];
+      if (M.tut) news.push('튜토리얼 완료! 첫 화면 → 시즌 1 「잿빛 심장」 → 1장 「첫 착륙」에서 진짜 이야기를 시작하세요');
+      if (!before.duoOpen && after.duoOpen) news.push('2인 캠페인 「연합 전선」이 열렸습니다 (혼자는 AI 동료와, 둘이는 둘이 하기 → 캠페인)');
+      { const F = M.faction && RTS.campGroup(M.faction), k = 'shopNews'; if (F && F.missions[F.missions.length - 1] === M && RTS.shopOpen(p, M.faction) && !(p[k] || []).includes(M.faction)) { (p[k] = p[k] || []).push(M.faction); campSave(p); news.push(`🏪 빛의 상점에 ${RTS.defs.factions[M.faction].name} 칸이 열렸습니다! 첫 화면에서 들어가 보세요`); } }
+      if (!before.hidOpen && after.hidOpen) news.push('히든 미션 「심연의 문」이 열렸습니다!');
+      if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
+      if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!');
+      if (before.s2 && !before.s2.open && after.s2 && after.s2.open) news.push(`새 이야기 ${RTS.S2.title} 「${RTS.S2.sub}」가 열렸습니다! 캠페인 목록 맨 아래를 보세요`);
+      if (before.s2 && !before.s2.need && after.s2 && after.s2.need && !after.s2.open) news.push('특별 작전 「광맥 깨기」가 열렸습니다! 세 장을 깨면 다음 시즌으로 이어집니다');
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push('철갑회 「녹의 땅」 · 포자군락 「바다의 아이들」 이야기도 열렸습니다!');
+      if (before.s2 && !before.s2.duoOpen && after.s2 && after.s2.duoOpen) news.push('2인 「원시 지구 연합 전선」이 열렸습니다 (1인은 AI 동료와, 2인은 둘이 하기 → 캠페인)');
+      if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
+      if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
+      if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
+      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 보입니다. 단서를 찾으면 시작할 수 있어요`);
+      if (RTS.S3 && before.s3 && !before.s3.proDone && after.s3 && after.s3.proDone) news.push('1인 · 개척단 「첫 지휘」 5장이 열렸습니다!');
+      if (RTS.S3 && before.s3 && !before.s3.soloDone && after.s3 && after.s3.soloDone) news.push('철갑회 「약속의 기억」 · 포자군락 「노래의 기억」 이야기가 열렸습니다! 어느 쪽부터 해도 좋아요');
+      if (RTS.S3 && before.s3 && !before.s3.duoOpen && after.s3 && after.s3.duoOpen) news.push('2인 「지워진 하루」 5장이 열렸습니다! 혼자 해도 동료는 AI가 맡아요');
+      if (RTS.S3 && before.s3 && !before.s3.duoDone && after.s3 && after.s3.duoDone) news.push('본편 「빛이 뿌리내린 날」 5장이 열렸습니다!');
+      if (RTS.S3 && before.s3 && !before.s3.mainDone && after.s3 && after.s3.mainDone) news.push('시즌 3 본편을 모두 깼습니다!');
+      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 원정」이 열렸습니다! 포자군락 원정 세 장을 깨면 시즌 3으로 이어집니다');
+    return news; }
+  return { spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml, kitHtml, kitRow, campNews };
 });

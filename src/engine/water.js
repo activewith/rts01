@@ -29,7 +29,7 @@ RTS.NAVAL_AI = { after: 240, near: 34, water: 30, save: 60 }; // 몇 초 뒤부�
   const think0 = RTS.aiThink;
   RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
 })();
-RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold) return;
+RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold || RTS.locked(t, dock)) return;
   if (G.tick < A.after * RTS.HZ || !RTS.techOk(t, D[dock])) return;
   if (G.ents.some(e => e.team === t.id && !e.dead && e.def === dock)) return;
   const home = G.byId[S.home]; if (!home || home.dead) return;

@@ -31,7 +31,7 @@ RTS.quote = function (G, c, qty) {
   return { total: qty > 0 ? sum : sum * (1 - C.fee / 100), end: p };
 };
 RTS.commands.trade = function (G, team, cmd) {
-  const c = G.market.cos[cmd.company], t = G.teams[team]; if (!c) return;
+  const c = G.market.cos[cmd.company], t = G.teams[team]; if (!c || RTS.locked(t, 'market')) return;
   let qty = cmd.qty | 0;
   if (qty > 0) { qty = Math.min(qty, c.free);
     while (qty > 0 && RTS.quote(G, c, qty).total > t.res.ore) qty--;
@@ -88,7 +88,7 @@ RTS.systems.splice(RTS.systems.findIndex(s => s.id === 'cleanup'), 0, { id: 'mar
     news(G, ev.text); }
 } });
 // AI 투자: 저평가 종목을 사고, 과열되면 팔고, 과반이 가까우면 인수까지 밀어붙인다.
-RTS.aiInvest = function (G, t, diff, ready) {
+RTS.aiInvest = function (G, t, diff, ready) { if (RTS.locked(t, 'market')) return;
   const cos = Object.values(G.market.cos), cmd = c => RTS.command(G, t.id, c);
   for (const c of cos) if (c.shares[t.id] && c.owner !== t.id && c.price > RTS.fair(c) * 1.3) { cmd({ type: 'trade', company: c.id, qty: -5 }); return; }
   const S = t.aiState; if (!ready || t.res.ore < diff.invest || G.tick < (S.nextInvest || 120 * RTS.HZ)) return;

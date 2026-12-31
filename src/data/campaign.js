@@ -47,7 +47,7 @@
         { say: [['대장 한별', '기지가 섰다. 먼저 광석을 모으자.'], ['기술병 미르', '공병은 알아서 캐요. 사령부를 고르고 공병을 더 뽑으면 빨라져요.']], goals: [oreGoal(300)] },
         { say: [['대장 한별', '이제 병사를 키울 병영이 필요하다. 공병을 골라 병영을 지어라.']], goals: [have('barracks', 1, '병영 1채 짓기')] },
         { say: [['대장 한별', '병영이 섰다. 소총병을 늘려 모두 8명이 되게 하자.']], goals: [have('p_rifle', 8, '소총병 8기 갖기')] },
-        { enter(G) { G.camp.flags.scouts = C().spawnAt(G, C().foe(G), C().army('ironclad', 1, C().n(G, 5)), 76, 32, C().hq(G, me)); },
+        { enter(G) { G.camp.flags.scouts = C().spawnAt(G, C().foe(G), C().army('ironclad', 1, C().n(G, 5)).fill('i_blade'), 76, 32, C().hq(G, me)); },
           say: [['기술병 미르', '대장님! 동쪽에서 기계 반응이 다가와요!'], ['철갑회 통신', '…이 광맥은 철갑회의 것이다. 물러가라.'], ['대장 한별', '철갑회 정찰대다! 기지를 지켜라!']],
           goals: [kill('scouts', '철갑회 정찰대 물리치기')] },
       ],
@@ -73,7 +73,7 @@
 
     { id: 'p3', title: '3장 · 협곡 행군', map: 'cm_gorge', faction: 'pioneers', tribe: false, teams: solo('pioneers', 'ironclad', 4, 1, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['기지를 남겨 두고 정예 부대만 붉은 협곡으로 들어간다.', '협곡 곳곳의 관문은 철갑회가 지키고 있다. 고립된 공병들을 구하고 옛 전초기지까지 가야 한다.', '의무병이 다친 병사를 치료한다. 무리하게 뛰어들지 말자.'],
-      setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_medic', 'p_medic', 'p_tank'], 6, 24); G.teams[me].res.ore = 300;
+      setup(G) { squad(G, me, ['p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_rifle', 'p_gren', 'p_gren', 'p_gren', 'p_medic', 'p_medic', 'p_rifle'], 6, 24); G.teams[me].res.ore = 300;
         guards(G, 30, 24, 1, 3); guards(G, 48, 14, 1, 2); guards(G, 60, 24, 2, 3); C().building(G, C().npc(G), 'i_turret', 57, 20); },
       stages: [
         { say: [['대장 한별', '여기가 붉은 협곡이군. 길이 좁다. 한데 모여서 움직이자.'], ['기술병 미르', '첫 관문 너머에 철갑회 경비가 있어요.']],
@@ -121,7 +121,7 @@
   const ironclad = [
     { id: 'i1', title: '1장 · 제련소 재가동', map: 'cm_foundry', faction: 'ironclad', tribe: false, teams: solo('ironclad', 'pioneers', 1, 0, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['오랜 잠에서 깨어난 철갑회 선발대. 제련소의 전력은 끊겨 있다.', '발전기 세 곳을 다시 켜야 중추를 세울 수 있다.', '개척단 정찰병들이 발전기 둘레를 어슬렁거린다.'],
-      setup(G) { squad(G, me, ['i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_striker', 'i_striker', 'i_mender', 'i_worker', 'i_worker'], 89, 6);
+      setup(G) { squad(G, me, ['i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_blade', 'i_worker', 'i_worker'], 89, 6);
         guards(G, 66, 10, 1, 2); guards(G, 88, 36, 1, 2); guards(G, 70, 26, 1, 3); },
       stages: [
         { say: [['연산핵 오르도', '재기동 완료. 지휘관 벨카, 제련소 전력 0퍼센트.'], ['지휘관 벨카', '발전기 세 곳을 다시 켠다. 칼날봇, 앞으로.'], ['연산핵 오르도', '발전기 둘레에 생명체 반응. 개척단으로 추정.']],
@@ -207,7 +207,7 @@
 
     { id: 's3', title: '3장 · 침투', map: 'cm_gorge', faction: 'swarm', tribe: false, teams: solo('swarm', 'pioneers', 4, 0, { me: { noBase: true }, foe: { aiState: AI_HOLD } }),
       brief: ['동쪽 끝에서 작은 무리가 협곡으로 숨어든다. 군락핵이 없다.', '개척단 통신탑 두 곳을 끊고, 협곡 가운데에 군락의 씨앗을 심어라.', '포자군락은 쉬면 상처가 낫는다.'],
-      setup(G) { squad(G, me, ['s_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_spitter', 's_spitter', 's_spitter', 's_spitter', 's_nurse', 's_brute', 's_drone', 's_drone', 's_drone'], 122, 24);
+      setup(G) { squad(G, me, ['s_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_claw', 's_spitter', 's_spitter', 's_spitter', 's_spitter', 's_nurse', 's_claw', 's_claw', 's_spitter', 's_drone', 's_drone', 's_drone'], 122, 24);
         guards(G, 100, 24, 1, 3); G.camp.flags.relays = [].concat(outpost(G, 84, 35, ['supply', 'defense'], 1, 2), outpost(G, 44, 13, ['supply', 'defense'], 1, 2)); guards(G, 66, 24, 1, 2); },
       stages: [
         { say: [['감응체 울림', '통신탑은 남쪽과 북서쪽에 있어요.'], ['여왕 세라', '조용히, 빠르게.']], marks: marksOf('relays', '통신탑'), goals: [razeIds('relays', '통신탑 건물 모두 부수기', '통신탑')] },
