@@ -82,7 +82,8 @@ RTS.mount = function (root, opts = {}) {
     get learnLv() { return learnLv; }, get renderHome() { return renderHome; }, get chalNow() { return chalNow; }, get showNetLog() { return showNetLog; },
     get renderNet() { return renderNet; }, get chat() { return chat; }, get peerName() { return peerName; }, get chatAdd() { return chatAdd; },
     get renderChat() { return renderChat; }, get voice() { return voice; }, get voiceReset() { return voiceReset; }, get onCall() { return onCall; },
-    get live() { return live; }
+    get live() { return live; }, get root() { return root; }, get snd() { return snd; }, get ac() { return ac; }, get muted() { return muted; }, get tone() { return tone; },
+    get applyMusic() { return applyMusic; }, get learnOn() { return learnOn; }, get showS2Intro() { return showS2Intro; }, get campOpen() { return campOpen; }
   };
   // 기록 저장소: 프로필마다 따로인 키(RTS.PROFILE_KEYS)는 지금 프로필 자리로 간다(src/ui/sync.js)
   let LS0 = null; try { LS0 = localStorage; } catch (e) {} if (!LS0) LS0 = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -681,23 +682,10 @@ RTS.mount = function (root, opts = {}) {
   app.s3Frame = s3Frame; // 검사용
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
   app.startView = 'home';
-  // ── 특별 작전 「빛의 원정」(2026-12, src/engine/special.js·src/ui/special.js) ── 시즌 2를 다 깨면 첫 화면에 카드가 생긴다. 주소에 ?special=1을 붙여 열면 미리 볼 수 있다(이 기기에 기억)
-  try { if (/[?&]special=1/.test(location.search)) store.set('spOpen', '1'); } catch (e) {}
-  const spShown = st => !!(RTS.SpecialUI && ((st.s2 && st.s2.end) || store.get('spOpen') === '1' || devOn()));
-  function spMake() { if (!app.sp) app.sp = RTS.SpecialUI(root.querySelector('.k-game') || root, {
-      get: k => store.get(k), set: (k, v) => store.set(k, v), rank: () => RTS.growthRank(growLoad().light).i, gate: go => gameGate(go), count: () => gameCount(), played: s => app.played(s), learn: o => learnOpen(o), learnOn: () => learnOn(),
-      sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), notice: (t, k) => notice(t, k), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu(), onS3: () => s3SpDone() }); }
-  function spOpen() { spMake(); app.sp.open(); applyMusic(); }
-  // 특별 작전 「광맥 깨기」(2026-12-20, 벽돌깨기 방식): 시즌 2가 열렸거나 개발자 모드면 첫 화면 시즌 1 카드 뒤에 카드
-  const bkShown = st => !!(RTS.BrkUI && ((st.s2 && st.s2.open) || devOn()));
-  function bkOpen() { if (!app.bk) app.bk = RTS.BrkUI(root.querySelector('.k-game') || root, {
-      get: k => store.get(k), set: (k, v) => store.set(k, v), gate: go => gameGate(go), count: () => gameCount(), played: s => app.played(s), learn: o => learnOpen(o), learnOn: () => learnOn(),
-      sfx: k => { if (snd) snd.sfx(k); }, tone: (f, d) => { if (ac && !muted) tone(f, f * 1.002, d, 'triangle', .14); }, music: () => applyMusic(), unlock: () => unlock(), low: () => !!app.settings.lowSpec, dev: () => devOn(), onClose: () => renderMenu() });
-    app.bk.open(); applyMusic(); }
-  // 시즌 3 첫 장면(2026-12-16): 특별 작전 마지막 장(포자군락 3장 「여왕의 옛 둥지」)을 다시 하고, 둥지 밑에서 「기억의 열쇠」를 찾는다 → 시즌 3 오프닝 → 프롤로그 「빛의 잠」
-  function s3SpReplay() { const R = RTS.S3 && RTS.S3.replay; if (!R) return; gameGate(() => { gameCount(); $('k-camp').hidden = true; $('k-start').hidden = false; spMake(); app.sp.replay(R.fac, R.ch); applyMusic(); }); }
-  function s3SpDone() { const p = campLoad(), R = RTS.S3.replay; if (!p.done[R.id]) p.done[R.id] = { best: 0, level: 'normal', sp: 1 }; campSave(p); showS2Intro(null, false, RTS.S3); }
-  app.s3SpReplay = s3SpReplay; // 검사용
+  // ── 특별 작전(광맥 깨기·빛의 원정) 열기와 시즌 사이 이어 주기 → src/ui/app/flow.js ──
+  const {
+    spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml
+  } = RTS.usePart(UI, 'flow');
   // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
   const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
   const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };
@@ -733,7 +721,7 @@ RTS.mount = function (root, opts = {}) {
     go(); requestAnimationFrame(go); try { document.fonts && document.fonts.ready.then(go); } catch (e) {} }
   window.addEventListener('resize', () => fitTitle(document.querySelector('.k-home .h-logo h1')));
   function renderHome() { const el = $('k-home'); if (!el) return; const sec = $('k-start'); sec.classList.toggle('home', app.startView === 'home'); if (app.startView !== 'home') return;
-    const g = growLoad(), r = RTS.growthRank(g.light), tt = RTS.titleOf(r.i), S = RTS.STORY, st = RTS.campStatus(campLoad()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
+    const g = growLoad(), r = RTS.growthRank(g.light), tt = RTS.titleOf(r.i), S = RTS.STORY, st = RTS.campStatus(flowRun()), s2 = !!(st.s2 && st.s2.open), today = growToday().length, name = store.get('name') || '';
     try { document.title = tt.en; } catch (e) {}
     const pct = r.next ? Math.round((g.light - r.base) / (r.next - r.base) * 100) : 100, low = app.settings.lowSpec ? ' low' : '';
     const proxy = id => { const b = $(id); return b && !b.hidden; };
@@ -744,7 +732,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${RTS.LANG === 'en' ? '' : esc(tt.ko) + ' · '}${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="hm-box" id="h-heart" hidden></div>
-        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${bkShown(st) ? `<button class="h-season h-sp h-dg h-bk" id="h-bk"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「광맥 깨기」</b><span class="h-sb">시즌 1과 2 사이. 빛 공을 튕겨 벽을 깨면 숨은 옛 벽화가 빛으로 드러난다. 모양이 변하는 빛 판으로 공을 받아 잿빛 굴착기를 멈춰라!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${s2 ? seasonCard(S.seasons[1]) : ''}${spShown(st) ? `<button class="h-season h-sp" id="h-sp"><span class="h-sno">SPECIAL OPERATION</span><b>특별 작전 「빛의 원정」</b><span class="h-sb">시즌 2와 3 사이. 견습 지휘관이 직접 나가 싸운다. 갇힌 동료를 구하고 지역의 잿빛 우두머리를 쓰러뜨려라. 손가락 하나로!</span><span class="h-sgo">출격 준비 ▸</span></button>` : ''}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
         ${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${UI.reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${UI.reqSeen ? ' (요청 ' + UI.reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
@@ -831,7 +819,7 @@ RTS.mount = function (root, opts = {}) {
     else h = h.replace(`<h1>캠페인 · ${esc(RTS.CAMPAIGN.name)}</h1>`, `<h1>시즌 1 · ${esc(RTS.CAMPAIGN.name)}</h1>`);
     if (season === 's2' || season === 's3') s2h = true;
     if (season === 's3') h = `<h1>${esc(RTS.S3.title)}</h1><p class="k-sub">시즌 3 · ${esc(RTS.S3.sub)}. 한별이 빛의 잠에 들고, 견습 지휘관이 직접 지휘한다. 빛 탑(일꾼 → 건설 → Q)으로 잿빛 웅덩이를 밝혀 땅을 되살리고, 옛 기록판을 해독하라. 프롤로그 → 개척단 「첫 지휘」 → 철갑회 「약속의 기억」·포자군락 「노래의 기억」(순서 자유) → 둘이 하는 「지워진 하루」 → 본편 「빛이 뿌리내린 날」(하얀 안개) 순서로 이어진다.${learnOn() ? ` 미션마다 학습 미션 하나(${esc(RTS.LEARN_LEVELS[learnLv()])}).` : ''}</p>${learnStatText() ? `<p class="k-sub k-small">${esc(learnStatText())}</p>` : ''}${st.s3 && st.s3.spDone ? '<div class="k-go" style="justify-content:flex-start"><button id="c-s3intro">시즌3 오프닝 다시 보기</button></div>' : ''}`
-      + `<h2>시작 · 단서를 찾아서</h2><div class="c-list"><button class="c-m" id="c-s3sp"><b>${esc(RTS.S3.replay.title)}</b><span>${p.done[RTS.S3.replay.id] ? '완료 · 둥지 밑에서 「기억의 열쇠」를 찾았다 · 눌러서 다시 하기' : '시즌 3은 여기서 시작한다. 특별 작전의 마지막 장을 다시 하고, 둥지 밑에 잠든 단서를 찾아라.'}</span></button></div>`;
+      + s3StartHtml(p);
     { const [n, m] = starSum(p); if (m) h += `<p class="k-sub"><span class="c-star">★</span> 깬 미션에서 모은 별 ${n}/${m} · 도전 단계 ${chalTxt(chalNow(p))}</p>`; }
     for (const g of RTS.CAMPAIGN.groups) {
       if ((g.s3 ? 's3' : g.s2 ? 's2' : 's1') !== season) continue;
@@ -875,19 +863,20 @@ RTS.mount = function (root, opts = {}) {
       if (!before.hint && after.hint && !after.hidOpen) news.push('힌트: 어려움 난이도로 이 미션을 깨 보세요. 무언가 열릴지도…');
       if (!before.deepOpen && after.deepOpen) news.push('히든 캠페인 「잿빛 심장」이 열렸습니다!');
       if (before.s2 && !before.s2.open && after.s2 && after.s2.open) news.push(`새 이야기 ${RTS.S2.title} 「${RTS.S2.sub}」가 열렸습니다! 캠페인 목록 맨 아래를 보세요`);
-      if (M.s2intro && C.id !== RTS.S2_NEED && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
-      if (M.s2intro && C.id !== RTS.S2_NEED && !(before.s2 && before.s2.proDone)) news.push('철갑회 「녹의 땅」 · 포자군락 「바다의 아이들」 이야기도 열렸습니다!');
+      if (before.s2 && !before.s2.need && after.s2 && after.s2.need && !after.s2.open) news.push('특별 작전 「광맥 깨기」가 열렸습니다! 세 장을 깨면 다음 시즌으로 이어집니다');
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」 차원 미로가 열렸습니다!`);
+      if (M.s2intro && !(before.s2 && before.s2.proDone)) news.push('철갑회 「녹의 땅」 · 포자군락 「바다의 아이들」 이야기도 열렸습니다!');
       if (before.s2 && !before.s2.duoOpen && after.s2 && after.s2.duoOpen) news.push('2인 「원시 지구 연합 전선」이 열렸습니다 (1인은 AI 동료와, 2인은 둘이 하기 → 캠페인)');
       if (before.s2 && !before.s2.arc1 && after.s2 && after.s2.arc1) news.push('1부 「불의 산」이 열렸습니다!');
       if (before.s2 && !before.s2.arc2 && after.s2 && after.s2.arc2) news.push('2부 「바다의 노래」가 열렸습니다!');
       if (before.s2 && !before.s2.arc3 && after.s2 && after.s2.arc3) news.push('3부 「첫 빛」이 열렸습니다! 시즌2의 마지막 이야기입니다');
-      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 열렸습니다! 첫 화면에서 고르세요`);
+      if (RTS.S3 && !(before.s3 && before.s3.open) && after.s3 && after.s3.open) news.push(`시즌 3 「${RTS.S3.sub}」가 보입니다. 단서를 찾으면 시작할 수 있어요`);
       if (RTS.S3 && before.s3 && !before.s3.proDone && after.s3 && after.s3.proDone) news.push('1인 · 개척단 「첫 지휘」 5장이 열렸습니다!');
       if (RTS.S3 && before.s3 && !before.s3.soloDone && after.s3 && after.s3.soloDone) news.push('철갑회 「약속의 기억」 · 포자군락 「노래의 기억」 이야기가 열렸습니다! 어느 쪽부터 해도 좋아요');
       if (RTS.S3 && before.s3 && !before.s3.duoOpen && after.s3 && after.s3.duoOpen) news.push('2인 「지워진 하루」 5장이 열렸습니다! 혼자 해도 동료는 AI가 맡아요');
       if (RTS.S3 && before.s3 && !before.s3.duoDone && after.s3 && after.s3.duoDone) news.push('본편 「빛이 뿌리내린 날」 5장이 열렸습니다!');
       if (RTS.S3 && before.s3 && !before.s3.mainDone && after.s3 && after.s3.mainDone) news.push('시즌 3 본편을 모두 깼습니다!');
-      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 훈장」이 열렸습니다!'); }
+      if (before.s2 && !before.s2.end && after.s2 && after.s2.end) news.push(`${RTS.S2.title} 「${RTS.S2.sub}」를 모두 깼습니다! 시즌2 엔딩은 캠페인 목록에서 다시 볼 수 있어요`, '첫 화면에 특별 작전 「빛의 원정」이 열렸습니다! 포자군락 원정 세 장을 깨면 시즌 3으로 이어집니다'); }
     const pendNow = later && RTS.campLearnPending(campLoad(), C.id), st = RTS.campStatus(campLoad()), canNext = win && next && (st.open(next.id) || pendNow) && !net;
     if (pendNow) news.unshift('다음 미션으로 가려면 학습 미션을 통과하세요');
     $('k-endt').textContent = win ? '미션 성공' : '미션 실패';

@@ -42,7 +42,7 @@
       rounds: [{ mur: 'tree', plate: ['dome', 'dish', 'left', 'right', 'wave'], obs: [['gate', 50, .6], ['gate', 316, .22], ['bump', 180, .4, 60]], rows: ['.3.3.3.3.', '2g2cec2g2', '111111111', '.1.1.1.1.', '..2...2..'] },
         { boss: 1, mur: 'gate', plate: ['dome', 'dish', 'left', 'right', 'wave'], obs: [['gate', 44, .55], ['gate', 316, .2]], rows: ['.3.....3.', '.2.....2.', '.........'] }],
       say: [['잿빛 목소리', '…더 깊이… 아무도 못 오게…'], ['견습 지휘관', '거기 뭐가 숨어 있는지 내가 찾아낼 거야!'], ['교관 한별', '굴착기는 공을 여러 번 맞아야 쓰러진다. 낙석을 피하면서 위로 계속 올려라.']],
-      win: ['기술병 미르', '굴착기가 있던 자리 밑에… 빛나는 조각이 있어요! 차원문이랑 같은 빛이에요!'], clue: 1 }] };
+      win: ['기술병 미르', '굴착기가 있던 자리 밑에… 빛나는 조각이 있어요! 벽화 속 문이랑 같은 빛이에요!'], clue: 1 }] };
   BK.chapter = (fac, i) => (BK.CHAPTERS[fac] || [])[i];
   BK.chOpen = (prog, fac, i) => i === 0 || !!(prog.ch && prog.ch[BK.CHAPTERS[fac][i - 1].id] && (prog.ch[BK.CHAPTERS[fac][i - 1].id].stars || []).includes('clear'));
   BK.BOSS_HP = 18;

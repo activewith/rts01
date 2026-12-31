@@ -2,7 +2,7 @@
 // node tools/autoplay.js s2b_1,s2b_2 [normal|easy|hard] [시드] [최대 분]
 // 본진 없는 장: 모든 유닛이 가장 가까운 표식으로 공격 이동. 기지전: 병력이 22기 모이면 표식으로. 지도자 목표(노래·맹세·기둥·그림자 대장)는 장마다 힌트.
 const fs = require('fs'), path = require('path');
-for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'data/season2', 'data/s2arc1', 'data/s2fac', 'data/s2arc23']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'data/season2', 'data/s2arc1', 'data/s2fac', 'data/s2arc23']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
 const D = RTS.defs.entities, C = RTS.camp;
 const ids = (process.argv[2] || 's2b_1').split(','), level = process.argv[3] || 'normal', seed = +(process.argv[4] || 3), maxMin = +(process.argv[5] || 30);
 const L = (G, k) => { const u = G.byId[G.camp.flags[k]]; return u && !u.dead ? u : null; };

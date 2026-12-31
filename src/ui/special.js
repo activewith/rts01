@@ -182,6 +182,7 @@
       if (res.won && C.clue && !ui.clueShown) { ui.clueShown = true; S.state = 'result'; joy.on = false; clueScene(C, () => { ui.clueShown = false; showResult(S, R, p, C, res, had); }); return; }
       showResult(S, R, p, C, res, had); }
     function showResult(S, R, p, C, res, had) {
+      if (res.won && !R.s3 && api.toS3 && api.toS3(p.fac, R.ch)) R.s3 = true; // 단서를 찾은 장: 시즌 3으로 가는 단추
       const nowBadge = SP.badgeOf(p, p.fac), next = res.won && R.ch + 1 < (SP.CHAPTERS[p.fac] || []).length; S.state = 'result'; joy.on = false;
       if (res.won) { api.sfx('built'); overlay(`<h2>🎖️ ${esc(C.title)} 완료!</h2><p class="sp-say">${esc(C.winSay[0])}: "${esc(C.winSay[1])}"</p>${statsHtml(S)}
           <div class="sp-res">${SP.MEDALS.map(m => `<div class="${res.ok[m.id] ? 'on' : ''}${res.fresh.includes(m.id) ? ' new' : ''}"><span>${m.icon}</span><b>${esc(m.name)}</b><small>${esc(m.id === 'hunt' ? `${SP.killGoal(C, R.level)}마리 넘게 물리쳤다` : m.text)}${res.fresh.includes(m.id) ? ' · 새 훈장 +' + SP.BONUS.medal : ''}</small></div>`).join('')}</div>
