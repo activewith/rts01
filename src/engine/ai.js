@@ -70,7 +70,7 @@ RTS.aiThink = function (G, t) {
   const builder = (at) => { const ok = workers.filter(w => (w.order && w.order.type === 'gather' && w.order.phase !== 'mine' && !w.cargo) || !w.order); if (!ok.length) return workers.find(w => !w.order || w.order.type === 'gather');
     if (!at) return ok[0]; return ok.sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0]; };
   const place = (id, nearB) => {
-    const at = nearB || home, w = builder(at); if (!w || !RTS.canPay(t, D[id].cost)) return false;
+    if (RTS.locked(t, id)) return false; const at = nearB || home, w = builder(at); if (!w || !RTS.canPay(t, D[id].cost)) return false;
     const spot = RTS.aiSpot(G, t, id, at); if (!spot) return false;
     cmd({ type: 'place', ids: [w.id], def: id, tx: spot.x, ty: spot.y }); return true;
   };
@@ -114,7 +114,7 @@ RTS.aiThink = function (G, t) {
     const order = S.danger && sec < 480 ? [Object.assign({}, P.build[0], { n: 2 }), Object.assign({}, P.build[0], { n: 3 })] : plan.delayTech && !S.rushDone ? [P.build[0], Object.assign({}, P.build[0], { n: 2 })].concat(P.build.slice(1).filter(s => !(D[s.b].cost.gas > 0))) : P.build;
     for (const step of order) {
       if (G.tick < (step.after || 0) * RTS.HZ * (plan.techFirst ? .8 : 1)) break;
-      if (count(step.b) >= step.n) continue;
+      if (count(step.b) >= step.n || RTS.locked(t, step.b)) continue;
       if (RTS.techOk(t, D[step.b])) place(step.b);
       break;
     }
@@ -145,7 +145,7 @@ RTS.aiThink = function (G, t) {
   }
   // 연구
   if (!hold && !S.danger) for (const id of P.research) {
-    if (t.upgrades[id] || t.research[id]) continue;
+    if (t.upgrades[id] || t.research[id] || RTS.locked(t, id)) continue;
     const u = RTS.defs.upgrades[id], lab = builds.find(b => (D[b.def].researches || []).includes(id) && RTS.complete(b) && !b.prod.length);
     if (lab && RTS.techOk(t, u) && RTS.canPay(t, u.cost) && t.res.ore > u.cost.ore + (plan.techFirst ? 30 : 100)) cmd({ type: 'research', building: lab.id, upgrade: id });
     break;
@@ -221,7 +221,7 @@ RTS.aiGoal = function (G, t, mode, tg, from, home) {
 RTS.AI_TECH = { lv1: 300, lv2: 480, keep: 120, rankEvery: 6, fuseCap: [4, 3], fuseBias: 1.6, workerWait: 40, techSave: 60 };
 RTS.aiFuseWant = function (t) {
   const out = {}, lvl = t.lvl || {};
-  for (const m of Object.values(RTS.defs.merges)) if (m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m)) for (const k of Object.keys(m.parts)) if (!RTS.defs.entities[k].gather) out[k] = RTS.AI_TECH.fuseBias;
+  for (const m of Object.values(RTS.defs.merges)) if (m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m) && RTS.mergeOpen(t, m)) for (const k of Object.keys(m.parts)) if (!RTS.defs.entities[k].gather) out[k] = RTS.AI_TECH.fuseBias;
   return out; };
 RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
   const S = t.aiState, D = RTS.defs.entities, f = RTS.defs.factions[t.faction], T = RTS.AI_TECH, lvl = t.lvl || {};
@@ -231,7 +231,7 @@ RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
   const prodIds = [...new Set(f.ai.army.map(a => RTS.producerOf(a.u)).filter(Boolean))];
   // 비용이 모자라면 S.techNeed에 적어 두고 병력 생산·투자를 그만큼 아낀다(최대 techSave초)
   let leveling = builds.some(b => b.prod.some(p => p.kind === 'level')), need = null;
-  for (const lv of [1, 2]) { if (leveling || need || sec < T['lv' + lv] * k) break;
+  for (const lv of [1, 2]) { if (leveling || need || sec < T['lv' + lv] * k || RTS.locked(t, 'lv' + lv)) break;
     for (const id of prodIds) { if ((lvl[id] || 0) >= lv) continue;
       const b = builds.filter(b => b.def === id && RTS.complete(b) && (b.lv || 0) === lv - 1 && b.prod.length < 3).sort((a, c) => a.prod.length - c.prod.length || a.id - c.id)[0];
       if (!b) continue; const cost = RTS.levelCost(D[id], lv);
@@ -255,7 +255,7 @@ RTS.aiAdvance = function (G, t, diff, plan, builds, army, workers, sec, cmd) {
     else return;
   }
   const have = id => G.ents.filter(e => e.team === t.id && !e.dead && e.def === id).length + (G.merges || []).filter(j => j.team === t.id && RTS.defs.merges[j.recipe].into === id).length;
-  const recipes = Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m))
+  const recipes = Object.values(RTS.defs.merges).filter(m => m.faction === t.faction && (lvl[m.at] || 0) >= RTS.mergeLv(m) && RTS.mergeOpen(t, m))
     .sort((a, b) => Object.keys(b.parts).length - Object.keys(a.parts).length || (a.id < b.id ? -1 : 1)); // 큰 합체 먼저
   for (const m of recipes) {
     const big = Object.keys(m.parts).some(p => D[p].gather); if (have(m.into) >= T.fuseCap[big ? 1 : 0]) continue;

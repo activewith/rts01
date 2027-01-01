@@ -1,6 +1,6 @@
 // 광맥전선2 도입부: 미션 생성, 맵 연결성, 주인공·특전사·전 유닛 비율, 미로 실패 규칙, 차원문 도착, 프롤로그 차원문 흐름, 부대 이어받기, 해금, 결정성. node test/season2.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
-for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'data/season2']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'story/flow/kits', 'data/season2']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
 const D = RTS.defs.entities, C = RTS.camp, run = (G, sec) => { for (let i = 0; i < sec * RTS.HZ && !G.over; i++) RTS.step(G); };
 const mk = (id, level = 'normal', carry) => { const G = RTS.createGame(RTS.campGameOpts(id, level, 5, RTS.defaultSettings(), carry, {})); G.lines = []; RTS.on(G, 'story', d => G.lines.push(d.who + ': ' + d.text)); return G; };
 const mine = (G, t = 0) => G.ents.filter(e => e.team === t && !e.dead && D[e.def].kind === 'unit');
@@ -64,20 +64,18 @@ run(G, 302); ok(G.over && /무너/.test(G.camp.result.why), '4장 시간 초과 
 G = mk('s2_5'); ok(G.primal, '원시 지구 표시'); const h5 = heroOf(G), w5 = mine(G).find(u => D[u.def].gather); for (const u of [h5, w5]) { u.x = u.px = 40; u.y = u.py = 60; u.order = null; } run(G, 1); ok(G.camp.stage === 1 && G.teams[0].res.ore >= 700, '빈터 → 보급 캡슐');
 C.building(G, 0, 'p_hq', 40, 52); C.building(G, 0, 'p_barracks', 48, 60); C.building(G, 0, 'p_depot', 32, 60); C.building(G, 0, 'p_depot', 32, 64); run(G, 1); ok(G.over && G.camp.result.win, '기지 세우면 성공');
 
-// 5-1. 1편 최종장: 심장을 멈추면 → 홀림이 풀림 → 차원문이 열리는 장면 → 사람 부대가 걸어 들어감 → 성공(시즌2 첫 화면 표시용 s2intro)
-G = mk('h3', 'hard'); ok(RTS.campDef('h3').s2intro, '최종장 → 시즌2 첫 화면');
+// 5-1. 시즌 1 최종장: 심장을 멈추면 → 홀림이 풀림 → 무덤 밑에서 빛이 샘 → 성공. 차원문은 아직 열리지 않는다(광맥 깨기에서 조각을 찾은 뒤 프롤로그에서)
+G = mk('h3', 'hard'); ok(!RTS.campDef('h3').s2intro, '최종장에서 시즌 2 화면으로 바로 가지 않음');
 for (const id of G.camp.flags.wards) RTS.kill(G, G.byId[id]); run(G, 2); RTS.kill(G, G.byId[G.camp.flags.heart[0]]); run(G, 2);
 ok(!G.over && G.camp.stage === 2, '심장을 멈춰도 바로 끝나지 않음'); const fo = C.foe(G); ok(G.teams[fo].side === 0 && !RTS.foe(G, 0, fo), '홀림이 풀려 남은 적은 같은 편');
-run(G, 5); ok(!G.camp.flags.portal, '대사 동안 아직 닫힘'); run(G, 6); ok(G.camp.flags.portal && G.camp.stage === 3, '무덤에서 차원문 열림');
-const lines0 = G.lines.length; run(G, 20); ok(!G.over && !G.camp.flags.inN, '대사 동안 기다림'); run(G, 55);
-ok(G.over && G.camp.result.win && G.camp.flags.inN > 0, '부대가 차원문으로 들어가면 성공 (들어간 수 ' + G.camp.flags.inN + ', 사람 유닛 ' + mine(G).length + ')');
-ok(mine(G).filter(u => u.inside).length >= G.camp.flags.inN - 1 && G.camp.flags.inN > 0, '들어간 유닛은 사라짐 ' + mine(G).filter(u => u.inside).length + '/' + G.camp.flags.inN);
+run(G, 16); ok(G.over && G.camp.result.win && !G.camp.flags.portal, '무덤을 지켜본 뒤 성공, 차원문은 닫힌 채');
 
 // 6. 해금
 let st = RTS.campStatus({ done: {} }); const g = id => RTS.campGroup(id);
 ok(!st.open('s2_0') && !st.visible(g('s2pro')) && !st.visible(g('s2maze')), '1편 최종장 전에는 광맥전선2가 보이지 않음');
 st = RTS.campStatus({ done: { s2_0: {}, s2_1: {} } }); ok(!st.open('s2_2') && !st.visible(g('s2maze')), '최종장 없이 기록만 있어도 숨김');
-st = RTS.campStatus({ done: { h3: { best: 1 } } }); ok(st.open('s2_0') && !st.open('s2_1') && !st.open('s2_6') && st.visible(g('s2maze')), '최종장 → 프롤로그만 열림(미로 묶음은 잠긴 채 보임)');
+st = RTS.campStatus({ done: { h3: { best: 1 } } }); ok(st.s2.need && !st.open('s2_0') && !st.visible(g('s2pro')), '최종장만으로는 아직(광맥 깨기가 남음)');
+st = RTS.campStatus({ done: { h3: { best: 1 }, sp_brk: { sp: 1 } } }); ok(st.open('s2_0') && !st.open('s2_1') && !st.open('s2_6') && st.visible(g('s2maze')), '최종장 → 프롤로그만 열림(미로 묶음은 잠긴 채 보임)');
 st = RTS.campStatus({ done: { h3: {}, s2_0: { best: 1 } } }); ok(st.open('s2_1') && !st.open('s2_2'), '프롤로그 → 미로 1장');
 ok(RTS.campStatus({ done: {} }).open('p1'), '전편 캠페인은 그대로');
 

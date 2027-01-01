@@ -1,6 +1,6 @@
 // 광맥전선2 세 진영 이야기: 1인 철갑회·포자군락 5장, 2인 「원시 지구 연합 전선」 5장 — 생성·진행, 지도자 규칙, 맵 연결성, 추위, 구조·호위·노래, 2인 두 기기, 해금, 결정성. node test/s2fac.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
-for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'data/season2', 'data/s2arc1', 'data/s2fac']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'story/flow/kits', 'data/season2', 'data/s2arc1', 'data/s2fac']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
 const D = RTS.defs.entities, C = RTS.camp, run = (G, sec) => { for (let i = 0; i < sec * RTS.HZ && !G.over; i++) RTS.step(G); };
 const mk = (id, level = 'normal', mode = {}, seed = 5) => { const G = RTS.createGame(RTS.campGameOpts(id, level, seed, RTS.defaultSettings(), undefined, mode)); G.lines = []; RTS.on(G, 'story', d => G.lines.push(d.who + ': ' + d.text)); return G; };
 const mine = (G, t = 0) => G.ents.filter(e => e.team === t && !e.dead && D[e.def].kind === 'unit');
@@ -78,7 +78,7 @@ for (const id of ['s2s_3', 's2s_5']) { const G = mk(id), F = id === 's2s_3' ? 's
 
 // 6. 해금
 const g = id => RTS.campGroup(id), st = d => RTS.campStatus({ done: d });
-let s = st({ h3: {} }); ok(s.open('s2_0') && !s.groupOpen(g('s2iron')) && !s.open('s2i_1') && s.visible(g('s2iron')), '프롤로그 전에는 1인 진영 잠김');
+let s = st({ h3: {}, sp_brk: {} }); ok(s.open('s2_0') && !s.groupOpen(g('s2iron')) && !s.open('s2i_1') && s.visible(g('s2iron')), '프롤로그 전에는 1인 진영 잠김');
 s = st({ h3: {}, s2_0: {} }); ok(s.open('s2_1') && s.open('s2i_1') && s.open('s2s_1') && !s.open('s2i_2') && !s.open('s2d_1'), '프롤로그 → 세 진영 1장');
 s = st({ h3: {}, s2_0: {}, s2i_1: {}, s2i_2: {}, s2i_3: {}, s2i_4: {}, s2i_5: {} }); ok(s.open('s2d_1') && !s.open('s2d_2') && !s.open('s2a_1'), '한 진영 5장 → 2인');
 s = st({ h3: {}, s2_0: {}, s2_5: {} }); ok(s.open('s2d_1'), '차원 미로 5장으로도 2인');

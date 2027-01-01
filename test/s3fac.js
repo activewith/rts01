@@ -1,6 +1,6 @@
 // 시즌 3 둘째 묶음(철갑회 「약속의 기억」·포자군락 「노래의 기억」)과 공통 보강(견습 지휘관·빛지기·빛 조명탄). node test/s3fac.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
-for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'data/season2', 'data/s2arc1', 'data/s2fac', 'data/s2arc23', 'data/season3', 'data/s3fac']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'engine/net', 'engine/water', 'engine/campaign', 'data/content', 'data/settings', 'data/campaign', 'story/flow/gates', 'story/flow/kits', 'data/season2', 'data/s2arc1', 'data/s2fac', 'data/s2arc23', 'data/season3', 'data/s3fac']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
 const D = RTS.defs.entities, C = RTS.camp, HZ = RTS.HZ, run = (G, sec) => { for (let i = 0; i < sec * HZ && !G.over; i++) RTS.step(G); };
 const mk = (id, level = 'normal', carry, seed = 5) => { const G = RTS.createGame(RTS.campGameOpts(id, level, seed, RTS.defaultSettings(), carry, {})); G.lines = []; RTS.on(G, 'story', d => G.lines.push(d.who + ': ' + d.text)); run(G, .5); return G; };
 const cmd = (G, c) => { RTS.command(G, 0, c); run(G, .3); }, F = G => G.camp.flags;

@@ -101,7 +101,7 @@ function say(G, team, text, kind) { RTS.emit(G, 'notice', { team, text, kind });
 const canPay = (t, c = {}) => Object.keys(c).every(k => (t.res[k] || 0) >= c[k]);
 const pay = (t, c = {}, s = 1) => { for (const k of Object.keys(c)) t.res[k] = (t.res[k] || 0) - c[k] * s; };
 RTS.canPay = canPay; RTS.pay = pay; RTS.say = say;
-RTS.techOk = (t, d) => (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]) && (!d.campOnly || !!(t.camp && t.camp[d.campOnly])); // campOnly: 캠페인이 팀에 켠 것만(시즌 3 빛 탑 = t.camp.s3light)
+RTS.techOk = (t, d) => !RTS.locked(t, d.id) && (d.requires || []).every(r => t.have[r] > 0 || t.upgrades[r]) && (!d.campOnly || !!(t.camp && t.camp[d.campOnly])); // campOnly: 캠페인이 팀에 켠 것만(시즌 3 빛 탑 = t.camp.s3light)
 function lack(G, team, t, c = {}) { for (const k of Object.keys(c)) if ((t.res[k] || 0) < c[k]) { say(G, team, k === 'ore' ? '광석이 부족합니다' : '에테르가 부족합니다', 'warn'); return true; } return false; }
 RTS.lack = lack;
 
@@ -398,7 +398,7 @@ function pathFor0(G, u) {
   if (RTS.unpocket(G, u)) u.needPath = false; // 건물과 지형 사이 갇힌 곳이면 먼저 밖으로 꺼낸다(그대로 두면 벽 앞까지만 가고 멈춘다)
   let goal;
   if (t && defOf(t).size) { const r = RTS.rectOf(t); goal = { x0: Math.round(r.x0) - 1, y0: Math.round(r.y0) - 1, x1: Math.round(r.x0) + r.w, y1: Math.round(r.y0) + r.h }; }
-  else { const f = RTS.nearestFree(G, u.dest.x, u.dest.y); u.dest = f; goal = f; }
+  else { const f = RTS.nearestFree(G, u.dest.x, u.dest.y); if (!f) { stopMove(u); return; } u.dest = f; goal = f; } // 맵 밖을 눌러 갈 곳이 없으면 멈춘다
   if (!goal.x0 && goal.x0 !== 0 && RTS.lineClear(G, u.x, u.y, goal.x, goal.y)) { u.path = [[goal.x, goal.y]]; u.pathI = 0; return; }
   // 닿을 수 없는 목표(물 건너 섬의 건물 등)는 맵 전체를 훑는 탐색이라 비싸다. 같은 목표를 3초 안에 다시 찾으면 탐색하지 않고 제자리에 둔다(2026-12, 2부 5장에서 틱당 20ms+)
   const key = (t ? 'e' + t.id : Math.round(goal.x) + ',' + Math.round(goal.y)) + ':' + RTS.MV, gx = goal.x0 !== undefined ? (goal.x0 + goal.x1) / 2 : goal.x, gy = goal.y0 !== undefined ? (goal.y0 + goal.y1) / 2 : goal.y;

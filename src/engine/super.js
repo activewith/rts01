@@ -22,6 +22,8 @@ RTS.rankDone = function (G, u) { const k = u.ranking; u.ranking = null; if (!k |
 //    처음으로 처치 수를 채운 합체 유닛은 대사를 외친다(힌트, 'superHint' 사건).
 RTS.SUPER = { small: 10, big: 20,
   lines: { small: ['더 강해질 수 있어… 나와 같은 전우가 곁에 있다면!', '힘이 차오른다! 같은 동료와 하나가 될 수 있을 것 같다!'], big: ['이 힘이 넘쳐흐른다… 또 하나의 거인과 합친다면!', '나와 같은 거인을 불러라! 하나가 될 때가 왔다!'] } };
+RTS.superPerk = m => m.kills >= RTS.SUPER.big ? 'super2' : 'super1'; // 상점 설계도(engine/shop.js)가 있으면 처치 수 없이 합체한다
+RTS.superOk = (G, u, m) => (u.kills || 0) >= m.kills || RTS.hasPerk(G.teams[u.team], RTS.superPerk(m));
 RTS.superRecipe = id => Object.values(RTS.defs.merges).find(m => m.kills && m.parts[id]) || null;
 (function () {
   const kill0 = RTS.kill;
@@ -31,15 +33,15 @@ RTS.superRecipe = id => Object.values(RTS.defs.merges).find(m => m.kills && m.pa
     src.kills = (src.kills || 0) + 1; const base = sd.formOf || src.def, m = RTS.superRecipe(base);
     if (m && !src.superHint && src.kills >= m.kills) { src.superHint = 1; const L = RTS.SUPER.lines[m.kills >= RTS.SUPER.big ? 'big' : 'small']; RTS.emit(G, 'superHint', { e: src, text: L[Math.floor(RTS.rand(G) * L.length)] }); } };
   const mergesOf0 = RTS.mergesOf;
-  RTS.mergesOf = (G, team, defId, u) => mergesOf0(G, team, defId).filter(m => !m.kills || (u && (u.kills || 0) >= m.kills));
+  RTS.mergesOf = (G, team, defId, u) => mergesOf0(G, team, defId).filter(m => !m.kills || (u && RTS.superOk(G, u, m)));
   const pick0 = RTS.mergePick;
   RTS.mergePick = function (G, u, m) { if (!m.kills) return pick0(G, u, m);
     const need = Object.assign({}, m.parts), pick = [u]; need[u.def]--;
-    const cand = G.ents.filter(o => o !== u && !o.dead && o.team === u.team && need[o.def] > 0 && !o.merging && !o.morphing && (o.kills || 0) >= m.kills && Math.hypot(o.x - u.x, o.y - u.y) <= RTS.MERGE.range).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y) || a.id - b.id);
+    const cand = G.ents.filter(o => o !== u && !o.dead && o.team === u.team && need[o.def] > 0 && !o.merging && !o.morphing && RTS.superOk(G, o, m) && Math.hypot(o.x - u.x, o.y - u.y) <= RTS.MERGE.range).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y) || a.id - b.id);
     for (const o of cand) if (need[o.def] > 0) { need[o.def]--; pick.push(o); }
     return { pick, miss: Object.keys(need).filter(k => need[k] > 0).map(k => [k, need[k]]) }; };
   const merge0 = RTS.commands.merge;
-  RTS.commands.merge = function (G, team, c) { const u = G.byId[c.unit], m = RTS.defs.merges[c.recipe]; if (m && m.kills && (!u || (u.kills || 0) < m.kills)) return; merge0(G, team, c); };
+  RTS.commands.merge = function (G, team, c) { const u = G.byId[c.unit], m = RTS.defs.merges[c.recipe]; if (m && m.kills && (!u || !RTS.superOk(G, u, m))) return; merge0(G, team, c); };
   const block0 = RTS.mergeBlock;
   RTS.mergeBlock = function (G, u, m) { if (m.kills && (u.morphing || u.ranking)) return u.morphing ? '변신 중입니다' : '★ 강화 중입니다'; if (m.kills && (u.load || []).length) return '먼저 탄 유닛을 내려야 합니다'; return block0(G, u, m); };
   const morph0 = RTS.morphBlock;

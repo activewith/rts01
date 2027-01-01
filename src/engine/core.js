@@ -12,6 +12,9 @@ RTS.defs = { terrain: {}, entities: {}, upgrades: {}, abilities: {}, factions: {
 RTS.TRIBE = -2;       // 잿빛 부족(AI 중립 세력)의 팀 번호. -1은 자원·거점 같은 비활성 중립
 RTS.orders = {};      // 유닛 명령 핸들러: RTS.orders.move = (G,u,o)=>...
 RTS.systems = [];     // 틱 파이프라인: [{id, run(G)}]
+// 팀마다 아직 안 열린 것(t.camp.no: 캠페인 단계 해금, story/flow/kits.js)과 산 특전(t.perk: 상점, engine/shop.js)
+RTS.locked = (t, k) => !!(t && t.camp && t.camp.no && t.camp.no[k]);
+RTS.hasPerk = (t, k) => !!(t && t.perk && t.perk[k]);
 RTS.commands = {};    // 플레이어 입력 처리기: RTS.commands.train = (G,team,cmd)=>...
 
 // 콘텐츠 추가는 전부 이 함수 하나로 한다. 같은 id는 덮어쓴다.
@@ -61,6 +64,7 @@ RTS.createGame = function (opts) {
       stats: { kills: 0, lost: 0, ore: 0, gas: 0, made: 0 }, vis: new Array(size).fill(0), seen: new Array(size).fill(0) };
     if (p.side !== undefined) t.side = p.side; // 같은 편끼리는 동맹(RTS.ally)
     if (p.npc) t.npc = true; // 캠페인 수비대: AI 없이 제자리를 지키는 팀(시야 계산·조작 없음)
+    if (p.perk) t.perk = Object.assign({}, p.perk); // 상점 특전(engine/shop.js)
     if (p.noBase) t.noBase = true; // 캠페인: 본진 없이 부대만으로 시작
     if (p.ai) { t.boost = p.boost || 1; t.inc = RTS.defs.difficulties[p.ai].income * t.boost; } // boost: 중립세력 AI 성능 배율
     const hc = p.hc && RTS.HANDICAPS && RTS.HANDICAPS[p.hc]; // 2인 대전 팀별 핸디캡

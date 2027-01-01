@@ -42,15 +42,16 @@
       rounds: [{ mur: 'tree', plate: ['dome', 'dish', 'left', 'right', 'wave'], obs: [['gate', 50, .6], ['gate', 316, .22], ['bump', 180, .4, 60]], rows: ['.3.3.3.3.', '2g2cec2g2', '111111111', '.1.1.1.1.', '..2...2..'] },
         { boss: 1, mur: 'gate', plate: ['dome', 'dish', 'left', 'right', 'wave'], obs: [['gate', 44, .55], ['gate', 316, .2]], rows: ['.3.....3.', '.2.....2.', '.........'] }],
       say: [['잿빛 목소리', '…더 깊이… 아무도 못 오게…'], ['견습 지휘관', '거기 뭐가 숨어 있는지 내가 찾아낼 거야!'], ['교관 한별', '굴착기는 공을 여러 번 맞아야 쓰러진다. 낙석을 피하면서 위로 계속 올려라.']],
-      win: ['기술병 미르', '굴착기가 있던 자리 밑에… 빛나는 조각이 있어요! 차원문이랑 같은 빛이에요!'], clue: 1 }] };
+      win: ['기술병 미르', '굴착기가 있던 자리 밑에… 빛나는 조각이 있어요! 벽화 속 문이랑 같은 빛이에요!'], clue: 1 }] };
+  BK.helpOf = fails => Math.min(4, Math.floor((fails || 0) / 3) * 2);
   BK.chapter = (fac, i) => (BK.CHAPTERS[fac] || [])[i];
   BK.chOpen = (prog, fac, i) => i === 0 || !!(prog.ch && prog.ch[BK.CHAPTERS[fac][i - 1].id] && (prog.ch[BK.CHAPTERS[fac][i - 1].id].stars || []).includes('clear'));
   BK.BOSS_HP = 18;
 
   // ════════════ 판 만들기 ════════════
-  BK.create = function (o) { o = o || {}; const fac = o.fac || 'pioneers', C = BK.chapter(fac, o.ch || 0), L = BK.LEVELS[o.level || 'normal'];
+  BK.create = function (o) { o = o || {}; const fac = o.fac || 'pioneers', C = BK.chapter(fac, o.ch || 0), L = BK.LEVELS[o.level || 'normal'], HP = L.hearts + (o.help || 0); // help: 같은 장을 세 번 질 때마다 하트 +2(최대 4). 시즌 2로 가는 필수 장이라 막히지 않게
     const gemsAll = C.rounds.reduce((n, r) => n + r.rows.join('').split('g').length - 1, 0);
-    const S = { fac, C, L, level: o.level || 'normal', chi: o.ch || 0, seed: hashS(C.id + (o.level || 'normal')), t: 0, state: 'say', sayI: 0, ri: 0, hearts: L.hearts, maxHearts: L.hearts, lost: 0, score: 0, broken: 0, combo: 0, gemsGot: 0, gemsAll, murs: [], obs: [], pl: null, idle: 0, ev: [], H: cl(Math.round(o.h || H), H, 640), PY: cl(Math.round(o.h || H), H, 640) - 72,
+    const S = { fac, C, L, level: o.level || 'normal', chi: o.ch || 0, seed: hashS(C.id + (o.level || 'normal')), t: 0, state: 'say', sayI: 0, ri: 0, hearts: HP, maxHearts: HP, lost: 0, score: 0, broken: 0, combo: 0, gemsGot: 0, gemsAll, murs: [], obs: [], pl: null, idle: 0, ev: [], H: cl(Math.round(o.h || H), H, 640), PY: cl(Math.round(o.h || H), H, 640) - 72,
       px: W / 2, br: [], left: 0, by0: 56, balls: [], caps: [], rocks: [], shots: [], boss: null, tm: { wide: 0, pierce: 0, slow: 0, light: 0, shrink: 0 }, shotT: 0, readyT: 0 };
     BK.round(S, 0); return S; };
   BK.round = function (S, ri) { const R0 = S.C.rounds[ri]; S.ri = ri; S.boss = null; S.caps = []; S.rocks = []; S.shots = []; S.tm = { wide: 0, pierce: 0, slow: 0, light: 0, shrink: 0 }; S.px = W / 2; S.combo = 0;

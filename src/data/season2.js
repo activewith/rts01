@@ -162,23 +162,23 @@
   const solo = (foe, extra) => [Object.assign({ role: 'me', faction: 'pioneers', base: null, noBase: true }, extra && extra.me), Object.assign({ role: 'foe', faction: foe, base: null, noBase: true, name: '차원의 그림자' }, extra && extra.foe), { role: 'npc', faction: (extra && extra.npc) || foe, name: '미로의 수호자' }];
 
   // ════════════ 프롤로그 ════════════
-  const pro = [mazeRule({ id: 's2_0', title: '프롤로그 · 잿빛 심장, 다시', map: 'cm_core', music: 'boss', players: 1, tribe: false, s2intro: true,
-    teams: [{ role: 'me', faction: 'pioneers', base: 0, name: '개척단' }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회', allyAi: 'normal' }, { role: 'foe', faction: 'swarm', base: 2, name: '홀린 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm', name: '잿빛 심장' }],
-    brief: ['행성의 한가운데, 잿빛 심장이 다시 깨어났다. 이번엔 견습 지휘관이 모은 빛을 두른 대장 한별이 직접 특전사부대를 이끈다.', '모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 심장을 멈춰라.', '대장 한별이 쓰러지면 실패한다.'],
+  const pro = [mazeRule({ id: 's2_0', title: '프롤로그 · 차원문이 열리다', map: 'cm_core', music: 'boss', players: 1, tribe: false, s2intro: true,
+    teams: [{ role: 'me', faction: 'pioneers', base: 0, name: '개척단' }, { role: 'mate', faction: 'ironclad', base: 1, name: '철갑회', allyAi: 'normal' }, { role: 'foe', faction: 'swarm', base: 2, name: '홀린 포자군락', aiState: { noTribe: true } }, { role: 'npc', faction: 'swarm', name: '심장의 잔해' }],
+    brief: ['광맥 깊은 곳에서 찾은 차원문 조각이 심장의 무덤을 향해 울린다. 견습 지휘관이 모은 빛을 두른 대장 한별이 직접 특전사부대를 이끌고 조각을 가져간다.', '조각의 빛에 이끌린 홀린 포자군락과 심장의 잔해가 무덤을 막고 있다. 모든 진영이 기지와 병력을 다 갖춘 채 시작한다(강화는 특전사부대만). 결계 넷을 부수고 잔해를 걷어 내라.', '대장 한별이 쓰러지면 실패한다.'],
     setup(G) { const n = C().npc(G), f = C().fac(G, n), heart = C().building(G, n, RTS.defs.factions[f].hq, 60, 60, 8); G.camp.flags.heart = heart ? [heart.id] : [];
       G.camp.flags.wards = [[50, 50], [70, 50], [50, 70], [70, 70]].map(([x, y]) => { const e = C().building(G, n, C().rid(f, 'defense'), x, y, 2); return e && e.id; }).filter(Boolean);
       guards(G, 60, 66, 2, 4);
       [0, 1, 2].forEach(t => { fullBase(G, t); const h = C().hq(G, t), cx = t === 2 ? 60 : h.x + (60 - h.x) * .22, cy = t === 2 ? 26 : h.y - 8; ring(G, t, ROSTER[C().fac(G, t)], cx, cy); G.teams[t].res.ore += 600; G.teams[t].res.gas += 300; });
       const h0 = C().hq(G, 0); hero(G, h0.x + 6, h0.y - 10); ring(G, me, SPECIAL, h0.x + 8, h0.y - 13, 2, true); },
     stages: [
-      { say: [[HERO, '다시 여기다. 이번엔 끝을 낸다.'], [AIDE, '대장님, 특전사부대 준비 끝! 기지도 병력도 다 갖췄어요.'], [ALLY, '철갑회도 함께 간다. 결계부터 부숴라.']], marks: marksOf('wards', '결계'), goals: [razeIds('wards', '심장의 결계 넷 부수기', '결계')] },
-      { say: [['잿빛 심장', '…또 왔구나… 빛나는 자여…'], [HERO, '심장을 멈춘다. 전원 돌격!']], marks: marksOf('heart', '잿빛 심장'), goals: [razeIds('heart', '잿빛 심장 멈추기', '잿빛 심장')] },
-      { say: [['잿빛 심장', '…나는… 문이었다…'], [AIDE, '심장이 무너진 자리에서… 뭔가 빛나요!']], goals: [{ text: '무덤에서 무엇이 열리는지 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
-      { enter: G => RTS.emit(G, 'portal', { x: 60, y: 60 }), say: [[AIDE, '차원문이에요! 저 너머로 길이 이어져 있어요.'], [HERO, '내가 먼저 들어간다. 공병도 따라와!']], goals: [exitGoal('enter', 60, 60, 4, '대장 한별과 공병이 차원문으로 들어가기')] },
+      { say: [[HERO, '심장의 무덤이다. 조각이 점점 크게 울린다.'], [AIDE, '저 밑에 문이 있어요! 그런데 심장의 잔해가 결계를 치고 문을 덮고 있어요.'], [ALLY, '철갑회도 함께 간다. 결계부터 부숴라.']], marks: marksOf('wards', '결계'), goals: [razeIds('wards', '무덤의 결계 넷 부수기', '결계')] },
+      { say: [['심장의 잔해', '…그 문을… 열지 마라…'], [HERO, '심장은 이미 잠들었다. 남은 잿빛만 걷어 내면 된다. 전원 돌격!']], marks: marksOf('heart', '심장의 잔해'), goals: [razeIds('heart', '심장의 잔해 걷어 내기', '심장의 잔해')] },
+      { say: [['심장의 잔해', '…심장은… 문을 막고 있었다…'], [HERO, '견습 지휘관이 찾아낸 조각이다. 제자리로 돌아가라.'], [AIDE, '조각이 무덤에 꼭 맞아요! 빛이 솟아올라요!']], goals: [{ text: '무덤에서 무엇이 열리는지 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
+      { enter: G => RTS.emit(G, 'portal', { x: 60, y: 60 }), say: [[AIDE, '차원문이에요! 벽화에 있던 그 문이에요. 저 너머로 길이 이어져 있어요.'], [HERO, '내가 먼저 들어간다. 공병도 따라와!']], goals: [exitGoal('enter', 60, 60, 4, '대장 한별과 공병이 차원문으로 들어가기')] },
     ],
-    events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 심장의 무덤에서 차원문이 열렸다 —'); } },
+    events: [{ stage: 2, at: 6, run: G => { G.camp.flags.portal = [60, 60]; RTS.campSay(G, '', '— 조각이 맞물리고, 심장의 무덤에서 차원문이 열렸다 —'); } },
       { every: 60, from: 120, run: (G, n) => { const npc = C().npc(G), h = G.byId[(G.camp.flags.heart || [])[0]]; if (!h || h.dead) return; const tgt = C().nearest(G, undefined, h); if (!tgt) return;
-        if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '잿빛 심장', '…가라, 나의 아이들아…'); } }],
+        if (G.ents.filter(e => e.team === npc && !e.dead && E[e.def].kind === 'unit').length > 24) return; C().spawnAt(G, npc, C().army('swarm', tierOf(n), Math.min(9, C().n(G, 2 + Math.floor(n * .4)))), 60, 72, tgt); RTS.campSay(G, '심장의 잔해', '…조각을… 빼앗아라…'); } }],
     win: [[HERO, '…빛이 우리를 끌어당긴다.'], ['', '— 엑스 커맨더 2 · 원시 지구 —']], workerRule: true, carryOut: squadPick })];
 
   // ════════════ 차원 미로 5장 ════════════
@@ -240,41 +240,30 @@
   RTS.CAMPAIGN.groups.push(
     { id: 's2pro', kind: 's2pro', s2: true, name: '프롤로그', missions: pro },
     { id: 's2maze', kind: 's2maze', s2: true, faction: 'pioneers', name: '1인 · 개척단 · 차원 미로 (5장)', missions: maze });
-  // ════════════ 1편 최종장 → 2편으로 가는 이야기 ════════════
-  // 최종장(h3)에서 심장을 멈추면 바로 끝나지 않는다: 홀림이 풀려 남은 세력은 싸움을 멈추고(같은 편), 심장의 무덤에서 차원문이 열리는 장면 → 대사
-  // → 사람 부대가 차원문으로 걸어 들어가는 장면 → 성공. 결과 창 전에 시즌2 첫 화면(app.js showS2Intro)이 나오고, 그때부터 목록에 광맥전선2가 보인다.
-  const FIN = RTS.campDef(RTS.S2_NEED || 'h3') || RTS.campDef('h3'), PX = 60, PY = 60;
-  const humans = G => G.ents.filter(e => P(G).includes(e.team) && !e.dead && E[e.def].kind === 'unit' && !e.cloneOf);
-  if (FIN) { FIN.s2intro = true; const lead = (G, t) => ({ pioneers: HERO, ironclad: ALLY, swarm: '여왕 세라' })[G.teams[t].faction];
-    FIN.stages.push(
-      { enter: G => { const f = C().foe(G), n = C().npc(G); // 홀림이 풀린다: 남은 적은 같은 편이 되어 멈추고, 심장의 아이들은 흩어진다
-          if (f >= 0) { const t = G.teams[f]; t.side = 0; t.aiState.hold = true; for (const e of G.ents) if (e.team === f && !e.dead && E[e.def].kind === 'unit') { e.order = null; e.path = null; } }
-          for (const e of G.ents) if (e.team === n && !e.dead && E[e.def].kind === 'unit') RTS.kill(G, e, null, true); },
-        say: G => [['', '— 잿빛 심장이 멈췄다. 홀린 자들의 눈빛이 돌아온다 —'], [lead(G, P(G)[0]), '…무기를 내려라. 싸움은 끝났다.'], [AIDE, '잠깐만요, 심장이 무너진 자리에서… 빛이 새어 나와요!']],
-        goals: [{ text: '심장의 무덤 지켜보기', key: 'opened', test: G => !!G.camp.flags.portal }] },
-      { say: G => [['잿빛 심장', '…나는 이 행성의 꿈이자… 문이었다…'], ['잿빛 심장', '…저 너머에서… 너희를 부르는 소리가 들린다…'], [lead(G, P(G)[0]), '차원문… 어디로 이어진 거지?'], [AIDE, '모르겠어요. 하지만 저쪽에서 따뜻한 바람이 불어와요.'], [lead(G, P(G)[0]), '가자. 모두 함께.']],
-        goals: [{ text: '차원문으로 들어가기', key: 'entered', test: G => G.camp.flags.inN > 0 && (humans(G).every(u => u.inside) || RTS.campStageSec(G) > 45) }] });
-    FIN.events = (FIN.events || []).concat([
-      { stage: 2, at: 11, run: G => { G.camp.flags.portal = [PX, PY]; // 대사 3줄(한 줄 3.5초 이상)을 본 뒤
-        G.camp.flags.portalAt = G.tick; RTS.emit(G, 'portal', { x: PX, y: PY, open: true }); } },
-      { stage: 3, at: 21, run: G => { for (const u of humans(G)) RTS.issue(G, u, { type: 'move', x: PX + (u.id % 5 - 2) * .3, y: PY + (u.id % 3 - 1) * .3 }); RTS.emit(G, 'portal', { x: PX, y: PY, march: true }); } },
-      { stage: 3, every: .5, from: 21, scale: false, run: G => { let k = G.camp.flags.inN || 0; // 차원문 둘레에 닿은 유닛은 빛 속으로 사라진다
-        for (const u of humans(G)) if (!u.inside && (u.x - PX) ** 2 + (u.y - PY) ** 2 < 2.6 * 2.6) { u.inside = u.id; /* 자기 자신을 '탄 곳'으로: 화면·공간 검색·행동에서 빠지고 수송 정리(super.js)에도 풀리지 않는다 */ u.order = null; u.path = null; k++; RTS.emit(G, 'portalIn', { x: u.x, y: u.y }); }
-        G.camp.flags.inN = k; } }]);
-    FIN.win = G => [[lead(G, P(G)[0]), '빛이… 우리를 끌어당긴다!'], ['', '— 잿빛 심장 · 끝. 그리고 새로운 이야기가 시작된다 —']]; }
+  // ════════════ 시즌 1 최종장의 끝 ════════════
+  // 심장을 멈추면 홀림이 풀려 남은 세력이 싸움을 멈추고(같은 편), 무덤 밑에서 빛이 새는 장면으로 끝난다. 차원문은 아직 열리지 않는다:
+  // 특별 작전 「광맥 깨기」에서 차원문 조각을 찾아야 프롤로그에서 열린다(순서는 src/story/flow/gates.js).
+  const FIN = RTS.campDef('h3');
+  if (FIN) { const lead = (G, t) => ({ pioneers: HERO, ironclad: ALLY, swarm: '여왕 세라' })[G.teams[t].faction];
+    FIN.stages.push({ enter: G => { const f = C().foe(G), n = C().npc(G); // 홀림이 풀린다: 남은 적은 같은 편이 되어 멈추고, 심장의 아이들은 흩어진다
+        if (f >= 0) { const t = G.teams[f]; t.side = 0; t.aiState.hold = true; for (const e of G.ents) if (e.team === f && !e.dead && E[e.def].kind === 'unit') { e.order = null; e.path = null; } }
+        for (const e of G.ents) if (e.team === n && !e.dead && E[e.def].kind === 'unit') RTS.kill(G, e, null, true); },
+      say: G => [['', '— 잿빛 심장이 멈췄다. 홀린 자들의 눈빛이 돌아온다 —'], ['잿빛 심장', '…고맙다. 이제 잠들 수 있겠구나. 이 땅을… 함께 아껴 다오.'], [lead(G, P(G)[0]), '무기를 내려라. 싸움은 끝났다.'], [AIDE, '잠깐만요, 심장이 무너진 자리 밑에서… 빛이 새어 나와요!']],
+      goals: [{ text: '심장의 무덤 지켜보기', key: 'tomb', test: G => RTS.campStageSec(G) > 15 }] });
+    FIN.win = G => [[lead(G, P(G)[0]), '이 빛은 어디서 오는 거지?'], [AIDE, '무덤 밑 광맥을 따라 더 깊은 곳에서요. 그런데 단단한 벽이 길을 막고 있어요.'], [lead(G, P(G)[0]), '견습 지휘관, 다음 일은 네게 맡긴다. 벽을 깨고 빛이 나오는 곳을 찾아라.'], ['', '— 잿빛 심장 · 끝. 다음 이야기: 특별 작전 「광맥 깨기」 —']]; }
 
-  // 해금: 광맥전선2는 1편 최종장(RTS.S2_NEED, 히든 캠페인 「잿빛 심장」 마지막 장)을 깨야 목록에 나타난다(그 전에는 있는지도 보이지 않는다).
+  // 해금: 시즌 1 최종장(RTS.S2_NEED)과 특별 작전 「광맥 깨기」를 깨야 목록에 나타난다(그 전에는 있는지도 보이지 않는다).
   //   그다음 프롤로그 → 미로(프롤로그를 깨면) → 진영 전투(미로 5장을 깨면). 각 묶음 안은 앞 장을 깨야 다음
   RTS.S2_NEED = 'h3';
   const st0 = RTS.campStatus;
   RTS.campStatus = function (p) { const s = st0(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false);
-    const open = done(RTS.S2_NEED), proDone = open && done('s2_0'), mazeDone = proDone && done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
-    s.s2 = { open, proDone, mazeDone };
+    const need = done(RTS.S2_NEED), open = need && RTS.flowDone(p, 'brk'), proDone = open && done('s2_0'), mazeDone = proDone && done('s2_5'), g0 = s.groupOpen, v0 = s.visible;
+    s.s2 = { need, open, proDone, mazeDone };
     s.groupOpen = g => g.s2 ? open && (g.kind === 's2pro' || (g.kind === 's2maze' && proDone) || (g.kind === 's2war' && mazeDone)) : g0(g);
     s.visible = g => g.s2 ? open : v0(g);
     s.open = id => { const M = RTS.campDef(id); if (!M) return false; const g = RTS.campGroup(M.group); if (!s.groupOpen(g)) return false; const i = g.missions.indexOf(M); return i === 0 || done(g.missions[i - 1].id); };
     return s; };
   // 시즌2 오프닝 화면 글(app.js)
   RTS.S2 = { title: '엑스 커맨더 2', sub: '원시 지구', first: 's2_1',
-    story: ['잿빛 심장이 무너진 자리에서 열린 차원문.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다. 철갑회와 포자군락도 뒤따랐다.', '끝없이 꼬인 차원 미로는 세 진영을 서로 다른 곳으로 흩어 놓았다. 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
+    story: ['광맥 깊은 곳에서 찾은 조각이 심장의 무덤에서 차원문을 열었다.', '견습 지휘관이 모아 준 빛을 두른 대장 한별과 특전사부대는 그 빛을 따라 문 너머로 뛰어들었다. 철갑회와 포자군락도 뒤따랐다.', '끝없이 꼬인 차원 미로는 세 진영을 서로 다른 곳으로 흩어 놓았다. 그 끝에서 그들을 기다린 것은…', '거대한 양치식물과 끓어오르는 화산, 푸른 바다 — 아주 먼 옛날의 지구였다.', '모든 빛이 처음 태어난 곳, 「첫 빛」이 이 땅 어딘가에 잠들어 있다.', '그리고 그곳에도, 이미 누군가 와 있었다. 차원문을 따라 넘어온 잿빛 조각과 함께.'] };
 })();

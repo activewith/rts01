@@ -46,7 +46,7 @@
 
   // ════════════ 도구 ════════════
   RTS.S3 = { title: '엑스 커맨더 3', sub: '빛의 대지', tag: 'SEASON 3', season: 's3', first: 's3_0', lightR: 7, lampR: 4, flareR: 5, backSec: 20,
-    replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 다시 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(app.js s3SpReplay)
+    replay: { id: 's3_sp', fac: 'swarm', ch: 2, title: '특별 작전 · 여왕의 옛 둥지' }, // 시즌 3 첫 장면(ui/app/flow.js s3SpReplay)
     story: ['여왕의 옛 둥지 밑에서 찾은 청록 룬의 돌, 「기억의 열쇠」. 견습 지휘관은 그 돌을 품고 회색 대지로 돌아왔다.', '대장 한별은 첫 빛에게서 받은 빛을 이 땅에 심기 시작했다.', '빛을 다 심은 날, 한별은 깊은 잠에 들었다. 빛이 땅에 뿌리내릴 때까지 깨어나지 않는 「빛의 잠」이다.', '"이제 네가 지휘할 차례다."', '그런데 빛이 퍼지자 땅속 깊은 곳에서 오래된 기계들이 눈을 떴다. 행성의 기억을 지키는 「기록의 파수꾼」. 그들은 빛을 기억 도둑이라 여긴다.', '견습 지휘관, 처음으로 네가 결정한다.'] };
   const res = (G, ore, gas) => { G.teams[me].res.ore += ore; G.teams[me].res.gas += gas || 0; };
   const npc = G => C().npc(G);
@@ -222,14 +222,14 @@
     { id: 's3pro', kind: 's3pro', s3: true, name: '프롤로그', missions: pro },
     { id: 's3solo', kind: 's3solo', s3: true, faction: 'pioneers', name: '1인 · 개척단 · 첫 지휘 (5장)', missions: solo });
 
-  // 해금: 시즌 2 최종장(s2c_5)을 깨야 시즌 3이 보인다(그 전에는 있는지도 모른다). 프롤로그 → 개척단 5장(묶음 안은 앞 장을 깨야 다음)
+  // 해금: 시즌 2 최종장(s2c_5)을 깨야 시즌 3이 보인다(그 전에는 있는지도 모른다). 특별 작전 포자군락 3장(단서, story/flow/gates.js) → 프롤로그 → 개척단 5장(묶음 안은 앞 장을 깨야 다음)
   RTS.S3_NEED = 's2c_5';
   const st5 = RTS.campStatus;
   RTS.campStatus = function (p) { const s = st5(p), done = id => !!(p.done && p.done[id] && p.done[id].learn !== false), g0 = s.groupOpen, v0 = s.visible;
-    const open = done(RTS.S3_NEED), spDone = open && done(RTS.S3.replay.id), proDone = spDone && done('s3_0'), o0 = s.open; s.s3 = { open, spDone, proDone, soloDone: proDone && done('s3_5') };
+    const open = done(RTS.S3_NEED), spDone = open && RTS.flowDone(p, 'exp'), proDone = spDone && done('s3_0'), o0 = s.open; s.s3 = { open, spDone, proDone, soloDone: proDone && done('s3_5') };
     s.groupOpen = g => g.s3 ? open && (g.kind === 's3pro' || (g.kind === 's3solo' && proDone)) : g0(g);
     s.visible = g => g.s3 ? open : v0(g);
-    s.open = id => id === 's3_0' ? spDone : o0(id); // 프롤로그는 특별 작전 다시 하기(단서 찾기) 뒤에
+    s.open = id => id === 's3_0' ? spDone : o0(id); // 프롤로그는 특별 작전(단서 찾기) 뒤에
     return s; };
   RTS.S3K = { mine, leadTick, helpTick, mk, E: E, aide3: AIDE3, CADET, crowd, raid, pace, litAt, lights, towers, ashTick, litN, fac, aide, res, npc, supply, addLead, slamTick, ashMarks, towerMarks, lightGoal, haveTower, ashSpawn, tablet, have, survive, reach, killIds, idMarks, both, SOLO, ask, chosen, guard, TOWER, ME, SENT, FIRST };
 })();

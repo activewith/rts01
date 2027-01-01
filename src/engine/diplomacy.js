@@ -26,7 +26,7 @@ RTS.allyBlock = function (G, team, id, stake) { const D = RTS.DIP, b = G.dip.lis
   if (t.res.ore < stake) return '광석이 부족합니다';
   return null; };
 const dipTell = (G, team, text, kind) => RTS.emit(G, 'notice', { team, text, kind });
-RTS.commands.ally = function (G, team, c) {
+RTS.commands.ally = function (G, team, c) { if (RTS.locked(G.teams[team], 'dip')) return;
   const block = RTS.allyBlock(G, team, c.branch, c.stake); if (block) { dipTell(G, team, block, 'warn'); return; }
   const D = RTS.DIP, b = G.dip.list[c.branch], d = RTS.defs.branches[c.branch], t = G.teams[team], ok = RTS.rand(G) < RTS.allyChance(G, team, c.branch, c.stake);
   const loss = ok ? c.stake : Math.round(c.stake * RTS.cfg(G).rejectLoss / 100); t.res.ore -= loss; b.wait[team] = G.tick + D.cooldown * RTS.HZ;
@@ -62,7 +62,7 @@ RTS.addSystem({ id: 'diplomacy', run(G) {
 } }, { before: 'cleanup' });
 // AI: 난이도별 시점에 정찰을 보내고, 조건이 맞으면 동맹금을 건다.
 RTS.aiDiplomacy = function (G, t, diff, units) {
-  const S = t.aiState, m = G.dip, sec = G.tick / RTS.HZ; if (!m || S.noDip || sec < diff.scoutAt || !units.length) return; /* noDip: 캠페인 앞 장에서 정찰·지부 외교 금지 */
+  const S = t.aiState, m = G.dip, sec = G.tick / RTS.HZ; if (!m || S.noDip || RTS.locked(t, 'dip') || sec < diff.scoutAt || !units.length) return; /* noDip: 캠페인 앞 장에서 정찰·지부 외교 금지 */
   if (!S.scout || !G.byId[S.scout]) { const open = Object.values(m.list).filter(b => !b.found[t.id] && b.ally < 0).sort((a, b) => { const A = G.byId[a.site], B = G.byId[b.site], H = units[0]; return Math.hypot(A.x - H.x, A.y - H.y) - Math.hypot(B.x - H.x, B.y - H.y); })[0];
     const u = units.find(x => !RTS.defOf(x).gather && !RTS.defOf(x).uncontrollable && !RTS.defOf(x).heal) || units.find(x => RTS.defOf(x).gather && x.order && x.order.phase === 'go');
     if (open && u) { S.scout = u.id; S.scoutTo = open.id; const e = G.byId[open.site]; RTS.issue(G, u, { type: 'move', x: e.x, y: e.y + 3 }); } }

@@ -2,7 +2,7 @@
 // app.js가 RTS.SpecialUI(host, api)로 만든다. api: { get(k), set(k,v), rank(), gate(go), count(), learn(o), learnOn(), sfx(k), tone(f,dur), music(), unlock(), low(), dev(), onClose() }
 // 조작: 화면 아무 곳이나 누른 채 끌면(떠 있는 조이스틱) 그쪽으로 움직인다. 총은 저절로 쏜다. 키보드: 방향키·WASD, P·Esc 멈춤, 1~3 카드.
 // 땅은 뒤쪽 캔버스(CSS로 옮김)에 크게 그려 두고 화면 끝에 닿을 때만 다시 그린다. 적·장애물 그림은 한 번 그려 두고 붙인다(태블릿 부담 줄이기).
-// 철갑회 원정(2026-12-13): 견습 기사·봇 동료·녹슨 적은 본편 유닛 그림(RTS.art.units)을 빌려 그린다(아이가 본편 유닛을 알아보게). 보스·송전탑·빔은 코드 그림.
+// 철갑회 원정(2026-12-13): 견습 기사·봇 동료·녹슨 적은 본편 유닛 그림(RTS.model)을 빌려 그린다(아이가 본편 유닛을 알아보게). 보스·송전탑·빔은 코드 그림.
 // 그림 파일(art/sp, 있으면 씀): hero_cadet(서기), hero_cadet_run(달리며 쏘기 여러 칸, meta.frames), hero_cadet_runshot(달리며 쏘기 한 장), comp_rifle·comp_gren·comp_medic·comp_tank·comp_gunship(동료). 없으면 코드 그림.
 (function () {
   const SP = RTS.SP, TAU = Math.PI * 2, hyp = Math.hypot, cl = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -57,12 +57,12 @@
     const save = p => api.set('special', JSON.stringify(Object.assign(p, { v: 3 })));
     const opts = p => ({ rank: api.rank(), badge: SP.badgeOf(p, p.fac) });
     const passed = {};
-    // 본편 유닛 그림 빌려 그리기(위에서 본 그림, 0도 = 오른쪽을 봄)
+    // 본편 유닛 모형 빌려 그리기(0도 = 오른쪽을 봄)
     const CADET_P = { main: '#3affd0', dark: '#145a50', light: '#c0fff0' };
-    function drawArt(c, name, P, t, tint, moving, fac) { const U = RTS.art && RTS.art.units, fn = U && U[name]; if (!fn) return false; fac = fac || 'ironclad';
-      try { fn(c, P, { t: t || 0, faction: fac, tint, moving: !!moving, m: RTS.MAT && RTS.MAT[fac], facing: 0 }); } catch (e) { return false; } return true; }
+    // 본편 유닛 모형(model3d.js)을 세워서 그린다. 부르는 쪽이 옮기고 돌리고 뒤집어 둔 상태에서 앞 방향과 크기만 읽는다. 그림의 가운데가 원점에 온다
+    const drawArt = (...a) => !!RTS.drawModelAt && RTS.drawModelAt(...a);
     const artUrls = {};
-    function artURL(n) { if (artUrls[n] !== undefined) return artUrls[n]; let url = ''; try { const oc = document.createElement('canvas'); oc.width = oc.height = 112; const c = oc.getContext('2d'); c.translate(56, 60); c.rotate(-Math.PI / 2);
+    function artURL(n) { if (artUrls[n] !== undefined) return artUrls[n]; let url = ''; try { const oc = document.createElement('canvas'); oc.width = oc.height = 112; const c = oc.getContext('2d'); c.translate(56, 56); c.rotate(1.1);
         const ok = n === '@hero_i' ? (c.scale(2.1, 2.1), drawArt(c, 'hero_i', RTS.TEAM[1], 0)) : n === '@hero_s' ? (c.scale(2.1, 2.1), drawArt(c, 'hero_s', RTS.TEAM[3], 0, 0, false, 'swarm'))
           : n === '@cadet_s' ? (c.scale(3.4, 3.4), drawArt(c, 'claw', RTS.TEAM[3], 0, 0, false, 'swarm')) : (c.scale(3.2, 3.2), drawArt(c, 'bot', CADET_P, 0, 1)); if (ok) url = oc.toDataURL(); } catch (e) {}
       return (artUrls[n] = url); }
@@ -182,6 +182,7 @@
       if (res.won && C.clue && !ui.clueShown) { ui.clueShown = true; S.state = 'result'; joy.on = false; clueScene(C, () => { ui.clueShown = false; showResult(S, R, p, C, res, had); }); return; }
       showResult(S, R, p, C, res, had); }
     function showResult(S, R, p, C, res, had) {
+      if (res.won && !R.s3 && api.toS3 && api.toS3(p.fac, R.ch)) R.s3 = true; // 단서를 찾은 장: 시즌 3으로 가는 단추
       const nowBadge = SP.badgeOf(p, p.fac), next = res.won && R.ch + 1 < (SP.CHAPTERS[p.fac] || []).length; S.state = 'result'; joy.on = false;
       if (res.won) { api.sfx('built'); overlay(`<h2>🎖️ ${esc(C.title)} 완료!</h2><p class="sp-say">${esc(C.winSay[0])}: "${esc(C.winSay[1])}"</p>${statsHtml(S)}
           <div class="sp-res">${SP.MEDALS.map(m => `<div class="${res.ok[m.id] ? 'on' : ''}${res.fresh.includes(m.id) ? ' new' : ''}"><span>${m.icon}</span><b>${esc(m.name)}</b><small>${esc(m.id === 'hunt' ? `${SP.killGoal(C, R.level)}마리 넘게 물리쳤다` : m.text)}${res.fresh.includes(m.id) ? ' · 새 훈장 +' + SP.BONUS.medal : ''}</small></div>`).join('')}</div>
@@ -486,7 +487,7 @@
       c.fillStyle = '#2a3448'; c.fillRect(-1, -9, 2, 4); c.globalAlpha = .35; c.fillStyle = '#d8e8ff'; c.beginPath(); c.ellipse(0, -9.5, 20, 2.2, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
       c.strokeStyle = 'rgba(230,240,255,.8)'; c.lineWidth = 1.4; const a = T * 40; c.beginPath(); c.moveTo(-Math.cos(a) * 20, -9.5); c.lineTo(Math.cos(a) * 20, -9.5); c.stroke();
       glow(c, -14, 3, 4, '#7ad0ff', .6); c.restore(); }
-    // 철갑회 봇 동료: 본편 그림(위에서 본 모습)을 옆으로 눕혀 그린다. rust: 깨우기 전 녹슨 모습
+    // 철갑회 봇 동료: 본편 모형을 옆모습으로 그린다. rust: 깨우기 전 녹슨 모습
     const BOT_ART = { blade: ['bot', 0, 1.25], gunner: ['bot', 1, 1.25], repair: ['bot', 2, 1.25], heavy: ['walker', 0, .95], duelist: ['duelist', 0, 1.3],
       claw: ['claw', 0, 1.5, 'swarm'], spitter: ['spitter', 0, 1.25, 'swarm'], nurse: ['nurse', 0, 1.3, 'swarm'], brute: ['brute', 0, .95, 'swarm'], venom: ['venom', 0, 1.2, 'swarm'] };
     function drawBot(c, o, T, rust) { const A = BOT_ART[o.k], bug = A[3] === 'swarm', f = o.face || 1, mv = !rust && Math.abs(o.vx || 0) > 8, bob = mv ? -Math.abs(Math.sin(o.walk || 0)) * 1.5 : 0, big = o.k === 'heavy' || o.k === 'brute' ? 1.35 : o.k === 'duelist' || o.k === 'venom' ? 1.2 : 1;
@@ -661,7 +662,7 @@
       c.save(); rr(c, bx + 10, by + 10, 64, 64, 8); c.clip(); c.fillStyle = '#1a2440'; c.fillRect(bx + 10, by + 10, 64, 64); if (who.face && faceImg(c, who.face, bx + 10, by + 10, 64, 64)) { /* 그림 파일 얼굴 */ }
       else if (who.art === 'anvil') { c.save(); c.translate(bx + 42, by + 46); put(c, foeSprite('anvil', false), 0, 0); c.restore(); }
       else if (who.art === 'brood') { c.save(); c.translate(bx + 42, by + 48); c.scale(.7, .7); put(c, foeSprite('brood', false), 0, 0); c.restore(); }
-      else if (who.art) { const big = who.art === 'hero_i' || who.art === 'hero_s', sw = who.fac === 'swarm'; c.save(); c.translate(bx + 42, by + 44); c.rotate(-Math.PI / 2); c.scale(big ? 1.7 : 2.4, big ? 1.7 : 2.4); if (!drawArt(c, who.art, RTS.TEAM[sw ? 3 : 1], T * 30, who.tint, false, sw ? 'swarm' : 'ironclad')) glow(c, 0, 0, 10, who.col, .8); c.restore(); }
+      else if (who.art) { const big = who.art === 'hero_i' || who.art === 'hero_s', sw = who.fac === 'swarm'; c.save(); c.translate(bx + 42, by + 44); c.rotate(1.1); c.scale(big ? 1.7 : 2.4, big ? 1.7 : 2.4); if (!drawArt(c, who.art, RTS.TEAM[sw ? 3 : 1], T * 30, who.tint, false, sw ? 'swarm' : 'ironclad')) glow(c, 0, 0, 10, who.col, .8); c.restore(); }
       else glow(c, bx + 42, by + 42, 20, 'rgba(200,140,255,.9)', .8); c.restore();
       c.font = 'bold 12px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = who.col; c.fillText(l[0], bx + 86, by + 10);
       c.font = '14px sans-serif'; c.fillStyle = '#eef3fa'; let line = '', y = by + 30; for (const wd of l[1].split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (c.measureText(t2).width > bw - 100 && line) { c.fillText(line, bx + 86, y); line = wd; y += 18; } else line = t2; } c.fillText(line, bx + 86, y); // 낱말 단위로 줄바꿈
