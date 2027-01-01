@@ -143,6 +143,7 @@ RTS.mount = function (root, opts = {}) {
     RTS.on(G, 'gameover', o => { if (!app.demo) finish(o); else setTimeout(demo, 2500); });
   }
   function centerOn(x, y) { cam.x = x * TS - view.width / cam.z / 2; cam.y = y * TS - view.height / cam.z / 2; clampCam(); }
+  app.send = send;
   app.centerOn = (x, y) => centerOn(x, y); // 검사·화면 확인용
   function clampCam() { const G = app.G; if (!G) return; const vw = view.width / cam.z, vh = view.height / cam.z, W = G.w * TS, H = G.h * TS;
     cam.x = vw >= W ? (W - vw) / 2 : Math.max(0, Math.min(W - vw, cam.x)); cam.y = vh >= H ? (H - vh) / 2 : Math.max(0, Math.min(H - vh, cam.y)); }
@@ -342,11 +343,12 @@ RTS.mount = function (root, opts = {}) {
     $('k-ore').textContent = Math.floor(t.res.ore); $('k-gas').textContent = Math.floor(t.res.gas); $('k-sup').textContent = Math.ceil(t.sup) + '/' + t.cap; $('k-sup').parentNode.classList.toggle('full', t.sup >= t.cap);
     const s = Math.floor(G.tick / 20); $('k-clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     const idle = G.ents.filter(e => e.team === app.team && RTS.defOf(e).gather && !e.order); $('k-idlen').textContent = idle.length; app.idle = idle;
-    renderTribe(); renderInfo(); renderCard(); if (htip.shown) { const x = app.G.byId[htip.id]; if (!x || x.dead || !canSee(x)) hideHover(); else { const h = tipHTML({ ent: x }); if (h !== htip.sig) { htip.sig = h; $('k-htip').innerHTML = h; } } } const m = app.mode, mb = $('k-modebar');
+    renderTribe(); hidTick(); renderInfo(); renderCard(); if (htip.shown) { const x = app.G.byId[htip.id]; if (!x || x.dead || !canSee(x)) hideHover(); else { const h = tipHTML({ ent: x }); if (h !== htip.sig) { htip.sig = h; $('k-htip').innerHTML = h; } } } const m = app.mode, mb = $('k-modebar');
     if (m) { mb.hidden = false; const txt = modeText(m) + ' · ✕ 취소'; if (mb.textContent !== txt) mb.textContent = txt; } else mb.hidden = true; }
   // 고르기 모드 안내문(화면 아래 띠·명령 카드 취소 버튼 설명)
   function modeText(m) { return m.type === 'place' ? RTS.defs.entities[m.def].name + ' 건설 위치를 고르세요'
     : m.svc === 'demolish' ? '철거할 내 건물을 누르세요' : m.svc === 'repair' ? '수리할 대상을 누르세요'
+    : m.item ? RTS.HID_ITEMS[m.item].name + ' 쓸 곳을 고르세요'
     : m.ability ? RTS.defs.abilities[m.ability].name + ' 지점을 고르세요' : m.order === 'amove' ? '공격 지점을 누르세요 (부족을 누르면 강제 공격)'
     : m.order === 'escort' ? '호위할 내 유닛을 누르세요' : m.order === 'patrol' ? '순찰 지점을 고르세요' : '지점을 고르세요'; }
   function cancelMode() { if (!app.mode) return; app.mode = null; app.cardSig = ''; app.sfx('click'); }
@@ -386,7 +388,7 @@ RTS.mount = function (root, opts = {}) {
       if (fogged && !d.site && e.team !== app.team && !(e.team < 0 ? t.seen[(e.y | 0) * G.w + (e.x | 0)] : RTS.visibleTo(G, app.team, e.x, e.y))) continue;
       c.fillStyle = e.team === RTS.TRIBE ? RTS.TEAM[RTS.TRIBE].main : d.site && e.team < 0 ? '#eef2f7' : e.team < 0 ? (d.resource === 'ore' ? '#ffc247' : '#ea7be0') : RTS.TEAM[e.team].main; const s = d.site || e.tribeHall ? 5 : d.size && e.team !== -1 ? 4 : 2.4; c.fillRect(x - s / 2, y - s / 2, s, s); }
     const TM = G.tribe && G.tribe.missions[app.team]; if (TM) for (const q of TM) if (q.id === 'scout' && q.done === null) { c.strokeStyle = '#9dffb5'; c.lineWidth = 1.5; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, 5 * sc + 2, 0, Math.PI * 2); c.stroke(); }
-    if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
+    hidMini(c, ox, oy, sc); if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
     if (fogged) { c.fillStyle = 'rgba(8,12,22,.72)'; const step = 2; for (let y = 0; y < G.h; y += step) for (let x = 0; x < G.w; x += step) { if (!t.vis[y * G.w + x]) { c.globalAlpha = t.seen[y * G.w + x] ? .45 : 1; c.fillRect(ox + x * sc, oy + y * sc, sc * step + .6, sc * step + .6); } } c.globalAlpha = 1;
       for (const id of Object.keys(R.ghosts)) { const g = R.ghosts[id]; c.fillStyle = RTS.TEAM[g.team].main; c.fillRect(ox + g.x * sc - 2, oy + g.y * sc - 2, 4, 4); } }
     c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(ox + cam.x / TS * sc, oy + cam.y / TS * sc, view.width / cam.z / TS * sc, view.height / cam.z / TS * sc); }
@@ -461,6 +463,7 @@ RTS.mount = function (root, opts = {}) {
       if (m.svc === 'demolish') { const why = t ? RTS.demoBlock(G, t, app.team) : '철거할 내 건물을 누르세요'; if (why) { notice(why, 'warn'); return; } send({ type: 'demolish', ids: ws.map(e => e.id), building: t.id, queue: shift }); }
       else { const fx = ws.filter(e => RTS.defOf(e).repair), why = fx.length ? RTS.repairBlock(G, fx[0], t) : '수리할 수 있는 일꾼이 없습니다'; if (why) { notice(why, 'warn'); return; } send({ type: 'order', ids: fx.map(e => e.id), order: { type: 'repair', target: t.id }, queue: shift }); }
       R.pings.push({ x: wx, y: wy, life: 20, max: 20, c: m.svc === 'demolish' ? '#ffb347' : '#7dffa8' }); if (!shift) app.mode = null; return; }
+    if (m.item) { hidUse(m, wx, wy); return; }
     if (m.order === 'escort') { const t = pick(wx, wy); if (!t || t.dead || RTS.defOf(t).kind !== 'unit' || !(t.team === app.team || RTS.ally(G, app.team, t.team)) || ids.includes(t.id) && ids.length === 1) { notice('호위할 내 유닛(또는 수송차)을 누르세요', 'warn'); return; }
       send({ type: 'order', ids: ids.filter(i => i !== t.id), order: { type: 'escort', target: t.id }, queue: shift }); R.pings.push({ x: t.x, y: t.y, life: 20, max: 20, c: '#8fd3ff' }); if (!shift) app.mode = null; return; }
     if (m.order === 'amove' && G.tribe && ids.length) { const t = pick(wx, wy); // 강제 공격: 동맹·중립 잿빛 부족은 공격(A)을 누른 뒤 직접 눌러야만 공격한다
@@ -688,6 +691,7 @@ RTS.mount = function (root, opts = {}) {
   } = RTS.usePart(UI, 'flow');
   // ── 빛의 상점: 앎·마음 점수로 어려운 조건을 대신한다 → src/ui/app/shop.js ──
   const { shopCard, shopOpen, shopPerk } = RTS.usePart(UI, 'shop');
+  const { hidTick, hidUse, hidMini } = RTS.usePart(UI, 'hidden');
   // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
   const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
   const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };

@@ -95,6 +95,7 @@ function splits(G, x0, y0, x1, y1, open, room) { // 네모 [x0,x1)×[y0,y1)을 �
   return false; }
 RTS.placeBlock = function (G, defId, tx, ty) { const d = RTS.defs.entities[defId]; if (!d.size || d.placeOn) return null; const [w, h] = d.size, K = RTS.PLACE, W = G.w, T = RTS.terrainPass;
   if (G.elev) for (let y = ty - K.ramp; y < ty + h + K.ramp; y++) for (let x = tx - K.ramp; x < tx + w + K.ramp; x++) if (x >= 0 && y >= 0 && x < W && y < G.h && (G.elev[y * W + x] & 3)) return '경사로 입구에는 건설할 수 없습니다';
+  if (RTS.hidUnder && RTS.hidUnder(G, tx, ty, w, h)) return '땅 밑이 비어 있는지 지을 수 없습니다. 무언가 있는 걸까?';
   if (!d.coast && splits(G, tx - K.gap, ty - K.gap, tx + w + K.gap, ty + h + K.gap, i => T[G.tiles[i]], K.room)) return '좁은 입구에는 건설할 수 없습니다';
   if (splits(G, tx, ty, tx + w, ty + h, i => T[G.tiles[i]] && !G._occ[i], K.pocket)) return '길이 막혀 건설할 수 없습니다';
   return null; };
@@ -210,6 +211,8 @@ RTS.defs.mapgens.symmetric = function (spec, G) {
   const half = spec.bases;
   for (const b of half) disc(b.x, b.y, 10, 0);
   for (const [a, b, c, d, t] of spec.lanes || []) line(a, b, c, d, t, 0);
+  for (const [x, y, r, v] of spec.swamp || []) { disc(x, y, r, v); for (let i = 0; i < 5; i++) { const a = i * 1.26 + rng(); disc(x + Math.cos(a) * r * .75, y + Math.sin(a) * r * .75, r * (.35 + rng() * .25), v); } } // 늪: 얕은 물 5·깊은 물 4(story/wild)
+  for (const [x, y] of (spec.secret || {}).at || []) disc(x + .5, y + .5, 2.6, 0); // 숨은 상점 후보 자리(hidden.js)
   for (let x = 0; x < w; x++) { set(x, 0, 1); }
   for (let y = 0; y < h; y++) { set(0, y, 1); }
   const nodes = [], bases = [], sites = [], posts = [];

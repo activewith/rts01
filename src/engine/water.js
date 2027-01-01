@@ -27,7 +27,7 @@ RTS.NAVAL = { pioneers: 'p_dock', ironclad: 'i_dock', swarm: 's_dock' };
 RTS.NAVAL_AI = { after: 240, near: 34, water: 30, save: 60 }; // 몇 초 뒤부터, 본진에서 몇 칸 안, 그 안에 깊은 물이 몇 칸 이상이면, 값을 모으는 최대 초
 (function () {
   const think0 = RTS.aiThink;
-  RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
+  RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || RTS.defs.maps[G.mapId].noNaval || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
 })();
 RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold || RTS.locked(t, dock)) return;
   if (G.tick < A.after * RTS.HZ || !RTS.techOk(t, D[dock])) return;
