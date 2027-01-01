@@ -11,11 +11,15 @@ RTS.TERRAIN_DECOR = { // 테마별 장식: 풀(grass), 얼음 조각(ice), 마�
 };
 RTS.WATER_COL = ['#24506a', '#4a8a90']; // 테마에 water가 없을 때 [깊은 물, 얕은 물]
 // 지형 그림 판 번호: 그림 모양을 바꾸면 올린다(기기에 저장해 둔 지형 그림을 버리고 다시 굽게 된다. render.js)
-RTS.TERRAIN_VER = 3; // 2: 물(2026-12), 3: 물 깊이·물가 거품·젖은 기슭·물가 장식(2026-12-06)
+RTS.TERRAIN_VER = 4; // 4: 큰 맵 그림 줄이기, 경사로 옆 절벽(2027-01)
+// 땅 그림 배율(월드 px 대비). 한 변이 4096px를 넘으면 태블릿 그래픽 칩(A7 Lite 등)이 그림을 몰래 줄여, 땅만 눌리고 유닛·건물은 제자리에 있어 절벽을 지나다니는 것처럼 보인다(계단 협곡 144칸 = 4608px). 칸마다 정수 px이 되게 줄인다
+RTS.BAKE_MAX = 4096;
+RTS.bakeScale = (G, low) => Math.min(low ? .5 : 1, Math.floor(RTS.BAKE_MAX / Math.max(G.w, G.h)) / 32);
+// // 2: 물(2026-12), 3: 물 깊이·물가 거품·젖은 기슭·물가 장식(2026-12-06)
 // 굽기는 제너레이터다(2026-11-30). 몇 줄마다 yield 하므로 render.js가 한 프레임에 몇 ms씩 나눠 진행한다.
 //   한 번에 굽던 때는 A7 Lite 최종장에서 화면이 약 25초 멈췄다(둘이 하기 연결 기록). RTS.bakeTerrainHD는 끝까지 한 번에 도는 예전 방식(검사·혼자 쓰기용).
 RTS.bakeTerrainGen = function* (G, th, themeId, low) {
-  const TS = 32, SC = low ? 4 : 2, OUT = low ? .5 : 1, W = G.w * TS / SC, H = G.h * TS / SC, N = W * H;
+  const TS = 32, SC = low ? 4 : 2, OUT = RTS.bakeScale(G, low), W = G.w * TS / SC, H = G.h * TS / SC, N = W * H;
   let s = (G.seed * 9301 + 49297) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
   const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
   const gP = th.ground.map(hex), sP = th.sand.map(hex), rP = th.rock.map(hex).map(c => { const g = (c[0] + c[1] + c[2]) / 3; return c.map(v => v + (g - v) * .4); }); // 암벽은 채도를 조금 뺀다

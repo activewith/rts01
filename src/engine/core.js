@@ -71,6 +71,10 @@ RTS.createGame = function (opts) {
     if (hc && hc.id !== 'none') { t.hc = hc.id; t.res.ore += hc.ore || 0; t.res.gas += hc.gas || 0; t.inc *= hc.income || 1; if (hc.reveal) t.reveal = true; }
     G.teams.push(t);
   });
+  // 자원이 절벽·암벽에 걸친 자리면(고지대 가장자리는 시드마다 흔들린다) 4칸 안의 가장 가까운 빈 땅으로 옮긴다
+  const nodeFree = (n, x, y) => { const s = RTS.defs.entities[n.def].size; for (let b = y; b < y + s[1]; b++) for (let a = x; a < x + s[0]; a++) if (a < 0 || b < 0 || a >= G.w || b >= G.h || !RTS.terrainPass[G.tiles[b * G.w + a]]) return false;
+    return m.nodes.every(o => { const q = RTS.defs.entities[o.def].size; return o === n || x >= o.tx + q[0] || o.tx >= x + s[0] || y >= o.ty + q[1] || o.ty >= y + s[1]; }); };
+  for (const n of m.nodes) { if (nodeFree(n, n.tx, n.ty)) continue; let best = null, bd = 99; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.hypot(dx, dy); if (d < bd && nodeFree(n, n.tx + dx, n.ty + dy)) { bd = d; best = [n.tx + dx, n.ty + dy]; } } if (best) [n.tx, n.ty] = best; }
   m.nodes.forEach(n => {
     const e = RTS.spawn(G, n.def, -1, n.tx + RTS.defs.entities[n.def].size[0] / 2, n.ty + RTS.defs.entities[n.def].size[1] / 2);
     e.amount = RTS.defs.entities[n.def].amount;
