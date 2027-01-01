@@ -1,0 +1,27 @@
+// node test/place.js — 길을 막는 건설 금지, 자리를 지키는 유닛(포격 모드)의 호위·추격 금지, 건물에 둘러싸인 넓은 곳에서 꺼내기
+const fs = require('fs'), path = require('path');
+for (const f of ['engine/core', 'engine/map', 'engine/sim', 'engine/upgrade', 'engine/super', 'engine/market', 'engine/war', 'engine/diplomacy', 'engine/tribe', 'engine/ai', 'data/content', 'data/settings']) (0, eval)(fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8'));
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+const mk = (map, seed) => RTS.createGame({ map, seed: seed || 3, players: [{ faction: 'pioneers' }, { faction: 'ironclad' }] }), D = RTS.defs.entities;
+const hqOf = G => G.ents.find(e => e.team === 0 && D[e.def].dropoff);
+// 이어진 땅 나누기(4방향)
+const comps = G => { const N = G.w * G.h, C = new Int32Array(N).fill(-1), S = []; for (let i = 0; i < N; i++) { if (C[i] >= 0 || !RTS.walkable(G, i % G.w, i / G.w | 0)) continue; const q = [i], n = S.length; C[i] = n; for (let h = 0; h < q.length; h++) { const x = q[h] % G.w, y = q[h] / G.w | 0; for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (RTS.walkable(G, a, b) && C[b * G.w + a] < 0) { C[b * G.w + a] = n; q.push(b * G.w + a); } } S.push(q.length); } return { C, S }; };
+// ① 본진 둘레에 아무렇게나 많이 지어도 길이 끊기지 않는다(모든 일반 전장 × 시드 3)
+{ let cut = 0, built = 0, asked = 0; for (const map of Object.keys(RTS.defs.maps).filter(m => !RTS.defs.maps[m].camp)) for (let sd = 1; sd <= 3; sd++) { const G = mk(map, sd), hq = hqOf(G), B = comps(G).C, R = () => RTS.rand(G); let k = 0;
+    for (let i = 0; i < 400 && k < 40; i++) { const id = ['p_barracks', 'p_depot', 'p_turret', 'p_lab'][i % 4], d = D[id], x = Math.round(hq.x + (R() - .5) * 34), y = Math.round(hq.y + (R() - .5) * 34); if (!RTS.canPlace(G, 0, id, x, y)) continue; asked++; if (RTS.placeBlock(G, id, x, y)) continue; k++; built++; RTS.spawn(G, id, 0, x + d.size[0] / 2, y + d.size[1] / 2).built = 1e6; }
+    const { C, S } = comps(G), big = S.indexOf(Math.max(...S)), s = RTS.nearestFree(G, hq.x, hq.y + 3), b0 = B[(s.y | 0) * G.w + (s.x | 0)]; if (C.some((c, i) => B[i] === b0 && c >= 0 && c !== big && S[c] >= RTS.PLACE.pocket)) cut++; }
+  ok(cut === 0, `빽빽하게 지어도 길이 끊긴 판 없음 (${built}채)`); ok(built / asked > .8, `지을 수 있는 자리가 충분히 남음 (${Math.round(built / asked * 100)}%)`); }
+// ② 경사로 입구: 명령을 내려도 지어지지 않고 돈도 그대로
+{ const G = mk('highland'), W = G.w; let at = null; for (let i = 0; i < G.elev.length && !at; i++) if (G.elev[i] & 3) for (const [dx, dy] of [[-2, 0], [1, 0], [0, -2], [0, 1]]) { const x = i % W + dx, y = (i / W | 0) + dy; if (!at && RTS.canPlace(G, 0, 'p_depot', x, y)) at = [x, y]; }
+  const w = G.ents.find(e => e.team === 0 && D[e.def].gather), n = G.ents.length; G.teams[0].res.ore = 1000; RTS.command(G, 0, { type: 'place', ids: [w.id], def: 'p_depot', tx: at[0], ty: at[1] }); RTS.step(G); ok(RTS.placeBlock(G, 'p_depot', at[0], at[1]) && G.ents.length === n && G.teams[0].res.ore >= 1000, '경사로 입구에는 지어지지 않음(비용도 그대로)'); }
+// ③ 포격 모드: 호위·공격 명령·어택땅에도 움직이지 않는다. 풀면 호위한다
+for (const to of ['p_rifle', Object.keys(D).find(k => /^p_/.test(k) && D[k].air)]) { const G = mk('ridge'), hq = hqOf(G), s = RTS.openSpot(G, hq.x + 5, hq.y + 4), t = RTS.spawn(G, 'p_tank', 0, s.x, s.y), u = RTS.spawn(G, to, 0, s.x + 1.5, s.y), far = G.ents.find(e => e.team === 1); t.sieged = true; RTS.step(G); const x = t.x, y = t.y;
+  for (const o of [{ type: 'escort', target: u.id }, { type: 'attack', target: far.id }, { type: 'amove', x: G.w / 2, y: G.h / 2 }]) { RTS.command(G, 0, { type: 'order', ids: [t.id], order: o }); RTS.command(G, 0, { type: 'order', ids: [u.id], order: { type: 'move', x: G.w / 2, y: G.h / 2 } }); for (let i = 0; i < 300; i++) RTS.step(G); ok(Math.hypot(t.x - x, t.y - y) < .05 && t.sieged, `포격 모드 전차에 ${o.type}(${D[to].name}) → 제자리`); }
+  t.sieged = false; RTS.command(G, 0, { type: 'order', ids: [t.id], order: { type: 'escort', target: u.id } }); for (let i = 0; i < 300; i++) RTS.step(G); ok(Math.hypot(t.x - x, t.y - y) > 3, '포격 모드를 풀면 호위하며 따라간다'); }
+// ④ 건물로 둘러싸인 30칸 넘는 마당: 밖으로 이동 명령을 받으면 나온다. 절벽으로 막힌 곳은 넘지 않는다
+{ const G = mk('ridge'); let at = null; for (let y = 6; y < G.h - 20 && !at; y++) for (let x = 6; x < G.w - 20 && !at; x++) if (!G.ents.some(e => !e.dead && e.x > x - 5 && e.x < x + 17 && e.y > y - 5 && e.y < y + 17)) at = [x, y]; // 아무것도 없는 곳을 평지로 만들어 쓴다
+  for (let b = -4; b < 16; b++) for (let a = -4; a < 16; a++) G.tiles[(at[1] + b) * G.w + at[0] + a] = 0;
+  const [x, y] = at; for (let i = 0; i < 12; i += 2) for (const [a, b] of [[i, 0], [i, 10], [0, i], [10, i]]) if (RTS.canPlace(G, 0, 'p_depot', x + a, y + b)) RTS.spawn(G, 'p_depot', 0, x + a + 1, y + b + 1);
+  const u = RTS.spawn(G, 'p_rifle', 0, x + 6, y + 6); ok(comps(G).S.includes(64), '8×8 마당이 막혀 있음'); RTS.command(G, 0, { type: 'order', ids: [u.id], order: { type: 'move', x: x - 2.5, y: y + 6 } }); for (let i = 0; i < 300; i++) RTS.step(G); ok(Math.hypot(u.x - x + 2.5, u.y - y - 6) < 2, `막힌 마당에서 나와 목적지 도착 (${u.x.toFixed(1)}, ${u.y.toFixed(1)})`);
+  for (let i = 0; i < 12; i++) for (const [a, b] of [[i, 0], [i, 11], [0, i], [11, i]]) G.tiles[(y + b) * G.w + x + a] = 1; u.x = u.px = x + 6; u.y = u.py = y + 6; RTS.command(G, 0, { type: 'order', ids: [u.id], order: { type: 'move', x: x - 2.5, y: y + 6 } }); for (let i = 0; i < 300; i++) RTS.step(G); ok(u.x > x && u.x < x + 11 && u.y > y && u.y < y + 11, '암벽으로 둘러싸인 곳은 벽을 넘지 않음'); }
+console.log(bad ? `실패 ${bad}` : '건설 자리·자리 지키기 검사 통과'); process.exit(bad ? 1 : 0);

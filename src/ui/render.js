@@ -29,7 +29,7 @@ RTS.MAT = { pioneers: STEEL, ironclad: MECH, swarm: FLESH };
 const matOf = f => RTS.MAT[f] || STEEL;
 
 // 입체감: 건물 높이(px). 데이터에 height가 있으면 그 값을 쓴다.
-function heightOf(d) { const a = RTS.BUILD3D && RTS.BUILD3D[d.art]; if (a) return a.H * .55; return d.height ?? Math.min(12, 4 + Math.min(d.size[0], d.size[1]) * 2.5); }
+function heightOf(d) { const a = RTS.BUILD3D && RTS.BUILD3D[d.art]; if (a) return a.gun || a.H * .55; return d.height ?? Math.min(12, 4 + Math.min(d.size[0], d.size[1]) * 2.5); }
 const art3d = d => RTS.BUILD3D && d && RTS.BUILD3D[d.art]; // 3/4 시점 건물(build3d.js)
 function plate(c, w, h, s) { const m = s.m, k = 9; // 3/4 그림이 없는 건물에 쓰는 기본 바닥판. 철갑회는 모서리를 더 깎는다.
   const q = s.faction === 'ironclad' ? 15 : k;
@@ -249,7 +249,7 @@ RTS.Renderer = function (canvas, app) {
     u.setTransform(k, 0, 0, k, pad * k, (pad + H) * k); g.setTransform(k, 0, 0, k, pad * k, pad * k);
     RTS.b3dBase(art, u, g, w, d, P, s2);
     if (dmg && RTS.artDamage) { u.save(); u.globalCompositeOperation = 'source-atop'; u.translate(0, -H); RTS.artDamage(u, w, d + H, s2); u.restore(); }
-    finishRoof(u, cv, k, P, art.tex === false ? null : st.faction, true);
+    if (!art.model) finishRoof(u, cv, k, P, art.tex === false ? null : st.faction, true); // 입체 모형 건물은 도형마다 테두리가 있다
     e = { cv, scv, glows, k, pad, H, px: cw * ch + sw * sh }; B3.map.set(key, e); B3.px += e.px;
     const lim = app.settings.lowSpec ? 4e6 : 8e6; for (const [kk, v] of B3.map) { if (B3.px <= lim) break; B3.map.delete(kk); B3.px -= v.px; }
     return e; }
@@ -258,6 +258,8 @@ RTS.Renderer = function (canvas, app) {
     const E = b3Entry(d.art, art, d.size[0] * TS, d.size[1] * TS, P, st), r = RTS.rectOf(e), prog = e.buildT ? Math.min(1, e.built / e.buildT) : 1, a0 = c.globalAlpha;
     c.globalAlpha = a0 * .34 * prog; c.drawImage(E.scv, 0, 0, E.scv.width, E.scv.height, r.x0 * TS - E.pad, r.y0 * TS - E.pad, E.scv.width / E.k, E.scv.height / E.k); c.globalAlpha = a0; }
   R.unitTop = d => d.art && RTS.hasModel(d.art) ? RTS.modelTop(d.art) * d.r * picK(d) : 0; // 유닛 그림이 발밑에서 위로 솟는 높이(칸). 선택 판정·체력 바에 쓴다
+  // 건설 미리보기: 길을 막는 자리인지(RTS.placeBlock)는 칸이 바뀌거나 15프레임이 지날 때만 다시 본다
+  let shutC = null; const shutAt = (G, def, tx, ty) => { const k = def + tx + ',' + ty; if (!shutC || shutC.G !== G || shutC.k !== k || app.frame - shutC.f > 15) shutC = { G, k, f: app.frame, v: RTS.placeBlock(G, def, tx, ty) }; return shutC.v; };
   R.b3Top = d => { const a = art3d(d); return a ? a.H / TS : 0; }; // 건물이 바닥판 위로 솟는 높이(칸). 선택 판정·가림 처리에 쓴다
   // 유닛 그림 저장소: (모형, 팀 색, 종류, 방향 16칸, 걸음 6칸, 쏘는 자세, 짐·포격, 크기, 배율)마다 한 번 그려 두고 매 프레임 복사한다.
   // 저사양이거나 '유닛 부품 움직임'이 꺼져 있으면 방향 8칸·걸음 4칸. 메모리는 픽셀 수 한도(UCACHE.budget)를 넘으면 오래 안 쓴 그림부터 버린다.
@@ -291,7 +293,7 @@ RTS.Renderer = function (canvas, app) {
       const E = b3Entry(d.art, A3, w, h, P, st), X = -E.pad, Y = -E.pad - E.H, DW = E.cv.width / E.k, DH = E.cv.height / E.k;
       if (st.glow && prog >= 1) for (const g of E.glows) light(ox0 + g[0], oy0 + g[1], g[2], g[3], g[4]);
       if (prog < 1) { c.globalAlpha = base * .45; c.drawImage(E.cv, X, Y, DW, DH); c.globalAlpha = base; const y0 = Y + DH * (1 - prog); c.save(); c.beginPath(); c.rect(X, y0, DW, DH); c.clip(); c.drawImage(E.cv, X, Y, DW, DH); c.restore();
-        if (RTS.artScaffold && !ghost) RTS.artScaffold(c, w, h, prog, app.frame + (e.id || 0) * 13, -E.H * prog); c.fillStyle = '#ffcb5c'; c.fillRect(X + E.pad, Math.max(y0, -E.H) - 1.5, w, 3); }
+        if (A3.scaffold) { if (!ghost) A3.scaffold(c, prog, app.frame + (e.id || 0) * 13); } else if (RTS.artScaffold && !ghost) RTS.artScaffold(c, w, h, prog, app.frame + (e.id || 0) * 13, -E.H * prog); }
       else { c.drawImage(E.cv, X, Y, DW, DH); if (!ghost && e.hitAt && G.tick - e.hitAt < 2) { const g0 = c.globalCompositeOperation; c.globalCompositeOperation = 'lighter'; c.globalAlpha = base * .28; c.drawImage(E.cv, X, Y, DW, DH); c.globalCompositeOperation = g0; c.globalAlpha = base; }
         RTS.b3dLive(A3, c, w, h, P, st); } // st.glow·st.emit은 위에서 건물 안 좌표 → 월드로 바꿔 둔 것(높이는 그림 좌표에 이미 들어 있다)
     } else { // 3/4 그림이 없는 건물(새로 넣고 아직 그림을 안 그린 경우): 기본 바닥판
@@ -492,7 +494,7 @@ RTS.Renderer = function (canvas, app) {
 
     // 건설 미리보기 & 드래그 박스
     const m = app.mode;
-    if (m && m.type === 'place' && app.mouse.inside) { const d = RTS.defs.entities[m.def], [tx, ty] = app.placeTile(m.def), ok = RTS.canPlace(G, me, m.def, tx, ty), s = { x: tx + d.size[0] / 2, y: ty + d.size[1] / 2, team: me, def: m.def, built: 1, buildT: 1, facing: 0 };
+    if (m && m.type === 'place' && app.mouse.inside) { const d = RTS.defs.entities[m.def], [tx, ty] = app.placeTile(m.def), ok = RTS.canPlace(G, me, m.def, tx, ty) && !shutAt(G, m.def, tx, ty), s = { x: tx + d.size[0] / 2, y: ty + d.size[1] / 2, team: me, def: m.def, built: 1, buildT: 1, facing: 0 };
       o.globalAlpha = .55; drawBuilding(o, G, s, d, alpha); o.globalAlpha = 1; o.fillStyle = ok ? 'rgba(90,255,150,.28)' : 'rgba(255,70,60,.35)'; o.fillRect(tx * TS, ty * TS, d.size[0] * TS, d.size[1] * TS); }
     if (m && m.type === 'target' && m.radius && app.mouse.inside) { o.strokeStyle = '#ffd27a'; o.lineWidth = 2; o.beginPath(); o.arc(app.mouse.wx * TS, app.mouse.wy * TS, m.radius * TS, 0, TAU); o.stroke(); }
     const TM = G.tribe && me >= 0 && G.tribe.missions[me]; // 잿빛 부족 정찰 미션 지점

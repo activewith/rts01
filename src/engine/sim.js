@@ -105,12 +105,14 @@ RTS.techOk = (t, d) => !RTS.locked(t, d.id) && (d.requires || []).every(r => t.h
 function lack(G, team, t, c = {}) { for (const k of Object.keys(c)) if ((t.res[k] || 0) < c[k]) { say(G, team, k === 'ore' ? '광석이 부족합니다' : '에테르가 부족합니다', 'warn'); return true; } return false; }
 RTS.lack = lack;
 
+// 자리를 지키는 유닛: 포격 모드, 고정 포대로 변신한 유닛. 어떤 명령으로도 움직이지 않는다(moveUnits에서도 막는다)
+const fixed = u => !!(u.sieged || defOf(u).immobile);
 RTS.commands.order = function (G, team, c) {
+  if (c.order && c.order.type === 'escort' && mine(G, team, c.ids).some(fixed)) say(G, team, '자리를 지키는 포격 모드 유닛은 호위할 수 없습니다. 포격 모드를 먼저 푸세요', 'warn');
   for (const u of mine(G, team, c.ids)) {
     if (defOf(u).kind !== 'unit' || defOf(u).uncontrollable) continue;
     if (!c.order) { RTS.issue(G, u, null); continue; }
-    if (u.sieged && ['move', 'patrol'].includes(c.order.type)) continue;
-    if (defOf(u).immobile && ['move', 'patrol', 'amove', 'escort'].includes(c.order.type)) continue;
+    if (fixed(u) && ['move', 'patrol', 'amove', 'escort', 'board'].includes(c.order.type)) continue;
     if (u.morphing) continue;
     const pos = c.spread && c.spread[u.id];
     const o = Object.assign({}, c.order, pos ? { x: pos.x, y: pos.y } : null);
@@ -170,6 +172,7 @@ RTS.commands.place = function (G, team, c) {
   if (!ws.length || !RTS.techOk(t, d)) return;
   const ok = RTS.canPlace(G, team, c.def, c.tx, c.ty);
   if (!ok) { say(G, team, '이 위치에는 건설할 수 없습니다', 'warn'); return; }
+  const shut = RTS.placeBlock(G, c.def, c.tx, c.ty); if (shut) { say(G, team, shut, 'warn'); return; }
   if (lack(G, team, t, d.cost)) return;
   pay(t, d.cost);
   const site = RTS.spawn(G, c.def, team, c.tx + d.size[0] / 2, c.ty + d.size[1] / 2);
@@ -241,6 +244,7 @@ function engage(G, u, t, chase) {
     if (u.cd <= 0) fire(G, u, w, t);
     return true;
   }
+  if (chase && fixed(u)) return false; // 포격 모드·고정 포대는 쫓아가지 않는다
   if (chase) moveToEnt(G, u, t);
   return chase;
 }
@@ -406,6 +410,7 @@ function pathFor0(G, u) {
     if (Math.hypot(u.x - u.unreach[2], u.y - u.unreach[3]) < 1.5) { u.path = null; return; } u.path = RTS.findPath(G, u.x, u.y, { x: u.unreach[2], y: u.unreach[3] }); u.pathI = 0; if (!u.path.length) u.path = null; return; }
   u.path = RTS.findPath(G, u.x, u.y, goal); u.pathI = 0;
   const end = u.path[u.path.length - 1], far = goal.x0 !== undefined ? (end ? Math.max(goal.x0 - end[0], end[0] - goal.x1, goal.y0 - end[1], end[1] - goal.y1, 0) : 9) : (end ? Math.hypot(end[0] - gx, end[1] - gy) : 9);
+  if (far > 3 && RTS.walledOut(G, u)) { u.needPath = true; u.path = null; return; }
   if (far > 3) { const ex = end ? end[0] : u.x, ey = end ? end[1] : u.y; u.unreach = [key, G.tick + 3 * RTS.HZ, ex, ey]; } else if (u.unreach) u.unreach = null;
   if (!u.path.length) u.path = null;
 }
@@ -413,7 +418,7 @@ function moveUnits(G) {
   let budget = 30;
   for (const u of G.ents) {
     if (u.dead || defOf(u).kind !== 'unit' || u.inside) continue;
-    u.px = u.x; u.py = u.y; if (defOf(u).immobile || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
+    u.px = u.x; u.py = u.y; if (fixed(u) || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
     if (!u.path || u.stunned > G.tick) continue;
     const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ * (G.water ? RTS.wadeMul(G, u) : 1); // 얕은 물을 걸으면 느리다

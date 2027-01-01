@@ -9,7 +9,7 @@
   const dot = (c, x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
   const ln = (c, pts, col, lw = 1, cap = 'round') => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = cap; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke(); c.lineCap = 'butt'; };
   const grad = (c, x0, y0, x1, y1, a, b) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
-  RTS.UH = { poly, rr, ell, dot, ln, grad, OUT }; // s3art.js도 쓰는 평면 도형
+  RTS.UH = { poly, rr, ell, dot, ln, grad, OUT }; // 평면 도형
   const GOLD2 = '#c98a1c';
   // 주인공 빛(render.js가 매 프레임 유닛 아래·위에 부른다): 발밑 고리와 빛 번짐. col = 유닛의 glow 색(없으면 금빛)
   const hex = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
@@ -27,27 +27,6 @@
 
   // ── 건물(3/4 시점) ──
   const A = RTS.BUILD3D;
-  A.p_dock = { H: 46, base(c, w, d, P, s) { const m = s.m || {}; B.box(c, 2, 4, w - 4, d - 6, 0, 8, '#6d7480'); // 콘크리트 부두
-      B.box(c, 6, 8, w * .5, d * .55, 8, 22, '#8a929e'); c.fillStyle = P.main; c.fillRect(6, 8 + d * .55 - 8 - 22 + 2, w * .5, 3); // 정비고
-      B.win(c, s, 10, 8 + d * .55 - 30 + 8, 6, 5, '#ffd27a'); B.win(c, s, 19, 8 + d * .55 - 30 + 8, 6, 5, '#ffd27a');
-      B.box(c, w - 18, 10, 6, 6, 8, 30, '#c98a2c'); c.strokeStyle = '#c98a2c'; c.lineWidth = 3; c.beginPath(); c.moveTo(w - 15, 10 - 38); c.lineTo(w - 40, 10 - 30); c.stroke(); // 기중기
-      c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath(); c.moveTo(w - 38, 10 - 30); c.lineTo(w - 38, 10 - 14); c.stroke();
-      for (let x = 8; x < w - 6; x += 12) { c.fillStyle = '#3a3f46'; c.fillRect(x, d - 4, 3, 5); } },
-    live(c, w, d, P, s) { B.lamp(c, s, w - 15, 10 - 39, '#ff5a3c', 40); if (s.busy && s.t % 20 === 0) (s.emit || (() => {}))('steam', w * .3, 8); } };
-  A.i_dock = { H: 40, base(c, w, d, P, s) { B.box(c, 2, 6, w - 4, d - 8, 0, 6, '#59626c'); // 금속 진수대
-      for (const x of [8, w - 16]) B.box(c, x, 10, 8, d - 18, 6, 18, '#7b8691'); B.box(c, 8, 10, w - 16, 8, 24, 5, '#9aa6b2'); c.fillStyle = P.main; c.fillRect(8, 10 - 29 + 8, w - 16, 2);
-      B.cyl(c, w / 2, d * .62, 7, 6, 10, '#3d4650'); },
-    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .2); B.glow(c, w / 2, d * .62 - 18, 10, '#7ff6ff', .4 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 18, 40, '#7ff6ff', .4); } };
-  A.s_dock = { H: 28, tex: false, base(c, w, d, P, s) { B.blob(c, w / 2, d * .55, w * .46, d * .4, '#4a2e52', 2, 6); // 산란못: 살덩이 둑 + 못
-      c.fillStyle = '#1f4a52'; c.beginPath(); c.ellipse(w / 2, d * .55 - 4, w * .32, d * .25, 0, 0, TAU); c.fill(); c.strokeStyle = '#6a3a74'; c.lineWidth = 2; c.stroke();
-      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; B.blob(c, w / 2 + Math.cos(a) * w * .38, d * .55 + Math.sin(a) * d * .3, 4, 3, P.main, 4, 0); } },
-    live(c, w, d, P, s) { const k = Math.sin(s.t * .12); for (let i = 0; i < 3; i++) { const a = s.t * .03 + i * 2.1; c.fillStyle = 'rgba(190,255,120,.55)'; c.beginPath(); c.arc(w / 2 + Math.cos(a) * w * .18, d * .55 - 4 + Math.sin(a) * d * .12, 1.6 + k * .5, 0, TAU); c.fill(); }
-      (s.glow || (() => {}))(w / 2, d * .55 - 4, 30, '#b8ff6a', .25); } };
-  A.n_seal = { H: 58, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(80,40,120,.35)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .48, d * .34, 0, 0, TAU); c.fill();
-      B.hexPrism(c, w / 2, d * .62, 10, 0, 8, '#3a2a58'); B.cone(c, w / 2, d * .62, 7, 8, 40, '#8a5cd8'); },
-    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .15); B.glow(c, w / 2, d * .62 - 30, 16 + k * 6, '#c08cff', .5 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 30, 60, '#b07cff', .6 + .3 * k);
-      for (let i = 0; i < 3; i++) { const a = s.t * .05 + i * 2.09, x = w / 2 + Math.cos(a) * 14, y = d * .62 - 24 + Math.sin(a) * 6; c.fillStyle = '#e6d2ff'; c.fillRect(x - 1, y - 1, 2, 2); } } };
-
   // 잿빛 조각(2026-12): 차원문을 따라 넘어온 잿빛 결정 무리. 회색 결정 + 어두운 연기 같은 빛
   A.n_shard = { H: 50, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(40,40,48,.4)'; c.beginPath(); c.ellipse(w / 2, d * .62, w * .48, d * .34, 0, 0, TAU); c.fill();
       B.cone(c, w * .32, d * .66, 5, 5, 22, '#5d6068'); B.cone(c, w * .7, d * .6, 5, 5, 26, '#6a6d76'); B.cone(c, w / 2, d * .62, 7, 7, 40, '#8a8d96'); },
@@ -69,12 +48,6 @@
       B.cone(c, w / 2, d * .62, 12, 12, 112, '#a4a6b2'); },
     live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .07); B.glow(c, w / 2, d * .62 - 100, 26 + k * 12, '#c8c8d8', .45 + .3 * k); (s.glow || (() => {}))(w / 2, d * .62 - 80, 110, '#8a8aa8', .45 + .2 * k);
       for (let i = 0; i < 6; i++) { const a = s.t * .025 + i * 1.05, x = w / 2 + Math.cos(a) * w * .34, y = d * .62 - 20 - ((s.t * .45 + i * 15) % 80); c.fillStyle = 'rgba(50,50,62,.55)'; c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill(); } } };
-  A.n_altar = { H: 70, tex: false, base(c, w, d, P, s) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(w / 2, d * .64, w * .5, d * .36, 0, 0, TAU); c.fill();
-      B.box(c, w * .1, d * .2, w * .8, d * .7, 0, 8, '#9c9480'); B.box(c, w * .24, d * .32, w * .52, d * .46, 8, 8, '#b8b09a'); B.hexPrism(c, w / 2, d * .56, 6, 16, 10, P.main); },
-    live(c, w, d, P, s) { const k = .5 + .5 * Math.sin(s.t * .1); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, d * .56 - 90, 0, d * .56 - 26);
-      g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(1, `rgba(255,244,200,${.35 + .25 * k})`); c.fillStyle = g; c.fillRect(w / 2 - 5, d * .56 - 90, 10, 64); c.restore();
-      B.glow(c, w / 2, d * .56 - 30, 14 + k * 6, '#fff1b8', .55 + .3 * k); (s.glow || (() => {}))(w / 2, d * .56 - 30, 70, '#ffe9a0', .5 + .3 * k); } };
-
   // 등대(2026-12-06, 3장 표식): 돌 받침 + 흰·빨강 줄무늬 탑 + 돌아가는 불빛. 화면 장식(통행 무관)
   function lighthouse(c, X, Y, t, light) { const H = 70;
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(X + 16, Y + 6, 26, 9, 0, 0, TAU); c.fill(); // 그림자

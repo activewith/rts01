@@ -291,6 +291,7 @@ RTS.aiSpot = function (G, t, id, near) {
     if (!RTS.canPlace(G, t.id, id, x, y, 1)) continue;
     if (RTS.nearestNode(G, x + 1, y + 1, 'ore', 3.5) || RTS.nearestNode(G, x + 1, y + 1, 'gas', 3.5)) continue;
     if (G.elev && RTS.nearRampTile(G, x + d.size[0] / 2, y + d.size[1] / 2, 3 + Math.max(...d.size) / 2)) continue; // 경사로 둘레는 비운다
+    if (RTS.placeBlock(G, id, x, y)) continue; // 좁은 입구·길목(사람과 같은 규칙)
     if (!RTS.stillOpen(G, near, x, y, d.size[0], d.size[1])) continue; // 기지 출구를 막는 자리는 쓰지 않는다
     return { x, y };
   }
