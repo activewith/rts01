@@ -95,7 +95,10 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-tribe button{margin-left:auto;padding:1px 7px;font-size:12px}.k-tribe .tr-pt{margin:2px 0 0}
 .k-tribe .tr-m{border-top:1px solid var(--line);padding-top:4px}.k-tribe .tr-h{display:flex;justify-content:space-between;font-weight:600}.k-tribe .tr-m.ok .tr-h{color:var(--ok)}.k-tribe .tr-m.bad .tr-h{color:var(--bad)}
 .k-tribe p{margin:1px 0 3px;color:var(--dim);font-size:12px;line-height:1.35}.k-tribe i{display:block;height:5px;background:#0a0f18}.k-tribe s{display:block;height:100%;background:#7bd65a;text-decoration:none}.k-tribe small{font:12px var(--num);color:var(--dim)}
-.k-game.demo .k-tribe{display:none}
+.k-game.demo .k-tribe,.k-game.demo .k-hid{display:none}
+.k-hid{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:10px;z-index:4;display:flex;gap:6px}.k-hid[hidden],.k-hidbox[hidden]{display:none}
+.k-hid button{display:flex;flex-direction:column;align-items:center;min-width:54px;min-height:50px;padding:3px 6px;font-size:22px;line-height:1.1;border:1px solid #d9a441;background:rgba(40,28,12,.92);touch-action:manipulation}.k-hid button.on{background:#7a5518;border-color:#ffe9a0}.k-hid small{font-size:11px;color:#ffe3a8}
+.k-hidbox{z-index:5}.hid-go{display:flex;gap:6px}.hid-row button:disabled{opacity:.65;white-space:normal;text-align:right}
 .k-obj{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:3;width:min(240px,42%);background:rgba(16,21,31,.88);border:1px solid #8a6d3c;border-right:3px solid #ffd36b;padding:6px 9px;font-size:13px;pointer-events:none}.k-obj[hidden]{display:none}
 .k-obj b{color:#ffd36b;display:block;margin-bottom:3px}.k-obj p{margin:2px 0;color:#e8eef6;line-height:1.35}.k-obj p.ok{color:var(--ok)}.k-obj small{font:12px var(--num);color:var(--dim)}
 .k-story{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:min(600px,92%);background:rgba(10,14,22,.94);border:1px solid #8a6d3c;border-left:4px solid #ffd36b;padding:9px 13px;font-size:15px;line-height:1.5;cursor:pointer}.k-story[hidden]{display:none}

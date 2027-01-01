@@ -184,7 +184,7 @@ RTS.Renderer = function (canvas, app) {
     for (let i = 0; i < N; i++) fogGL.data[i] = t.vis[i] ? 0 : t.seen[i] ? 140 : 255; fogGL.w = G.w; fogGL.h = G.h; fogGL.v++;
   }
   // 테마별 주변광(빛 지도 바탕)과 색조. 주변광이 1보다 낮을수록 불빛이 도드라진다.
-  R.LIGHTING = { void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
+  R.LIGHTING = { desert: { amb: [1, .93, .8], tint: [1.03, 1, .95] }, void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
   const amb = () => R.LIGHTING[(RTS.defs.maps[app.G.mapId] || {}).theme] || R.LIGHTING.dusk;
   function screenLights(cam, ox, oy) { const z = cam.z, out = [], W = canvas.width, H = canvas.height;
     for (let i = 0; i < lights.length; i += 6) { const x = (lights[i] - cam.x) * z + ox, y = (lights[i + 1] - cam.y) * z + oy, r = lights[i + 2] * z;
@@ -195,7 +195,7 @@ RTS.Renderer = function (canvas, app) {
       out.push([(f.x * TS - cam.x) * cam.z + ox, (f.y * TS - cam.y) * cam.z + oy, r * cam.z, Math.min(9, 3 + f.s * 2.5) * k * cam.z]); }
     return out.sort((a, b) => b[3] - a[3]); }
   // 날씨 입자: 화면 기준으로 떠다니고 카메라가 움직이면 땅보다 조금 빠르게 밀려 가까이 있는 느낌을 준다.
-  const WX = { frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
+  const WX = { desert: { n: 40, col: 'rgba(255,232,180,.3)', vx: 3, vy: .2, sz: [6, 18], kind: 'dust' }, frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
     void: { n: 46, col: 'rgba(200,160,255,.6)', vx: .1, vy: -.22, sz: [1, 2.4], kind: 'mote' }, jungle: { n: 36, col: 'rgba(255,250,170,.55)', vx: .3, vy: -.1, sz: [1, 2], kind: 'mote' },
     dusk: { n: 34, col: 'rgba(170,230,255,.55)', vx: .15, vy: -.12, sz: [1, 2], kind: 'mote' }, moss: { n: 40, col: 'rgba(210,240,150,.5)', vx: .25, vy: -.18, sz: [1, 2.2], kind: 'mote' } };
   let wxP = [], wxCam = null, wxTheme = null;
@@ -402,6 +402,7 @@ RTS.Renderer = function (canvas, app) {
     if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
     if (RTS.drawS3Ground && G.camp) RTS.drawS3Ground(c, G, t, { me, low: !!app.settings.lowSpec, bake: app.settings.lowSpec && !tjob && !bake.quick ? bake : null, light: LON ? light : null, on: (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS,
       sprite: (q, d, X, Y) => { const e = { id: 1, buffs: [], hp: 1, facing: .9 }; putPic(q, unitPic(d, e, stateOf(d, e, 0), NEUTRAL), X, Y); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
+    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn); // 숨은 상점·함정(hiddenart.js)
     if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
@@ -480,7 +481,7 @@ RTS.Renderer = function (canvas, app) {
       else { const L = 15, tx = X - Math.cos(a) * L, ty = Y - Math.sin(a) * L, g = c.createLinearGradient(tx, ty, X, Y); // 예광탄: 꼬리가 사라지는 빛줄기
         g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, P.light); c.strokeStyle = g; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(X, Y); c.stroke(); c.lineCap = 'butt';
         light(X, Y, 38, col3(P.main), .6); c.globalCompositeOperation = 'lighter'; glowAt(c, X, Y, 7, P.main, .9); c.globalCompositeOperation = 'source-over'; circ(c, X, Y, 1.5, '#fff'); } }
-    drawFx(c);
+    drawFx(c); if (G.hid) RTS.drawHiddenTop(c, G, t, me, hidOn, app.mode && app.mode.item ? { item: app.mode.item, x: app.mouse.wx, y: app.mouse.wy } : null);
     // 안개
     drawWeather(c, G, W, H);
     const fogOn = me >= 0 && !G.nofog;

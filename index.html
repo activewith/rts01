@@ -101,7 +101,10 @@ body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);ov
 .k-tribe button{margin-left:auto;padding:1px 7px;font-size:12px}.k-tribe .tr-pt{margin:2px 0 0}
 .k-tribe .tr-m{border-top:1px solid var(--line);padding-top:4px}.k-tribe .tr-h{display:flex;justify-content:space-between;font-weight:600}.k-tribe .tr-m.ok .tr-h{color:var(--ok)}.k-tribe .tr-m.bad .tr-h{color:var(--bad)}
 .k-tribe p{margin:1px 0 3px;color:var(--dim);font-size:12px;line-height:1.35}.k-tribe i{display:block;height:5px;background:#0a0f18}.k-tribe s{display:block;height:100%;background:#7bd65a;text-decoration:none}.k-tribe small{font:12px var(--num);color:var(--dim)}
-.k-game.demo .k-tribe{display:none}
+.k-game.demo .k-tribe,.k-game.demo .k-hid{display:none}
+.k-hid{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:10px;z-index:4;display:flex;gap:6px}.k-hid[hidden],.k-hidbox[hidden]{display:none}
+.k-hid button{display:flex;flex-direction:column;align-items:center;min-width:54px;min-height:50px;padding:3px 6px;font-size:22px;line-height:1.1;border:1px solid #d9a441;background:rgba(40,28,12,.92);touch-action:manipulation}.k-hid button.on{background:#7a5518;border-color:#ffe9a0}.k-hid small{font-size:11px;color:#ffe3a8}
+.k-hidbox{z-index:5}.hid-go{display:flex;gap:6px}.hid-row button:disabled{opacity:.65;white-space:normal;text-align:right}
 .k-obj{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:3;width:min(240px,42%);background:rgba(16,21,31,.88);border:1px solid #8a6d3c;border-right:3px solid #ffd36b;padding:6px 9px;font-size:13px;pointer-events:none}.k-obj[hidden]{display:none}
 .k-obj b{color:#ffd36b;display:block;margin-bottom:3px}.k-obj p{margin:2px 0;color:#e8eef6;line-height:1.35}.k-obj p.ok{color:var(--ok)}.k-obj small{font:12px var(--num);color:var(--dim)}
 .k-story{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:min(600px,92%);background:rgba(10,14,22,.94);border:1px solid #8a6d3c;border-left:4px solid #ffd36b;padding:9px 13px;font-size:15px;line-height:1.5;cursor:pointer}.k-story[hidden]{display:none}
@@ -387,7 +390,7 @@ html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
 <body>
 <div id="kr-app"></div>
 <script>if (globalThis.RTS_GO) throw new Error('language redirect');
-(globalThis.RTS = globalThis.RTS || {}).BUILD = 'e0ae9f1';
+(globalThis.RTS = globalThis.RTS || {}).BUILD = '63b9965';
 globalThis.RTS.LANG = 'ko'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
@@ -673,6 +676,7 @@ function splits(G, x0, y0, x1, y1, open, room) { // 네모 [x0,x1)×[y0,y1)을 �
   return false; }
 RTS.placeBlock = function (G, defId, tx, ty) { const d = RTS.defs.entities[defId]; if (!d.size || d.placeOn) return null; const [w, h] = d.size, K = RTS.PLACE, W = G.w, T = RTS.terrainPass;
   if (G.elev) for (let y = ty - K.ramp; y < ty + h + K.ramp; y++) for (let x = tx - K.ramp; x < tx + w + K.ramp; x++) if (x >= 0 && y >= 0 && x < W && y < G.h && (G.elev[y * W + x] & 3)) return '경사로 입구에는 건설할 수 없습니다';
+  if (RTS.hidUnder && RTS.hidUnder(G, tx, ty, w, h)) return '땅 밑이 비어 있는지 지을 수 없습니다. 무언가 있는 걸까?';
   if (!d.coast && splits(G, tx - K.gap, ty - K.gap, tx + w + K.gap, ty + h + K.gap, i => T[G.tiles[i]], K.room)) return '좁은 입구에는 건설할 수 없습니다';
   if (splits(G, tx, ty, tx + w, ty + h, i => T[G.tiles[i]] && !G._occ[i], K.pocket)) return '길이 막혀 건설할 수 없습니다';
   return null; };
@@ -788,6 +792,8 @@ RTS.defs.mapgens.symmetric = function (spec, G) {
   const half = spec.bases;
   for (const b of half) disc(b.x, b.y, 10, 0);
   for (const [a, b, c, d, t] of spec.lanes || []) line(a, b, c, d, t, 0);
+  for (const [x, y, r, v] of spec.swamp || []) { disc(x, y, r, v); for (let i = 0; i < 5; i++) { const a = i * 1.26 + rng(); disc(x + Math.cos(a) * r * .75, y + Math.sin(a) * r * .75, r * (.35 + rng() * .25), v); } } // 늪: 얕은 물 5·깊은 물 4(story/wild)
+  for (const [x, y] of (spec.secret || {}).at || []) disc(x + .5, y + .5, 2.6, 0); // 숨은 상점 후보 자리(hidden.js)
   for (let x = 0; x < w; x++) { set(x, 0, 1); }
   for (let y = 0; y < h; y++) { set(0, y, 1); }
   const nodes = [], bases = [], sites = [], posts = [];
@@ -2833,7 +2839,7 @@ RTS.NAVAL = { pioneers: 'p_dock', ironclad: 'i_dock', swarm: 's_dock' };
 RTS.NAVAL_AI = { after: 240, near: 34, water: 30, save: 60 }; // 몇 초 뒤부터, 본진에서 몇 칸 안, 그 안에 깊은 물이 몇 칸 이상이면, 값을 모으는 최대 초
 (function () {
   const think0 = RTS.aiThink;
-  RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
+  RTS.aiThink = function (G, t) { think0(G, t); if (!G.water || RTS.defs.maps[G.mapId].noNaval || !t.ai || (G.tick + t.id * 3) % RTS.aiDiff(t).interval) return; RTS.aiNaval(G, t); };
 })();
 RTS.aiNaval = function (G, t) { const dock = RTS.NAVAL[t.faction], D = RTS.defs.entities, A = RTS.NAVAL_AI, S = t.aiState; S.navalNeed = null; if (!dock || !D[dock] || S.hold || RTS.locked(t, dock)) return;
   if (G.tick < A.after * RTS.HZ || !RTS.techOk(t, D[dock])) return;
@@ -3745,6 +3751,66 @@ RTS.shopPerk = (g, fac) => g.shop && g.shop[fac] && Object.keys(g.shop[fac]).len
 RTS.shopDef = function (fac, id) { const M = Object.values(RTS.defs.merges).filter(m => m.faction === fac), small = RTS.CAMP_ROLE.barracks[fac], big = RTS.CAMP_ROLE.factory[fac];
   if (id === 'morph') { const m = M.find(x => !x.kills && x.at === small); return { from: m.into, into: RTS.defs.entities[m.into].formTo }; }
   const m = M.find(x => x.kills && x.at === (id === 'super1' ? small : big)); return { from: Object.keys(m.parts)[0], into: m.into, kills: m.kills }; };
+
+// hidden.js — 숨은 상점과 1회용 특수 아이템(2027-01-01). DOM 없음, 시드 난수만 쓴다(두 기기 동일). 맵 데이터에 secret이 있는 자유 대전 맵에서만 움직인다.
+//   secret: { at: [[x, y]…](후보, 반쪽만), items: [아이템 id…], who, hint, found } → 판마다 후보 하나와 그 맞은편에 한 곳씩 숨는다(양쪽이 공평하게).
+//   찾기: 지상 유닛을 look칸 안에 세워 두고 lookSec초 살핀다. near칸 안에 처음 가면 소문(hint)만 들린다. 비행 유닛으로는 찾지 못한다.
+//   사기: 내 유닛이 buy칸 안에 있을 때. 아이템마다 한 판에 한 번. 쓰기: 내 유닛·건물 reach칸 안, 놓는 것(near hq)은 사령부 hq칸 밖.
+//   상태 G.hid = { shops: [{ x, y, found: [팀], look: [초], heard: [팀] }], bag: [팀별 { id: 1 가짐 | 2 씀 }], zones: [{ k, team, x, y, r, until, left, seen }] }
+RTS.HID = { look: 2.6, lookSec: 3, near: 8, buy: 5, reach: 11, hq: 9, guard: 3 };
+// 아이템: kind 'zone'(자리 효과) | 'unit'(부르기). place면 걸을 수 있는 땅에만, 사령부 가까이에는 못 놓는다
+RTS.HID_ITEMS = {
+  pit:    { name: '모래 구덩이', icon: '🕳️', cost: { ore: 150, gas: 50 }, kind: 'zone', zone: 'pit', r: 2.2, sec: 180, left: 6, place: 1, desc: '밟은 적이 12초 동안 빠져 허우적댄다. 적 6기까지, 3분' },
+  worm:   { name: '모래벌레 알', icon: '🪱', cost: { ore: 250, gas: 125 }, kind: 'unit', unit: 'd_worm', n: 1, sec: 120, place: 1, desc: '땅속에 숨은 모래벌레를 묻어 둔다. 가까이 온 적을 솟아올라 문다. 2분' },
+  storm:  { name: '모래폭풍 병', icon: '🌪️', cost: { ore: 200, gas: 100 }, kind: 'zone', zone: 'storm', r: 6, sec: 20, desc: '폭풍 속의 적은 느려지고 사거리가 반 아래로 준다. 20초' },
+  mirage: { name: '신기루 거울', icon: '🪞', cost: { ore: 150, gas: 0 }, kind: 'unit', unit: 'mirage', n: 6, sec: 45, place: 1, desc: '가짜 병사 6기를 불러 적을 속인다. 공격은 거의 안 된다. 45초' },
+  bog:    { name: '늪 구덩이', icon: '🕳️', cost: { ore: 150, gas: 50 }, kind: 'zone', zone: 'pit', r: 2.2, sec: 180, left: 6, place: 1, desc: '밟은 적이 12초 동안 늪에 빠진다. 적 6기까지, 3분' },
+  egg:    { name: '괴수 알', icon: '🥚', cost: { ore: 350, gas: 150 }, kind: 'unit', unit: 'w_rex', n: 1, sec: 90, place: 1, desc: '거대 괴수가 깨어나 90초 동안 내 명령을 따른다' },
+  gas:    { name: '독안개 주머니', icon: '☠️', cost: { ore: 200, gas: 100 }, kind: 'zone', zone: 'gas', r: 4.5, sec: 15, desc: '안개 속의 적 유닛이 1초마다 체력 6을 잃는다. 15초' },
+  vine:   { name: '덩굴 씨앗', icon: '🌿', cost: { ore: 150, gas: 75 }, kind: 'zone', zone: 'vine', r: 4, sec: 8, desc: '덩굴이 자라 적을 8초 동안 묶는다. 묶인 적도 쏠 수는 있다' } };
+RTS.HID_PIT = { sec: 12, free: 8, slow: .02, pull: .2, hp: .03, floor: .25 };
+RTS.HID_MIRAGE = { pioneers: 'm_rifle', ironclad: 'm_blade', swarm: 'm_claw' };
+(function () {
+  const tell = (G, team, text, kind) => RTS.emit(G, 'notice', { team, text, kind }), near2 = (a, x, y, r) => (a.x - x) ** 2 + (a.y - y) ** 2 <= r * r;
+  const ground = d => d.kind === 'unit' && !d.air && !d.naval && !d.hover;
+  RTS.hidSpec = G => (!G.camp && RTS.defs.maps[G.mapId] && RTS.defs.maps[G.mapId].secret) || null;
+  function init(G, S) { const free = S.at.filter(([x, y]) => !G.ents.some(e => !e.dead && RTS.defOf(e).size && (near2(e, x + .5, y + .5, 4) || near2(e, G.w - x - .5, G.h - y - .5, 4)))), L = free.length ? free : S.at, p = L[Math.floor(RTS.rand(G) * L.length)], f = () => G.teams.map(() => false), mk = (x, y) => ({ x, y, found: f(), heard: f(), look: G.teams.map(() => 0) });
+    G.hid = { shops: [mk(p[0] + .5, p[1] + .5), mk(G.w - p[0] - .5, G.h - p[1] - .5)], bag: G.teams.map(() => ({})), zones: [] };
+    for (const t of G.teams) if (!t.ai) tell(G, t.id, S.rumor, 'market'); }
+  // 숨은 상점 바로 위에는 짓지 못한다(짓다가 까닭을 알게 되는 것도 단서)
+  RTS.hidUnder = (G, tx, ty, w, h) => !!(G.hid && G.hid.shops.some(s => s.x > tx - RTS.HID.guard && s.x < tx + w + RTS.HID.guard && s.y > ty - RTS.HID.guard && s.y < ty + h + RTS.HID.guard));
+  RTS.hidBlock = function (G, team, i, id) { const H = G.hid, S = RTS.hidSpec(G), I = RTS.HID_ITEMS[id], s = H && H.shops[i], t = G.teams[team]; if (!s || !I || !t || !S.items.includes(id)) return '살 수 없습니다'; if (!s.found[team]) return '아직 찾지 못한 상점입니다';
+    if (H.bag[team][id]) return H.bag[team][id] === 1 ? '이미 가지고 있습니다' : '한 판에 한 번만 살 수 있습니다';
+    if (!G.ents.some(e => e.team === team && !e.dead && !e.inside && RTS.defOf(e).kind === 'unit' && near2(e, s.x, s.y, RTS.HID.buy))) return '유닛을 상점 곁으로 보내세요';
+    if (t.res.ore < I.cost.ore) return '광석이 부족합니다'; if (t.res.gas < I.cost.gas) return '에테르가 부족합니다'; return ''; };
+  RTS.commands.hidBuy = function (G, team, c) { const why = RTS.hidBlock(G, team, c.shop, c.item); if (why) { tell(G, team, why, 'warn'); return; } const I = RTS.HID_ITEMS[c.item], t = G.teams[team];
+    t.res.ore -= I.cost.ore; t.res.gas -= I.cost.gas; G.hid.bag[team][c.item] = 1; tell(G, team, `${I.name}: 얻었습니다. 아이템 단추를 누르고 쓸 곳을 고르세요`, 'ok'); };
+  RTS.hidUseBlock = function (G, team, id, x, y) { const I = RTS.HID_ITEMS[id], H = G.hid; if (!I || !H || !H.bag[team] || H.bag[team][id] !== 1) return '가지고 있지 않습니다'; if (!(x > 0 && y > 0 && x < G.w && y < G.h)) return '그곳에는 쓸 수 없습니다';
+    if (!G.ents.some(e => e.team === team && !e.dead && !e.inside && near2(e, x, y, RTS.HID.reach))) return '너무 멉니다. 내 유닛이나 건물 가까이에 쓰세요';
+    if (I.place) { if (!RTS.walkable(G, Math.floor(x), Math.floor(y))) return '그곳에는 놓을 수 없습니다'; if (G.ents.some(e => !e.dead && e.team >= 0 && e.team !== team && RTS.defOf(e).dropoff && near2(e, x, y, RTS.HID.hq))) return '상대 사령부 바로 곁에는 놓을 수 없습니다'; }
+    return ''; };
+  RTS.commands.hidUse = function (G, team, c) { const why = RTS.hidUseBlock(G, team, c.item, c.x, c.y); if (why) { tell(G, team, why, 'warn'); return; } const I = RTS.HID_ITEMS[c.item], end = G.tick + I.sec * RTS.HZ; G.hid.bag[team][c.item] = 2;
+    if (I.kind === 'zone') G.hid.zones.push({ k: I.zone, skin: c.item, team, x: c.x, y: c.y, r: I.r, at: G.tick, until: end, left: I.left || 0, seen: I.zone === 'pit' ? 0 : 1 });
+    else { const def = I.unit === 'mirage' ? RTS.HID_MIRAGE[G.teams[team].faction] : I.unit; for (let k = 0; k < I.n; k++) { const a = k * 2.4, d = I.n > 1 ? .9 : 0, p = RTS.openSpot(G, c.x + Math.cos(a) * d, c.y + Math.sin(a) * d) || { x: c.x, y: c.y }, u = RTS.spawn(G, def, team, p.x, p.y); u.goneAt = end; } }
+    RTS.emit(G, 'hidUse', { team, item: c.item, x: c.x, y: c.y }); tell(G, team, `${I.name} 사용!`, 'ok'); };
+  const buff = (G, u, id, mods) => { u.buffs = (u.buffs || []).filter(b => b.id !== id); u.buffs.push({ id, until: G.tick + Math.round(.6 * RTS.HZ), mods }); };
+  function zones(G) { const P = RTS.HID_PIT, H = G.hid; for (const z of H.zones) for (const u of G.ents.slice()) { const d = RTS.defOf(u); if (u.dead || u.inside || d.kind !== 'unit' || !RTS.foe(G, z.team, u.team) || !near2(u, z.x, z.y, z.r + (z.k === 'pit' && u.pitAt ? 1 : 0))) continue;
+      if (z.k === 'storm') buff(G, u, 'hstorm', { speed: .6, range: .45 });
+      else if (z.k === 'gas') RTS.damage(G, u, 3 + RTS.stat(G, u, 'armor'), { team: z.team });
+      else if (z.k === 'vine') { if (!d.air) { buff(G, u, 'hvine', { speed: .02 }); u.stuck = u.stuckN = 0; } } // 묶인 동안 '길이 막혔다'고 여겨 명령을 버리지 않게
+      else if (z.k === 'pit') { if (!ground(d) || u.leaping || (u.pitFree || 0) > G.tick) continue;
+        if (!u.pitAt) { if (z.left <= 0) continue; z.left--; z.seen = 1; u.pitAt = G.tick; if (u.team >= 0) tell(G, u.team, `${d.name}: 구덩이에 빠졌습니다!`, 'warn'); }
+        buff(G, u, 'hpit', { speed: P.slow }); u.stuck = u.stuckN = 0; { const q = Math.hypot(u.x - z.x, u.y - z.y); if (q > .8) { const nx = u.x - (u.x - z.x) / q * P.pull, ny = u.y - (u.y - z.y) / q * P.pull; if (RTS.walkable(G, nx | 0, ny | 0)) { u.x = nx; u.y = ny; } } } /* 가운데로 끌려가 시간이 다 될 때까지 못 나온다 */ const mx = RTS.stat(G, u, 'hp'); if (u.hp > mx * P.floor) u.hp = Math.max(mx * P.floor, u.hp - mx * P.hp * .5);
+        if (G.tick - u.pitAt >= P.sec * RTS.HZ) { u.pitAt = 0; u.pitFree = G.tick + P.free * RTS.HZ; u.buffs = u.buffs.filter(b => b.id !== 'hpit'); } } }
+    for (const u of G.ents) if (u.pitAt && !H.zones.some(z => z.k === 'pit' && near2(u, z.x, z.y, z.r + 1))) u.pitAt = 0;
+    H.zones = H.zones.filter(z => z.until > G.tick && !(z.k === 'pit' && z.left <= 0 && !G.ents.some(u => !u.dead && u.pitAt && near2(u, z.x, z.y, z.r + 1)))); }
+  function search(G, S) { const K = RTS.HID; for (const s of G.hid.shops) for (const t of G.teams) { if (t.ai || s.found[t.id]) continue; let see = false, by = false;
+      RTS.query(G, s.x, s.y, K.near, u => { const d = RTS.defOf(u); if (u.team !== t.id || u.dead || !ground(d)) return; if (near2(u, s.x, s.y, K.near)) by = true; if (!u.path && !u.needPath && near2(u, s.x, s.y, K.look)) see = true; });
+      if (by && !s.heard[t.id]) { s.heard[t.id] = true; tell(G, t.id, S.hint, 'market'); }
+      if (see && !s.look[t.id]) tell(G, t.id, '무언가 있다… 가만히 살펴보는 중', ''); s.look[t.id] = see ? s.look[t.id] + .5 : 0; if (s.look[t.id] < K.lookSec) continue;
+      for (const o of G.teams) if (RTS.ally(G, t.id, o.id)) { s.found[o.id] = true; tell(G, o.id, S.foundText, 'ok'); } RTS.emit(G, 'hidFound', { team: t.id, x: s.x, y: s.y }); } }
+  RTS.addSystem({ id: 'hidden', run(G) { const S = RTS.hidSpec(G); if (!S) return; if (!G.hid) init(G, S); if (G.tick % (RTS.HZ / 2)) return; search(G, S); zones(G); for (const e of G.ents) if (!e.dead && e.goneAt && G.tick >= e.goneAt) { RTS.emit(G, 'hidGone', { e }); RTS.kill(G, e, null, true); } } }, { before: 'cleanup' });
+})();
 
 // content.js — 모든 게임 콘텐츠. 새 유닛/건물/업그레이드/맵은 대개 이 파일만 고치면 된다.
 // 스탯 기준: 사거리·시야·속도는 타일 단위, 쿨다운·시간은 초 단위.
@@ -6574,6 +6640,38 @@ RTS.HANDICAPS = {
     const n = p.dailyN || 0, L = RTS.DAILY.medals; return { n, streak: s, medal: L.filter(m => n >= m[0]).pop() || null, next: L.find(m => n < m[0]) || null }; };
 })();
 
+// story/wild/maps.js — 자유 대전 「야생」 맵 둘(2027-01-01): 사막과 정글 늪. 숨은 상점(engine/hidden.js)이 판마다 다른 곳에 숨는다.
+//   swamp: [x, y, 반경, 타일] 얕은 물(5, 느려짐·건설 불가)·깊은 물(4, 지상 유닛 못 감). noNaval: AI가 조선소를 짓지 않는다
+RTS.mod({ maps: {
+  dunes: { name: '모래바람 사막', gen: 'symmetric', w: 104, h: 80, theme: 'desert', desc: '104×80 · 기지 6 · 시작 후보 4 · 탁 트인 모래벌판. 어딘가에 숨은 상점이 있다: 반짝임을 찾아 유닛을 세워 두고 살펴라',
+    bases: [{ x: 11, y: 40, start: 0, dir: 3.14 }, { x: 30, y: 12, dir: 4.71, spawn: true }, { x: 14, y: 67, dir: 2.36, ore: 6, oneVent: true }],
+    sites: [[40, 31], [54, 13]], posts: [[6, 54], [66, 8]],
+    rocks: [[23, 27, 3.2], [37, 47, 3.6], [45, 20, 2.6], [25, 54, 2.8], [50, 58, 3], [62, 27, 2.4], [6, 24, 2.2]],
+    sand: [[52, 40, 15], [30, 39, 9], [44, 67, 8], [18, 18, 7], [66, 20, 8]],
+    lanes: [[11, 40, 34, 38, 3], [34, 38, 52, 40, 3], [30, 12, 40, 25, 3], [40, 25, 52, 40, 3], [14, 67, 30, 62, 3], [30, 62, 40, 54, 3], [40, 54, 52, 40, 3]],
+    secret: { at: [[47, 5], [5, 17], [31, 74], [45, 51], [20, 47]], items: ['pit', 'worm', 'storm', 'mirage'], name: '모래 밑 암시장',
+      rumor: '소문: 이 사막 어딘가에 모래 밑 암시장이 있다. 반짝이는 모래를 잘 살펴보자', hint: '모래 밑에서 딸랑딸랑 방울 소리가 들린다…', foundText: '모래 밑 암시장을 찾았습니다! 왼쪽 아래 단추로 들어가세요' } },
+  mire: { name: '안개 정글 늪', gen: 'symmetric', w: 104, h: 80, theme: 'jungle', noNaval: true, desc: '104×80 · 기지 6 · 시작 후보 4 · 걸으면 느려지는 늪이 길을 가른다. 어딘가에 숨은 상점이 있다: 덤불 속 눈빛을 찾아 유닛을 세워 두고 살펴라',
+    bases: [{ x: 12, y: 12, start: 0, dir: 3.93 }, { x: 12, y: 61, dir: 2.36, spawn: true }, { x: 44, y: 12, dir: 4.71, ore: 6, oneVent: true }],
+    sites: [[29, 36], [46, 27]], posts: [[29, 6], [5, 37]],
+    rocks: [[21, 33, 2.8], [38, 41, 2.8], [57, 20, 2.6], [31, 69, 3], [27, 23, 2.2]],
+    sand: [[20, 46, 5], [60, 8, 5]],
+    swamp: [[52, 40, 8.5, 5], [52, 40, 3.2, 4], [34, 25, 4.6, 5], [34, 25, 1.6, 4], [27, 50, 5.5, 5], [27, 50, 1.8, 4], [45, 58, 5, 5], [45, 58, 1.8, 4], [62, 29, 3.6, 5]],
+    lanes: [[12, 12, 24, 30, 3], [24, 30, 42, 34, 3], [12, 61, 20, 44, 3], [20, 44, 40, 48, 3], [44, 12, 50, 26, 3]],
+    secret: { at: [[61, 6], [24, 75], [5, 46], [36, 53], [31, 14]], items: ['bog', 'egg', 'gas', 'vine'], name: '덩굴 뒤 밀림 상점',
+      rumor: '소문: 이 정글 어딘가에 덩굴로 가린 상점이 있다. 덤불 속에서 깜빡이는 눈빛을 찾아보자', hint: '덤불 뒤에서 누군가 속삭인다…', foundText: '덩굴 뒤 밀림 상점을 찾았습니다! 왼쪽 아래 단추로 들어가세요' } },
+} });
+
+// story/wild/units.js — 숨은 상점에서 부르는 것들. 생산하지 않고 보급을 쓰지 않으며, 시간이 지나면 사라진다(e.goneAt, engine/hidden.js). 괴수 알은 정글 괴수 w_rex(s2arc1.js)를 쓴다
+(function () {
+  const E = RTS.defs.entities, fake = (id, name) => Object.assign({}, E[id], { name, supply: 0, cost: { ore: 0 }, hp: Math.round(E[id].hp * .5), abilities: [], requires: [], fake: true, weapon: Object.assign({}, E[id].weapon, { damage: 1 }), desc: '신기루가 만든 가짜 병사. 금방 사라진다' });
+  RTS.mod({ entities: {
+    // dive: 늘 숨어 있다가 쏜 뒤 2.5초만 드러난다(water.js). 탐지 유닛에게는 보인다
+    d_worm: { kind: 'unit', supply: 0, cost: { ore: 0 }, time: 1, tags: ['bio'], wild: true, name: '모래벌레', abbr: '벌', art: 'd_worm', r: .95, hp: 800, armor: 2, speed: 0, sight: 8, dive: true, immobile: true, aggro: 5, weapon: { damage: 42, range: 4, cooldown: 1.5, splash: 1, air: false }, desc: '땅속에 숨어 있다가 가까이 온 적을 솟아올라 문다. 움직이지 않는다' },
+    m_rifle: fake('p_rifle', '신기루 소총병'), m_blade: fake('i_blade', '신기루 칼날봇'), m_claw: fake('s_claw', '신기루 갈퀴충') } });
+  for (const k of ['m_rifle', 'm_blade', 'm_claw']) E[k].count = 1;
+})();
+
 // learn.js — 캠페인 학습 미션 문제 은행. 수학(자동 생성)·국어·통합교과(문항 목록). DOM 없음, 게임 계산과 무관.
 // RTS.learnQuestion(과목, 수준, rnd, 단계) → { subject, name, q, passage?, choices: [4개], ans(정답 번호), why }
 //   과목: 'math' | 'ko' | 'life' | 'any'(셋 중 무작위). 수준: 0 = 7세(취학 전), 1 = 1~2학년, 2 = 3~4학년, 3 = 5~6학년. rnd: 0~1 난수 함수(기본 Math.random)
@@ -8809,6 +8907,16 @@ RTS.bakeTerrainQuick = function (G, th) { const hex = c => [parseInt(c.slice(1, 
   M('w_kraken', { r: 45, draw(m, s, P) { const a = m.t * .2 + s.w; for (let i = 0; i < 8; i++) { const t = i * .785 + .2, c = cos(t), n = sin(t); m.limb([c * 14, n * 14, 8], [c * 32, n * 32 + sin(a + i) * 3, 10 + sin(a + i) * 3], 6, 4, '#a83a4a'); m.limb([c * 32, n * 32 + sin(a + i) * 3, 10 + sin(a + i) * 3], [c * 46, n * 44 + sin(a + i + 1) * 6, 4 + cos(a + i) * 4], 4, .8, '#c85a5a'); } m.ball(-3, 0, 25, [18, 18, 23], '#b8404e'); m.ball(-6, 0, 37, [14, 14, 14], '#d8646a', { d: 1 }); m.both(k => { m.ball(12, 9 * k, 22, [5, 5.4, 6], '#fff0b0', { d: 2 }); m.ball(16, 9.4 * k, 22, [1.8, 1.7, 4], '#1a0a10', { d: 4 }); }); m.ball(15, 0, 13, [4, 5, 3], '#3a1018', { d: 3 }); if (s.fire) m.glow(24, 0, 13, 6, '#6a4aff', { d: 6 }); } });
 })();
 
+// models/wild.js — 숨은 상점에서 부르는 야생 괴물 모형(2027-01-01). 도구와 좌표는 model3d.js 머리말
+(function () {
+  // 모래벌레: 모래를 뚫고 솟은 굵은 몸통 마디, 세 갈래로 벌어지는 이빨 입
+  RTS.model('d_worm', { r: 30, anim: true, draw(m, s, P) { const q = Math.sin(m.t * .07), f = s.fire ? 1 : 0, A = '#b8764a', B = '#8f5636', BONE = '#f6ead0';
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; m.ball(Math.cos(a) * 25, Math.sin(a) * 22, 1.5, [8, 7, 4], i % 2 ? '#c9a468' : '#b08a52', { d: -6 }); }
+    const seg = [[-9, 0, 13], [-10, 9, 13], [-8, 18, 12.4], [-4, 27, 11.8], [2 + f * 4, 35, 11.4], [9 + f * 7, 40, 11]]; seg.forEach(([x, z, r], i) => { m.ball(x, q * i * .7, z, [r, r, r * .8], i % 2 ? B : A, { d: i }); if (i > 1) m.ball(x - r * .55, q * i * .7, z + r * .5, [r * .4, r * .5, r * .3], P.main, { d: i + 2 }); });
+    const hx = 17 + f * 9, y = q * 4, z = 41 - f * 3; m.ball(hx, y, z, [6, 9, 9], '#4a1420', { d: 9 }); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3, c = Math.cos(a), n = Math.sin(a); m.limb([hx - 2, y + c * 9, z + n * 9], [hx + 9 + f * 2, y + c * (5 + f * 6), z + n * (5 + f * 6)], 3.2, .5, BONE, { d: 11 }); }
+    m.both(k => m.glow(hx - 7, y + k * 9.5, z + 6, 1.9, '#ffd84a', { d: 12 })); } });
+})();
+
 // render.js — Canvas 2D 렌더러. 게임 상태를 읽기만 하고 바꾸지 않는다.
 // 유닛 그림은 입체 모형(model3d.js, models/*.js의 RTS.model), 건물 그림은 build3d.js(RTS.BUILD3D)에 넣는다.
 RTS.TEAM = [{ main: '#46c4ff', dark: '#14557e', light: '#c6efff' }, { main: '#ff7350', dark: '#8a2b1c', light: '#ffd5c6' }, { main: '#c6e05a', dark: '#5c6e1c', light: '#eefac0' }, { main: '#d58cff', dark: '#5f2c86', light: '#f1dcff' }];
@@ -8995,7 +9103,7 @@ RTS.Renderer = function (canvas, app) {
     for (let i = 0; i < N; i++) fogGL.data[i] = t.vis[i] ? 0 : t.seen[i] ? 140 : 255; fogGL.w = G.w; fogGL.h = G.h; fogGL.v++;
   }
   // 테마별 주변광(빛 지도 바탕)과 색조. 주변광이 1보다 낮을수록 불빛이 도드라진다.
-  R.LIGHTING = { void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
+  R.LIGHTING = { desert: { amb: [1, .93, .8], tint: [1.03, 1, .95] }, void: { amb: [.72, .66, .95], tint: [1.02, .98, 1.06] }, jungle: { amb: [.9, .97, .84], tint: [1, 1.03, .97] }, dusk: { amb: [.74, .79, .96], tint: [1, 1, 1.02] }, ochre: { amb: [.97, .86, .74], tint: [1.03, 1, .96] }, frost: { amb: [.84, .91, 1.04], tint: [.98, 1, 1.04] }, moss: { amb: [.78, .88, .78], tint: [1, 1.02, .98] } };
   const amb = () => R.LIGHTING[(RTS.defs.maps[app.G.mapId] || {}).theme] || R.LIGHTING.dusk;
   function screenLights(cam, ox, oy) { const z = cam.z, out = [], W = canvas.width, H = canvas.height;
     for (let i = 0; i < lights.length; i += 6) { const x = (lights[i] - cam.x) * z + ox, y = (lights[i + 1] - cam.y) * z + oy, r = lights[i + 2] * z;
@@ -9006,7 +9114,7 @@ RTS.Renderer = function (canvas, app) {
       out.push([(f.x * TS - cam.x) * cam.z + ox, (f.y * TS - cam.y) * cam.z + oy, r * cam.z, Math.min(9, 3 + f.s * 2.5) * k * cam.z]); }
     return out.sort((a, b) => b[3] - a[3]); }
   // 날씨 입자: 화면 기준으로 떠다니고 카메라가 움직이면 땅보다 조금 빠르게 밀려 가까이 있는 느낌을 준다.
-  const WX = { frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
+  const WX = { desert: { n: 40, col: 'rgba(255,232,180,.3)', vx: 3, vy: .2, sz: [6, 18], kind: 'dust' }, frost: { n: 90, col: 'rgba(240,248,255,.8)', vx: -.35, vy: .9, sz: [1.2, 2.6], kind: 'snow' }, ochre: { n: 45, col: 'rgba(230,190,130,.28)', vx: 2.6, vy: .25, sz: [6, 16], kind: 'dust' },
     void: { n: 46, col: 'rgba(200,160,255,.6)', vx: .1, vy: -.22, sz: [1, 2.4], kind: 'mote' }, jungle: { n: 36, col: 'rgba(255,250,170,.55)', vx: .3, vy: -.1, sz: [1, 2], kind: 'mote' },
     dusk: { n: 34, col: 'rgba(170,230,255,.55)', vx: .15, vy: -.12, sz: [1, 2], kind: 'mote' }, moss: { n: 40, col: 'rgba(210,240,150,.5)', vx: .25, vy: -.18, sz: [1, 2.2], kind: 'mote' } };
   let wxP = [], wxCam = null, wxTheme = null;
@@ -9213,6 +9321,7 @@ RTS.Renderer = function (canvas, app) {
     if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
     if (RTS.drawS3Ground && G.camp) RTS.drawS3Ground(c, G, t, { me, low: !!app.settings.lowSpec, bake: app.settings.lowSpec && !tjob && !bake.quick ? bake : null, light: LON ? light : null, on: (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS,
       sprite: (q, d, X, Y) => { const e = { id: 1, buffs: [], hp: 1, facing: .9 }; putPic(q, unitPic(d, e, stateOf(d, e, 0), NEUTRAL), X, Y); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
+    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn); // 숨은 상점·함정(hiddenart.js)
     if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
@@ -9291,7 +9400,7 @@ RTS.Renderer = function (canvas, app) {
       else { const L = 15, tx = X - Math.cos(a) * L, ty = Y - Math.sin(a) * L, g = c.createLinearGradient(tx, ty, X, Y); // 예광탄: 꼬리가 사라지는 빛줄기
         g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, P.light); c.strokeStyle = g; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(tx, ty); c.lineTo(X, Y); c.stroke(); c.lineCap = 'butt';
         light(X, Y, 38, col3(P.main), .6); c.globalCompositeOperation = 'lighter'; glowAt(c, X, Y, 7, P.main, .9); c.globalCompositeOperation = 'source-over'; circ(c, X, Y, 1.5, '#fff'); } }
-    drawFx(c);
+    drawFx(c); if (G.hid) RTS.drawHiddenTop(c, G, t, me, hidOn, app.mode && app.mode.item ? { item: app.mode.item, x: app.mouse.wx, y: app.mouse.wy } : null);
     // 안개
     drawWeather(c, G, W, H);
     const fogOn = me >= 0 && !G.nofog;
@@ -9399,6 +9508,48 @@ RTS.Renderer = function (canvas, app) {
   };
   return R;
 };
+
+// hiddenart.js — 숨은 상점과 1회용 아이템 그림(화면 전용, 2027-01-01). 규칙은 engine/hidden.js. 게임 상태는 읽기만 한다.
+//   찾기 전에는 유닛 시야 안에서 아주 옅은 흔적만 보인다: 사막은 몇 초에 한 번 반짝임과 발자국, 정글은 덤불 속에서 깜빡이는 눈빛.
+//   상점은 땅굴 입구처럼 납작하게 그린다(유닛이 밟고 지나가도 어색하지 않고 길을 막지 않는다).
+(function () {
+  const TS = 32, TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, pics = {};
+  RTS.THEMES.desert = { ground: ['#b58f58', '#aa844f', '#bf9a62'], sand: ['#d3b27a', '#caa870', '#dcbd88'], rock: ['#4a2f26', '#6a4434', '#98664a'] };
+  RTS.TERRAIN_DECOR.desert = { kind: 'dry', tuft: ['#8f7a3c', '#a58d48', '#6b5a2c'], pebble: ['#6a4c30', '#c9a87a'] };
+  const el = (c, x, y, a, b, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
+  const pic = (k, w, h, fn) => { if (pics[k]) return pics[k]; const q = document.createElement('canvas'); q.width = w * 2; q.height = h * 2; const c = q.getContext('2d'); c.scale(2, 2); c.translate(w / 2, h / 2); fn(c); return (pics[k] = q); };
+  const put = (c, q, x, y) => c.drawImage(q, x - q.width / 4, y - q.height / 4, q.width / 2, q.height / 2);
+  const steps = (c, a, b, col) => { for (let i = 0; i < 5; i++) { const k = 1 - i * .15; c.fillStyle = col[i]; c.fillRect(-a * k, -b + i * b * .36, a * 2 * k, b * .38); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-a * k, -b + i * b * .36, a * 2 * k, 1); } };
+  const shopPic = id => pic('shop' + id, 120, 96, c => { const sand = id === 'dunes';
+    el(c, 2, 5, 50, 32, 'rgba(0,0,0,.25)'); el(c, 0, 2, 46, 29, sand ? '#8a6a3e' : '#3a2c1e'); el(c, 0, 0, 43, 26, sand ? '#c9a468' : '#55402a');
+    if (sand) { c.fillStyle = '#5a3a22'; c.fillRect(-25, -17, 50, 32); c.strokeStyle = '#c98f4a'; c.lineWidth = 3; c.strokeRect(-25, -17, 50, 32); c.save(); c.translate(0, 0); steps(c, 21, 14, ['#a8824e', '#86643a', '#644828', '#412c18', '#1c120a']); c.restore();
+      c.fillStyle = '#b8453a'; c.beginPath(); c.moveTo(-34, -14); c.lineTo(-26, -19); c.lineTo(-26, 17); c.lineTo(-37, 21); c.closePath(); c.fill(); c.strokeStyle = '#f0c65a'; c.lineWidth = 1.4; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-35 + i * .2, -8 + i * 8); c.lineTo(-27, -10 + i * 8); c.stroke(); } }
+    else { el(c, 0, 1, 27, 18, '#120c08'); c.save(); c.beginPath(); c.ellipse(0, 1, 26, 17, 0, 0, TAU); c.clip(); steps(c, 22, 15, ['#6a5232', '#523e26', '#3c2c1a', '#261a10', '#100a06']); c.restore(); c.lineCap = 'round';
+      for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, x = cos(a) * 27, y = sin(a) * 18; c.strokeStyle = i % 2 ? '#6b4a2c' : '#4f351e'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x * 1.35 + 5, y * 1.35, x * 1.65, y * 1.5); c.stroke(); el(c, x * 1.2, y * 1.25, 6, 4, i % 2 ? '#3f7a2e' : '#57983c'); el(c, x * 1.2 - 1.5, y * 1.25 - 1.5, 3, 1.8, '#8cc45c'); } }
+    for (const [x, y, col] of [[33, 8, '#ffb84a'], [37, 1, '#8fe0ff'], [31, 15, '#c08cff']]) { el(c, x + 1, y + 2, 4.5, 2.5, 'rgba(0,0,0,.4)'); c.fillStyle = col; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 4, y); c.lineTo(x, y + 3); c.lineTo(x - 4, y); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x - 1.5, y - 3, 1.4, 3); } });
+  const pitPic = id => pic('pit' + id, 160, 130, c => { const S = id === 'pit', col = S ? ['#c9a468', '#b08a52', '#8f6c3e', '#6a4e2c', '#3e2c18', '#1a110a'] : ['#4a5a34', '#3c4a2c', '#2f3a24', '#252c1c', '#1a2014', '#0e120a']; col.forEach((q, i) => el(c, 0, i * 1.5, 70 * (1 - i * .16), 50 * (1 - i * .16), q));
+    c.strokeStyle = S ? 'rgba(255,230,170,.4)' : 'rgba(160,200,110,.3)'; c.lineWidth = 1.2; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(0, i * 2, 62 - i * 13, 44 - i * 9, 0, 3.4 + i * .3, 5.6 + i * .3); c.stroke(); } });
+  const V = (G, me, z) => me < 0 || RTS.visibleTo(G, me, z.x, z.y), mine = (G, me, z) => me < 0 || z.team === me || RTS.ally(G, me, z.team);
+  function hint(c, s, t, dunes, seed) { const X = s.x * TS, Y = s.y * TS, k = (t + seed * 37) % 130, a = k < 26 ? sin(k / 26 * Math.PI) : 0; // 6초 남짓에 한 번
+    if (dunes) { c.fillStyle = 'rgba(70,45,20,.3)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(X - 50 + i * 9, Y + 20 - i * 3 + (i % 2) * 5, 2.6, 1.6, -.3, 0, TAU); c.fill(); } if (!a) return; const q = 5 * a; c.globalAlpha = a; c.strokeStyle = '#fffbe0'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - q, Y); c.lineTo(X + q, Y); c.moveTo(X, Y - q); c.lineTo(X, Y + q); c.stroke(); c.globalAlpha = 1; }
+    else { for (const [dx, dy, r] of [[-9, 2, 9], [8, 3, 9], [0, -4, 10]]) { el(c, X + dx, Y + dy, r, r * .7, '#2f5a26'); el(c, X + dx - 2, Y + dy - 2, r * .5, r * .3, '#4d8a38'); } if (a < .2) return; c.globalAlpha = Math.min(1, a * 1.3); for (const e of [-3.5, 3.5]) el(c, X + e, Y - 1, 1.9, 1.5, '#ffe066'); c.globalAlpha = 1; } }
+  // 땅에 그리는 것(유닛 아래)
+  RTS.drawHidden = function (c, G, t, me, on) { const H = G.hid, dunes = G.mapId === 'dunes'; H.shops.forEach((s, i) => { if (!on(s.x, s.y, 3)) return; const X = s.x * TS, Y = s.y * TS, known = me < 0 || s.found[me];
+      if (!known) { if (V(G, me, s)) hint(c, s, t, dunes, i); if (s.look[me] > 0) { c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, s.look[me] / RTS.HID.lookSec)); c.stroke(); } return; }
+      put(c, shopPic(G.mapId), X, Y); const k = .5 + .5 * sin(t * .1); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .18 + k * .14; el(c, X, Y + 2, 30, 20, dunes ? '#ffb85a' : '#7affb0'); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; });
+    for (const z of H.zones) { if (!on(z.x, z.y, z.r + 2)) continue; const own = mine(G, me, z), X = z.x * TS, Y = z.y * TS, R = z.r * TS, age = Math.min(1, (G.tick - z.at) / 20), end = Math.min(1, (z.until - G.tick) / 30);
+      if (!own && (!z.seen || !V(G, me, z))) continue; c.globalAlpha = Math.max(0, Math.min(age, end)) * (own && !z.seen ? .7 : 1);
+      if (z.k === 'pit') { put(c, pitPic(z.skin), X, Y); if (z.skin === 'pit') { c.strokeStyle = 'rgba(255,225,160,.5)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const q = 1 - ((t * .012 + i / 3) % 1), a = t * .04 + i * 2; c.beginPath(); c.ellipse(X, Y + 3, R * q * .9, R * q * .64, 0, a, a + 2.2); c.stroke(); } } else for (let i = 0; i < 4; i++) { const q = (t * .02 + i * .27) % 1; c.strokeStyle = `rgba(190,220,120,${.7 * (1 - q)})`; c.lineWidth = 1.3; c.beginPath(); c.arc(X + sin(i * 9) * 26, Y + cos(i * 7) * 17, 2 + q * 6, 0, TAU); c.stroke(); }
+        if (own && z.left > 0) { c.fillStyle = '#fff'; c.font = '700 13px sans-serif'; c.textAlign = 'center'; c.fillText('×' + z.left, X, Y - R * .8); } }
+      if (z.k === 'vine') { c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + sin(i * 5) * .2, L = R * (.55 + .45 * Math.abs(sin(i * 3.1))) * age, ex = X + cos(a) * L, ey = Y + sin(a) * L * .8, w = sin(t * .06 + i) * 5; c.strokeStyle = i % 2 ? '#3f7a2c' : '#5c9c3c'; c.lineWidth = 4; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + cos(a + .5) * L * .6 + w, Y + sin(a + .5) * L * .5, ex, ey); c.stroke(); for (const q of [.5, .78, 1]) el(c, X + (ex - X) * q + w * (1 - q), Y + (ey - Y) * q - 3, 5, 3, '#86c552'); } }
+      c.globalAlpha = 1; } };
+  // 유닛 위에 그리는 것: 폭풍·독안개·둘레 선, 쓸 곳을 고르는 동안의 원
+  RTS.drawHiddenTop = function (c, G, t, me, on, aim) { const H = G.hid; for (const z of H.zones) { if ((z.k !== 'storm' && z.k !== 'gas') || !on(z.x, z.y, z.r + 2) || (!mine(G, me, z) && !V(G, me, z))) continue; const X = z.x * TS, Y = z.y * TS, R = z.r * TS, al = Math.max(0, Math.min(1, (G.tick - z.at) / 16, (z.until - G.tick) / 30)), st = z.k === 'storm';
+      for (let i = 0; i < 14; i++) { const a = i * 2.4 + t * (st ? .035 : .008), d = R * Math.sqrt((i + .5) / 14) * .9, x = X + cos(a) * d, y = Y + sin(a) * d * .85; c.globalAlpha = al * (st ? .2 : .2 + .06 * sin(t * .05 + i)); el(c, x, y, R * .3, R * .22, st ? '#d9b478' : i % 2 ? '#8fd24a' : '#6aa83a'); }
+      if (st) { c.globalAlpha = al * .55; c.strokeStyle = '#f2dcae'; c.lineWidth = 1.6; for (let i = 0; i < 10; i++) { const q = R * (.2 + i * .08), a = t * (.14 - i * .006) + i * 1.9; c.beginPath(); c.ellipse(X, Y, q, q * .85, 0, a, a + 1.1); c.stroke(); } }
+      c.globalAlpha = al * .6; c.strokeStyle = mine(G, me, z) ? '#ffe9a0' : '#ff8a6a'; c.lineWidth = 1.5; c.setLineDash([8, 7]); c.beginPath(); c.arc(X, Y, R, 0, TAU); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
+    if (aim) { const I = RTS.HID_ITEMS[aim.item], ok = !RTS.hidUseBlock(G, me, aim.item, aim.x, aim.y), R = (I.r || 1.5) * TS; c.strokeStyle = ok ? '#7dffa8' : '#ff6a5a'; c.fillStyle = ok ? 'rgba(125,255,168,.14)' : 'rgba(255,106,90,.14)'; c.lineWidth = 2; c.beginPath(); c.arc(aim.x * TS, aim.y * TS, R, 0, TAU); c.fill(); c.stroke(); } };
+})();
 
 // build3d.js — 건물 그림 도구(화면 전용). 건물은 입체 모형으로 그린다: 아래 RTS.buildArt, 그림은 models/b_*.js(2027-01). 여기 도형(box·cone…)은 이야기용 결정·심장(s2art.js)이 쓴다.
 // 그림 하나 = { H: 바닥판 위로 솟는 최대 높이(px), base(c, w, d, P, s), live(c, w, d, P, s) }
@@ -10981,6 +11132,29 @@ RTS.uiPart('shop', function (UI) {
   return { shopCard, shopOpen, shopPerk };
 });
 
+// hidden.js — 숨은 상점 화면: 왼쪽 아래 단추(찾은 상점·가진 아이템)와 상점 창. 규칙은 src/engine/hidden.js.
+// 화면 부품(docs/구조.md): app.js가 RTS.usePart(UI, 'hidden')로 붙인다. 밖의 이름은 아래 첫 줄에서 꺼내 쓰고, 나중에 생기거나 값이 바뀌는 것은 UI.이름으로 쓴다.
+RTS.uiPart('hidden', function (UI) {
+  const { $, app, notice } = UI; let bar = null, box = null, open = false, sig = '', bsig = '', at = 0;
+  const S = G => G && G.hid && app.team >= 0 && !app.demo ? RTS.hidSpec(G) : null, cost = c => `광석 ${c.ore}` + (c.gas ? ` · 에테르 ${c.gas}` : '');
+  function make() { if (bar) return; bar = document.createElement('div'); bar.className = 'k-hid'; bar.id = 'k-hid'; box = document.createElement('aside'); box.className = 'k-ex k-hidbox'; box.id = 'k-hidbox'; box.setAttribute('aria-label', '숨은 상점'); box.hidden = true; $('k-stage').append(bar, box); }
+  const near = (G, i) => { const s = G.hid.shops[i]; return G.ents.some(e => e.team === app.team && !e.dead && !e.inside && RTS.defOf(e).kind === 'unit' && Math.hypot(e.x - s.x, e.y - s.y) <= RTS.HID.buy); };
+  function hidTick() { const G = app.G, P = S(G); if (!P) { if (bar) { bar.hidden = true; box.hidden = true; } open = false; sig = bsig = ''; return; } make();
+    const me = app.team, H = G.hid, known = H.shops.map((s, i) => i).filter(i => H.shops[i].found[me]), have = P.items.filter(id => H.bag[me][id] === 1), q = [known, have, app.mode && app.mode.item].join('|'); bar.hidden = !known.length && !have.length;
+    if (q !== sig) { sig = q; bar.innerHTML = (known.length ? `<button type="button" data-open="1" title="${P.name}">🏺<small>상점</small></button>` : '') + have.map(id => { const I = RTS.HID_ITEMS[id]; return `<button type="button" data-use="${id}" class="${app.mode && app.mode.item === id ? 'on' : ''}" title="${I.name}: ${I.desc}">${I.icon}<small>${I.name}</small></button>`; }).join('');
+      bar.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.dataset.open) { open = !open; bsig = ''; if (open && app.exOpen) $('k-exbtn').click(); if (open && app.dipOpen) $('k-dipbtn').click(); } else { open = false; app.mode = app.mode && app.mode.item === b.dataset.use ? null : { type: 'target', item: b.dataset.use }; } app.sfx('click'); hidTick(); }; }); }
+    if (!known.length || app.exOpen || app.dipOpen) open = false; box.hidden = !open; if (!open) return; const hot = known.find(i => near(G, i)); at = hot === undefined ? known[0] : hot;
+    const rows = P.items.map(id => [id, RTS.hidBlock(G, me, at, id)]), k = [at, known, rows].join('|'); if (k === bsig) return; bsig = k; // 바뀔 때만 다시 만든다(누르는 중에 단추가 사라지지 않게)
+    box.innerHTML = `<div class="x-head"><h2>${P.name}</h2><button type="button" data-x="1" aria-label="상점 닫기">닫기</button></div><p class="d-help">이 전장에서만 파는 1회용 물건입니다. 한 가지를 한 판에 한 번만 살 수 있고, 내 유닛이 상점 곁에 있어야 합니다.</p><div class="hid-go">${known.map(i => `<button type="button" data-go="${i}">${known.length > 1 ? `${i + 1}번 ` : ''}상점 보기</button>`).join('')}</div>` +
+      rows.map(([id, why]) => { const I = RTS.HID_ITEMS[id]; return `<div class="d-row hid-row"><b>${I.icon} ${I.name}</b><small>${I.desc}</small><div class="d-line"><span>${cost(I.cost)}</span><button type="button" data-buy="${id}"${why ? ' disabled' : ''}>${why || '사기'}</button></div></div>`; }).join('');
+    box.querySelector('[data-x]').onclick = () => { open = false; hidTick(); }; box.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { const s = H.shops[+b.dataset.go]; app.centerOn(s.x, s.y); }; });
+    box.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { app.send({ type: 'hidBuy', shop: at, item: b.dataset.buy }); app.sfx('click'); }; }); }
+  // 쓸 곳을 골랐을 때. 쓸 수 없는 곳이면 고르기를 끝내지 않는다
+  function hidUse(m, x, y) { const why = RTS.hidUseBlock(app.G, app.team, m.item, x, y); if (why) { notice(why, 'warn'); return; } app.send({ type: 'hidUse', item: m.item, x, y }); app.mode = null; app.sfx('ok'); }
+  function hidMini(c, ox, oy, sc) { const G = app.G, me = app.team; if (!S(G)) return; for (const s of G.hid.shops) if (s.found[me]) { c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a08'; c.lineWidth = 1; c.beginPath(); c.arc(ox + s.x * sc, oy + s.y * sc, 3.2, 0, 7); c.fill(); c.stroke(); } }
+  return { hidTick, hidUse, hidMini };
+});
+
 // learn.js — 학습 문제 창, 빛(성장 기록), 오늘의 마음 임무, 학습 성취도 카드, 로딩 학습.
 // 화면 부품(docs/구조.md): app.js가 RTS.usePart(UI, 'learn')로 붙인다. 밖의 이름은 아래 첫 줄에서 꺼내 쓰고, 나중에 생기거나 값이 바뀌는 것은 UI.이름으로 쓴다.
 RTS.uiPart('learn', function (UI) {
@@ -12137,6 +12311,7 @@ RTS.mount = function (root, opts = {}) {
     RTS.on(G, 'gameover', o => { if (!app.demo) finish(o); else setTimeout(demo, 2500); });
   }
   function centerOn(x, y) { cam.x = x * TS - view.width / cam.z / 2; cam.y = y * TS - view.height / cam.z / 2; clampCam(); }
+  app.send = send;
   app.centerOn = (x, y) => centerOn(x, y); // 검사·화면 확인용
   function clampCam() { const G = app.G; if (!G) return; const vw = view.width / cam.z, vh = view.height / cam.z, W = G.w * TS, H = G.h * TS;
     cam.x = vw >= W ? (W - vw) / 2 : Math.max(0, Math.min(W - vw, cam.x)); cam.y = vh >= H ? (H - vh) / 2 : Math.max(0, Math.min(H - vh, cam.y)); }
@@ -12336,11 +12511,12 @@ RTS.mount = function (root, opts = {}) {
     $('k-ore').textContent = Math.floor(t.res.ore); $('k-gas').textContent = Math.floor(t.res.gas); $('k-sup').textContent = Math.ceil(t.sup) + '/' + t.cap; $('k-sup').parentNode.classList.toggle('full', t.sup >= t.cap);
     const s = Math.floor(G.tick / 20); $('k-clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     const idle = G.ents.filter(e => e.team === app.team && RTS.defOf(e).gather && !e.order); $('k-idlen').textContent = idle.length; app.idle = idle;
-    renderTribe(); renderInfo(); renderCard(); if (htip.shown) { const x = app.G.byId[htip.id]; if (!x || x.dead || !canSee(x)) hideHover(); else { const h = tipHTML({ ent: x }); if (h !== htip.sig) { htip.sig = h; $('k-htip').innerHTML = h; } } } const m = app.mode, mb = $('k-modebar');
+    renderTribe(); hidTick(); renderInfo(); renderCard(); if (htip.shown) { const x = app.G.byId[htip.id]; if (!x || x.dead || !canSee(x)) hideHover(); else { const h = tipHTML({ ent: x }); if (h !== htip.sig) { htip.sig = h; $('k-htip').innerHTML = h; } } } const m = app.mode, mb = $('k-modebar');
     if (m) { mb.hidden = false; const txt = modeText(m) + ' · ✕ 취소'; if (mb.textContent !== txt) mb.textContent = txt; } else mb.hidden = true; }
   // 고르기 모드 안내문(화면 아래 띠·명령 카드 취소 버튼 설명)
   function modeText(m) { return m.type === 'place' ? RTS.defs.entities[m.def].name + ' 건설 위치를 고르세요'
     : m.svc === 'demolish' ? '철거할 내 건물을 누르세요' : m.svc === 'repair' ? '수리할 대상을 누르세요'
+    : m.item ? RTS.HID_ITEMS[m.item].name + ' 쓸 곳을 고르세요'
     : m.ability ? RTS.defs.abilities[m.ability].name + ' 지점을 고르세요' : m.order === 'amove' ? '공격 지점을 누르세요 (부족을 누르면 강제 공격)'
     : m.order === 'escort' ? '호위할 내 유닛을 누르세요' : m.order === 'patrol' ? '순찰 지점을 고르세요' : '지점을 고르세요'; }
   function cancelMode() { if (!app.mode) return; app.mode = null; app.cardSig = ''; app.sfx('click'); }
@@ -12380,7 +12556,7 @@ RTS.mount = function (root, opts = {}) {
       if (fogged && !d.site && e.team !== app.team && !(e.team < 0 ? t.seen[(e.y | 0) * G.w + (e.x | 0)] : RTS.visibleTo(G, app.team, e.x, e.y))) continue;
       c.fillStyle = e.team === RTS.TRIBE ? RTS.TEAM[RTS.TRIBE].main : d.site && e.team < 0 ? '#eef2f7' : e.team < 0 ? (d.resource === 'ore' ? '#ffc247' : '#ea7be0') : RTS.TEAM[e.team].main; const s = d.site || e.tribeHall ? 5 : d.size && e.team !== -1 ? 4 : 2.4; c.fillRect(x - s / 2, y - s / 2, s, s); }
     const TM = G.tribe && G.tribe.missions[app.team]; if (TM) for (const q of TM) if (q.id === 'scout' && q.done === null) { c.strokeStyle = '#9dffb5'; c.lineWidth = 1.5; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, 5 * sc + 2, 0, Math.PI * 2); c.stroke(); }
-    if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
+    hidMini(c, ox, oy, sc); if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
     if (fogged) { c.fillStyle = 'rgba(8,12,22,.72)'; const step = 2; for (let y = 0; y < G.h; y += step) for (let x = 0; x < G.w; x += step) { if (!t.vis[y * G.w + x]) { c.globalAlpha = t.seen[y * G.w + x] ? .45 : 1; c.fillRect(ox + x * sc, oy + y * sc, sc * step + .6, sc * step + .6); } } c.globalAlpha = 1;
       for (const id of Object.keys(R.ghosts)) { const g = R.ghosts[id]; c.fillStyle = RTS.TEAM[g.team].main; c.fillRect(ox + g.x * sc - 2, oy + g.y * sc - 2, 4, 4); } }
     c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(ox + cam.x / TS * sc, oy + cam.y / TS * sc, view.width / cam.z / TS * sc, view.height / cam.z / TS * sc); }
@@ -12455,6 +12631,7 @@ RTS.mount = function (root, opts = {}) {
       if (m.svc === 'demolish') { const why = t ? RTS.demoBlock(G, t, app.team) : '철거할 내 건물을 누르세요'; if (why) { notice(why, 'warn'); return; } send({ type: 'demolish', ids: ws.map(e => e.id), building: t.id, queue: shift }); }
       else { const fx = ws.filter(e => RTS.defOf(e).repair), why = fx.length ? RTS.repairBlock(G, fx[0], t) : '수리할 수 있는 일꾼이 없습니다'; if (why) { notice(why, 'warn'); return; } send({ type: 'order', ids: fx.map(e => e.id), order: { type: 'repair', target: t.id }, queue: shift }); }
       R.pings.push({ x: wx, y: wy, life: 20, max: 20, c: m.svc === 'demolish' ? '#ffb347' : '#7dffa8' }); if (!shift) app.mode = null; return; }
+    if (m.item) { hidUse(m, wx, wy); return; }
     if (m.order === 'escort') { const t = pick(wx, wy); if (!t || t.dead || RTS.defOf(t).kind !== 'unit' || !(t.team === app.team || RTS.ally(G, app.team, t.team)) || ids.includes(t.id) && ids.length === 1) { notice('호위할 내 유닛(또는 수송차)을 누르세요', 'warn'); return; }
       send({ type: 'order', ids: ids.filter(i => i !== t.id), order: { type: 'escort', target: t.id }, queue: shift }); R.pings.push({ x: t.x, y: t.y, life: 20, max: 20, c: '#8fd3ff' }); if (!shift) app.mode = null; return; }
     if (m.order === 'amove' && G.tribe && ids.length) { const t = pick(wx, wy); // 강제 공격: 동맹·중립 잿빛 부족은 공격(A)을 누른 뒤 직접 눌러야만 공격한다
@@ -12682,6 +12859,7 @@ RTS.mount = function (root, opts = {}) {
   } = RTS.usePart(UI, 'flow');
   // ── 빛의 상점: 앎·마음 점수로 어려운 조건을 대신한다 → src/ui/app/shop.js ──
   const { shopCard, shopOpen, shopPerk } = RTS.usePart(UI, 'shop');
+  const { hidTick, hidUse, hidMini } = RTS.usePart(UI, 'hidden');
   // ── 튜토리얼 「첫 지휘 훈련」(2026-12, src/data/tutorial.js) ── 첫 화면 카드 → 지휘관 등록(프로필 이름·휘장) → 9단계 훈련. 처음 온 사람(깬 미션·빛·이름 없음)에게는 카드를 크게 보인다
   const TUT_AV = ['🦁', '🐯', '🦅', '🐺', '🐉', '🦊', '🐻', '🚀', '⚡', '🛡️', '⭐', '🔥'];
   const tutFresh = () => { const p = campLoad(), g = growLoad(); return !Object.keys(p.done || {}).length && !(g.light > 0) && !store.get('name'); };
