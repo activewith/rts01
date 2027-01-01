@@ -175,7 +175,7 @@ RTS.tribeAllyHit = function (G, e, src) { const T = G.tribe, p = e.team, R = TR(
   if (!said) tTell(G, p, `${R.name}은(는) 이번에는 돕지 않았습니다`, 'market'); };
 function tribeTower(G, p, near) { const t = G.teams[p], f = RTS.defs.factions[t.faction], id = f && f.defense; if (!id) return false; const d = RTS.defs.entities[id];
   for (let r = 3; r <= 9; r++) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + r, tx = Math.round(near.x + Math.cos(a) * r - d.size[0] / 2), ty = Math.round(near.y + Math.sin(a) * r - d.size[1] / 2);
-    if (!RTS.canPlace(G, p, id, tx, ty, 1)) continue; const b = RTS.spawn(G, id, p, tx + d.size[0] / 2, ty + d.size[1] / 2); b.built = b.buildT; b.hp = d.hp; RTS.census(G); return true; }
+    if (!RTS.canPlace(G, p, id, tx, ty, 1) || RTS.placeBlock(G, id, tx, ty)) continue; const b = RTS.spawn(G, id, p, tx + d.size[0] / 2, ty + d.size[1] / 2); b.built = b.buildT; b.hp = d.hp; RTS.census(G); return true; }
   return false; }
 // 협공 요청: 내가 적을 공격하면 확률로 원군을 보내 함께 공격한다
 RTS.tribeAllyStrike = function (G, e, src) { const T = G.tribe, p = src && src.team, R = TR();

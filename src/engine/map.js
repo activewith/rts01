@@ -72,6 +72,40 @@ RTS.unpocket = function (G, u) { const d = RTS.defs.entities[u.def]; if (d.naval
   const f = RTS.openSpot(G, u.x, u.y); if (RTS.pocketAt(G, f.x | 0, f.y | 0)) return false;
   u.x = u.px = f.x; u.y = u.py = f.y; u.stuck = 0; u.stuckN = 0; if (u.dest) u.needPath = true; return true; };
 
+// 길을 막는 자리(2027-01): 일꾼이 새로 지을 건물을 (tx,ty,w,h)에 놓으면 길이 막히거나 입구가 좁아지는지. 막으면 까닭 글, 괜찮으면 null
+//   ① 경사로와 그 둘레 2칸 ② 지형 사이 좁은 입구: 지형만 보고, 건물 둘레 2칸까지 막혔다고 쳤을 때 양쪽이 끊기는 곳(곁에 3칸 넓이가 남아야 한다)
+//   ③ 지금 있는 건물까지 보고, 놓으면 양쪽이 끊기는 곳(끊긴 쪽이 30칸 이상). 30칸보다 작은 틈은 유닛을 꺼내 주므로(unpocket) 막지 않는다
+RTS.PLACE = { ramp: 2, gap: 2, room: 40, pocket: 30, steps: 42 };
+const PB = { n: 0 };
+function splits(G, x0, y0, x1, y1, open, room) { // 네모 [x0,x1)×[y0,y1)을 막으면, 그 안을 거쳐 이어져 있던 둘레 칸들이 서로 끊기는가
+  const W = G.w, N = W * G.h; if (PB.n !== N) { PB.n = N; PB.m = new Int32Array(N); PB.q = new Int32Array(N); PB.d = new Int32Array(N); PB.g = 0; }
+  const M = PB.m, Q = PB.q, S = PB.d, inBox = (x, y) => x >= x0 && x < x1 && y >= y0 && y < y1, ok = (x, y) => x >= 0 && y >= 0 && x < W && y < G.h && open(y * W + x);
+  // 네모 안 칸들을 이어진 덩이로 나누고, 덩이마다 맞닿은 바깥 칸을 모은다
+  const done = new Set();
+  for (let by = y0; by < y1; by++) for (let bx = x0; bx < x1; bx++) { const s0 = by * W + bx; if (done.has(s0) || !ok(bx, by)) continue; const box = [s0], edge = []; done.add(s0);
+    for (let h = 0; h < box.length; h++) { const cx = box[h] % W, cy = (box[h] / W) | 0;
+      for (let k = 0; k < 4; k++) { const nx = cx + (k === 0) - (k === 1), ny = cy + (k === 2) - (k === 3); if (!ok(nx, ny)) continue; const j = ny * W + nx; if (inBox(nx, ny)) { if (!done.has(j)) { done.add(j); box.push(j); } } else if (!edge.includes(j)) edge.push(j); } }
+    // 바깥 칸에서 네모를 밟지 않고 번져 간다. 첫 덩이에 닿지 않는 넓은 곳이 또 있으면 끊긴 것
+    const sizes = [], g0 = PB.g + 1; let big = 0;
+    for (const e of edge) { if (M[e] >= g0) continue; const g = ++PB.g; let h = 0, t = 0; M[e] = g; S[e] = 0; Q[t++] = e;
+      while (h < t) { const i = Q[h++], cx = i % W, cy = (i / W) | 0; if (S[i] >= RTS.PLACE.steps) continue;
+        for (let k = 0; k < 4; k++) { const nx = cx + (k === 0) - (k === 1), ny = cy + (k === 2) - (k === 3); if (inBox(nx, ny) || !ok(nx, ny)) continue; const j = ny * W + nx; if (M[j] >= g0) continue; M[j] = g; S[j] = S[i] + 1; Q[t++] = j; } }
+      sizes.push(t); if (t >= room) big++; }
+    if (big > 1) return true; }
+  return false; }
+RTS.placeBlock = function (G, defId, tx, ty) { const d = RTS.defs.entities[defId]; if (!d.size || d.placeOn) return null; const [w, h] = d.size, K = RTS.PLACE, W = G.w, T = RTS.terrainPass;
+  if (G.elev) for (let y = ty - K.ramp; y < ty + h + K.ramp; y++) for (let x = tx - K.ramp; x < tx + w + K.ramp; x++) if (x >= 0 && y >= 0 && x < W && y < G.h && (G.elev[y * W + x] & 3)) return '경사로 입구에는 건설할 수 없습니다';
+  if (!d.coast && splits(G, tx - K.gap, ty - K.gap, tx + w + K.gap, ty + h + K.gap, i => T[G.tiles[i]], K.room)) return '좁은 입구에는 건설할 수 없습니다';
+  if (splits(G, tx, ty, tx + w, ty + h, i => T[G.tiles[i]] && !G._occ[i], K.pocket)) return '길이 막혀 건설할 수 없습니다';
+  return null; };
+
+// 건물에 둘러싸여 나갈 수 없는 넓은 곳(30칸 이상 400칸 미만)에서 꺼내기: 길을 못 찾은 유닛만 부른다. 지형으로 이어진 쪽으로만 나가므로 절벽·물을 건너지 않는다
+RTS.walledOut = function (G, u) { const W = G.w, LIM = 400, T = RTS.terrainPass, s = (u.y | 0) * W + (u.x | 0), K = [1, -1, W, -W], at = i => i >= 0 && i < W * G.h; if (RTS.MV || !RTS.walkable(G, u.x | 0, u.y | 0)) return false;
+  const inn = new Set([s]), q = [s]; for (let h = 0; h < q.length; h++) { if (q.length >= LIM) return false; for (const k of K) { const j = q[h] + k; if (!at(j) || inn.has(j) || Math.abs(j % W - q[h] % W) > 1 || !RTS.walkable(G, j % W, (j / W) | 0)) continue; inn.add(j); q.push(j); } }
+  const far = new Set([s]), p = [s]; for (let h = 0; h < p.length && p.length < 1600; h++) { const i = p[h]; if (!inn.has(i) && !G._occ[i] && !RTS.pocketAt(G, i % W, (i / W) | 0, LIM)) { u.x = u.px = i % W + .5; u.y = u.py = ((i / W) | 0) + .5; u.stuck = u.stuckN = 0; u.unreach = null; return true; }
+    for (const k of K) { const j = i + k; if (!at(j) || far.has(j) || Math.abs(j % W - i % W) > 1 || !T[G.tiles[j]]) continue; far.add(j); p.push(j); } }
+  return false; };
+
 RTS.lineClear = function (G, x0, y0, x1, y1, r = .32) {
   const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
   if (len < .01) return true;
