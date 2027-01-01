@@ -313,6 +313,10 @@ RTS.raiseHighs = function (spec, w, h, tiles, rng) {
     for (let dy = -1; dy <= 1 && !cliff; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
       const j = ny * w + nx; if (ramp[j] >= 0 ? ramp[j] + 1 < L[i] : L[j] < L[i]) { cliff = true; break; } }
     if (cliff) tiles[i] = 3; }
+  // 경사로 옆면(2027-01): 걸을 수 있는 두 칸의 높이가 2보다 크게 차이 나면(낮은 땅 ↔ 경사로 위쪽, 경사로 아래쪽 ↔ 높은 땅) 경사로가 아닌 칸을 절벽으로 막는다. 경사로 폭은 그대로
+  const side = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (ramp[i] < 0 || tiles[i] === 1 || tiles[i] === 3) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue; const j = ny * w + nx; if (ramp[j] < 0 && Math.abs(E[i] - E[j]) > 2) side.push(j); } }
+  for (const j of side) if (tiles[j] !== 1) tiles[j] = 3;
   return E;
 };
 
