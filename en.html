@@ -390,7 +390,7 @@ html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
 <body>
 <div id="kr-app"></div>
 <script>if (globalThis.RTS_GO) throw new Error('language redirect');
-(globalThis.RTS = globalThis.RTS || {}).BUILD = '63b9965';
+(globalThis.RTS = globalThis.RTS || {}).BUILD = 'c3a4013';
 globalThis.RTS.LANG = 'en'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
@@ -3754,10 +3754,10 @@ RTS.shopDef = function (fac, id) { const M = Object.values(RTS.defs.merges).filt
 
 // hidden.js — 숨은 상점과 1회용 특수 아이템(2027-01-01). DOM 없음, 시드 난수만 쓴다(두 기기 동일). 맵 데이터에 secret이 있는 자유 대전 맵에서만 움직인다.
 //   secret: { at: [[x, y]…](후보, 반쪽만), items: [아이템 id…], who, hint, found } → 판마다 후보 하나와 그 맞은편에 한 곳씩 숨는다(양쪽이 공평하게).
-//   찾기: 지상 유닛을 look칸 안에 세워 두고 lookSec초 살핀다. near칸 안에 처음 가면 소문(hint)만 들린다. 비행 유닛으로는 찾지 못한다.
+//   찾기: 지상 유닛을 look칸 안에 세워 두고 lookSec초 살핀다. near칸 안에 가면 소리(hint)와 방향이 again초마다 들리고 작은 지도에 물음표가 생긴다. 비행 유닛으로는 찾지 못한다.
 //   사기: 내 유닛이 buy칸 안에 있을 때. 아이템마다 한 판에 한 번. 쓰기: 내 유닛·건물 reach칸 안, 놓는 것(near hq)은 사령부 hq칸 밖.
 //   상태 G.hid = { shops: [{ x, y, found: [팀], look: [초], heard: [팀] }], bag: [팀별 { id: 1 가짐 | 2 씀 }], zones: [{ k, team, x, y, r, until, left, seen }] }
-RTS.HID = { look: 2.6, lookSec: 3, near: 8, buy: 5, reach: 11, hq: 9, guard: 3 };
+RTS.HID = { look: 4.2, lookSec: 3, near: 13, again: 14, buy: 6, reach: 11, hq: 9, guard: 3 };
 // 아이템: kind 'zone'(자리 효과) | 'unit'(부르기). place면 걸을 수 있는 땅에만, 사령부 가까이에는 못 놓는다
 RTS.HID_ITEMS = {
   pit:    { name: "Sand Pit", icon: '🕳️', cost: { ore: 150, gas: 50 }, kind: 'zone', zone: 'pit', r: 2.2, sec: 180, left: 6, place: 1, desc: "Enemies that step in are stuck for 12s. Up to 6 enemies, lasts 3 min" },
@@ -3804,9 +3804,10 @@ RTS.HID_MIRAGE = { pioneers: 'm_rifle', ironclad: 'm_blade', swarm: 'm_claw' };
         if (G.tick - u.pitAt >= P.sec * RTS.HZ) { u.pitAt = 0; u.pitFree = G.tick + P.free * RTS.HZ; u.buffs = u.buffs.filter(b => b.id !== 'hpit'); } } }
     for (const u of G.ents) if (u.pitAt && !H.zones.some(z => z.k === 'pit' && near2(u, z.x, z.y, z.r + 1))) u.pitAt = 0;
     H.zones = H.zones.filter(z => z.until > G.tick && !(z.k === 'pit' && z.left <= 0 && !G.ents.some(u => !u.dead && u.pitAt && near2(u, z.x, z.y, z.r + 1)))); }
-  function search(G, S) { const K = RTS.HID; for (const s of G.hid.shops) for (const t of G.teams) { if (t.ai || s.found[t.id]) continue; let see = false, by = false;
-      RTS.query(G, s.x, s.y, K.near, u => { const d = RTS.defOf(u); if (u.team !== t.id || u.dead || !ground(d)) return; if (near2(u, s.x, s.y, K.near)) by = true; if (!u.path && !u.needPath && near2(u, s.x, s.y, K.look)) see = true; });
-      if (by && !s.heard[t.id]) { s.heard[t.id] = true; tell(G, t.id, S.hint, 'market'); }
+  const DIRS = ["West", "northwest", "North", "northeast", "East", "southeast", "South", "southwest", "West"];
+  function search(G, S) { const K = RTS.HID; for (const s of G.hid.shops) for (const t of G.teams) { if (t.ai || s.found[t.id]) continue; let see = false, by = null, bd = 1e9;
+      RTS.query(G, s.x, s.y, K.near, u => { const d = RTS.defOf(u); if (u.team !== t.id || u.dead || !ground(d)) return; const q = (u.x - s.x) ** 2 + (u.y - s.y) ** 2; if (q <= K.near * K.near && (q < bd || (q === bd && u.id < by.id))) { bd = q; by = u; } if (!u.path && !u.needPath && near2(u, s.x, s.y, K.look)) see = true; });
+      s.again = s.again || G.teams.map(() => 0); if (by && !see && G.tick >= s.again[t.id]) { if (!s.heard[t.id]) tell(G, t.id, S.hint, 'market'); s.heard[t.id] = true; s.again[t.id] = G.tick + K.again * RTS.HZ; tell(G, t.id, `The sound comes from the ${DIRS[Math.round(Math.atan2(s.y - by.y, s.x - by.x) / (Math.PI / 4)) + 4]}. Search around the question mark on the minimap`, 'market'); }
       if (see && !s.look[t.id]) tell(G, t.id, "Something is here… looking closely", ''); s.look[t.id] = see ? s.look[t.id] + .5 : 0; if (s.look[t.id] < K.lookSec) continue;
       for (const o of G.teams) if (RTS.ally(G, t.id, o.id)) { s.found[o.id] = true; tell(G, o.id, S.foundText, 'ok'); } RTS.emit(G, 'hidFound', { team: t.id, x: s.x, y: s.y }); } }
   RTS.addSystem({ id: 'hidden', run(G) { const S = RTS.hidSpec(G); if (!S) return; if (!G.hid) init(G, S); if (G.tick % (RTS.HZ / 2)) return; search(G, S); zones(G); for (const e of G.ents) if (!e.dead && e.goneAt && G.tick >= e.goneAt) { RTS.emit(G, 'hidGone', { e }); RTS.kill(G, e, null, true); } } }, { before: 'cleanup' });
@@ -9302,7 +9303,7 @@ RTS.Renderer = function (canvas, app) {
     if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
     if (RTS.drawS3Ground && G.camp) RTS.drawS3Ground(c, G, t, { me, low: !!app.settings.lowSpec, bake: app.settings.lowSpec && !tjob && !bake.quick ? bake : null, light: LON ? light : null, on: (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS,
       sprite: (q, d, X, Y) => { const e = { id: 1, buffs: [], hp: 1, facing: .9 }; putPic(q, unitPic(d, e, stateOf(d, e, 0), NEUTRAL), X, Y); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
-    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn); // 숨은 상점·함정(hiddenart.js)
+    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn, cam.z); // 숨은 상점·함정(hiddenart.js)
     if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });
@@ -9511,12 +9512,12 @@ RTS.Renderer = function (canvas, app) {
   const pitPic = id => pic('pit' + id, 160, 130, c => { const S = id === 'pit', col = S ? ['#c9a468', '#b08a52', '#8f6c3e', '#6a4e2c', '#3e2c18', '#1a110a'] : ['#4a5a34', '#3c4a2c', '#2f3a24', '#252c1c', '#1a2014', '#0e120a']; col.forEach((q, i) => el(c, 0, i * 1.5, 70 * (1 - i * .16), 50 * (1 - i * .16), q));
     c.strokeStyle = S ? 'rgba(255,230,170,.4)' : 'rgba(160,200,110,.3)'; c.lineWidth = 1.2; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(0, i * 2, 62 - i * 13, 44 - i * 9, 0, 3.4 + i * .3, 5.6 + i * .3); c.stroke(); } });
   const V = (G, me, z) => me < 0 || RTS.visibleTo(G, me, z.x, z.y), mine = (G, me, z) => me < 0 || z.team === me || RTS.ally(G, me, z.team);
-  function hint(c, s, t, dunes, seed) { const X = s.x * TS, Y = s.y * TS, k = (t + seed * 37) % 130, a = k < 26 ? sin(k / 26 * Math.PI) : 0; // 6초 남짓에 한 번
-    if (dunes) { c.fillStyle = 'rgba(70,45,20,.3)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(X - 50 + i * 9, Y + 20 - i * 3 + (i % 2) * 5, 2.6, 1.6, -.3, 0, TAU); c.fill(); } if (!a) return; const q = 5 * a; c.globalAlpha = a; c.strokeStyle = '#fffbe0'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - q, Y); c.lineTo(X + q, Y); c.moveTo(X, Y - q); c.lineTo(X, Y + q); c.stroke(); c.globalAlpha = 1; }
-    else { for (const [dx, dy, r] of [[-9, 2, 9], [8, 3, 9], [0, -4, 10]]) { el(c, X + dx, Y + dy, r, r * .7, '#2f5a26'); el(c, X + dx - 2, Y + dy - 2, r * .5, r * .3, '#4d8a38'); } if (a < .2) return; c.globalAlpha = Math.min(1, a * 1.3); for (const e of [-3.5, 3.5]) el(c, X + e, Y - 1, 1.9, 1.5, '#ffe066'); c.globalAlpha = 1; } }
+  function hint(c, s, t, dunes, seed, z) { const B = Math.max(1, Math.min(2.2, 1 / z)); const X = s.x * TS, Y = s.y * TS, k = (t + seed * 37) % 70, a = k < 26 ? sin(k / 26 * Math.PI) : 0; // 3초 남짓에 한 번. B: 화면을 줄여 보아도 너무 작아지지 않게
+    if (dunes) { c.fillStyle = 'rgba(70,45,20,.3)'; el(c, X, Y + 3, 20, 11, 'rgba(95,62,28,.3)'); el(c, X - 1, Y, 18, 9, 'rgba(244,214,150,.55)'); c.fillStyle = 'rgba(70,45,20,.45)'; for (let i = 0; i < 12; i++) { c.beginPath(); c.ellipse(X - 118 + i * 9, Y + 38 - i * 3 + (i % 2) * 6, 3.4, 2.1, -.3, 0, TAU); c.fill(); } if (!a) return; const q = 11 * a * B; c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * .4; el(c, X, Y, q * .9, q * .9, '#ffe9a0'); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.strokeStyle = '#fffbe0'; c.lineWidth = 2.2 * B; c.beginPath(); c.moveTo(X - q, Y); c.lineTo(X + q, Y); c.moveTo(X, Y - q); c.lineTo(X, Y + q); c.stroke(); c.globalAlpha = 1; }
+    else { for (const [dx, dy, r] of [[-9, 2, 9], [8, 3, 9], [0, -4, 10]]) { el(c, X + dx, Y + dy, r, r * .7, '#2f5a26'); el(c, X + dx - 2, Y + dy - 2, r * .5, r * .3, '#4d8a38'); } if (a < .2) return; c.globalAlpha = Math.min(1, a * 1.3); for (const e of [-5, 5]) { el(c, X + e * B, Y - 1, 3.4 * B, 2.6 * B, '#ffe066'); el(c, X + e * B, Y - 1, 1 * B, 2.2 * B, '#2a1a08'); } c.globalAlpha = 1; } }
   // 땅에 그리는 것(유닛 아래)
-  RTS.drawHidden = function (c, G, t, me, on) { const H = G.hid, dunes = G.mapId === 'dunes'; H.shops.forEach((s, i) => { if (!on(s.x, s.y, 3)) return; const X = s.x * TS, Y = s.y * TS, known = me < 0 || s.found[me];
-      if (!known) { if (V(G, me, s)) hint(c, s, t, dunes, i); if (s.look[me] > 0) { c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, s.look[me] / RTS.HID.lookSec)); c.stroke(); } return; }
+  RTS.drawHidden = function (c, G, t, me, on, z) { const H = G.hid, dunes = G.mapId === 'dunes'; H.shops.forEach((s, i) => { if (!on(s.x, s.y, 3)) return; const X = s.x * TS, Y = s.y * TS, known = me < 0 || s.found[me];
+      if (!known) { if (V(G, me, s)) hint(c, s, t, dunes, i, z || 1); if (s.look[me] > 0) { c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, s.look[me] / RTS.HID.lookSec)); c.stroke(); } return; }
       put(c, shopPic(G.mapId), X, Y); const k = .5 + .5 * sin(t * .1); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .18 + k * .14; el(c, X, Y + 2, 30, 20, dunes ? '#ffb85a' : '#7affb0'); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; });
     for (const z of H.zones) { if (!on(z.x, z.y, z.r + 2)) continue; const own = mine(G, me, z), X = z.x * TS, Y = z.y * TS, R = z.r * TS, age = Math.min(1, (G.tick - z.at) / 20), end = Math.min(1, (z.until - G.tick) / 30);
       if (!own && (!z.seen || !V(G, me, z))) continue; c.globalAlpha = Math.max(0, Math.min(age, end)) * (own && !z.seen ? .7 : 1);
@@ -11132,7 +11133,8 @@ RTS.uiPart('hidden', function (UI) {
     box.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { app.send({ type: 'hidBuy', shop: at, item: b.dataset.buy }); app.sfx('click'); }; }); }
   // 쓸 곳을 골랐을 때. 쓸 수 없는 곳이면 고르기를 끝내지 않는다
   function hidUse(m, x, y) { const why = RTS.hidUseBlock(app.G, app.team, m.item, x, y); if (why) { notice(why, 'warn'); return; } app.send({ type: 'hidUse', item: m.item, x, y }); app.mode = null; app.sfx('ok'); }
-  function hidMini(c, ox, oy, sc) { const G = app.G, me = app.team; if (!S(G)) return; for (const s of G.hid.shops) if (s.found[me]) { c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a08'; c.lineWidth = 1; c.beginPath(); c.arc(ox + s.x * sc, oy + s.y * sc, 3.2, 0, 7); c.fill(); c.stroke(); } }
+  function hidMini(c, ox, oy, sc) { const G = app.G, me = app.team; if (!S(G)) return; for (const s of G.hid.shops) if (s.heard[me] && !s.found[me]) { const x = ox + (s.x + (s.x * 7 + s.y) % 7 - 3) * sc, y = oy + (s.y + (s.y * 5 + s.x) % 7 - 3) * sc; c.strokeStyle = '#ffd36b'; c.fillStyle = 'rgba(255,211,107,.2)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 7.5 * sc, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff2c0'; c.font = '700 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y); } // 소리를 들은 곳: 가운데를 조금 어긋나게
+    for (const s of G.hid.shops) if (s.found[me]) { c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a08'; c.lineWidth = 1; c.beginPath(); c.arc(ox + s.x * sc, oy + s.y * sc, 3.2, 0, 7); c.fill(); c.stroke(); } }
   return { hidTick, hidUse, hidMini };
 });
 
@@ -12544,9 +12546,10 @@ RTS.mount = function (root, opts = {}) {
       if (fogged && !d.site && e.team !== app.team && !(e.team < 0 ? t.seen[(e.y | 0) * G.w + (e.x | 0)] : RTS.visibleTo(G, app.team, e.x, e.y))) continue;
       c.fillStyle = e.team === RTS.TRIBE ? RTS.TEAM[RTS.TRIBE].main : d.site && e.team < 0 ? '#eef2f7' : e.team < 0 ? (d.resource === 'ore' ? '#ffc247' : '#ea7be0') : RTS.TEAM[e.team].main; const s = d.site || e.tribeHall ? 5 : d.size && e.team !== -1 ? 4 : 2.4; c.fillRect(x - s / 2, y - s / 2, s, s); }
     const TM = G.tribe && G.tribe.missions[app.team]; if (TM) for (const q of TM) if (q.id === 'scout' && q.done === null) { c.strokeStyle = '#9dffb5'; c.lineWidth = 1.5; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, 5 * sc + 2, 0, Math.PI * 2); c.stroke(); }
-    hidMini(c, ox, oy, sc); if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
+    if (G.camp) for (const q of RTS.campMarks(G)) { c.strokeStyle = '#ffd36b'; c.lineWidth = 2; c.beginPath(); c.arc(ox + q.x * sc, oy + q.y * sc, Math.max(3, (q.r || 4) * sc), 0, Math.PI * 2); c.stroke(); }
     if (fogged) { c.fillStyle = 'rgba(8,12,22,.72)'; const step = 2; for (let y = 0; y < G.h; y += step) for (let x = 0; x < G.w; x += step) { if (!t.vis[y * G.w + x]) { c.globalAlpha = t.seen[y * G.w + x] ? .45 : 1; c.fillRect(ox + x * sc, oy + y * sc, sc * step + .6, sc * step + .6); } } c.globalAlpha = 1;
       for (const id of Object.keys(R.ghosts)) { const g = R.ghosts[id]; c.fillStyle = RTS.TEAM[g.team].main; c.fillRect(ox + g.x * sc - 2, oy + g.y * sc - 2, 4, 4); } }
+    hidMini(c, ox, oy, sc); // 안개 위에: 물음표·찾은 상점
     c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(ox + cam.x / TS * sc, oy + cam.y / TS * sc, view.width / cam.z / TS * sc, view.height / cam.z / TS * sc); }
 
   // ── 입력 ──────────────────────────────────────────────

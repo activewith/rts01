@@ -17,6 +17,7 @@ RTS.uiPart('hidden', function (UI) {
     box.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { app.send({ type: 'hidBuy', shop: at, item: b.dataset.buy }); app.sfx('click'); }; }); }
   // 쓸 곳을 골랐을 때. 쓸 수 없는 곳이면 고르기를 끝내지 않는다
   function hidUse(m, x, y) { const why = RTS.hidUseBlock(app.G, app.team, m.item, x, y); if (why) { notice(why, 'warn'); return; } app.send({ type: 'hidUse', item: m.item, x, y }); app.mode = null; app.sfx('ok'); }
-  function hidMini(c, ox, oy, sc) { const G = app.G, me = app.team; if (!S(G)) return; for (const s of G.hid.shops) if (s.found[me]) { c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a08'; c.lineWidth = 1; c.beginPath(); c.arc(ox + s.x * sc, oy + s.y * sc, 3.2, 0, 7); c.fill(); c.stroke(); } }
+  function hidMini(c, ox, oy, sc) { const G = app.G, me = app.team; if (!S(G)) return; for (const s of G.hid.shops) if (s.heard[me] && !s.found[me]) { const x = ox + (s.x + (s.x * 7 + s.y) % 7 - 3) * sc, y = oy + (s.y + (s.y * 5 + s.x) % 7 - 3) * sc; c.strokeStyle = '#ffd36b'; c.fillStyle = 'rgba(255,211,107,.2)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 7.5 * sc, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff2c0'; c.font = '700 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y); } // 소리를 들은 곳: 가운데를 조금 어긋나게
+    for (const s of G.hid.shops) if (s.found[me]) { c.fillStyle = '#ffd36b'; c.strokeStyle = '#2a1a08'; c.lineWidth = 1; c.beginPath(); c.arc(ox + s.x * sc, oy + s.y * sc, 3.2, 0, 7); c.fill(); c.stroke(); } }
   return { hidTick, hidUse, hidMini };
 });
