@@ -438,6 +438,7 @@ function moveUnits(G) {
     if (u.stuck > 30) { u.stuck = 0; u.stuckN++; if (u.stuckN > 3) { if (!RTS.unpocket(G, u)) { u.path = null; u.stuckN = 0; } } else u.needPath = true; } // 갇힌 곳에 끼였으면 밖으로 꺼내 다시 길을 찾는다
   }
 }
+const stays = u => !!(fixed(u) || (u.order && u.order.type === 'hold'));
 function separate(G) {
   RTS.rebuildGrid(G);
   for (const a of G.ents) {
@@ -451,9 +452,10 @@ function separate(G) {
       const min = (da.r + db.r) * .95, dx = b.x - a.x, dy = b.y - a.y; let dd = Math.hypot(dx, dy);
       if (dd >= min) return;
       const nx = dd > .01 ? dx / dd : Math.cos(a.id), ny = dd > .01 ? dy / dd : Math.sin(a.id), push = (min - dd) * .5;
-      const ha = a.order && a.order.type === 'hold' || a.sieged, hb = b.order && b.order.type === 'hold' || b.sieged;
-      if (!ha) { a.x -= nx * push; a.y -= ny * push; }
-      if (!hb) { b.x += nx * push; b.y += ny * push; }
+      // 자리를 지키는 유닛(위치 고수·포격 모드·고정 포대)은 밀리지 않는다. 둘 다 지키는 중에 겹쳤으면(겹친 채 포격 모드로 바꿈) 떨어질 때까지만 서로 민다
+      const ha = stays(a), hb = stays(b), both = ha && hb;
+      if (!ha || both) { a.x -= nx * push; a.y -= ny * push; }
+      if (!hb || both) { b.x += nx * push; b.y += ny * push; }
     });
     fixPos(G, a);
   }
