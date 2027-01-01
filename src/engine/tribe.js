@@ -165,7 +165,7 @@ RTS.tribeHit = function (G, e, src) { const T = G.tribe; if (!T || !src || src.t
 function tribeSend(G, p, foeTeam, x, y) { const T = G.tribe, R = TR(), h = G.byId[T.hall]; if (!h) return 0;
   const go = tribeUnits(G).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y)).slice(R.guards).slice(0, R.helpMax); if (!go.length) return 0;
   T.war[foeTeam] = Math.max(T.war[foeTeam], G.tick + R.helpWar * RTS.HZ); T.sent++;
-  for (const u of go) RTS.issue(G, u, { type: 'amove', x, y, help: 1 }); return go.length; }
+  for (const u of go) RTS.issue(G, u, { type: 'amove', x, y, help: 1, until: G.tick + R.helpWar * RTS.HZ }); return go.length; }
 // 기지방어 요청: 내 건물이 공격받으면 확률로 방어 병력을 보내고, 확률로 내 방어탑을 지어 준다
 RTS.tribeAllyHit = function (G, e, src) { const T = G.tribe, p = e.team, R = TR();
   if (!T || T.dead || !src || src.team < 0 || src.team === p || !RTS.foe(G, p, src.team) || RTS.tribeReqOf(G, p) !== 'defend' || RTS.defOf(e).kind !== 'building' || G.tick < T.helpNext) return;

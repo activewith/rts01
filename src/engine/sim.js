@@ -67,8 +67,9 @@ function nextOrder(G, u) { releaseNode(G, u); u.order = u.queue.shift() || null;
 function stopMove(u) { u.path = null; u.dest = null; u.destEnt = 0; u.needPath = false; }
 RTS.stopMove = stopMove;
 function moveTo(G, u, x, y) {
-  if (u.dest && !u.destEnt && Math.abs(u.dest.x - x) + Math.abs(u.dest.y - y) < .2) return;
-  u.dest = { x, y }; u.destEnt = 0; u.needPath = true;
+  // 막힌 칸을 누르면 pathFor가 u.dest를 옆 빈칸으로 바꾼다. 처음 부탁받은 자리(u.ask)와도 견주지 않으면 틱마다 길을 다시 찾는다(2027-01, A7 Lite 1초 멈춤의 원인)
+  if (u.dest && !u.destEnt && (Math.abs(u.dest.x - x) + Math.abs(u.dest.y - y) < .2 || (u.ask && Math.abs(u.ask[0] - x) + Math.abs(u.ask[1] - y) < .2))) return;
+  u.ask = [x, y]; u.dest = { x, y }; u.destEnt = 0; u.needPath = true;
 }
 function moveToEnt(G, u, t) {
   const fixed = !!defOf(t).size;
@@ -278,6 +279,7 @@ Object.assign(RTS.orders, {
     const t = autoTarget(G, u);
     if (t && engage(G, u, t, true)) return;
     if (Math.hypot(u.x - o.x, u.y - o.y) < .8) { nextOrder(G, u); return; }
+    if (o.until > G.tick && arrived(u) && Math.hypot(u.x - o.x, u.y - o.y) < 5) return; // until: 그때까지 도착한 자리를 지킨다(부족 원군)
     moveTo(G, u, o.x, o.y); if (arrived(u)) { u.dest = null; nextOrder(G, u); }
   },
   patrol(G, u, o) { const t = autoTarget(G, u); if (t && engage(G, u, t, true)) return;
@@ -414,12 +416,13 @@ function pathFor0(G, u) {
   if (far > 3) { const ex = end ? end[0] : u.x, ey = end ? end[1] : u.y; u.unreach = [key, G.tick + 3 * RTS.HZ, ex, ey]; } else if (u.unreach) u.unreach = null;
   if (!u.path.length) u.path = null;
 }
+const movable = u => !(u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming);
 function moveUnits(G) {
-  let budget = 30;
+  // 길 찾기는 틱마다 훑은 칸 수로 나눠 한다(RTS.PATH.tick, 두 기기가 같다). 많은 유닛에게 먼 길을 한꺼번에 시키면 나머지는 다음 틱에 찾는다. 시작 유닛을 돌려 가며 골고루
+  const want = G.ents.filter(u => u.needPath && !u.dead && !u.inside && defOf(u).kind === 'unit'); if (want.length) { let left = RTS.PATH.tick; const k0 = G.tick * 7 % want.length; for (let i = 0; i < want.length && left > 0 && i < 30; i++) { const u = want[(k0 + i) % want.length]; if (fixed(u) || !movable(u)) continue; const c0 = RTS.PATH.cells; pathFor(G, u); left -= 40 + RTS.PATH.cells - c0; } }
   for (const u of G.ents) {
     if (u.dead || defOf(u).kind !== 'unit' || u.inside) continue;
-    u.px = u.x; u.py = u.y; if (fixed(u) || u.morphing || (u.burrowed && ((u.rank || 0) < 1 || u.burrowAuto || !(defOf(u).abilities || []).includes('burrow'))) || u.leaping || u.aiming) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
-    if (u.needPath && budget > 0) { budget--; pathFor(G, u); }
+    u.px = u.x; u.py = u.y; if (fixed(u) || !movable(u)) { u.path = null; u.needPath = false; continue; } // 고정 유닛(변신한 포격 요새 등)은 움직이지 않는다
     if (!u.path || u.stunned > G.tick) continue;
     const wp = u.path[u.pathI], dx = wp[0] - u.x, dy = wp[1] - u.y, d = Math.hypot(dx, dy), step = RTS.stat(G, u, 'speed') / RTS.HZ * (G.water ? RTS.wadeMul(G, u) : 1); // 얕은 물을 걸으면 느리다
     if (d <= step) { u.x = wp[0]; u.y = wp[1]; if (++u.pathI >= u.path.length) u.path = null; }

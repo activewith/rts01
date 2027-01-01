@@ -264,15 +264,15 @@ RTS.Renderer = function (canvas, app) {
   // 유닛 그림 저장소: (모형, 팀 색, 종류, 방향 16칸, 걸음 6칸, 쏘는 자세, 짐·포격, 크기, 배율)마다 한 번 그려 두고 매 프레임 복사한다.
   // 저사양이거나 '유닛 부품 움직임'이 꺼져 있으면 방향 8칸·걸음 4칸. 메모리는 픽셀 수 한도(UCACHE.budget)를 넘으면 오래 안 쓴 그림부터 버린다.
   const UCACHE = { map: new Map(), px: 0, budget: 7e6, hits: 0, miss: 0 };
-  R.ucache = UCACHE; let made = 0; const lastPic = new Map(); // made: 이번 화면에서 새로 그린 장수, lastPic: 유닛마다 마지막에 쓴 그림
+  R.ucache = UCACHE; let made = 0, madeMs = 0; const lastPic = new Map(); // made: 이번 화면에서 새로 그린 장수, lastPic: 유닛마다 마지막에 쓴 그림
   const picK = d => d.r < .6 ? 1.2 : 1; // 보병은 작아서 그림만 조금 키운다(몸집·사거리는 그대로)
   function unitPic(d, e, st, P) { const few = !!app.settings.lowSpec || app.settings.liveParts === false, N = few ? 8 : 16, F = few ? 4 : 6, name = RTS.hasModel(d.art) ? d.art : 'trooper', size = d.r * TS * picK(d);
     const k = Math.min(2, Math.max(.5, Math.round(Math.min(2, R.cam.z) * 4) / 4)), fb = ((Math.round((e.facing || 0) / TAU * N) % N) + N) % N, fire = e.firedAt != null && app.G.tick - e.firedAt < 4 ? 1 : 0;
     const mv = st.moving ? 1 : 0, ph = mv ? Math.floor(st.t / 3) % F : RTS.modelAnim(name) ? Math.floor(st.t / 3) % 4 : 0;
     const key = name + '|' + P.main + '|' + (st.tint || 0) + '|' + fb + '/' + N + '|' + mv + ph + fire + (st.cargo || '') + (st.sieged ? 'S' : '') + '|' + Math.round(size) + '|' + k; let g = UCACHE.map.get(key);
     if (g) { UCACHE.hits++; UCACHE.map.delete(key); UCACHE.map.set(key, g); if (e.id > 1) lastPic.set(e.id, [g, name, P, k]); return g; }
-    const old = lastPic.get(e.id); if (old && old[1] === name && old[2] === P && old[3] === k && made >= (few ? 3 : 6)) return old[0]; // 한 화면에 새 그림은 몇 장까지만: 넘치면 직전 모습을 한 번 더 쓴다(순간 멈춤 방지)
-    made++; UCACHE.miss++; g = RTS.modelSprite(name, { t: ph * 3, w: mv ? ph / F * TAU : 0, mv: !!mv, fire: !!fire, tint: st.tint || 0, cargo: st.cargo, sieged: st.sieged, faction: st.faction }, P, fb * TAU / N, size, k); g.px = g.cv.width * g.cv.height; UCACHE.map.set(key, g); UCACHE.px += g.px; if (e.id > 1) lastPic.set(e.id, [g, name, P, k]);
+    const old = lastPic.get(e.id); if (old && old[1] === name && old[2] === P && old[3] === k && (made >= (few ? 3 : 6) || madeMs > 12)) return old[0]; // 한 화면에 새 그림은 몇 장까지만: 넘치면 직전 모습을 한 번 더 쓴다(순간 멈춤 방지)
+    const m0 = performance.now(); made++; UCACHE.miss++; g = RTS.modelSprite(name, { t: ph * 3, w: mv ? ph / F * TAU : 0, mv: !!mv, fire: !!fire, tint: st.tint || 0, cargo: st.cargo, sieged: st.sieged, faction: st.faction }, P, fb * TAU / N, size, k); madeMs += performance.now() - m0; g.px = g.cv.width * g.cv.height; UCACHE.map.set(key, g); UCACHE.px += g.px; if (e.id > 1) lastPic.set(e.id, [g, name, P, k]);
     for (const [q, v] of UCACHE.map) { if (UCACHE.px <= UCACHE.budget) break; UCACHE.map.delete(q); UCACHE.px -= v.px; }
     return g; }
   const putPic = (c, g, x, y) => c.drawImage(g.cv, x + g.x, y + g.y + 3, g.w, g.h); // 발밑이 유닛 자리보다 3px 아래(그림자 가운데)
@@ -381,7 +381,7 @@ RTS.Renderer = function (canvas, app) {
   }
 
   R.draw = function (alpha) {
-    const G = app.G, me = app.team; if (!G) return; made = 0; if (lastPic.size > 600) lastPic.clear();
+    const G = app.G, me = app.team; if (!G) return; made = madeMs = 0; if (lastPic.size > 600) lastPic.clear();
     if (bakeFor !== G || bakeLow !== !!app.settings.lowSpec) bakeTerrain(G);
     if (tjob) stepTerrain();
     const wantGL = app.settings.gl !== false && !app.settings.lowSpec;

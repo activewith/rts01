@@ -120,6 +120,7 @@ RTS.lineClear = function (G, x0, y0, x1, y1, r = .32) {
 // 이진 힙 A*. goal = {x,y} 또는 {x0,y0,x1,y1} 타일 사각형
 const AS = { size: 0 };
 function asInit(n) { if (AS.size === n) return; AS.size = n; AS.g = new Float32Array(n); AS.from = new Int32Array(n); AS.stamp = new Int32Array(n); AS.closed = new Int32Array(n); AS.gen = 0; }
+RTS.PATH = { tick: 9000, cells: 0 }; // tick: 한 틱에 길 찾기로 훑는 칸 수, cells: 지금까지 훑은 칸 수(차이만 쓴다)
 RTS.findPath = function (G, sx, sy, goal) {
   const w = G.w, n = w * G.h; asInit(n);
   const gen = ++AS.gen, start = Math.floor(sy) * w + Math.floor(sx);
@@ -153,6 +154,7 @@ RTS.findPath = function (G, sx, sy, goal) {
       if (AS.stamp[ni] !== gen || cost < AS.g[ni]) { AS.stamp[ni] = gen; AS.g[ni] = cost; AS.from[ni] = cur; AS.closed[ni] = 0; push(ni, cost + H(nx, ny) * 1.02); }
     }
   }
+  RTS.PATH.cells += visited; // 훑은 칸 수(sim.js가 틱마다 나눠 쓰는 데 쓴다)
   const end = found >= 0 ? found : best, pts = [];
   for (let c = end; c !== -1; c = AS.from[c]) pts.push([c % w + .5, ((c / w) | 0) + .5]);
   pts.reverse();
