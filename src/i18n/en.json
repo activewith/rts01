@@ -5925,5 +5925,10 @@
 "상점 닫기": "Close shop",
 "이 전장에서만 파는 1회용 물건입니다. 한 가지를 한 판에 한 번만 살 수 있고, 내 유닛이 상점 곁에 있어야 합니다.": "One-use items sold only on this map. Each can be bought once per match, and one of your units must be next to the shop.",
 "사기": "Buy",
-"쓸 곳을 고르세요": ": pick a spot"
+"쓸 곳을 고르세요": ": pick a spot",
+"소리는 {0}에서 난다. 작은 지도의 물음표 둘레를 살펴보자": "The sound comes from the {0}. Search around the question mark on the minimap",
+"북서쪽": "northwest",
+"북동쪽": "northeast",
+"남동쪽": "southeast",
+"남서쪽": "southwest"
 }

@@ -402,7 +402,7 @@ RTS.Renderer = function (canvas, app) {
     if (RTS.drawWater && G.water && rich()) RTS.drawWater(c, G, t, cam, vw, vh); // 물결 반짝임(s2art.js)
     if (RTS.drawS3Ground && G.camp) RTS.drawS3Ground(c, G, t, { me, low: !!app.settings.lowSpec, bake: app.settings.lowSpec && !tjob && !bake.quick ? bake : null, light: LON ? light : null, on: (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS,
       sprite: (q, d, X, Y) => { const e = { id: 1, buffs: [], hp: 1, facing: .9 }; putPic(q, unitPic(d, e, stateOf(d, e, 0), NEUTRAL), X, Y); } }); // 시즌 3 풀밭·웅덩이(s3ground.js)
-    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn); // 숨은 상점·함정(hiddenart.js)
+    const hidOn = (x, y, r) => x * TS > cam.x - r * TS && x * TS < cam.x + vw + r * TS && y * TS > cam.y - r * TS && y * TS < cam.y + vh + r * TS; if (G.hid) RTS.drawHidden(c, G, t, me, hidOn, cam.z); // 숨은 상점·함정(hiddenart.js)
     if (RTS.drawPortals && G.camp) RTS.drawPortals(c, G, t, light); // 차원문
     R.tracks = R.tracks.filter(k => { k.life--; if (!R.onScreen(k.x, k.y)) return k.life > 0; const a = Math.min(1, k.life / 60) * .3; c.save(); c.translate(k.x * TS, k.y * TS); c.rotate(k.a); // 바퀴·궤도 자국
       c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(-3, -k.w, 6, 2.4); c.fillRect(-3, k.w - 2.4, 6, 2.4); c.restore(); return k.life > 0; });

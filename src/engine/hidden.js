@@ -1,9 +1,9 @@
 // hidden.js — 숨은 상점과 1회용 특수 아이템(2027-01-01). DOM 없음, 시드 난수만 쓴다(두 기기 동일). 맵 데이터에 secret이 있는 자유 대전 맵에서만 움직인다.
 //   secret: { at: [[x, y]…](후보, 반쪽만), items: [아이템 id…], who, hint, found } → 판마다 후보 하나와 그 맞은편에 한 곳씩 숨는다(양쪽이 공평하게).
-//   찾기: 지상 유닛을 look칸 안에 세워 두고 lookSec초 살핀다. near칸 안에 처음 가면 소문(hint)만 들린다. 비행 유닛으로는 찾지 못한다.
+//   찾기: 지상 유닛을 look칸 안에 세워 두고 lookSec초 살핀다. near칸 안에 가면 소리(hint)와 방향이 again초마다 들리고 작은 지도에 물음표가 생긴다. 비행 유닛으로는 찾지 못한다.
 //   사기: 내 유닛이 buy칸 안에 있을 때. 아이템마다 한 판에 한 번. 쓰기: 내 유닛·건물 reach칸 안, 놓는 것(near hq)은 사령부 hq칸 밖.
 //   상태 G.hid = { shops: [{ x, y, found: [팀], look: [초], heard: [팀] }], bag: [팀별 { id: 1 가짐 | 2 씀 }], zones: [{ k, team, x, y, r, until, left, seen }] }
-RTS.HID = { look: 2.6, lookSec: 3, near: 8, buy: 5, reach: 11, hq: 9, guard: 3 };
+RTS.HID = { look: 4.2, lookSec: 3, near: 13, again: 14, buy: 6, reach: 11, hq: 9, guard: 3 };
 // 아이템: kind 'zone'(자리 효과) | 'unit'(부르기). place면 걸을 수 있는 땅에만, 사령부 가까이에는 못 놓는다
 RTS.HID_ITEMS = {
   pit:    { name: '모래 구덩이', icon: '🕳️', cost: { ore: 150, gas: 50 }, kind: 'zone', zone: 'pit', r: 2.2, sec: 180, left: 6, place: 1, desc: '밟은 적이 12초 동안 빠져 허우적댄다. 적 6기까지, 3분' },
@@ -50,9 +50,10 @@ RTS.HID_MIRAGE = { pioneers: 'm_rifle', ironclad: 'm_blade', swarm: 'm_claw' };
         if (G.tick - u.pitAt >= P.sec * RTS.HZ) { u.pitAt = 0; u.pitFree = G.tick + P.free * RTS.HZ; u.buffs = u.buffs.filter(b => b.id !== 'hpit'); } } }
     for (const u of G.ents) if (u.pitAt && !H.zones.some(z => z.k === 'pit' && near2(u, z.x, z.y, z.r + 1))) u.pitAt = 0;
     H.zones = H.zones.filter(z => z.until > G.tick && !(z.k === 'pit' && z.left <= 0 && !G.ents.some(u => !u.dead && u.pitAt && near2(u, z.x, z.y, z.r + 1)))); }
-  function search(G, S) { const K = RTS.HID; for (const s of G.hid.shops) for (const t of G.teams) { if (t.ai || s.found[t.id]) continue; let see = false, by = false;
-      RTS.query(G, s.x, s.y, K.near, u => { const d = RTS.defOf(u); if (u.team !== t.id || u.dead || !ground(d)) return; if (near2(u, s.x, s.y, K.near)) by = true; if (!u.path && !u.needPath && near2(u, s.x, s.y, K.look)) see = true; });
-      if (by && !s.heard[t.id]) { s.heard[t.id] = true; tell(G, t.id, S.hint, 'market'); }
+  const DIRS = ['서쪽', '북서쪽', '북쪽', '북동쪽', '동쪽', '남동쪽', '남쪽', '남서쪽', '서쪽'];
+  function search(G, S) { const K = RTS.HID; for (const s of G.hid.shops) for (const t of G.teams) { if (t.ai || s.found[t.id]) continue; let see = false, by = null, bd = 1e9;
+      RTS.query(G, s.x, s.y, K.near, u => { const d = RTS.defOf(u); if (u.team !== t.id || u.dead || !ground(d)) return; const q = (u.x - s.x) ** 2 + (u.y - s.y) ** 2; if (q <= K.near * K.near && (q < bd || (q === bd && u.id < by.id))) { bd = q; by = u; } if (!u.path && !u.needPath && near2(u, s.x, s.y, K.look)) see = true; });
+      s.again = s.again || G.teams.map(() => 0); if (by && !see && G.tick >= s.again[t.id]) { if (!s.heard[t.id]) tell(G, t.id, S.hint, 'market'); s.heard[t.id] = true; s.again[t.id] = G.tick + K.again * RTS.HZ; tell(G, t.id, `소리는 ${DIRS[Math.round(Math.atan2(s.y - by.y, s.x - by.x) / (Math.PI / 4)) + 4]}에서 난다. 작은 지도의 물음표 둘레를 살펴보자`, 'market'); }
       if (see && !s.look[t.id]) tell(G, t.id, '무언가 있다… 가만히 살펴보는 중', ''); s.look[t.id] = see ? s.look[t.id] + .5 : 0; if (s.look[t.id] < K.lookSec) continue;
       for (const o of G.teams) if (RTS.ally(G, t.id, o.id)) { s.found[o.id] = true; tell(G, o.id, S.foundText, 'ok'); } RTS.emit(G, 'hidFound', { team: t.id, x: s.x, y: s.y }); } }
   RTS.addSystem({ id: 'hidden', run(G) { const S = RTS.hidSpec(G); if (!S) return; if (!G.hid) init(G, S); if (G.tick % (RTS.HZ / 2)) return; search(G, S); zones(G); for (const e of G.ents) if (!e.dead && e.goneAt && G.tick >= e.goneAt) { RTS.emit(G, 'hidGone', { e }); RTS.kill(G, e, null, true); } } }, { before: 'cleanup' });
