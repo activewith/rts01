@@ -9,6 +9,7 @@ ok(!/[가-힣]/.test(fs.readFileSync(path.join(W, 'en.html'), 'utf8').replace(/<
 for (const f of ['sim', 'levels']) require(path.join(W, 'js', f + '.js'));
 const play = (L, mode) => { const s = Sim.create(L, mode); for (const [t, x, y] of L.sol) ok(Sim.apply(s, mode === 'coop' ? Sim.TOOLS[t].role : 0, t, x, y), L.name + ' 놓기 ' + [t, x, y]); while (!s.over) Sim.step(s); return s; };
 for (const L of STAGES) for (const m of L.coop ? ['solo', 'coop'] : ['solo']) { const a = play(L, m), b = play(L, m); ok(a.win === 1, L.name + ' ' + m); ok(Sim.hash(a) === Sim.hash(b), L.name + ' 두 기기 같음'); }
+ok(/app\.wk\.shown\(\)\)\) && \(!app\.G \|\| app\.demo\)\) return;/.test(rd('src/ui/app.js')), '뒤의 메뉴 배경 전투 쉬기');
 const part = rd('src/ui/app/walk.js'); for (const k of ['gameGate', 'gameCount', 'app.played']) ok(part.includes(k), k);
 for (const f of ['src/ui/app/playtime.js', 'src/ui/app/account.js']) ok((rd(f).match(/app\.fi\.stop\(\)/g) || []).length === (rd(f).match(/app\.wk\.stop\(\)/g) || []).length, f + ' 닫기');
 ok(rd('src/ui/sync.js').includes("'walk'") && rd('src/ui/app/move.js').includes("'walk'"), '기록 키');
