@@ -33,6 +33,7 @@ RTS.uiPart('playtime', function (UI) {
     if (app.sp) app.sp.stop(); // 특별 작전: 하던 장은 저장하지 않고 닫는다
     if (app.bk) app.bk.stop();
     if (app.fi) app.fi.stop();
+    if (app.wk) app.wk.stop();
     if (app.setOpen) toggleSettings();
     if (why === 'day') { play.restUntil = Date.parse(kstDay(now) + 'T00:00:00+09:00') + 864e5; } else play.restUntil = now + S.restMin * 60e3;
     play.why = why; play.used = 0; play.warned = 0; playEndAt = 0; playSave(); sessClose(); setTimeout(() => svcRun(), 0); playBar(''); $('k-restp').innerHTML = '';
@@ -75,7 +76,7 @@ RTS.uiPart('playtime', function (UI) {
   window.addEventListener('offline', () => nlog('인터넷 끊김(기기)')); window.addEventListener('online', () => nlog('인터넷 다시 됨(기기)'));
   document.addEventListener('freeze', () => { if (app.net) nlog('브라우저가 탭을 얼림(freeze)'); }); document.addEventListener('resume', () => { if (app.net) nlog('탭 다시 깨어남(resume)'); });
   document.addEventListener('visibilitychange', () => { playLast = 0; if (document.visibilityState === 'visible') { play = playLoad(); playInput = Date.now(); } else playSave(); });
-  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (UI.live() || (app.sp && app.sp.shown()) || (app.bk && app.bk.shown()) || (app.fi && app.fi.shown()) ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
+  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (UI.live() || (app.sp && app.sp.shown()) || (app.bk && app.bk.shown()) || (app.fi && app.fi.shown()) || (app.wk && app.wk.shown()) ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { clkTick(); const S = app.settings, now = pnow(), pn = performance.now(), gap = playLast ? (pn - playLast) / 1000 : 0, dt = gap <= PLAY_GAP ? gap : 0; playLast = pn;
     if (document.visibilityState !== 'visible') return; // 가려진 창은 아무것도 하지 않는다(다른 창이 쓰는 기록을 옛 값으로 덮지 않게)
     if (!(playFocus || (document.hasFocus && document.hasFocus()))) play = playLoad(); // 창 두 개: 초점이 없는 창은 저장된 기록을 따라간다
@@ -132,7 +133,7 @@ RTS.uiPart('playtime', function (UI) {
   function playPack() { if (playFree()) return undefined; const g = gamesLoad(); return { day: g.day, n: g.n, ext: g.ext || 0, self: g.self || 0, bonus: g.bonus || 0, free: !!g.free, secs: Math.floor(play.log[g.day] || 0), rest: play.restUntil || 0, why: play.why || '', used: Math.round(play.used || 0), open: !!g.sess.open, act: Math.floor(play.active || 0), restMs: app.settings.restMin * 60e3 }; }
   function playAdopt(p) { if (!kidOn() || !app.sync.acct() || app.sync.acct().id !== p.acct) return; const g = gamesLoad();
     if (g.day === p.day) { for (const k of ['n', 'ext', 'self', 'bonus']) g[k] = Math.max(g[k] || 0, p[k] || 0); if (p.free) g.free = true; play.log[p.day] = Math.max(play.log[p.day] || 0, p.secs || 0); }
-    if (p.moved) { play.used = Math.max(play.used, p.used); if (p.rest > (play.restUntil || 0)) { if (UI.live() || app.sp || app.bk || app.fi) { if (UI.live()) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); } play.restUntil = p.rest; play.why = p.why; $('k-restp').innerHTML = ''; }
+    if (p.moved) { play.used = Math.max(play.used, p.used); if (p.rest > (play.restUntil || 0)) { if (UI.live() || app.sp || app.bk || app.fi || app.wk) { if (UI.live()) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); } play.restUntil = p.rest; play.why = p.why; $('k-restp').innerHTML = ''; }
       g.sess = !play.restUntil && p.open ? { open: true, used: play.used, day: g.day } : play.restUntil ? { open: false, used: 0 } : g.sess; }
     gamesSave(g); playSave(); }
   const sessUsedNow = () => { const g = gamesLoad(); return g.sess.open ? g.sess.used : 0; };

@@ -13,7 +13,7 @@ RTS.uiPart('account', function (UI) {
   app.sync = RTS.Sync(store, {
     busy: () => liveGame() || !!app.net,
     applied: () => { try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} app.learnPass = {}; if (!liveGame()) renderMenu(); notice('온라인에 저장된 최신 기록으로 맞췄습니다', 'ok'); if (UI.Q('k-move') && UI.Q('pf-box')) profOpen(); },
-    held: () => { if (!liveGame()) return; app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); notice('다른 기기에서 이 부모 아이디로 게임을 시작해 이 기기의 게임을 멈췄습니다', 'warn', 8000); },
+    held: () => { if (!liveGame()) return; app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); notice('다른 기기에서 이 부모 아이디로 게임을 시작해 이 기기의 게임을 멈췄습니다', 'warn', 8000); },
     lost: dev => { if (idOn()) { const a = (store.meta() || {}).acct || {}; notice(a.role === 'parent' ? '부모 아이디 로그인이 끝났습니다. 다시 로그인하세요' : `다른 기기${dev ? '(' + dev + ')' : ''}에서 이 아이디로 로그인해 이 기기는 로그아웃됐어요`, 'warn', 8000); setTimeout(() => svcApply({ stop: true, why: 'login' }), 0); return; } notice(`다른 기기${dev ? '(' + dev + ')' : ''}에서 같은 계정으로 접속해 이 기기는 온라인 연결이 끊겼습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); if (UI.Q('k-move') && UI.Q('pf-box')) profOpen(); },
     status: t => { const e = UI.Q('pf-st'); if (e) e.textContent = t; } });
   // ── 서비스 중단·재개(2026-12, src/ui/svc.js) ── 막히면 쉬는 시간처럼 하던 게임을 저장하고 나가 덮개를 띄운다. 덮개의 '관리자'로 이 기기에서도 다시 열 수 있다
@@ -31,7 +31,7 @@ RTS.uiPart('account', function (UI) {
     const pb = el.querySelector('#sv-prof'); if (pb) pb.onclick = () => profOpen(); }
   function svcApply(d) { svcLast = d;
     if (d.stop) { const first = $('k-svc').hidden;
-      if (first) { if (d.why === 'login') { UI.moveClose(true); $('k-learn').hidden = true; } if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
+      if (first) { if (d.why === 'login') { UI.moveClose(true); $('k-learn').hidden = true; } if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
   let perfNew = 0;

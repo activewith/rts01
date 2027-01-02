@@ -228,7 +228,7 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 .sp-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(6,9,16,.82);text-align:center;padding:16px;overflow:auto}.sp-over h2{color:#ffd968;margin:4px 0}.sp-over p{max-width:560px;line-height:1.5}
 .sp-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:680px;width:100%}.sp-res div{background:rgba(255,255,255,.05);border-radius:8px;padding:8px;opacity:.45;display:flex;flex-direction:column;gap:2px}.sp-res div.on{opacity:1}.sp-res div.new{box-shadow:0 0 0 2px #ffd968}.sp-res span{font-size:26px}.sp-res small{font-size:11px;opacity:.8}
 .sp-gain{color:#ffc04a;font-weight:700}.sp-badge{background:linear-gradient(120deg,rgba(255,217,104,.2),rgba(140,200,255,.15));border:1px solid #ffd968;border-radius:10px;padding:8px 12px;max-width:600px}.sp-badge b{color:#ffd968}
-.h-season.h-s2::after{background:radial-gradient(circle,rgba(130,240,170,.35),transparent 70%)}
+.h-season.h-wk{background:linear-gradient(160deg,rgba(24,96,104,.95),rgba(14,34,44,.95) 55%,rgba(96,62,20,.95)),#0e222c;border-color:rgba(111,227,242,.6)}.h-wk b{word-break:keep-all}.h-season.h-s2::after{background:radial-gradient(circle,rgba(130,240,170,.35),transparent 70%)}
 .h-season.h-s3{background:linear-gradient(160deg,rgba(84,78,58,.95),rgba(40,42,50,.95) 55%,rgba(24,26,34,.95)),#1a1b20;border-color:rgba(255,226,138,.6)}.h-season.h-s3::after{background:radial-gradient(circle,rgba(255,226,138,.38),transparent 70%)}.h-s3 .h-sno{color:#ffe9a8}
 .h-sno{font:700 11px var(--num);letter-spacing:.36em;color:#ffd968}.h-s2 .h-sno{color:#9fe8a8}
 .h-season b{font:400 30px/1.1 var(--display);color:#fff3d6}.h-sb{font-size:13px;line-height:1.5;color:#e2d6c0;flex:1}.h-s2 .h-sb{color:#d0e8d8}
@@ -392,7 +392,7 @@ html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
 <body>
 <div id="kr-app"></div>
 <script>if (globalThis.RTS_GO) throw new Error('language redirect');
-(globalThis.RTS = globalThis.RTS || {}).BUILD = 'dd0d8b3';
+(globalThis.RTS = globalThis.RTS || {}).BUILD = 'db0a9a3';
 globalThis.RTS.LANG = 'ko'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
@@ -10515,7 +10515,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
   RTS.SYNC_URL = 'https://rts01-sync.aw-82b.workers.dev'; // Cloudflare Worker(worker/rts01-sync.js). 비우면 온라인 저장이 꺼진다
-  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
+  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'walk', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
   const PK = new Set(RTS.PROFILE_KEYS), LIMIT_KEYS = ['play', 'games', 'playDay'], LK = new Set(LIMIT_KEYS), PRE = 'kjh-rts:';
   // ── 프로필 이름 규칙(2026-12): 1~8자, 한글·영문·숫자만. '_'는 백업 이름의 구분자라 쓰지 않는다 ──
   RTS.PROFILE_NAME_RE = /^[가-힣A-Za-z0-9]{1,8}$/;
@@ -10571,7 +10571,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         if (cur === id) cur = list[0].id; raw.set('profile', cur); S.saveList(); return true; },
       // 한 프로필의 기록 묶음(올리기·기기 옮기기용)
       pack(id) { id = id || cur; const ls2 = {}; for (const k of PK) { const v = raw.get(key(id, k)); if (v != null) ls2[k] = v; } return ls2; },
-      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else if (k !== 'fist2') raw.del(key(id, k)); } }, // fist2(빛의 주먹 25판, 2027-01): 이 키를 모르는 옛 버전이 올린 기록을 받아도 지우지 않는다
+      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else if (k !== 'fist2' && k !== 'walk') raw.del(key(id, k)); } }, // fist2(빛의 주먹 25판)·walk(워크 커맨더, 2027-01): 이 키를 모르는 옛 버전이 올린 기록을 받아도 지우지 않는다
       // ── 이 기기 안 백업(프로필마다 최대 3개, kjh-rts:bak.<프로필 id>) ──
       // why: 'move'(기기 옮기기로 받기 전) · 'server'(온라인 기록으로 덮기 전) · 'restore'(되살리기 전) · 'daily'(하루 한 번, 'daily'는 늘 한 칸만)
       backups(id) { let L = null; try { L = JSON.parse(raw.get('bak.' + (id || cur)) || 'null'); } catch (e) {} return Array.isArray(L) ? L : []; },
@@ -11060,6 +11060,26 @@ RTS.uiPart('fight', function (UI) {
   return { fiOpen: open, fiCard: card };
 });
 
+// walk.js — 번외 미니게임 「워크 커맨더」(스스로 걷는 부대 인도 퍼즐) 열고 닫기. 이야기 순서(story/flow)와 상관없이 늘 열려 있다.
+// 게임은 저장소 맨 위 walk/ 폴더의 딸린 쪽(iframe)이다. walk01 저장소에서 만든 것이라 여기서 고치지 않는다(만드는 법: walk/README.md).
+// 딸린 쪽은 globalThis.WalkHost로 기록·놀이 횟수·놀이 시간을 본 게임에 맡긴다.
+RTS.uiPart('walk', function (UI) {
+  const { root, store, app, unlock } = UI;
+  let box = null, H = null;
+  const busy = on => document.body.classList.toggle('sp-busy', on);
+  function shut() { if (!box) return; box.remove(); box = H = null; busy(false); UI.applyMusic(); }
+  function close() { shut(); UI.renderMenu(); }
+  // 판을 시작할 때마다 놀이 횟수·시간을 확인한다. 막히면(오늘 놀이 끝·쉬는 시간) 닫고 본 게임의 안내 화면을 보인다
+  function start(go) { const me = H; if (UI.gameGate(() => { if (H !== me) return; UI.gameCount(); go(); }) === false) close(); }
+  function open() { if (box) return; unlock(); busy(true); box = document.createElement('div'); box.className = 'sp-root sp-game'; const frame = document.createElement('iframe'); frame.title = '번외 미니게임 「워크 커맨더」'; frame.allow = 'fullscreen; autoplay'; frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+    H = globalThis.WalkHost = { get: k => store.get(k), set: (k, v) => store.set(k, v), start, close, live: () => false, low: !!app.settings.lowSpec, muted: !!UI.muted, played: s => app.played(s), input: () => dispatchEvent(new Event('pointermove')) };
+    frame.src = (RTS.LANG === 'en' ? 'walk/en.html' : 'walk/index.html') + '?v=' + RTS.BUILD; box.appendChild(frame); (root.querySelector('.k-game') || root).appendChild(box); frame.onload = () => { if (box) frame.contentWindow.focus(); }; UI.applyMusic(); }
+  const card = () => `<button class="h-season h-sp h-wk" id="h-wk"><span class="h-sno">BONUS GAME</span><b>번외 「워크 커맨더」</b><span class="h-sb">이야기와 상관없는 미니게임. 스스로 걷는 견습 지휘관들 앞에 길을 놓아 빛의 관문까지 이끌어라. 혼자, 둘이 협동, 대결!</span><span class="h-sgo">놀러 가기 ▸</span></button>`;
+  root.addEventListener('click', e => { if (e.target.closest && e.target.closest('#h-wk')) open(); });
+  app.wk = { open, stop: shut, shown: () => !!box, live: () => !!(H && H.live()) };
+  return { wkCard: card };
+});
+
 // hub.js — 커맨더 시리즈의 다른 게임(fight01.activewith.net 등)이 아이디·프로필·놀이 시간·부모 확인을 함께 쓰는 연결 창.
 // 다른 게임이 이 쪽을 `index.html?hub=1`로 보이지 않는 iframe에 연다. 같은 activewith.net 아래라 브라우저 저장소(로그인·프로필·놀이 기록)가 엑스 커맨더와 같은 것이다.
 // 여기서는 전투·시연 화면을 돌리지 않는다(app.js가 RTS.HUB를 보고 뺀다). 로그인·쉬는 시간·부모 확인처럼 사람이 볼 것이 생기면 {t:'show'}로 알려 iframe을 앞에 띄우게 한다.
@@ -11407,7 +11427,7 @@ RTS.uiPart('account', function (UI) {
   app.sync = RTS.Sync(store, {
     busy: () => liveGame() || !!app.net,
     applied: () => { try { app.cfg = JSON.parse(store.get('cfg') || 'null') || app.cfg; } catch (e) {} app.learnPass = {}; if (!liveGame()) renderMenu(); notice('온라인에 저장된 최신 기록으로 맞췄습니다', 'ok'); if (UI.Q('k-move') && UI.Q('pf-box')) profOpen(); },
-    held: () => { if (!liveGame()) return; app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); notice('다른 기기에서 이 부모 아이디로 게임을 시작해 이 기기의 게임을 멈췄습니다', 'warn', 8000); },
+    held: () => { if (!liveGame()) return; app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); notice('다른 기기에서 이 부모 아이디로 게임을 시작해 이 기기의 게임을 멈췄습니다', 'warn', 8000); },
     lost: dev => { if (idOn()) { const a = (store.meta() || {}).acct || {}; notice(a.role === 'parent' ? '부모 아이디 로그인이 끝났습니다. 다시 로그인하세요' : `다른 기기${dev ? '(' + dev + ')' : ''}에서 이 아이디로 로그인해 이 기기는 로그아웃됐어요`, 'warn', 8000); setTimeout(() => svcApply({ stop: true, why: 'login' }), 0); return; } notice(`다른 기기${dev ? '(' + dev + ')' : ''}에서 같은 계정으로 접속해 이 기기는 온라인 연결이 끊겼습니다`, 'warn', 8000); if (!liveGame()) renderMenu(); if (UI.Q('k-move') && UI.Q('pf-box')) profOpen(); },
     status: t => { const e = UI.Q('pf-st'); if (e) e.textContent = t; } });
   // ── 서비스 중단·재개(2026-12, src/ui/svc.js) ── 막히면 쉬는 시간처럼 하던 게임을 저장하고 나가 덮개를 띄운다. 덮개의 '관리자'로 이 기기에서도 다시 열 수 있다
@@ -11425,7 +11445,7 @@ RTS.uiPart('account', function (UI) {
     const pb = el.querySelector('#sv-prof'); if (pb) pb.onclick = () => profOpen(); }
   function svcApply(d) { svcLast = d;
     if (d.stop) { const first = $('k-svc').hidden;
-      if (first) { if (d.why === 'login') { UI.moveClose(true); $('k-learn').hidden = true; } if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
+      if (first) { if (d.why === 'login') { UI.moveClose(true); $('k-learn').hidden = true; } if (app.G && !app.demo) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); if (app.setOpen) toggleSettings(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); if (app.net) nlog('서비스 중단으로 나감(' + d.why + ')'); }
       svcShow(d); return; }
     if (!$('k-svc').hidden) { $('k-svc').hidden = true; $('k-svcp').innerHTML = ''; notice('다시 할 수 있어요', 'ok'); } }
   let perfNew = 0;
@@ -11865,6 +11885,7 @@ RTS.uiPart('playtime', function (UI) {
     if (app.sp) app.sp.stop(); // 특별 작전: 하던 장은 저장하지 않고 닫는다
     if (app.bk) app.bk.stop();
     if (app.fi) app.fi.stop();
+    if (app.wk) app.wk.stop();
     if (app.setOpen) toggleSettings();
     if (why === 'day') { play.restUntil = Date.parse(kstDay(now) + 'T00:00:00+09:00') + 864e5; } else play.restUntil = now + S.restMin * 60e3;
     play.why = why; play.used = 0; play.warned = 0; playEndAt = 0; playSave(); sessClose(); setTimeout(() => svcRun(), 0); playBar(''); $('k-restp').innerHTML = '';
@@ -11907,7 +11928,7 @@ RTS.uiPart('playtime', function (UI) {
   window.addEventListener('offline', () => nlog('인터넷 끊김(기기)')); window.addEventListener('online', () => nlog('인터넷 다시 됨(기기)'));
   document.addEventListener('freeze', () => { if (app.net) nlog('브라우저가 탭을 얼림(freeze)'); }); document.addEventListener('resume', () => { if (app.net) nlog('탭 다시 깨어남(resume)'); });
   document.addEventListener('visibilitychange', () => { playLast = 0; if (document.visibilityState === 'visible') { play = playLoad(); playInput = Date.now(); } else playSave(); });
-  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (UI.live() || (app.sp && app.sp.shown()) || (app.bk && app.bk.shown()) || (app.fi && app.fi.shown()) ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
+  app.playCounting = () => document.visibilityState === 'visible' && (playFocus || (document.hasFocus && document.hasFocus())) && Date.now() - playInput < (UI.live() || (app.sp && app.sp.shown()) || (app.bk && app.bk.shown()) || (app.fi && app.fi.shown()) || (app.wk && app.wk.shown()) ? PLAY_IDLE_GAME : PLAY_IDLE) * 1000;
   function playTick() { clkTick(); const S = app.settings, now = pnow(), pn = performance.now(), gap = playLast ? (pn - playLast) / 1000 : 0, dt = gap <= PLAY_GAP ? gap : 0; playLast = pn;
     if (document.visibilityState !== 'visible') return; // 가려진 창은 아무것도 하지 않는다(다른 창이 쓰는 기록을 옛 값으로 덮지 않게)
     if (!(playFocus || (document.hasFocus && document.hasFocus()))) play = playLoad(); // 창 두 개: 초점이 없는 창은 저장된 기록을 따라간다
@@ -11964,7 +11985,7 @@ RTS.uiPart('playtime', function (UI) {
   function playPack() { if (playFree()) return undefined; const g = gamesLoad(); return { day: g.day, n: g.n, ext: g.ext || 0, self: g.self || 0, bonus: g.bonus || 0, free: !!g.free, secs: Math.floor(play.log[g.day] || 0), rest: play.restUntil || 0, why: play.why || '', used: Math.round(play.used || 0), open: !!g.sess.open, act: Math.floor(play.active || 0), restMs: app.settings.restMin * 60e3 }; }
   function playAdopt(p) { if (!kidOn() || !app.sync.acct() || app.sync.acct().id !== p.acct) return; const g = gamesLoad();
     if (g.day === p.day) { for (const k of ['n', 'ext', 'self', 'bonus']) g[k] = Math.max(g[k] || 0, p[k] || 0); if (p.free) g.free = true; play.log[p.day] = Math.max(play.log[p.day] || 0, p.secs || 0); }
-    if (p.moved) { play.used = Math.max(play.used, p.used); if (p.rest > (play.restUntil || 0)) { if (UI.live() || app.sp || app.bk || app.fi) { if (UI.live()) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); } play.restUntil = p.rest; play.why = p.why; $('k-restp').innerHTML = ''; }
+    if (p.moved) { play.used = Math.max(play.used, p.used); if (p.rest > (play.restUntil || 0)) { if (UI.live() || app.sp || app.bk || app.fi || app.wk) { if (UI.live()) app.toMenu(); if (app.sp) app.sp.stop(); if (app.bk) app.bk.stop(); if (app.fi) app.fi.stop(); if (app.wk) app.wk.stop(); } play.restUntil = p.rest; play.why = p.why; $('k-restp').innerHTML = ''; }
       g.sess = !play.restUntil && p.open ? { open: true, used: play.used, day: g.day } : play.restUntil ? { open: false, used: 0 } : g.sess; }
     gamesSave(g); playSave(); }
   const sessUsedNow = () => { const g = gamesLoad(); return g.sess.open ? g.sess.used : 0; };
@@ -12037,7 +12058,7 @@ RTS.uiPart('move', function (UI) {
   //   받는 기기: 기록을 덮어쓰고(이 기기 전용 설정은 그대로), 하던 게임이 있으면 바로 이어 한다.
   //   옮기는 것: 하던 게임(save), 캠페인 진행·학습 기록(camp2), 놀이 시간 기록(play), 틀리면 대기(learnWaitUntil), 메뉴 선택(cfg), 이름, 게임 설정(이 기기 전용 항목 제외).
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
-  const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
+  const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'walk', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
   function moveClose(quiet) { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); if (quiet !== true && !$('k-svc').hidden) svcRun(); } // 막힌 화면에서 프로필을 연결·관리자 설정을 바꾼 뒤 닫으면 다시 확인
   function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8);background:rgba(10,16,26,.97);max-height:92vh;overflow:auto'; document.body.appendChild(el); }
@@ -12348,7 +12369,7 @@ RTS.mount = function (root, opts = {}) {
     if (ac && !snd && RTS.Sound) snd = RTS.Sound(ac, () => ({ sfx: muted ? 0 : app.settings.volume / 100, speech: muted ? 0 : (app.settings.speech === undefined ? 100 : app.settings.speech) / 100, low: !!app.settings.lowSpec })); if (snd && !app.clipsAsked) { app.clipsAsked = true; snd.preload(Object.values(RTS.VOICE_FILES).map(f => RTS.VOICE_BASE + f)); } };
   // 배경음악: 메뉴·대기실은 잔잔한 곡, 게임 중에는 전투 곡. 음성 채팅으로 상대 목소리가 들어오는 동안은 음악을 줄인다
   // 상대 음성·캐릭터 대사 중에는 음악을 줄인다
-  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || (app.fi && app.fi.shown()) || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.bk && app.bk.shown() ? app.bk.track() : app.dg && app.dg.shown() ? app.dg.track() : app.sp && app.sp.shown() ? app.sp.track() : app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
+  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || (app.fi && app.fi.shown()) || (app.wk && app.wk.shown()) || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.bk && app.bk.shown() ? app.bk.track() : app.dg && app.dg.shown() ? app.dg.track() : app.sp && app.sp.shown() ? app.sp.track() : app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
   // 곡 고르기: 캠페인은 미션의 music, 없으면 지금 단계 목표 종류(지점 이동 → 탐험, 버티기·지키기 → 방어), 그 밖에는 내 진영 곡
   function musicTrack(G) { const me = G.teams[app.team], fac = me && RTS.MUSIC_SONGS[me.faction] ? me.faction : 'game'; if (!G.camp) return fac; const M = RTS.campDef(G.camp.id); if (!M) return fac; if (M.music) return M.music;
     const S = M.stages[Math.max(0, G.camp.stage)]; if (!S) return fac; const goals = S.goals.filter(g => { const [c, n] = g.key ? [G.camp.flags[g.key] || 0, g.acc ? (typeof g.need === 'function' ? g.need(G) : g.need) : 1] : g.prog(G); return c < n; });
@@ -12828,7 +12849,7 @@ RTS.mount = function (root, opts = {}) {
   const offKey = e => { keys[e.key] = false; };
   window.addEventListener('keydown', onKey); window.addEventListener('keyup', offKey);
   // ── 설정 메뉴: RTS.SETTINGS를 읽어 자동 생성한다. 게임 중에는 일시정지되고 바로 적용된다 ──
-  const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.bk && app.bk.live()) || !!(app.fi && app.fi.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
+  const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.bk && app.bk.live()) || !!(app.fi && app.fi.live()) || !!(app.wk && app.wk.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
   const fmtSet = (s, v) => s.type === 'toggle' ? (v ? '켬' : '끔') : s.labels ? s.labels[v - s.min] : s.zero && v === 0 ? s.zero : v + (s.unit || '');
   const ECON_KEYS = () => ['newsEvery', 'volatility', 'divRate', 'control', 'warScale', 'hqScale', ...RTS.ECON.map(x => x.id)], allItems = () => RTS.SETTINGS.flatMap(g => g.items);
   function setValue(s, v) { app.settings[s.id] = v;
@@ -12922,7 +12943,7 @@ RTS.mount = function (root, opts = {}) {
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
   app.startView = 'home';
   // ── 특별 작전(광맥 깨기·빛의 원정) 열기와 시즌 사이 이어 주기 → src/ui/app/flow.js ──
-  const { fiOpen, fiCard } = RTS.usePart(UI, 'fight'); Object.assign(UI, { fiOpen, fiCard });
+  const { fiOpen, fiCard } = RTS.usePart(UI, 'fight'); Object.assign(UI, { fiOpen, fiCard }); const { wkCard } = RTS.usePart(UI, 'walk');
   const {
     spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml, kitHtml, kitRow, campNews
   } = RTS.usePart(UI, 'flow');
@@ -12975,7 +12996,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${RTS.LANG === 'en' ? '' : esc(tt.ko) + ' · '}${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="hm-box" id="h-heart" hidden></div>
-        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}${wkCard()}</div>
         ${shopCard()}${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${UI.reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${UI.reqSeen ? ' (요청 ' + UI.reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
@@ -13344,7 +13365,7 @@ RTS.mount = function (root, opts = {}) {
   } = RTS.usePart(UI, 'perf');
   const {} = RTS.usePart(UI, 'hub'); // 시리즈의 다른 게임이 쓰는 연결 창
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); UI.autoMs = performance.now() - s0; } if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
+  function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); UI.autoMs = performance.now() - s0; } if (((app.sp && app.sp.shown()) || (app.wk && app.wk.shown())) && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
       const N = app.net; if (N.match) netTick(N, G);
       if (N.L && !app.paused && !G.over && app.G === G) { acc += dt; const per = 1000 / RTS.HZ; let n = 0, stuck = false; while (acc >= per && n < 6 && (n < 1 || performance.now() - L0 < 60)) { if (N.syncTo && RTS.syncPoint(G)) { doSync(); break; } if (!N.L.advance(G)) { stuck = true; acc = Math.min(acc, per * 3); break; } acc -= per; n++; } acc = Math.min(acc, per * 6);

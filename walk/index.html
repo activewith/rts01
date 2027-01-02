@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><!-- walk01 저장소의 tools/op.js가 만든 파일 --><script>/* 주소로 바로 열면 본 게임으로 */try{if(parent===window||!parent.WalkHost)location.replace('../index.html')}catch(e){location.replace('../index.html')}</script><script>window.WALK_ART={"mine":"../art/sp/bg_mine.webp","canyon":"../art/sp/bg_train.webp","fortress":"../art/sp/bg_fortress.webp","hero0":"../art/sp/hero_cadet.webp","hero1":"../art/sp/hero_ironcadet.webp","hero2":"../art/sp/hero_sporecadet.webp","run0":"../art/sp/hero_cadet_run.webp","run1":"../art/sp/hero_ironcadet_run.webp","run2":"../art/sp/hero_sporecadet_run.webp","mir":"../art/sp/face_mir.webp"};window.PEER_JS_URL='js/peerjs.min.js'</script>
+<meta charset="utf-8">
+<title>워크 커맨더</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 엑스커맨더의 광산: 어두운 갱도, 강철, 청록 빛, 광석의 호박색 */
+:root{--wall:#22303a;--deep:#131a1f;--paper:#e4ecef;--ink:#141c21;--red:#ff5544;--yel:#ffb52e;--wood:#6fe3f2;--sh:#7d919c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;word-break:keep-all;color-scheme:dark;background:var(--deep);color:var(--paper);font:16px/1.5 'IBM Plex Sans KR',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+h1,h2,button,.num{font-family:'Do Hyeon','IBM Plex Sans KR',system-ui,sans-serif;font-weight:400}
+button{font-size:17px;color:var(--ink);background:var(--paper);border:0;border-radius:12px;min-height:44px;padding:6px 16px;box-shadow:0 4px 0 var(--sh);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #7fe9dc;outline-offset:2px}
+button.go{background:#4bd07a;color:#06210f;box-shadow:0 4px 0 #1d6b3a}button.yel{background:var(--yel);box-shadow:0 4px 0 #9a5f06}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100dvh;display:grid;grid-template:auto 1fr/auto 1fr auto;grid-template-areas:"bar bar bar" "p0 stage p1"}
+#bar{grid-area:bar;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--deep)}
+#bar button{min-height:40px;min-width:44px;padding:4px 10px;font-size:15px;box-shadow:0 3px 0 var(--sh)}
+#mid{flex:1;display:flex;justify-content:center;align-items:center;gap:14px;font-size:19px;white-space:nowrap}
+#mid .s{display:flex;align-items:center;gap:6px}.dot{width:15px;height:15px;border-radius:5px;background:var(--red);border:2px solid #fff8}.dot.y{background:var(--yel);border-radius:50%}
+#stage{grid-area:stage;position:relative;display:grid;place-items:center;overflow:hidden}
+#cv{display:block;touch-action:none;border-radius:8px}
+#toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:10px;max-width:94%;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}#toast.mir{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--wood);width:max-content;max-width:min(94%,560px)}#toast img{height:54px;flex:none;margin:-4px 0 -6px}
+.pal{display:flex;flex-direction:column;gap:6px;padding:6px;width:118px;overflow:auto;justify-content:center}
+#p0{grid-area:p0}#p1{grid-area:p1}
+.pal .en{display:flex;align-items:center;gap:6px;justify-content:center;font-size:18px}
+.pal .en i{flex:1;height:12px;border-radius:6px;background:#0006;overflow:hidden}.pal .en i b{display:block;height:100%;background:var(--red)}#p1 .en i b{background:var(--yel)}
+.tools{display:grid;gap:6px}
+.tools button{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:5px;padding:3px 6px;font-size:14px;text-align:left;line-height:1.1;word-break:keep-all;touch-action:none;box-shadow:0 3px 0 var(--sh)}
+.tools button[aria-pressed=true]{background:#7fe9dc;box-shadow:0 3px 0 #248078}.tools button.poor{opacity:.5}.tools .num{font-size:16px;color:#8a3b00}
+@media(max-height:520px) and (orientation:landscape){.pal{width:124px;justify-content:flex-start}.tools{grid-template-columns:1fr 1fr}.tools button{grid-template-columns:30px auto;justify-content:center;gap:3px}.tools .nm{display:none}#bar{padding:3px 8px}}
+@media(orientation:portrait){#app{grid-template:auto 1fr auto auto/1fr;grid-template-areas:"bar" "stage" "p0" "p1"}.pal{width:100%;padding:5px 8px 9px}.pal .en{max-width:420px;width:100%;margin:auto}.tools{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.tools button{grid-template-columns:1fr;justify-items:center;padding:4px 0;gap:0;font-size:13px;text-align:center}.tools .nm{display:none}#mid{gap:9px;font-size:17px}}
+</style>
+<div id="app">
+  <header id="bar"><button id="bMenu" aria-label="메뉴로">메뉴</button><div id="mid"></div><button id="bPause" aria-label="일시정지">멈춤</button><button id="bFast" aria-label="두 배속">×2</button><button id="bSnd" aria-label="소리">소리</button></header>
+  <div class="pal" id="p0"></div>
+  <main id="stage"><canvas id="cv" aria-label="게임 화면"></canvas><div id="toast" role="status"></div></main>
+  <div class="pal" id="p1"></div>
+</div>
+<style>
+#ov{position:fixed;inset:0;display:grid;place-items:safe center center;overflow:auto;padding:12px;background:#0b101380}
+#ov.title{background:linear-gradient(90deg,#0b1013f5,#0b1013c0 45%,#0b101360);place-items:safe center start;padding-left:max(16px,7vw)}
+.card{width:min(620px,100%);background:var(--wall);border:3px solid var(--wood);border-radius:18px;padding:16px 18px;box-shadow:0 10px 0 #0005}
+.card h2{margin:0 0 6px;font-size:27px;line-height:1.15;color:var(--yel)}.card p{margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.row button{flex:1 1 130px}
+#ov h1{margin:0;font-size:clamp(40px,min(9vh,13vw),76px);white-space:nowrap;line-height:1;color:var(--yel);font-family:'Black Han Sans','Do Hyeon',sans-serif;text-shadow:0 4px 0 #6e3d06}
+.home{width:min(390px,100%)}.home p{margin:8px 0 14px;font-size:17px}.home .list{display:grid;gap:11px}.home .list button{font-size:20px;min-height:50px;text-align:left;padding-left:20px}
+#ov.title .heroes{position:fixed;right:3vw;bottom:0;height:78vh;display:flex;align-items:flex-end;pointer-events:none;z-index:-1}.heroes img{height:100%;margin-left:-7vh;filter:drop-shadow(0 8px 14px #0009)}.heroes img:first-child{height:84%}.heroes img:last-child{height:66%}
+@media(max-width:900px){#ov.title .heroes{height:60vh;right:0}}@media(orientation:portrait){#ov.title{align-items:end;background:linear-gradient(0deg,#0b1013f8 45%,#0b101350)}#ov.title .heroes{position:static;height:30vh;justify-content:center;margin:6px 0 10px}}
+.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}.facs>div{display:flex;align-items:center;gap:6px;white-space:nowrap}.facs button{flex:1;padding:2px 4px;font-size:14px;min-height:58px;line-height:1}.facs button[aria-pressed=true]{background:#a9f6ff;box-shadow:0 4px 0 #2a8d9b}.facs img{display:block;height:36px;margin:0 auto 2px}.fac{display:flex;align-items:center;gap:10px}.fac img{height:44px;width:36px;object-fit:contain}
+@media(max-width:1340px) and (orientation:landscape){.heroes img:first-child{display:none}}
+@media(max-height:520px){#ov.title .heroes{height:80vh;right:-1vw}.heroes img:nth-child(2){margin-right:-4vh}.home{width:min(560px,100%)}.home .list{grid-template-columns:1fr 1fr;gap:9px}.home .list button{min-height:46px;font-size:18px}.home p{margin:4px 0 9px}.card{padding:11px 14px}}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.maps button{display:block;text-align:left;padding:7px 11px;min-height:58px;line-height:1.25}.maps small{display:block;font:14px 'IBM Plex Sans KR',sans-serif;color:#37505d}
+.seg{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--yel);box-shadow:0 4px 0 #9a5f06}
+.code{font:52px/1 'Do Hyeon',sans-serif;letter-spacing:10px;color:var(--yel);text-align:center;margin:10px 0;user-select:text;-webkit-user-select:text}
+input{font:32px 'Do Hyeon',sans-serif;letter-spacing:8px;width:190px;text-align:center;border:3px solid var(--wood);border-radius:12px;background:var(--paper);color:var(--ink);padding:4px}
+.stars{font-size:0;display:flex;gap:8px;margin:6px 0}.stars svg{width:46px;height:46px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px;margin:8px 0}.how div{display:flex;gap:10px;align-items:center;line-height:1.35;font-size:15px}.how canvas{flex:none;background:#0004;border-radius:8px}
+.extra{display:block;color:var(--wood);font-size:16px}
+</style>
+<div id="ov" class="title"><div class="home"><h1>워크 커맨더</h1><p>스스로 걷는 견습 지휘관들을 빛의 관문까지 이끄세요.</p></div></div>
+<script src="js/sim.js?v=616ca67"></script><script src="js/levels.js?v=616ca67"></script><script src="js/ai.js?v=616ca67"></script><script src="js/art.js?v=616ca67"></script><script src="js/net.js?v=616ca67"></script><script src="js/main.js?v=616ca67"></script>
+</body>
+</html>
