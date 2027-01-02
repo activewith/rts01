@@ -12,6 +12,8 @@ ok(!RTS.flowSync(p, brk, null), '두 번 적지 않음');
 p = { done: {} }; ok(!RTS.flowSync(p, brk, exp) && !Object.keys(p.done).length, '최종장 전에 깬 특별 작전 기록은 최종장을 깬 뒤에 인정');
 ok(S(D('h3', 's2_0')).open('s2_1'), '프롤로그를 이미 깬 기기는 잠기지 않음');
 // 시즌 2 → 3
+{ const q = { done: D('h3', 'sp_brk', 's2_0', 's2c_5') }, N = (a, b) => RTS.fistNeed(q, a, b); ok(N(null, null), '시즌 2 끝 → 빛의 주먹 먼저'); ok(!RTS.fistNeed({ done: {} }, null, null), '시즌 2를 안 깼으면 아직'); ok(!N(exp, null), '원정을 이미 깬 기록은 묻지 않음'); ok(!N(null, { skip: 1 }), '3D를 못 쓰는 기기는 건너뜀');
+  ok(!RTS.flowSync(q, null, null, { open: 2 }) && RTS.flowSync(q, null, null, { open: 2, end: 1 }) && q.done.sp_fist && !N(null, null), '세 장을 깨면 원정으로'); ok(!RTS.fistNeed({ done: D('s2c_5', 's3_0') }, null, null), '시즌 3을 시작한 기기는 잠기지 않음'); }
 const s2all = D('h3', 'sp_brk', 's2_0', 's2c_5'); ok(S(s2all).s3.open && !S(s2all).open('s3_0'), '시즌 2 끝 → 원정이 남음');
 p = { done: Object.assign({}, s2all) }; ok(RTS.flowSync(p, brk, exp) && S(p.done).open('s3_0'), '기억의 열쇠 → 시즌 3 프롤로그');
 ok(S(Object.assign(D('s3_0'), s2all)).open('s3_1'), '시즌 3을 이미 시작한 기기는 잠기지 않음');
