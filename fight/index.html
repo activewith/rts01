@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!-- fight01 저장소의 tools/op.js가 만든 파일 --><head><meta charset="utf-8">
+<title>엑스 커맨더: 빛의 주먹</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=b9aac08">
+</head><body>
+<main id="app">
+  <div id="view"><canvas id="c" aria-label="게임 화면"></canvas>
+    <div id="hud" hidden>
+      <div class="ph" id="h0"></div><div class="ph r" id="h1"></div>
+      <div id="bossbar" hidden><b></b><i><u></u></i></div>
+      <div id="combo0" class="combo"></div><div id="combo1" class="combo r"></div>
+      <div id="go" hidden>전진<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M0 8h22V0l18 12-18 12v-8H0z"/></svg></div>
+      <div id="say"></div><div id="big"></div>
+    </div>
+    <div id="cut" hidden><i></i><b></b></div>
+  </div>
+  <div id="pad" hidden><div id="stick"><i></i></div><div id="btns"><button data-k="u" id="bu">필살</button><button data-k="s">특수</button><button data-k="j">점프</button><button data-k="a" class="main">공격</button></div></div>
+  <button id="pb" aria-label="일시정지" hidden><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+  <section class="scr" id="title"><div class="line"><img src="../art/sp/hero_sera.webp" alt=""><img src="../art/sp/hero_belka.webp" alt=""><img src="../art/sp/hero_ironcadet.webp" alt=""><img src="../art/sp/hero_hanbyeol.webp" alt=""></div>
+    <div class="tt"><h1><small>엑스 커맨더</small>빛의 주먹</h1><nav><button id="m1" class="main">혼자 하기</button><button id="m2">AI 동료와 함께</button><button id="m3">둘이 하기 (한 기기)</button><button id="mh" class="plain">조작법</button><button id="mx" class="plain" hidden>엑스 커맨더로 돌아가기</button></nav></div></section>
+  <section class="scr" id="map" hidden><header><button id="mp-b" class="plain">뒤로</button><h2>이야기 지도</h2><div id="lvs2" class="lv" role="group" aria-label="난이도"></div></header><div id="mp"></div></section>
+  <section class="scr" id="pick" hidden><header><button id="pk-b" class="plain">뒤로</button><h2 id="pk-t">주인공 고르기</h2><div id="lvs" class="lv" role="group" aria-label="난이도"></div></header><div id="cards"></div><div id="sts" role="group" aria-label="시작할 장"></div></section>
+  <section class="scr dim" id="talk" hidden><div class="bub"><div class="fc"></div><div><b></b><p></p></div><span>눌러서 계속</span></div></section>
+  <section class="scr dim" id="box" hidden><div class="card" id="card"></div></section>
+  <section class="scr" id="story" hidden><div id="stx"></div><button class="main" id="st-n">계속</button></section>
+</main>
+<script src="js/three.min.js?v=b9aac08"></script>
+<script src="js/rig.js?v=b9aac08"></script><script src="js/models.js?v=b9aac08"></script><script src="js/data.js?v=b9aac08"></script><script src="js/audio.js?v=b9aac08"></script><script src="js/world.js?v=b9aac08"></script><script src="js/game.js?v=b9aac08"></script><script src="js/ui.js?v=b9aac08"></script>
+</body></html>
