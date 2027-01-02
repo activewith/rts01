@@ -38,7 +38,7 @@ RTS.uiPart('account', function (UI) {
   let svcAgain = false;
   async function svcRun(manual) { if (svcBusy) { svcAgain = true; return; } svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
     try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, perfSeen: +store.get('perfSrvSeen') || 0, visit: svcVisit ? undefined : 1,
-      pid: store.cur(), profs: store.list().map(p => ({ id: p.id, name: p.name, acct: p.acct && p.acct.id || '' })), play: app.sync.acct() ? UI.playPack() : undefined }); } finally { svcBusy = false; if (svcAgain) { svcAgain = false; setTimeout(() => svcRun(), 200); } }
+      pid: store.cur(), profs: store.list().map(p => ({ id: p.id, name: p.name, acct: p.acct && p.acct.id || '' })), play: app.sync.acct() ? UI.playPack() : undefined }); } finally { svcBusy = false; app.svcSeen = true; if (svcAgain) { svcAgain = false; setTimeout(() => svcRun(), 200); } }
     if (d.retry) { setTimeout(() => svcRun(), 300); return d; } // 묻는 사이 로그인이 바뀌었다
     if (d.net) { UI.clkSet(d.now); if (d.idmNew) { UI.playSave(); if (!liveGame()) renderMenu(); } const n0 = $('k-games').textContent; famApply(d.me && d.me.set); UI.myPars = (d.me && d.me.pars) || []; if (d.play) UI.playAdopt(d.play); UI.gamesInfo(); if ($('k-games').textContent !== n0 && !liveGame() && !$('k-start').hidden) renderMenu(); } // 다른 기기에서 쓴 횟수·규칙을 첫 화면에도
     if (d.net) svcVisit = true; statShow(d.stats);

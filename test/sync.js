@@ -18,6 +18,7 @@ const memLS = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.g
   S2.use('p0'); assert(S2.remove('p0')); assert.equal(S2.cur(), 'p0'); assert.equal(S2.get('name'), '아빠'); assert.equal(ls.getItem('kjh-rts:camp2'), '{"dad":1}'); assert.equal(ls.getItem('kjh-rts:P.' + id + '.camp2'), null);
   assert(!S2.remove('p0'), '마지막 프로필은 못 지움');
   const pk = S2.pack(); assert.deepEqual(Object.keys(pk).sort(), ['camp2', 'name']); S2.unpack({ name: 'X', grow: '{}' }); assert.equal(S2.get('camp2'), null); assert.equal(S2.get('grow'), '{}');
+  S2.set('fist2', '{"open":3}'); S2.unpack({ name: 'X' }); assert.equal(S2.get('fist2'), '{"open":3}', '빛의 주먹 기록을 모르는 옛 버전 기록을 받아도 지우지 않는다'); S2.unpack({ name: 'X', fist2: '{"open":4}' }); assert.equal(S2.get('fist2'), '{"open":4}');
   console.log('프로필 OK'); }
 
 // ── 이름 규칙·기기 이름·이 기기 백업 ──

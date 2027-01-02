@@ -89,7 +89,7 @@ RTS.uiPart('playtime', function (UI) {
     if (left <= 300 && !(play.warned & 1) && left > 60) { play.warned |= 1; notice(`놀이 시간이 5분 남았어요`, 'warn'); }
     if (left <= 60 && !(play.warned & 2) && left > 0) { play.warned |= 2; notice(`놀이 시간이 1분 남았어요. 마무리하세요`, 'warn'); }
     if (left > 0) { playBar(left <= 300 ? `놀이 시간 ${act ? '' : '멈춤 · '}${mmss(left)} 남음` : ''); if (pn - playSaved > 10e3) { playSaved = pn; playSave(); } return; }
-    const why = dayOut ? 'day' : 'time', over = -left, g = UI.live();
+    const why = dayOut ? 'day' : 'time', over = -left, g = UI.live() || !!(app.fi && app.fi.hub && app.fi.live());
     if (!g) { if (app.G && !app.demo && app.G.over) { if (!playEndAt) playEndAt = now; if (now - playEndAt < PLAY_END_VIEW * 1000) { playBar(`결과를 보고 나면 쉬어요 · ${mmss(PLAY_END_VIEW - (now - playEndAt) / 1000)}`); playSave(); return; } } startRest(why); return; } // 메뉴에 있으면 바로 쉰다(판이 막 끝났으면 결과 볼 시간을 준다)
     if (S.playWhen === 1) { if (over >= PLAY_OVER_MAX) startRest(why); else playBar(`놀이 시간이 끝났어요. 이 판(미션)이 끝나면 쉬어요 · 최대 ${mmss(PLAY_OVER_MAX - over)}`); }
     else { const gr = S.playGrace * 60; if (over >= gr) startRest(why); else playBar(`마무리 시간 ${mmss(gr - over)} · 끝나면 저장하고 쉬어요`); }
