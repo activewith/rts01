@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- fight01 저장소의 tools/op.js가 만든 파일 --><head><meta charset="utf-8">
+<!-- fight01 저장소의 tools/op.js가 만든 파일 --><head><script>/* 주소로 바로 열면 본 게임으로 */try{if(parent===window||!parent.FightHost)location.replace("../en.html")}catch(e){location.replace("../en.html")}</script><meta charset="utf-8">
 <title>X Commander: Fists of Light</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=b9aac08">
+<link rel="stylesheet" href="style.css?v=b7f0e21">
 </head><body>
 <main id="app">
   <div id="view"><canvas id="c" aria-label="Game screen"></canvas>
@@ -13,20 +14,20 @@
       <div id="bossbar" hidden><b></b><i><u></u></i></div>
       <div id="combo0" class="combo"></div><div id="combo1" class="combo r"></div>
       <div id="go" hidden>GO<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M0 8h22V0l18 12-18 12v-8H0z"/></svg></div>
-      <div id="say"></div><div id="big"></div>
+      <div id="say"></div><div id="gem"></div><div id="tm" hidden></div><div class="tag" id="tag0" hidden>Me</div><div class="tag t2" id="tag1" hidden>Ally</div><div class="tag f1" id="fk0" hidden>Up: Treasure path<small>Tough foes, many light shards</small></div><div class="tag f2" id="fk1" hidden>Down: Trap path<small>No foes, dodge the traps</small></div><div id="big"></div>
     </div>
-    <div id="cut" hidden><i></i><b></b></div>
+    <div id="fade"></div><div id="cut" hidden><i></i><b></b></div>
   </div>
   <div id="pad" hidden><div id="stick"><i></i></div><div id="btns"><button data-k="u" id="bu">Super</button><button data-k="s">Special</button><button data-k="j">Jump</button><button data-k="a" class="main">Attack</button></div></div>
   <button id="pb" aria-label="Pause" hidden><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
   <section class="scr" id="title"><div class="line"><img src="../art/sp/hero_sera.webp" alt=""><img src="../art/sp/hero_belka.webp" alt=""><img src="../art/sp/hero_ironcadet.webp" alt=""><img src="../art/sp/hero_hanbyeol.webp" alt=""></div>
-    <div class="tt"><h1><small>X Commander</small>Fists of Light</h1><nav><button id="m1" class="main">Play alone</button><button id="m2">With an AI ally</button><button id="m3">Two players (one device)</button><button id="mh" class="plain">Controls</button><button id="mx" class="plain" hidden>Back to X Commander</button></nav></div></section>
-  <section class="scr" id="map" hidden><header><button id="mp-b" class="plain">Back</button><h2>Story map</h2><div id="lvs2" class="lv" role="group" aria-label="Difficulty"></div></header><div id="mp"></div></section>
+    <div class="tt"><h1><small>X Commander</small>Fists of Light</h1><nav><button id="m1" class="main">Play alone</button><button id="m2">With an AI ally</button><button id="m3">Two players (one device)</button><button id="mh" class="plain">Controls</button><button id="mp2" class="plain" hidden>Parent settings</button><button id="mx" class="plain" hidden>Back to X Commander</button></nav></div></section>
+  <section class="scr" id="map" hidden><header><button id="mp-b" class="plain">Back</button><h2>Story map</h2><button id="mp-s"></button><div id="lvs2" class="lv" role="group" aria-label="Difficulty"></div></header><div id="mp"></div></section>
   <section class="scr" id="pick" hidden><header><button id="pk-b" class="plain">Back</button><h2 id="pk-t">Choose your hero</h2><div id="lvs" class="lv" role="group" aria-label="Difficulty"></div></header><div id="cards"></div><div id="sts" role="group" aria-label="Starting chapter"></div></section>
   <section class="scr dim" id="talk" hidden><div class="bub"><div class="fc"></div><div><b></b><p></p></div><span>Tap to continue</span></div></section>
   <section class="scr dim" id="box" hidden><div class="card" id="card"></div></section>
   <section class="scr" id="story" hidden><div id="stx"></div><button class="main" id="st-n">Continue</button></section>
 </main>
-<script src="js/three.min.js?v=b9aac08"></script>
-<script src="js/rig.js?v=b9aac08"></script><script src="js/models.js?v=b9aac08"></script><script src="js/en/data.js?v=b9aac08"></script><script src="js/audio.js?v=b9aac08"></script><script src="js/world.js?v=b9aac08"></script><script src="js/en/game.js?v=b9aac08"></script><script src="js/en/ui.js?v=b9aac08"></script>
+<script src="js/three.min.js?v=b7f0e21"></script>
+<script src="js/rig.js?v=b7f0e21"></script><script src="js/models.js?v=b7f0e21"></script><script src="js/en/data.js?v=b7f0e21"></script><script src="js/audio.js?v=b7f0e21"></script><script src="js/world.js?v=b7f0e21"></script><script src="js/en/rooms.js?v=b7f0e21"></script><script src="js/en/game.js?v=b7f0e21"></script><script src="js/en/ui.js?v=b7f0e21"></script>
 </body></html>

@@ -18,7 +18,7 @@ const FOES = {
   duelist: { name: "Rusty Twinblade Knight", hp: 430, spd: .044, dmg: 12, poise: 75, pts: 8000, boss: 1, big: 1, mv: ['combo', 'dashcut', 'leapcut'], rng: 2.1, col: '#e6a1ff', say: "Slow… all of you… I go first!" },
   guardian: { name: "Ashen Guardian", hp: 640, spd: .034, dmg: 14, poise: 115, pts: 15000, boss: 1, big: 2, mv: ['fist', 'beam', 'storm'], rng: 2.4, col: '#c76bff', say: "The light… is mine…" },
 };
-const LEVELS = [{ id: 0, name: "Easy", hp: .75, dmg: .55, tok: 1, wait: 1.5 }, { id: 1, name: "Normal", hp: 1, dmg: .9, tok: 2, wait: 1 }, { id: 2, name: "Hard", hp: 1.2, dmg: 1.25, tok: 3, wait: .7 }];
+const LEVELS = [{ id: 0, name: "Easy", hp: .85, dmg: .7, tok: 1, wait: 1.35 }, { id: 1, name: "Normal", hp: 1.12, dmg: 1.15, tok: 2, wait: .95 }, { id: 2, name: "Hard", hp: 1.35, dmg: 1.6, tok: 3, wait: .65 }];
 // 물결: x = 카메라가 멈추는 곳, foes = [종류, 들어오는 쪽(-1 왼쪽, 1 오른쪽, 0 위에서), 늦게 나오는 시간(프레임)]
 const B = 'bladebot', S = 'sledbot', GB = 'gunbot', C = 'claw', H = 'heavybot';
 const OPS = [
@@ -57,6 +57,10 @@ const OPS = [
     boss: [['!guardian', "The light… is mine… I will never… be alone in the dark again!"], ['@', "Sharing light doesn't make it smaller. It makes it brighter."]],
     win: [['!guardian', "Sharing it… doesn't make it smaller…?"], ['@', "That's right. Come with us. You're not alone anymore."], ['hanbyeol', "We have all three shards. Let's light the lantern. Everyone's lantern."]] },
 ];
+// 필살기: 첫째는 처음부터, 둘째·셋째는 이야기에서 익힌다. 쓰는 법: 필살 / 위+필살 / 아래+필살
+const SUPERS = { hanbyeol: [['suHan', "Wave of Light"], ['suRise', "Sky Splitter"], ['suStar', "Meteor of Light"]], belka: [['suBel', "Afterimage Rush"], ['suStorm', "Blade Storm"], ['suCut', "Dimension Slash"]], sera: [['suSer', "The Queen's Song"], ['suRain', "Spore Rain"], ['suBloom', "Flower's Embrace"]], knight: [['suKni', "Shooting Star Slam"], ['suFist', "Rocket Fist"], ['suQuake', "Earth Shaker"]], shadow: [['suHan', "Shadow Wave"], ['suBel', "Shadow Double"], ['suRain', "Dark Star Rain"]] };
+const SKILLS = { roll: ["Roll", "Special while moving up or down: roll to dodge. Costs no health", 90], dj: ["Double Jump", "Jump once more in the air", 120], dive: ["Dive Slam", "Down + Attack in the air: knocks back nearby foes", 150], counter: ["Counter", "Press Attack just before a hit lands to strike back", 220], fin: ["Combo Finisher", "The last hit shakes the ground and hits nearby foes", 260], drain: ["Gather Light", "Recover a little health for each foe you beat", 320] };
+const STATS = { hp: ["Tough body", "Health +8%", 40], pow: ["Strong fists", "Attack +7%", 50], sg: ["Bright heart", "Super gauge fills 15% faster", 45] };
 const OPENING = ["It was the night we came home to the gray land through the gate of First Light.", "The Lantern of Light, a gift from First Light, broke into three shards and was gone.", "When the lantern went dark, every gun and every base stopped.", "All we have left is two fists. Wake our bewitched friends and take back the lantern!"];
 const ENDING = ["The three shards clicked together and the lantern shone again.", "The Excavator digs out blocked roads, and the Twinblade Knight keeps turns on the train.", "The Guardian stays by the lantern the latest of all. It is not alone anymore.", "That night, a small light came on in every window of the gray land."];
 

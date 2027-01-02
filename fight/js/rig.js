@@ -133,6 +133,7 @@ const POSE = {
   fall: pz({ r: 1.05, le: -.2, ns: 1.6, ne: .3, na: .7, fs: 1.9, fe: .3, fa: .5, nh: .6, nk: .6, fh: .9, fk: .5, tw: 0 }), lie: pz({ r: 1.52, le: 0, ns: .2, ne: .2, na: 1.1, fs: .2, fe: .2, fa: 1.1, nh: .1, nk: .15, fh: .3, fk: .6, tw: 0 }),
   flip: pz({ r: 2.9, l: .5, le: 0, ns: 2.4, ne: .3, na: .6, fs: 2.4, fe: .3, fa: .5, nh: .3, nk: .5, fh: .5, fk: .9, tw: 0 }), held: pz({ le: .25, hd: .25, ns: .5, ne: .5, na: .4, fs: .6, fe: .5, tw: 0, nh: -.15, nk: .3, fh: .15, fk: .35 }),
   up1: pz({ le: .8, nh: -.3, nk: 1.3, fh: 1.1, fk: 1.9, ns: .8, ne: .4, fs: .9, fe: .3 }),
+  guard: pz({ le: .3, ns: 1.5, ne: 2, na: -.25, fs: 1.6, fe: 1.9, fa: -.2, tw: 0, nh: -.35, nk: .6, fh: .45, fk: .8 }), roll: pz({ r: -1.2, le: .9, ns: .9, ne: 1.6, fs: .9, fe: 1.6, nh: 1.5, nk: 2, fh: 1.5, fk: 2, tw: 0 }),
   win: pz({ le: -.1, tw: .2, ns: 2.85, ne: .15, na: .1, fs: -.15, fe: 1.3, fa: .5, nh: -.1, nk: .05, fh: .2, fk: .15, hd: .2 }),
   stab0: pz({ tw: -1, ns: -.7, ne: 1.9, na: .4, le: -.15, nh: -.4, nk: .5, fh: .4, fk: .6 }),
   aim: pz({ le: .05, tw: .35, ns: 1.35, ne: .15, fs: 1.2, fe: .8, na: 0 }), charge: pz({ le: 1.05, tw: .5, ns: .5, ne: 1.9, fs: .3, fe: 1.7, nh: -.5, nk: .9, fh: .9, fk: 1.4, hd: .2 }),
