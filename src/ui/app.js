@@ -113,7 +113,7 @@ RTS.mount = function (root, opts = {}) {
     if (ac && !snd && RTS.Sound) snd = RTS.Sound(ac, () => ({ sfx: muted ? 0 : app.settings.volume / 100, speech: muted ? 0 : (app.settings.speech === undefined ? 100 : app.settings.speech) / 100, low: !!app.settings.lowSpec })); if (snd && !app.clipsAsked) { app.clipsAsked = true; snd.preload(Object.values(RTS.VOICE_FILES).map(f => RTS.VOICE_BASE + f)); } };
   // 배경음악: 메뉴·대기실은 잔잔한 곡, 게임 중에는 전투 곡. 음성 채팅으로 상대 목소리가 들어오는 동안은 음악을 줄인다
   // 상대 음성·캐릭터 대사 중에는 음악을 줄인다
-  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || (app.fi && app.fi.shown()) || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.bk && app.bk.shown() ? app.bk.track() : app.dg && app.dg.shown() ? app.dg.track() : app.sp && app.sp.shown() ? app.sp.track() : app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
+  function applyMusic() { if (!music) return; const duck = (voice.inCall ? .4 : 1) * (snd && snd.talking() ? .55 : 1); music.setVolume(muted || (app.fi && app.fi.shown()) || (app.wk && app.wk.shown()) || document.getElementById('k-vrec') ? 0 : app.settings.music / 100 * .9 * duck); music.setMode(app.settings.music > 0 ? (app.bk && app.bk.shown() ? app.bk.track() : app.dg && app.dg.shown() ? app.dg.track() : app.sp && app.sp.shown() ? app.sp.track() : app.G && !app.demo && !app.G.over ? musicTrack(app.G) : 'menu') : 'off'); }
   // 곡 고르기: 캠페인은 미션의 music, 없으면 지금 단계 목표 종류(지점 이동 → 탐험, 버티기·지키기 → 방어), 그 밖에는 내 진영 곡
   function musicTrack(G) { const me = G.teams[app.team], fac = me && RTS.MUSIC_SONGS[me.faction] ? me.faction : 'game'; if (!G.camp) return fac; const M = RTS.campDef(G.camp.id); if (!M) return fac; if (M.music) return M.music;
     const S = M.stages[Math.max(0, G.camp.stage)]; if (!S) return fac; const goals = S.goals.filter(g => { const [c, n] = g.key ? [G.camp.flags[g.key] || 0, g.acc ? (typeof g.need === 'function' ? g.need(G) : g.need) : 1] : g.prog(G); return c < n; });
@@ -593,7 +593,7 @@ RTS.mount = function (root, opts = {}) {
   const offKey = e => { keys[e.key] = false; };
   window.addEventListener('keydown', onKey); window.addEventListener('keyup', offKey);
   // ── 설정 메뉴: RTS.SETTINGS를 읽어 자동 생성한다. 게임 중에는 일시정지되고 바로 적용된다 ──
-  const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.bk && app.bk.live()) || !!(app.fi && app.fi.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
+  const liveGame = () => (app.G && !app.demo && !app.G.over) || !!(app.sp && app.sp.live()) || !!(app.bk && app.bk.live()) || !!(app.fi && app.fi.live()) || !!(app.wk && app.wk.live()); // 특별 작전 중에도 게임 중으로 본다(쉬는 시간 '판이 끝나면', 프로필 바꾸기 막기)
   const fmtSet = (s, v) => s.type === 'toggle' ? (v ? '켬' : '끔') : s.labels ? s.labels[v - s.min] : s.zero && v === 0 ? s.zero : v + (s.unit || '');
   const ECON_KEYS = () => ['newsEvery', 'volatility', 'divRate', 'control', 'warScale', 'hqScale', ...RTS.ECON.map(x => x.id)], allItems = () => RTS.SETTINGS.flatMap(g => g.items);
   function setValue(s, v) { app.settings[s.id] = v;
@@ -687,7 +687,7 @@ RTS.mount = function (root, opts = {}) {
   // ── 첫 화면(2026-12) ── 시작 화면(k-start) 안의 홈. 자유 전투를 누르면 예전 시작 패널(진영·전장·AI)로 바뀐다
   app.startView = 'home';
   // ── 특별 작전(광맥 깨기·빛의 원정) 열기와 시즌 사이 이어 주기 → src/ui/app/flow.js ──
-  const { fiOpen, fiCard } = RTS.usePart(UI, 'fight'); Object.assign(UI, { fiOpen, fiCard });
+  const { fiOpen, fiCard } = RTS.usePart(UI, 'fight'); Object.assign(UI, { fiOpen, fiCard }); const { wkCard } = RTS.usePart(UI, 'walk');
   const {
     spOpen, bkOpen, s3SpReplay, flowRun, spCards, s3StartHtml, kitHtml, kitRow, campNews
   } = RTS.usePart(UI, 'flow');
@@ -740,7 +740,7 @@ RTS.mount = function (root, opts = {}) {
         <div class="h-logo"><span class="h-kicker">KJH WORLD · REAL-TIME STRATEGY</span><h1 class="h-t${tt.i}"><span class="h-gem" aria-hidden="true"></span>${esc(tt.en)}</h1><p>${RTS.LANG === 'en' ? '' : esc(tt.ko) + ' · '}${esc(S.tag)}</p>${tt.nextRank != null ? `<p class="h-tnext">「${esc(RTS.TITLES[tt.i + 1][2])}」까지 빛 ✦ ${RTS.GROWTH.ranks[tt.nextRank][0] - g.light}</p>` : ''}</div>
         <button class="h-rank" id="h-grow" title="${esc(S.growName)}"><span class="h-badge">${r.i + 1}</span><span class="h-rk"><b>${esc(name ? name + ' · ' : '')}${esc(r.name)}</b><span class="h-meter"><i style="width:${pct}%"></i></span><small>빛 ✦ ${g.light} (앎 ${g.know || 0} · 마음 ${g.heart || 0})${r.next ? ` · 다음 계급까지 ${r.next - g.light}` : ' · 최고 계급'}${today ? ` · 오늘 수련 ${today}개 확인` : ''}</small></span><span class="h-growgo">${esc(S.growName)} ▸</span></button>
         <div class="hm-box" id="h-heart" hidden></div>
-        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}</div>
+        <div class="h-seasons">${dailyShown(st) ? dailyCard() : ''}${seasonCard(S.seasons[0])}${spCards(st).bk}${s2 ? seasonCard(S.seasons[1]) : ''}${spCards(st).sp}${st.s3 && st.s3.open && S.seasons[2] ? seasonCard(S.seasons[2]) : ''}${wkCard()}</div>
         ${shopCard()}${tutCard(st)}
         <div class="h-row"><button id="h-prof" title="프로필 바꾸기·온라인 저장">${esc(store.get('avatar') || '👤')} ${esc(name || '프로필')}${!idOn() && store.list().length > 1 ? ` (${store.list().length})` : ''}${profAcctTag()}</button>${parentOn() ? `<button class="${UI.reqSeen ? 'h-hot' : ''}" id="h-fam">👨‍👩‍👦 가족 관리${UI.reqSeen ? ' (요청 ' + UI.reqSeen + ')' : ''}</button>` : ''}${proxy('k-rejoin') ? `<button class="h-hot" data-px="k-rejoin">${esc($('k-rejoin').textContent)}</button>` : ''}${proxy('k-resume') ? '<button class="h-hot" data-px="k-resume">이어하기</button>' : ''}<button id="h-free">자유 전투</button><button data-px="k-netopen">둘이 하기</button><button data-px="k-setopen">설정</button>${idOn() ? '' : '<button data-px="k-moveopen">기기 옮기기</button>'}${proxy('k-install') ? '<button data-px="k-install">앱으로 설치</button>' : ''}</div>
         ${proxy('k-games') ? `<p class="h-note">${esc($('k-games').textContent)}</p>` : ''}${proxy('k-diag') ? `<p class="h-note warn">${esc($('k-diag').textContent)}</p>` : ''}
