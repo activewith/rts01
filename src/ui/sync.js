@@ -13,7 +13,7 @@
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
   RTS.SYNC_URL = 'https://rts01-sync.aw-82b.workers.dev'; // Cloudflare Worker(worker/rts01-sync.js). 비우면 온라인 저장이 꺼진다
-  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'walk', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
+  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'walk', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
   const PK = new Set(RTS.PROFILE_KEYS), LIMIT_KEYS = ['play', 'games', 'playDay'], LK = new Set(LIMIT_KEYS), PRE = 'kjh-rts:';
   // ── 프로필 이름 규칙(2026-12): 1~8자, 한글·영문·숫자만. '_'는 백업 이름의 구분자라 쓰지 않는다 ──
   RTS.PROFILE_NAME_RE = /^[가-힣A-Za-z0-9]{1,8}$/;
@@ -54,7 +54,7 @@
         return true; },
       // 새 프로필의 놀이 기록은 비어 있다. 서버가 빈 기록을 보면 저장된 쪽을 돌려준다
       findAcct(id) { const p = list.find(x => x.acct && x.acct.id === id); return p ? p.id : ''; },
-      hasProgress(id) { const g = k => { try { return JSON.parse(raw.get(key(id, k)) || '{}') || {}; } catch (e) { return {}; } }; return Object.keys(g('camp2').done || {}).length > 0 || (g('grow').light || 0) > 0 || !!raw.get(key(id, 'save')) || !!raw.get(key(id, 'special')) || !!raw.get(key(id, 'brk')); },
+      hasProgress(id) { const g = k => { try { return JSON.parse(raw.get(key(id, k)) || '{}') || {}; } catch (e) { return {}; } }; return Object.keys(g('camp2').done || {}).length > 0 || (g('grow').light || 0) > 0 || !!raw.get(key(id, 'save')) || !!raw.get(key(id, 'special')) || !!raw.get(key(id, 'brk')) || !!raw.get(key(id, 'fist2')); },
       // 프로필
       list() { return list.map(p => Object.assign({}, p, { name: raw.get(key(p.id, 'name')) || '' })); },
       cur() { return cur; },
@@ -69,7 +69,7 @@
         if (cur === id) cur = list[0].id; raw.set('profile', cur); S.saveList(); return true; },
       // 한 프로필의 기록 묶음(올리기·기기 옮기기용)
       pack(id) { id = id || cur; const ls2 = {}; for (const k of PK) { const v = raw.get(key(id, k)); if (v != null) ls2[k] = v; } return ls2; },
-      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else raw.del(key(id, k)); } },
+      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else if (k !== 'fist2' && k !== 'walk') raw.del(key(id, k)); } }, // fist2(빛의 주먹 25판)·walk(워크 커맨더, 2027-01): 이 키를 모르는 옛 버전이 올린 기록을 받아도 지우지 않는다
       // ── 이 기기 안 백업(프로필마다 최대 3개, kjh-rts:bak.<프로필 id>) ──
       // why: 'move'(기기 옮기기로 받기 전) · 'server'(온라인 기록으로 덮기 전) · 'restore'(되살리기 전) · 'daily'(하루 한 번, 'daily'는 늘 한 칸만)
       backups(id) { let L = null; try { L = JSON.parse(raw.get('bak.' + (id || cur)) || 'null'); } catch (e) {} return Array.isArray(L) ? L : []; },

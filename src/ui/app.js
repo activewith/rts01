@@ -1083,7 +1083,7 @@ RTS.mount = function (root, opts = {}) {
   // 사이트의 index.html을 캐시 없이 받아 RTS.BUILD를 비교하고, 다르면 게임 밖(메뉴·캠페인 목록·대기실)에서 위쪽 띠로 알린다.
   // 확인 때: 처음 연 뒤 3초, 화면이 다시 보일 때, 10분마다(1분 안 중복은 건너뜀). 누르면 ?v=새버전 주소로 다시 열어 캐시를 피한다.
   const UPD = { every: 10 * 60e3, gap: 60e3, at: 0, ver: null };
-  const updOk = () => typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !!RTS.BUILD && typeof fetch === 'function';
+  const updOk = () => !RTS.HUB && typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !!RTS.BUILD && typeof fetch === 'function';
   const updBusy = () => !!(app.G && !app.demo && !app.G.over) || !!(app.net && app.net.match);
   function updCheck() { if (!alive || !updOk() || Date.now() - UPD.at < UPD.gap) return; UPD.at = Date.now();
     fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
@@ -1107,6 +1107,7 @@ RTS.mount = function (root, opts = {}) {
   const {
     PERF, perfCommit, perfFrame, perfHTML, perfBind, perfListOpen
   } = RTS.usePart(UI, 'perf');
+  const {} = RTS.usePart(UI, 'hub'); // 시리즈의 다른 게임이 쓰는 연결 창
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); UI.autoMs = performance.now() - s0; } if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
@@ -1139,7 +1140,7 @@ RTS.mount = function (root, opts = {}) {
     const L = []; if (fresh(a)) nlog('지난 게임이 정상으로 끝나지 않고 화면이 다시 열림(' + a.what + ') · 메모리 부족 등'); if (fresh(a)) L.push(`지난 게임이 정상으로 끝나지 않고 화면이 다시 열렸습니다(${a.what}, ${ago(a)}). 브라우저가 메모리 부족 등으로 탭을 다시 연 것일 수 있습니다.`);
     if (fresh(er)) L.push(`최근 오류(${ago(er)}): ${er.msg}${er.src ? ' · ' + er.src : ''}${er.game ? ' · ' + er.game : ''}`);
     if (L.length) { const el = $('k-diag'); el.textContent = L.join(' / '); el.hidden = false; el.title = er && er.stack || ''; } }
-  renderMenu(); layout(); demo(); raf = requestAnimationFrame(loop);
+  renderMenu(); layout(); if (!RTS.HUB) { demo(); raf = requestAnimationFrame(loop); } // 연결 창(hub.js)에서는 전투를 돌리지 않는다
   // 둘이 하기 중에 탭이 닫혔다 다시 열렸으면(새로고침·메모리 부족 등) 시작 화면을 거치지 않고 바로 다시 접속한다
   // ── 대사 녹음 모드(2026-11-30): 주소 뒤에 ?rec=voice 를 붙여 연다. 개척단 유닛 대사 48줄을 순서대로 기기 TTS로 읽는다.
   //    기기의 화면 녹화(소리: 미디어 소리)로 녹음해 올리면, 줄 사이 무음으로 잘라 voice/<유닛>-<종류>-<번호>.mp3 로 만든다.
@@ -1171,7 +1172,7 @@ RTS.mount = function (root, opts = {}) {
     q('vr-close').onclick = () => { run++; S && S.cancel(); el.remove(); };
   }
   if (typeof location !== 'undefined' && /[?&]rec=voice\b/.test(location.search)) setTimeout(voiceRec, 300);
-  if (!opts.autostart) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
+  if (!opts.autostart && !RTS.HUB) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
   if (opts.autostart) app.start(opts.autostart);
   app.destroy = () => { clearInterval(devTimer); clearInterval(pushTimer); clearInterval(svcTimer); document.removeEventListener('visibilitychange', svcVis); window.removeEventListener('online', svcOnline); clearInterval(playTimer); clearInterval(updTimer); document.removeEventListener('visibilitychange', updVis); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
   return app;

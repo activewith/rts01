@@ -385,12 +385,14 @@ body.sp-busy .k-game>:not(.sp-root):not(.k-overlay),body.sp-busy #k-start{visibi
 }
 /* 영어판: 명령 버튼 글자가 길어 한 단계 작게 */
 html[lang="en"] .k-cmd em{font-size:11px;letter-spacing:-.03em}
+/* 연결 창(hub.js): 로그인·쉬는 시간·부모 확인만 보인다 */
+.hub .k-top,.hub .k-stage>canvas,.hub .k-tbar,.hub .k-bottom,.hub #k-start,.hub #k-stat,.hub .k-playbar,.hub .k-msgs{display:none!important}
 </style>
 </head>
 <body>
 <div id="kr-app"></div>
 <script>if (globalThis.RTS_GO) throw new Error('language redirect');
-(globalThis.RTS = globalThis.RTS || {}).BUILD = '7692f17';
+(globalThis.RTS = globalThis.RTS || {}).BUILD = '392783b';
 globalThis.RTS.LANG = 'ko'; globalThis.RTS.LANG_KO = '\ud55c\uad6d\uc5b4';
 globalThis.RTS.VOICE_FILES = {"p_commando-attack-1":"voice/p_commando-attack-1.mp3","p_commando-attack-2":"voice/p_commando-attack-2.mp3","p_commando-move-1":"voice/p_commando-move-1.mp3","p_commando-move-2":"voice/p_commando-move-2.mp3","p_commando-select-1":"voice/p_commando-select-1.mp3","p_commando-select-2":"voice/p_commando-select-2.mp3","p_gren-attack-1":"voice/p_gren-attack-1.mp3","p_gren-attack-2":"voice/p_gren-attack-2.mp3","p_gren-move-1":"voice/p_gren-move-1.mp3","p_gren-move-2":"voice/p_gren-move-2.mp3","p_gren-select-1":"voice/p_gren-select-1.mp3","p_gren-select-2":"voice/p_gren-select-2.mp3","p_gunship-attack-1":"voice/p_gunship-attack-1.mp3","p_gunship-attack-2":"voice/p_gunship-attack-2.mp3","p_gunship-move-1":"voice/p_gunship-move-1.mp3","p_gunship-move-2":"voice/p_gunship-move-2.mp3","p_gunship-select-1":"voice/p_gunship-select-1.mp3","p_gunship-select-2":"voice/p_gunship-select-2.mp3","p_medic-attack-1":"voice/p_medic-attack-1.mp3","p_medic-attack-2":"voice/p_medic-attack-2.mp3","p_medic-move-1":"voice/p_medic-move-1.mp3","p_medic-move-2":"voice/p_medic-move-2.mp3","p_medic-select-1":"voice/p_medic-select-1.mp3","p_medic-select-2":"voice/p_medic-select-2.mp3","p_rifle-attack-1":"voice/p_rifle-attack-1.mp3","p_rifle-attack-2":"voice/p_rifle-attack-2.mp3","p_rifle-move-1":"voice/p_rifle-move-1.mp3","p_rifle-move-2":"voice/p_rifle-move-2.mp3","p_rifle-select-1":"voice/p_rifle-select-1.mp3","p_rifle-select-2":"voice/p_rifle-select-2.mp3","p_tank-attack-1":"voice/p_tank-attack-1.mp3","p_tank-attack-2":"voice/p_tank-attack-2.mp3","p_tank-move-1":"voice/p_tank-move-1.mp3","p_tank-move-2":"voice/p_tank-move-2.mp3","p_tank-select-1":"voice/p_tank-select-1.mp3","p_tank-select-2":"voice/p_tank-select-2.mp3","p_titan-attack-1":"voice/p_titan-attack-1.mp3","p_titan-attack-2":"voice/p_titan-attack-2.mp3","p_titan-move-1":"voice/p_titan-move-1.mp3","p_titan-move-2":"voice/p_titan-move-2.mp3","p_titan-select-1":"voice/p_titan-select-1.mp3","p_titan-select-2":"voice/p_titan-select-2.mp3","p_worker-attack-1":"voice/p_worker-attack-1.mp3","p_worker-attack-2":"voice/p_worker-attack-2.mp3","p_worker-move-1":"voice/p_worker-move-1.mp3","p_worker-move-2":"voice/p_worker-move-2.mp3","p_worker-select-1":"voice/p_worker-select-1.mp3","p_worker-select-2":"voice/p_worker-select-2.mp3"};
 globalThis.RTS.SP_ART_FILES = {"bg_canyon":{"h":1080,"w":720,"s":"art/sp/bg_canyon-s.webp","f":"art/sp/bg_canyon.webp"},"bg_fortress":{"h":702,"w":1248,"s":"art/sp/bg_fortress-s.webp","f":"art/sp/bg_fortress.webp"},"bg_mine":{"h":702,"w":1248,"s":"art/sp/bg_mine-s.webp","f":"art/sp/bg_mine.webp"},"bg_shaft":{"h":1080,"w":720,"s":"art/sp/bg_shaft-s.webp","f":"art/sp/bg_shaft.webp"},"bg_sky":{"h":1080,"w":720,"s":"art/sp/bg_sky-s.webp","f":"art/sp/bg_sky.webp"},"bg_train":{"h":702,"w":1248,"s":"art/sp/bg_train-s.webp","f":"art/sp/bg_train.webp"},"boss_driller":{"h":736,"w":900,"s":"art/sp/boss_driller-s.webp","f":"art/sp/boss_driller.webp"},"boss_guardian":{"h":836,"w":900,"s":"art/sp/boss_guardian-s.webp","f":"art/sp/boss_guardian.webp"},"boss_train":{"h":434,"w":900,"s":"art/sp/boss_train-s.webp","f":"art/sp/boss_train.webp"},"comp_gren":{"h":600,"w":503,"s":"art/sp/comp_gren-s.webp","f":"art/sp/comp_gren.webp"},"comp_gunship":{"h":369,"w":600,"s":"art/sp/comp_gunship-s.webp","f":"art/sp/comp_gunship.webp"},"comp_medic":{"h":600,"w":425,"s":"art/sp/comp_medic-s.webp","f":"art/sp/comp_medic.webp"},"comp_rifle":{"h":600,"w":485,"s":"art/sp/comp_rifle-s.webp","f":"art/sp/comp_rifle.webp"},"comp_tank":{"h":422,"w":600,"s":"art/sp/comp_tank-s.webp","f":"art/sp/comp_tank.webp"},"face_mir":{"face":[0.55,0.42,0.55],"h":512,"w":466,"s":"art/sp/face_mir-s.webp","f":"art/sp/face_mir.webp"},"hero_belka":{"face":[0.4806,0.1127,0.1817],"h":1099,"w":747,"s":"art/sp/hero_belka-s.webp","f":"art/sp/hero_belka.webp"},"hero_cadet":{"face":[0.5164,0.1193,0.1803],"h":1097,"w":669,"s":"art/sp/hero_cadet-s.webp","f":"art/sp/hero_cadet.webp"},"hero_cadet_run":{"frames":4,"h":452,"muzzle":[0.94,0.34],"w":1300,"s":"art/sp/hero_cadet_run-s.webp","f":"art/sp/hero_cadet_run.webp"},"hero_cadet_runshot":{"face":[0.5042,0.1132,0.1814],"h":1022,"muzzle":[0.86,0.35],"w":839,"s":"art/sp/hero_cadet_runshot-s.webp","f":"art/sp/hero_cadet_runshot.webp"},"hero_hanbyeol":{"face":[0.5748,0.1132,0.1817],"h":1115,"w":762,"s":"art/sp/hero_hanbyeol-s.webp","f":"art/sp/hero_hanbyeol.webp"},"hero_ironcadet":{"face":[0.4394,0.1121,0.182],"h":1140,"w":775,"s":"art/sp/hero_ironcadet-s.webp","f":"art/sp/hero_ironcadet.webp"},"hero_ironcadet_run":{"frames":4,"h":535,"w":1400,"s":"art/sp/hero_ironcadet_run-s.webp","f":"art/sp/hero_ironcadet_run.webp"},"hero_sera":{"face":[0.54,0.185,0.16],"h":1186,"w":713,"s":"art/sp/hero_sera-s.webp","f":"art/sp/hero_sera.webp"},"hero_sporecadet":{"face":[0.5668,0.1204,0.1781],"h":766,"w":681,"s":"art/sp/hero_sporecadet-s.webp","f":"art/sp/hero_sporecadet.webp"},"hero_sporecadet_run":{"frames":4,"h":341,"w":1288,"s":"art/sp/hero_sporecadet_run-s.webp","f":"art/sp/hero_sporecadet_run.webp"}};
@@ -10513,7 +10515,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
 (function () {
   const RTS = globalThis.RTS = globalThis.RTS || {};
   RTS.SYNC_URL = 'https://rts01-sync.aw-82b.workers.dev'; // Cloudflare Worker(worker/rts01-sync.js). 비우면 온라인 저장이 꺼진다
-  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'walk', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
+  RTS.PROFILE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'walk', 'learnWaitUntil', 'name', 'cfg', 'netMode', 'netCamp', 'netCampLv'];
   const PK = new Set(RTS.PROFILE_KEYS), LIMIT_KEYS = ['play', 'games', 'playDay'], LK = new Set(LIMIT_KEYS), PRE = 'kjh-rts:';
   // ── 프로필 이름 규칙(2026-12): 1~8자, 한글·영문·숫자만. '_'는 백업 이름의 구분자라 쓰지 않는다 ──
   RTS.PROFILE_NAME_RE = /^[가-힣A-Za-z0-9]{1,8}$/;
@@ -10554,7 +10556,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         return true; },
       // 새 프로필의 놀이 기록은 비어 있다. 서버가 빈 기록을 보면 저장된 쪽을 돌려준다
       findAcct(id) { const p = list.find(x => x.acct && x.acct.id === id); return p ? p.id : ''; },
-      hasProgress(id) { const g = k => { try { return JSON.parse(raw.get(key(id, k)) || '{}') || {}; } catch (e) { return {}; } }; return Object.keys(g('camp2').done || {}).length > 0 || (g('grow').light || 0) > 0 || !!raw.get(key(id, 'save')) || !!raw.get(key(id, 'special')) || !!raw.get(key(id, 'brk')); },
+      hasProgress(id) { const g = k => { try { return JSON.parse(raw.get(key(id, k)) || '{}') || {}; } catch (e) { return {}; } }; return Object.keys(g('camp2').done || {}).length > 0 || (g('grow').light || 0) > 0 || !!raw.get(key(id, 'save')) || !!raw.get(key(id, 'special')) || !!raw.get(key(id, 'brk')) || !!raw.get(key(id, 'fist2')); },
       // 프로필
       list() { return list.map(p => Object.assign({}, p, { name: raw.get(key(p.id, 'name')) || '' })); },
       cur() { return cur; },
@@ -10569,7 +10571,7 @@ RTS.speakUnit = function (text, size, vol) { const S = typeof speechSynthesis !=
         if (cur === id) cur = list[0].id; raw.set('profile', cur); S.saveList(); return true; },
       // 한 프로필의 기록 묶음(올리기·기기 옮기기용)
       pack(id) { id = id || cur; const ls2 = {}; for (const k of PK) { const v = raw.get(key(id, k)); if (v != null) ls2[k] = v; } return ls2; },
-      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else raw.del(key(id, k)); } },
+      unpack(obj, id) { id = id || cur; for (const k of PK) { if (obj && obj[k] != null) raw.set(key(id, k), String(obj[k])); else if (k !== 'fist2' && k !== 'walk') raw.del(key(id, k)); } }, // fist2(빛의 주먹 25판)·walk(워크 커맨더, 2027-01): 이 키를 모르는 옛 버전이 올린 기록을 받아도 지우지 않는다
       // ── 이 기기 안 백업(프로필마다 최대 3개, kjh-rts:bak.<프로필 id>) ──
       // why: 'move'(기기 옮기기로 받기 전) · 'server'(온라인 기록으로 덮기 전) · 'restore'(되살리기 전) · 'daily'(하루 한 번, 'daily'는 늘 한 칸만)
       backups(id) { let L = null; try { L = JSON.parse(raw.get('bak.' + (id || cur)) || 'null'); } catch (e) {} return Array.isArray(L) ? L : []; },
@@ -11078,6 +11080,38 @@ RTS.uiPart('walk', function (UI) {
   return { wkCard: card };
 });
 
+// hub.js — 커맨더 시리즈의 다른 게임(fight01.activewith.net 등)이 아이디·프로필·놀이 시간·부모 확인을 함께 쓰는 연결 창.
+// 다른 게임이 이 쪽을 `index.html?hub=1`로 보이지 않는 iframe에 연다. 같은 activewith.net 아래라 브라우저 저장소(로그인·프로필·놀이 기록)가 엑스 커맨더와 같은 것이다.
+// 여기서는 전투·시연 화면을 돌리지 않는다(app.js가 RTS.HUB를 보고 뺀다). 로그인·쉬는 시간·부모 확인처럼 사람이 볼 것이 생기면 {t:'show'}로 알려 iframe을 앞에 띄우게 한다.
+// 받는 말: hello, start{id}(판 시작 허락), pl{s 논 초, f 초점, i 입력, v 판 중}, set{pid,v 기록}, open(프로필 창). 보내는 말: me, show, go{id}, no{id}, stop, bar, nt
+globalThis.RTS = globalThis.RTS || {};
+RTS.HUB = typeof window !== 'undefined' && typeof location !== 'undefined' && window.parent !== window && /[?&]hub=1\b/.test(location.search || '');
+if (RTS.HUB) document.documentElement.classList.add('hub');
+RTS.uiPart('hub', function (UI) {
+  if (!RTS.HUB) return {};
+  const { $, store, app } = UI, KEY = 'fist2', home = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const okFrom = o => /^https:\/\/[a-z0-9-]+\.activewith\.net$/.test(o) || (home && /^http:\/\/localhost(:\d+)?$/.test(o));
+  let to = '', live = false, last = '', shown = null, bar = '';
+  const send = m => { if (to) window.parent.postMessage(Object.assign({ hub: 1 }, m), to); };
+  app.demo = true;
+  app.fi = { open() {}, stop() { live = false; send({ t: 'stop' }); }, shown: () => true, live: () => live, hub: true };
+  const up = () => ['k-svc', 'k-rest', 'k-learn', 'k-set'].some(i => !$(i).hidden) || !!document.getElementById('k-move') || !!document.querySelector('.k-dev');
+  function tell(force) { if (!to) return; const a = (store.meta() || {}).acct;
+    const m = { t: 'me', ready: !!app.svcSeen, pid: store.cur(), name: store.get('name') || '', avatar: store.get('avatar') || '', acct: a && a.sess ? a.id : '', free: UI.playFree(), info: $('k-games').hidden ? '' : $('k-games').textContent, rec: store.get(KEY) }, s = JSON.stringify(m);
+    if (force || s !== last) { last = s; send(m); }
+    const v = up(); if (force || v !== shown) { shown = v; send({ t: 'show', on: v }); }
+    const b = $('k-playbar').hidden ? '' : $('k-playbar').textContent; if (force || b !== bar) { bar = b; send({ t: 'bar', x: b }); } }
+  new window.MutationObserver(L => { for (const r of L) for (const n of r.addedNodes) if (n.textContent) send({ t: 'nt', x: n.textContent }); }).observe($('k-msgs'), { childList: true });
+  addEventListener('message', e => { const m = e.data; if (e.source !== window.parent || !okFrom(e.origin) || !m || m.hub !== 1) return; to = e.origin;
+    if (m.t === 'hello') tell(true);
+    else if (m.t === 'start') { const id = m.id; if (!$('k-svc').hidden || !app.svcSeen) { tell(true); send({ t: 'no', id }); return; } const ok = UI.gameGate(() => { UI.gameCount(); send({ t: 'go', id }); }); tell(); if (ok === false) send({ t: 'no', id }); }
+    else if (m.t === 'pl') { if (live && !m.v) setTimeout(() => UI.svcRun(), 50); /* 판이 끝나면 쓴 시간을 바로 서버에 */ live = !!m.v; if (m.f) dispatchEvent(new Event('focus')); else dispatchEvent(new Event('blur')); if (m.i) dispatchEvent(new Event('pointermove')); for (let s = Math.min(3, +m.s || 0); s > 0; s -= .25) app.played(Math.min(.25, s)); }
+    else if (m.t === 'set') { if (m.pid === store.cur() && typeof m.v === 'string' && m.v.length < 20000) { store.set(KEY, m.v); last = ''; } }
+    else if (m.t === 'open') { UI.profOpen(); tell(); } });
+  setInterval(tell, 200);
+  return {};
+});
+
 // flow.js — 특별 작전(광맥 깨기·빛의 원정) 열기와 시즌 사이 이어 주기. 규칙은 src/story/flow/gates.js.
 // 화면 부품(docs/구조.md): app.js가 RTS.usePart(UI, 'flow')로 붙인다. 밖의 이름은 아래 첫 줄에서 꺼내 쓰고, 나중에 생기거나 값이 바뀌는 것은 UI.이름으로 쓴다.
 RTS.uiPart('flow', function (UI) {
@@ -11418,7 +11452,7 @@ RTS.uiPart('account', function (UI) {
   let svcAgain = false;
   async function svcRun(manual) { if (svcBusy) { svcAgain = true; return; } svcBusy = true; svcAt = Date.now(); let d; const ack = cmdAck.slice();
     try { d = await app.svc.check(devOn(), { st: remoteState(), ack, reqId: RQ.id || undefined, np: store.list().length, perfSeen: +store.get('perfSrvSeen') || 0, visit: svcVisit ? undefined : 1,
-      pid: store.cur(), profs: store.list().map(p => ({ id: p.id, name: p.name, acct: p.acct && p.acct.id || '' })), play: app.sync.acct() ? UI.playPack() : undefined }); } finally { svcBusy = false; if (svcAgain) { svcAgain = false; setTimeout(() => svcRun(), 200); } }
+      pid: store.cur(), profs: store.list().map(p => ({ id: p.id, name: p.name, acct: p.acct && p.acct.id || '' })), play: app.sync.acct() ? UI.playPack() : undefined }); } finally { svcBusy = false; app.svcSeen = true; if (svcAgain) { svcAgain = false; setTimeout(() => svcRun(), 200); } }
     if (d.retry) { setTimeout(() => svcRun(), 300); return d; } // 묻는 사이 로그인이 바뀌었다
     if (d.net) { UI.clkSet(d.now); if (d.idmNew) { UI.playSave(); if (!liveGame()) renderMenu(); } const n0 = $('k-games').textContent; famApply(d.me && d.me.set); UI.myPars = (d.me && d.me.pars) || []; if (d.play) UI.playAdopt(d.play); UI.gamesInfo(); if ($('k-games').textContent !== n0 && !liveGame() && !$('k-start').hidden) renderMenu(); } // 다른 기기에서 쓴 횟수·규칙을 첫 화면에도
     if (d.net) svcVisit = true; statShow(d.stats);
@@ -11908,7 +11942,7 @@ RTS.uiPart('playtime', function (UI) {
     if (left <= 300 && !(play.warned & 1) && left > 60) { play.warned |= 1; notice(`놀이 시간이 5분 남았어요`, 'warn'); }
     if (left <= 60 && !(play.warned & 2) && left > 0) { play.warned |= 2; notice(`놀이 시간이 1분 남았어요. 마무리하세요`, 'warn'); }
     if (left > 0) { playBar(left <= 300 ? `놀이 시간 ${act ? '' : '멈춤 · '}${mmss(left)} 남음` : ''); if (pn - playSaved > 10e3) { playSaved = pn; playSave(); } return; }
-    const why = dayOut ? 'day' : 'time', over = -left, g = UI.live();
+    const why = dayOut ? 'day' : 'time', over = -left, g = UI.live() || !!(app.fi && app.fi.hub && app.fi.live());
     if (!g) { if (app.G && !app.demo && app.G.over) { if (!playEndAt) playEndAt = now; if (now - playEndAt < PLAY_END_VIEW * 1000) { playBar(`결과를 보고 나면 쉬어요 · ${mmss(PLAY_END_VIEW - (now - playEndAt) / 1000)}`); playSave(); return; } } startRest(why); return; } // 메뉴에 있으면 바로 쉰다(판이 막 끝났으면 결과 볼 시간을 준다)
     if (S.playWhen === 1) { if (over >= PLAY_OVER_MAX) startRest(why); else playBar(`놀이 시간이 끝났어요. 이 판(미션)이 끝나면 쉬어요 · 최대 ${mmss(PLAY_OVER_MAX - over)}`); }
     else { const gr = S.playGrace * 60; if (over >= gr) startRest(why); else playBar(`마무리 시간 ${mmss(gr - over)} · 끝나면 저장하고 쉬어요`); }
@@ -12024,7 +12058,7 @@ RTS.uiPart('move', function (UI) {
   //   받는 기기: 기록을 덮어쓰고(이 기기 전용 설정은 그대로), 하던 게임이 있으면 바로 이어 한다.
   //   옮기는 것: 하던 게임(save), 캠페인 진행·학습 기록(camp2), 놀이 시간 기록(play), 틀리면 대기(learnWaitUntil), 메뉴 선택(cfg), 이름, 게임 설정(이 기기 전용 항목 제외).
   //   둘이 하기 대전 중인 판은 옮기지 않는다(그 판은 재접속으로 이어진다).
-  const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'walk', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
+  const MOVE_KEYS = ['save', 'camp2', 'grow', 'special', 'brk', 'fist', 'fist2', 'walk', 'play', 'learnWaitUntil', 'cfg', 'name', 'netMode', 'netCamp', 'netCampLv'], MOVE_PRE = 'mv';
   const mv = { peer: null, conn: null }, Q = id => document.getElementById(id); // 창은 body에 붙이므로 문서 전체에서 찾는다
   function moveClose(quiet) { try { mv.conn && mv.conn.close(); } catch (e) {} try { mv.peer && mv.peer.destroy(); } catch (e) {} mv.peer = mv.conn = null; const el = Q('k-move'); if (el) el.remove(); if (quiet !== true && !$('k-svc').hidden) svcRun(); } // 막힌 화면에서 프로필을 연결·관리자 설정을 바꾼 뒤 닫으면 다시 확인
   function moveBox(html) { let el = Q('k-move'); if (!el) { el = document.createElement('div'); el.id = 'k-move'; el.className = 'k-away'; el.setAttribute('role', 'dialog'); el.style.cssText = 'position:fixed;z-index:9999;border-color:var(--accent,#7dffa8);background:rgba(10,16,26,.97);max-height:92vh;overflow:auto'; document.body.appendChild(el); }
@@ -13305,7 +13339,7 @@ RTS.mount = function (root, opts = {}) {
   // 사이트의 index.html을 캐시 없이 받아 RTS.BUILD를 비교하고, 다르면 게임 밖(메뉴·캠페인 목록·대기실)에서 위쪽 띠로 알린다.
   // 확인 때: 처음 연 뒤 3초, 화면이 다시 보일 때, 10분마다(1분 안 중복은 건너뜀). 누르면 ?v=새버전 주소로 다시 열어 캐시를 피한다.
   const UPD = { every: 10 * 60e3, gap: 60e3, at: 0, ver: null };
-  const updOk = () => typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !!RTS.BUILD && typeof fetch === 'function';
+  const updOk = () => !RTS.HUB && typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !!RTS.BUILD && typeof fetch === 'function';
   const updBusy = () => !!(app.G && !app.demo && !app.G.over) || !!(app.net && app.net.match);
   function updCheck() { if (!alive || !updOk() || Date.now() - UPD.at < UPD.gap) return; UPD.at = Date.now();
     fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
@@ -13329,6 +13363,7 @@ RTS.mount = function (root, opts = {}) {
   const {
     PERF, perfCommit, perfFrame, perfHTML, perfBind, perfListOpen
   } = RTS.usePart(UI, 'perf');
+  const {} = RTS.usePart(UI, 'hub'); // 시리즈의 다른 게임이 쓰는 연결 창
   let lastT = performance.now(), acc = 0, raf = 0, alive = true; const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) { if (!alive) return; const L0 = performance.now(); raf = requestAnimationFrame(loop); if (now - lastT > 3000 && app.net && app.net.match && document.visibilityState === 'visible') { nlog('화면이 ' + ((now - lastT) / 1000).toFixed(1) + '초 동안 멈춤(기기가 바쁘거나 잠들었음)'); app.net.lastRx = Math.max(app.net.lastRx || 0, performance.now()); } /* 내 기기가 멈췄던 것이다. 그동안 쌓인 메시지를 처리할 시간을 주고, 상대가 응답 없다고 판단하지 않는다 */ const gapRaw = now - lastT, dt = Math.min(250, now - lastT); lastT = now; app.frame++; diagBeat(); if (app.frame % 3600 === 0) { const s0 = performance.now(); autoSave(); UI.autoMs = performance.now() - s0; } if (app.sp && app.sp.shown() && (!app.G || app.demo)) return; /* 특별 작전 화면이 덮고 있으면 뒤의 메뉴 배경 전투는 계산·그리기를 쉰다 */ const G = app.G; if (!G) return;
     if (app.net && (app.net.L || app.net.match) && !app.demo) { // 둘이 대전: 양쪽 입력이 모인 턴만 진행. 늦은 쪽이 따라잡도록 한 프레임에 최대 6틱
@@ -13361,7 +13396,7 @@ RTS.mount = function (root, opts = {}) {
     const L = []; if (fresh(a)) nlog('지난 게임이 정상으로 끝나지 않고 화면이 다시 열림(' + a.what + ') · 메모리 부족 등'); if (fresh(a)) L.push(`지난 게임이 정상으로 끝나지 않고 화면이 다시 열렸습니다(${a.what}, ${ago(a)}). 브라우저가 메모리 부족 등으로 탭을 다시 연 것일 수 있습니다.`);
     if (fresh(er)) L.push(`최근 오류(${ago(er)}): ${er.msg}${er.src ? ' · ' + er.src : ''}${er.game ? ' · ' + er.game : ''}`);
     if (L.length) { const el = $('k-diag'); el.textContent = L.join(' / '); el.hidden = false; el.title = er && er.stack || ''; } }
-  renderMenu(); layout(); demo(); raf = requestAnimationFrame(loop);
+  renderMenu(); layout(); if (!RTS.HUB) { demo(); raf = requestAnimationFrame(loop); } // 연결 창(hub.js)에서는 전투를 돌리지 않는다
   // 둘이 하기 중에 탭이 닫혔다 다시 열렸으면(새로고침·메모리 부족 등) 시작 화면을 거치지 않고 바로 다시 접속한다
   // ── 대사 녹음 모드(2026-11-30): 주소 뒤에 ?rec=voice 를 붙여 연다. 개척단 유닛 대사 48줄을 순서대로 기기 TTS로 읽는다.
   //    기기의 화면 녹화(소리: 미디어 소리)로 녹음해 올리면, 줄 사이 무음으로 잘라 voice/<유닛>-<종류>-<번호>.mp3 로 만든다.
@@ -13393,7 +13428,7 @@ RTS.mount = function (root, opts = {}) {
     q('vr-close').onclick = () => { run++; S && S.cancel(); el.remove(); };
   }
   if (typeof location !== 'undefined' && /[?&]rec=voice\b/.test(location.search)) setTimeout(voiceRec, 300);
-  if (!opts.autostart) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
+  if (!opts.autostart && !RTS.HUB) { const r = loadResume(); if (r) setTimeout(() => { if (alive && !app.net && (app.demo || !app.G)) netRejoin(r); }, 300); }
   if (opts.autostart) app.start(opts.autostart);
   app.destroy = () => { clearInterval(devTimer); clearInterval(pushTimer); clearInterval(svcTimer); document.removeEventListener('visibilitychange', svcVis); window.removeEventListener('online', svcOnline); clearInterval(playTimer); clearInterval(updTimer); document.removeEventListener('visibilitychange', updVis); if (app.net) netClose(true); if (music) music.stop(); window.removeEventListener('keydown', anyTap, true); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); window.removeEventListener('pagehide', onHide); root.removeEventListener('pointerup', guardTap, true); window.removeEventListener('keyup', guardTap, true); window.removeEventListener('popstate', onPop); window.removeEventListener('beforeunload', onBefore); window.removeEventListener('pagehide', autoSave); document.removeEventListener('visibilitychange', onVis); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('beforeinstallprompt', onInst); alive = false; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); root.innerHTML = ''; };
   return app;
